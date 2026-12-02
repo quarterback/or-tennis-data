@@ -208,21 +208,8 @@
   .avail .gone { text-decoration:line-through; color:var(--ink-3); }
   .check-grid { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap:16px; }
   .check-grid > .card { margin:0; }
-  .rv-top { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
-  .rv-top label { display:flex; gap:8px; align-items:center; }
-  .rv-top select { min-width:0; max-width:100%; }
-  #rv-details { margin-top:10px; }
-  #rv-details summary { cursor:pointer; color:var(--accent-2); font-weight:600; }
-  .rv-opts { display:grid; grid-template-columns: minmax(0,max-content) minmax(0,1fr); gap:8px 14px; margin-top:10px; align-items:center; }
-  .rv-opts .k { font-size:0.84rem; font-weight:700; color:var(--ink-2); }
-  .rv-opts select { width:100%; min-width:0; }
-  .cmp-table tr { cursor:pointer; }
-  .cmp-table tr.cur td { background:var(--accent-wash); }
-  .cmp-table td.v { white-space:nowrap; font-weight:700; }
-  .cmp-table td.v.ok { color:var(--win); } .cmp-table td.v.bad { color:var(--loss); }
-  .cmp-table .nm { font-weight:600; }
-  .cmp-table .why { font-size:0.82rem; }
-  @media (max-width: 640px) { .rv-opts { grid-template-columns: 1fr; } .rv-opts .k { margin-top:6px; } }
+  .rule-list { margin: 0; padding-left: 22px; }
+  .rule-list li { margin: 4px 0; }
   @media (max-width: 860px) { .check-grid { grid-template-columns: 1fr; } }
 
   /* ===== Mobile ===== */
@@ -405,32 +392,20 @@
   <div id="check-empty" class="empty">Choose a team to check a lineup.</div>
   <div id="check-content" style="display:none">
     <div class="card">
-      <div class="card-head">
-        <span>Rules to check against</span>
-        <span class="muted small" style="margin-left:auto">OSAA has not adopted a final rule.</span>
-      </div>
+      <div class="card-head">The lineup rules</div>
       <div class="card-body">
-        <div class="rv-top">
-          <label class="small">Version
-            <select id="rv-preset"></select>
-          </label>
-          <span class="small muted" id="rv-note"></span>
-        </div>
-        <details id="rv-details">
-          <summary class="small">Change individual rules</summary>
-          <div class="rv-opts" id="rv-opts"></div>
-        </details>
+        <ol class="rule-list" id="rule-list"></ol>
       </div>
     </div>
     <div class="card">
       <div class="card-head">
         <span>Example lineups</span>
-        <span class="muted small" style="margin-left:auto">Built from this team's ladder</span>
+        <span class="muted small" style="margin-left:auto">From the committee, on this team's ladder</span>
       </div>
       <div class="card-body flush">
         <div class="table-wrap">
         <table class="ex-table">
-          <thead><tr><th>Arrangement</th><th>Under this version</th><th></th></tr></thead>
+          <thead><tr><th>Arrangement</th><th>Result</th><th></th></tr></thead>
           <tbody id="ex-body"></tbody>
         </table>
         </div>
@@ -460,25 +435,11 @@
     </div>
     <div class="card">
       <div class="card-head">
-        <span>Results under each rule version</span>
-        <span class="muted small" style="margin-left:auto">Select a row to check against that version</span>
-      </div>
-      <div class="card-body flush">
-        <div class="table-wrap">
-        <table class="cmp-table">
-          <thead><tr><th>Version</th><th>Result</th><th>Rules broken</th></tr></thead>
-          <tbody id="cmp-body"></tbody>
-        </table>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-head">
         <span>Who's playing today</span>
         <span class="muted small" id="avail-summary" style="margin-left:auto"></span>
       </div>
       <div class="card-body">
-        <p class="small muted" style="margin:0 0 10px">Check anyone who is absent. Everyone below them moves up one spot (rule 8), and the numbers in the lineup change to match.</p>
+        <p class="small muted" style="margin:0 0 10px">Check anyone who is absent. Everyone below them moves up one spot, and the numbers in the lineup change to match.</p>
         <div class="avail" id="avail-list"></div>
       </div>
     </div>
@@ -841,67 +802,17 @@ function matchLog(p) {
 let RULES = null;
 let lineup = null;        // { S1: pid|null, ..., D1: [pid|null, pid|null] | null, ... }
 let absent = new Set();   // pids marked absent for the match
-let ruleOpts = null;      // the version being checked (see RULES.OPTIONS)
-let rulePreset = 'draft'; // preset id, or '' when the options match none
-
-function seasonCtx() {
-  const seasonSlots = {}, names = {};
-  (detail ? detail.ladder : []).forEach(p => { seasonSlots[p.pid] = p.slots || {}; names[p.pid] = p.name; });
-  return { seasonSlots, names };
-}
-function matchPreset(o) {
-  const hit = RULES.PRESETS.find(p => RULES.OPTIONS.every(({ key }) => p.opts[key] === o[key]));
-  return hit ? hit.id : '';
-}
-// The version lives in the URL (?rules=<preset> or ?rules=custom&r3=..&pool=..)
-// so a committee member can send a link to exactly what they are looking at.
-const URL_KEYS = { topSix: 'six', topRule: 'top', rule3: 'r3', d1Pool: 'pool', doublesOrder: 'dbl', fiftyRule: 'fifty', shortDefaults: 'short' };
-function readRulesFromUrl() {
-  const q = new URLSearchParams(location.search);
-  const pr = RULES.presetById(q.get('rules') || 'draft');
-  const o = { ...(pr ? pr.opts : RULES.DRAFT) };
-  if (q.get('rules') === 'custom') for (const { key, choices } of RULES.OPTIONS) {
-    const raw = q.get(URL_KEYS[key]);
-    const hit = choices.find(([v]) => String(v) === raw);
-    if (hit) o[key] = hit[0];
-  }
-  ruleOpts = o; rulePreset = matchPreset(o);
-}
-function writeRulesToUrl() {
-  const q = new URLSearchParams(location.search);
-  Object.values(URL_KEYS).forEach(k => q.delete(k));
-  if (rulePreset) q.set('rules', rulePreset);
-  else { q.set('rules', 'custom'); for (const { key } of RULES.OPTIONS) q.set(URL_KEYS[key], String(ruleOpts[key])); }
-  history.replaceState(null, '', location.pathname + '?' + q.toString());
-}
-function setRules(o) {
-  ruleOpts = { ...o }; rulePreset = matchPreset(ruleOpts);
-  writeRulesToUrl(); renderCheck();
+// pid -> name, so fix text can name players.
+function nameCtx() {
+  const names = {};
+  (detail ? detail.ladder : []).forEach(p => { names[p.pid] = p.name; });
+  return { names };
 }
 
-function renderVersion() {
-  const sel = document.getElementById('rv-preset');
-  sel.innerHTML = RULES.PRESETS.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('') +
-    (rulePreset ? '' : '<option value="" selected>Custom</option>');
-  sel.value = rulePreset;
-  const pr = RULES.presetById(rulePreset);
-  document.getElementById('rv-note').textContent = pr ? pr.note : 'A combination of options that is not one of the named versions.';
-  sel.onchange = () => { const p = RULES.presetById(sel.value); if (p) setRules(p.opts); };
-  const box = document.getElementById('rv-opts');
-  box.innerHTML = RULES.OPTIONS.map(({ key, label, choices }) =>
-    `<span class="k">${escapeHtml(label)}</span><select data-k="${key}">` +
-    choices.map(([v, t], i) => `<option value="${i}"${v === ruleOpts[key] ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('') +
-    '</select>').join('');
-  box.querySelectorAll('select').forEach(el => el.onchange = () => {
-    const opt = RULES.OPTIONS.find(x => x.key === el.dataset.k);
-    setRules({ ...ruleOpts, [opt.key]: opt.choices[+el.value][0] });
-  });
-}
-
-// The example arrangements of the top of this team's ladder, each with its
-// result under the version on screen. "Use this" loads it into the lineup.
+// The committee's example lineups on this team's ladder, each with its result.
+// "Use this" loads it into the lineup.
 function renderExamples() {
-  const abs = [...absent], ctx = seasonCtx();
+  const abs = [...absent], ctx = nameCtx();
   const ex = RULES.exampleLineups(workingOrder, abs);
   const body = document.getElementById('ex-body');
   if (!ex.length) {
@@ -909,7 +820,7 @@ function renderExamples() {
     return;
   }
   body.innerHTML = ex.map((e, i) => {
-    const res = RULES.validateLineup(workingOrder, e.lineup, abs, ruleOpts, ctx);
+    const res = RULES.validateLineup(workingOrder, e.lineup, abs, ctx);
     const why = res.valid ? '' : ` <span class="small muted">(${escapeHtml([...new Set(res.checks.filter(c => !c.ok).map(c => c.name))].join(', '))})</span>`;
     return `<tr><td><b>${escapeHtml(e.name)}</b><span class="ex-note">${escapeHtml(e.note)}</span></td>` +
       `<td class="v ${res.valid ? 'ok' : 'bad'}">${res.valid ? 'Valid' : 'Not valid'}${why}</td>` +
@@ -922,29 +833,13 @@ function renderExamples() {
   });
 }
 
-function renderCompare() {
-  const abs = [...absent], ctx = seasonCtx();
-  const rows = RULES.PRESETS.map(p => ({ id: p.id, name: p.name, opts: p.opts }));
-  if (!rulePreset) rows.push({ id: '', name: 'Custom (current)', opts: ruleOpts });
-  document.getElementById('cmp-body').innerHTML = rows.map(r => {
-    const res = RULES.validateLineup(workingOrder, lineup, abs, r.opts, ctx);
-    const bad = res.checks.filter(c => !c.ok);
-    return `<tr data-id="${r.id}" class="${r.id === rulePreset ? 'cur' : ''}">` +
-      `<td class="nm">${escapeHtml(r.name)}</td>` +
-      `<td class="v ${res.valid ? 'ok' : 'bad'}">${res.valid ? 'Valid' : 'Not valid'}</td>` +
-      `<td class="why">${bad.length ? escapeHtml([...new Set(bad.map(c => c.name))].join(', ')) : ''}</td></tr>`;
-  }).join('');
-  document.querySelectorAll('#cmp-body tr').forEach(tr => tr.onclick = () => {
-    const p = RULES.presetById(tr.dataset.id); if (p) setRules(p.opts);
-  });
-}
-const rulesReady = import('./js/lineup-rules.js').then(m => { RULES = m; readRulesFromUrl(); });
+const rulesReady = import('./js/lineup-rules.js').then(m => { RULES = m; });
 let LADDER = null;
 const ladderReady = import('./js/ladder-order.js').then(m => { LADDER = m; });
 
 function resetCheck() {
   absent = new Set();
-  lineup = RULES && detail ? RULES.defaultLineup(workingOrder, [], ruleOpts) : null;
+  lineup = RULES && detail ? RULES.defaultLineup(workingOrder, []) : null;
 }
 
 function renderCheck() {
@@ -952,14 +847,13 @@ function renderCheck() {
   document.getElementById('check-empty').style.display = has ? 'none' : '';
   document.getElementById('check-content').style.display = has ? '' : 'none';
   if (!has) return;
-  if (!lineup) lineup = RULES.defaultLineup(workingOrder, [...absent], ruleOpts);
+  if (!lineup) lineup = RULES.defaultLineup(workingOrder, [...absent]);
   // A player can leave the ladder only by a data rebuild; drop them from absent.
   absent = new Set([...absent].filter(pid => workingOrder.includes(pid)));
   const abs = [...absent];
   const ranks = RULES.effectiveRanks(workingOrder, abs);
-  const res = RULES.validateLineup(workingOrder, lineup, abs, ruleOpts, seasonCtx());
-  renderVersion();
-  renderCompare();
+  const res = RULES.validateLineup(workingOrder, lineup, abs, nameCtx());
+  document.getElementById('rule-list').innerHTML = RULES.RULE_TEXT.map(t => `<li>${escapeHtml(t)}</li>`).join('');
   renderExamples();
   const off = new Set(res.defaulted || []);
 
@@ -975,7 +869,7 @@ function renderCheck() {
   const defaultsNote = off.size
     ? `<p class="small muted">With ${res.available} players, ${[...off].map(f => RULES.FLIGHT_NAME[f]).join(' and ')} ${off.size > 1 ? 'are defaults' : 'is a default'}.</p>` : '';
   const head = res.valid
-    ? `<p class="res ok"><b>Valid.</b> It meets every rule in this version.</p>${defaultsNote}`
+    ? `<p class="res ok"><b>Valid.</b> It meets every rule.</p>${defaultsNote}`
     : `<p class="res bad"><b>Not valid.</b> ${byFix.size === 1 ? 'One thing to fix:' : `${byFix.size} things to fix:`}</p>` +
       `<ol class="probs">${[...byFix.entries()].map(([fix, cs]) =>
         `<li>${cs.map(c => `<span class="why">${escapeHtml(c.text)} <span class="ref">${escapeHtml(ruleRef(c))}</span></span>`).join('')}` +
@@ -1103,7 +997,7 @@ document.getElementById('btn-reset-order').onclick = () => setOrder(derivedOrder
 document.getElementById('btn-order-open').onclick = openOrderPanel;
 document.getElementById('btn-order-apply').onclick = applyOrderText;
 document.getElementById('btn-order-cancel').onclick = () => { document.getElementById('order-panel').style.display = 'none'; };
-document.getElementById('btn-lu-default').onclick = () => { lineup = RULES.defaultLineup(workingOrder, [...absent], ruleOpts); renderCheck(); };
+document.getElementById('btn-lu-default').onclick = () => { lineup = RULES.defaultLineup(workingOrder, [...absent]); renderCheck(); };
 document.getElementById('btn-lu-clear').onclick = () => {
   lineup = Object.fromEntries(RULES.FLIGHTS.map(f => [f, f[0] === 'S' ? null : [null, null]])); renderCheck();
 };

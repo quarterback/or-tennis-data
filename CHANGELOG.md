@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-02
+
+### Added: Playoff lineup validator
+
+**What:** A tab on the Lineups page ("Lineup ✅") that checks a team tennis lineup
+against the OSAA rules for the 2027 state championships. A coach picks a team,
+fills in eight flights, and the tool says whether the lineup is valid and, if
+not, what to change, naming the players and flights. It includes the
+committee's four example lineups on the team's own ladder, absences, and the
+short-lineup defaults. The rankings site links to it as "Playoff Lineup
+Validator".
+
+**Why:** The championships add a ladder-and-lineup rule to stop stacking. A rule
+like that is only fair if every coach can check a lineup the same way before
+submitting it.
+
+**Impact:** Nothing changes for rankings or results. The validator reads the
+rosters and ladders the Lineups page already has, saves nothing, and checks
+against the rules the committee settled in December 2026. Earlier versions of
+the rule that the tool compared side by side have been removed.
+
+**Detail:** [Playoff Lineup Validator AAR](aar-playoff-lineup-validator.html).
+
 ## 2026-08-04
 
 ### Added: Coaches can report dual matches on the site

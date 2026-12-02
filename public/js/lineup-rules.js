@@ -1,51 +1,32 @@
-// OSAA Team Tennis State Championships — Ladder and Line-up Format.
+// OSAA Team Tennis State Championships — lineup rules.
 //
-// THE RULE IS NOT SETTLED. The committee is choosing between several versions,
-// so every point still under discussion is an OPTION here, and PRESETS name the
-// versions on the table. lineups.html lets the committee switch between them
-// and compare one lineup under all of them at once.
-// tests/functions/lineup-rules.test.mjs pins every preset against the draft's
-// two worked examples.
+// The ONE place the lineup rules live. lineups.html uses it to check a lineup
+// as a coach builds it; tests/functions/lineup-rules.test.mjs pins it against
+// the committee's four example lineups. Pure: no DOM, no fetch.
 //
-// Pure: no DOM, no fetch.
+// Format: 8 flights, 4 singles + 4 doubles.
 //
-// Format: 8 flights, 4 singles + 4 doubles (Dual Match Format 1).
+// The rules (settled by the committee, 2026-12):
+//   1. Ladder #1 plays No. 1 singles or No. 1 doubles.
+//   2. No. 1 doubles is any two of ladder #1-#6.
+//   3. Singles: No. 1 singles ranks higher on the ladder than No. 2 singles,
+//      and No. 3 higher than No. 4. Nothing else ties singles to the ladder,
+//      so a coach may play the top four at No. 1-4 singles, or put top
+//      players in doubles.
+//   4. Doubles: a team's combined number is the sum of its two players'
+//      ladder positions; lower is stronger. No doubles team may have a lower
+//      combined number than the team above it. Equal numbers are allowed.
+// Carried over from the draft:
+//   Absences: an absent player is removed and everyone below moves up one;
+//     the rules then apply to the shifted ladder.
+//   Short lineups: 11 players default No. 4 singles, 10 default No. 4
+//     doubles, 9 default No. 4 singles and No. 4 doubles, 8 default No. 3 and
+//     No. 4 singles and No. 4 doubles.
+//   Ladder: only players listed on the ladder are eligible.
 //
-// What every version shares (the draft, numbered as in the draft):
-//   2) The #1 player on the ladder plays No. 1 singles or No. 1 doubles.
-//   6) No. 3 singles ranks higher on the ladder than No. 4 singles.
-//   8) An absent player is removed and everyone below moves up one; the rules
-//      then apply to the shifted ladder.
-//   Final Ladder Submission 1) only players on the ladder are eligible.
-//
-// What the options vary:
-//   rule3        'examples' — S1 and S2 are the two highest-ranked players not
-//                  on No. 1 doubles, in order (how both worked examples read).
-//                'literal'  — the text of rule 3: the highest-ranked player not
-//                  on No. 1 doubles (other than ladder #1 at S1) plays No. 2
-//                  singles; if #1 plays doubles, No. 1 singles is open.
-//   d1Pool       6 (draft), 4, 8, or 0 = any player on the ladder.
-//   doublesOrder 'd3d4' — the draft: D4's combined ladder number is equal to or
-//                  higher than D3's.
-//                'all'  — every doubles flight: D1 <= D2 <= D3 <= D4.
-//   fiftyRule    false, or true — a player may not be laddered lower than the
-//                  singles position they played in 50%+ of their season matches
-//                  (survey proposal). Needs each player's season positions.
-//   shortDefaults 'draft' — rule 9 as written.
-//                 'eight-doubles' — with 8 players, default No. 3 and No. 4
-//                  doubles instead (survey proposal); 9-11 as the draft.
-//   rule3 'pairs' — the 2026-12 proposal: No. 1 singles ranks above No. 2, and
-//                  No. 3 above No. 4. Nothing else ties singles to the ladder.
-//                  The proposal keeps rule 2 (#1 at No. 1 singles or doubles)
-//                  and the top-six pool for No. 1 doubles, and orders all four
-//                  doubles teams. Its four worked examples are PROPOSAL_EXAMPLES.
-//   topRule      true (draft) — ladder #1 plays No. 1 singles or No. 1 doubles.
-//                false — no separate rule for #1.
-//   topSix       false (draft), or true — ladder #1-#6 fill No. 1-4 singles and
-//                  No. 1 doubles, in any arrangement. NOT part of the proposal
-//                  (its third and fourth examples put #7-#9 in singles); kept
-//                  as a switch for comparison. With fewer singles flights
-//                  (rule 9), the group shrinks to match.
+// The versions discussed before (the written draft, its variants and the
+// survey's 50% rule) were removed once the committee settled these rules;
+// see AAR-playoff-lineup-validator.md.
 
 export const SINGLES = ['S1', 'S2', 'S3', 'S4'];
 export const DOUBLES = ['D1', 'D2', 'D3', 'D4'];
@@ -55,87 +36,35 @@ export const FLIGHT_NAME = {
   D1: 'No. 1 doubles', D2: 'No. 2 doubles', D3: 'No. 3 doubles', D4: 'No. 4 doubles',
 };
 export const FULL_LINEUP = 12;
+export const D1_POOL = 6;
 
-export const DRAFT = Object.freeze({
-  topSix: false, topRule: true, rule3: 'examples', d1Pool: 6, doublesOrder: 'd3d4',
-  fiftyRule: false, shortDefaults: 'draft',
-});
-
-// The choices for each option, in the order the page lists them.
-export const OPTIONS = [
-  { key: 'topSix', label: 'No. 1-4 singles and No. 1 doubles', choices: [
-    [false, 'No requirement (draft)'],
-    [true, 'Must be ladder #1-#6, in any order'],
-  ] },
-  { key: 'topRule', label: 'Ladder #1 must play', choices: [
-    [true, 'No. 1 singles or No. 1 doubles (draft)'],
-    [false, 'Any of those top six spots'],
-  ] },
-  { key: 'rule3', label: 'Singles order', choices: [
-    ['examples', 'No. 1 and No. 2 singles are the two highest-ranked players not on No. 1 doubles (draft examples)'],
-    ['literal', 'Only No. 2 singles is set (draft text as written)'],
-    ['pairs', 'No. 1 above No. 2, and No. 3 above No. 4'],
-  ] },
-  { key: 'd1Pool', label: 'No. 1 doubles comes from', choices: [
-    [6, 'Ladder #1-#6 (draft)'],
-    [4, 'Ladder #1-#4'],
-    [8, 'Ladder #1-#8'],
-    [0, 'Anyone on the ladder'],
-  ] },
-  { key: 'doublesOrder', label: 'Doubles order', choices: [
-    ['d3d4', 'No. 3 doubles at least as strong as No. 4 (draft)'],
-    ['all', 'Each doubles team at least as strong as the one below it'],
-  ] },
-  { key: 'fiftyRule', label: '50% rule', choices: [
-    [false, 'Off (draft)'],
-    [true, 'On'],
-  ] },
-  { key: 'shortDefaults', label: 'With 8 players, default', choices: [
-    ['draft', 'No. 3 and No. 4 singles and No. 4 doubles (draft)'],
-    ['eight-doubles', 'No. 3 and No. 4 doubles'],
-  ] },
-];
-
-// The versions on the table. `id` is what the page puts in its URL.
-export const PRESETS = [
-  { id: 'draft', name: 'Draft (current text)', opts: { ...DRAFT },
-    note: 'The latest written draft. Rule 3 follows its worked examples.' },
-  { id: 'proposal', name: 'New proposal (singles pairs, doubles in order)',
-    opts: { ...DRAFT, rule3: 'pairs', doublesOrder: 'all' },
-    note: 'No. 1 singles ranks above No. 2, and No. 3 above No. 4. Each doubles team\'s combined ladder number is equal to or higher than the team above it. Ladder #1 plays No. 1 singles or No. 1 doubles, and No. 1 doubles comes from the top six.' },
-  { id: 'literal', name: 'Draft, rule 3 as literally written', opts: { ...DRAFT, rule3: 'literal' },
-    note: 'Rule 3 as worded: when #1 plays doubles, it names no one for No. 1 singles.' },
-  { id: 'ordered', name: 'Draft + all doubles in order', opts: { ...DRAFT, doublesOrder: 'all' },
-    note: 'All four doubles teams must be in order of strength.' },
-  { id: 'specialists', name: 'Doubles specialists', opts: { ...DRAFT, d1Pool: 0, doublesOrder: 'all' },
-    note: 'Anyone may play No. 1 doubles. All four doubles teams must be in order.' },
-  { id: 'fifty', name: 'Draft + 50% rule', opts: { ...DRAFT, fiftyRule: true },
-    note: 'No one is laddered below the singles position they played most of the season.' },
-];
-
+// Short names for each check, used where a rule is named rather than explained.
 export const CHECK_NAME = {
   size: 'Enough players', complete: 'Every flight filled', defaults: 'Short-lineup defaults',
   eligible: 'Eligible players', top: 'Ladder #1 placement', d1pool: 'No. 1 doubles pool',
-  s1: 'No. 1 singles', s2: 'No. 2 singles', s1s2: 'No. 1 and No. 2 singles order',
-  s3s4: 'No. 3 and No. 4 singles order', topsix: 'Top six placement',
-  d1d2: 'Doubles order', d2d3: 'Doubles order', d3d4: 'Doubles order', fifty: '50% rule',
+  s1s2: 'No. 1 and No. 2 singles order', s3s4: 'No. 3 and No. 4 singles order',
+  d1d2: 'Doubles order', d2d3: 'Doubles order', d3d4: 'Doubles order',
 };
 
-export function presetById(id) { return PRESETS.find((p) => p.id === id) || null; }
-export function withDefaults(opts) { return { ...DRAFT, ...(opts || {}) }; }
+// The rules as the page shows them to coaches.
+export const RULE_TEXT = [
+  'Ladder #1 plays No. 1 singles or No. 1 doubles.',
+  'No. 1 doubles is any two of ladder #1-#6.',
+  'No. 1 singles ranks higher on the ladder than No. 2 singles. No. 3 singles ranks higher than No. 4 singles.',
+  "No doubles team may have a lower combined number than the team above it. A team's combined number is the sum of its two players' ladder positions; lower is stronger. Teams with the same number may play in either order.",
+];
 
-// Rule 9: which flights are defaulted for a given number of available players.
-export function defaultedFlights(available, opts) {
-  const o = withDefaults(opts);
+// Short lineups: which flights are defaulted for a given number of available players.
+export function defaultedFlights(available) {
   if (available >= 12) return [];
   if (available === 11) return ['S4'];
   if (available === 10) return ['D4'];
   if (available === 9) return ['S4', 'D4'];
-  if (available === 8) return o.shortDefaults === 'eight-doubles' ? ['D3', 'D4'] : ['S3', 'S4', 'D4'];
-  return null; // below 8: no version defines a lineup
+  if (available === 8) return ['S3', 'S4', 'D4'];
+  return null; // below 8: no lineup is defined
 }
 
-// Rule 8: the ladder the rules apply to on the day. Returns pid -> rank (1-based).
+// Absences: the ladder the rules apply to on the day. Returns pid -> rank (1-based).
 export function effectiveRanks(ladder, absent = []) {
   const out = new Map();
   const gone = new Set(absent);
@@ -144,11 +73,11 @@ export function effectiveRanks(ladder, absent = []) {
   return out;
 }
 
-// A lineup that satisfies every version: singles in ladder order, then doubles
-// pairs in ladder order. The coach edits from here.
-export function defaultLineup(ladder, absent = [], opts) {
+// A legal lineup built straight from the ladder: singles in ladder order, then
+// doubles pairs in ladder order. The coach edits from here.
+export function defaultLineup(ladder, absent = []) {
   const order = [...effectiveRanks(ladder, absent).keys()];
-  const off = new Set(defaultedFlights(order.length, opts) || []);
+  const off = new Set(defaultedFlights(order.length) || []);
   const lineup = {};
   let i = 0;
   for (const f of SINGLES) lineup[f] = off.has(f) ? null : (order[i++] ?? null);
@@ -159,13 +88,11 @@ export function defaultLineup(ladder, absent = [], opts) {
   return lineup;
 }
 
-// The four worked examples that accompany the 2026-12 proposal, written
-// against a 12-player ladder. Each lists ladder positions (1-based, on the
-// day): No. 1-4 singles, then the four doubles pairs. They show coaches more
-// than one legal way to split the top of a ladder between singles and
-// doubles. The page loads them onto the selected team's ladder and shows each
-// one's result under the version on screen.
-export const PROPOSAL_EXAMPLES = [
+// The committee's four example lineups, written against a 12-player ladder.
+// Each lists ladder positions (1-based, on the day): No. 1-4 singles, then the
+// four doubles pairs. They show coaches more than one legal way to split the
+// top of a ladder between singles and doubles.
+export const COMMITTEE_EXAMPLES = [
   { id: 'top-four-singles', name: 'Top four in singles',
     note: '#1-#4 play singles; #5 and #6 play No. 1 doubles.',
     singles: [1, 2, 3, 4], doubles: [[5, 6], [7, 8], [9, 10], [11, 12]] },
@@ -180,13 +107,13 @@ export const PROPOSAL_EXAMPLES = [
     singles: [1, 4, 7, 8], doubles: [[2, 5], [3, 6], [9, 12], [10, 11]] },
 ];
 
-// Build the examples on this team's ladder. They are written for twelve
-// players, so they are offered only when twelve or more are available.
+// The examples on this team's ladder. They are written for twelve players, so
+// they are offered only when twelve or more are available.
 export function exampleLineups(ladder, absent = []) {
   const order = [...effectiveRanks(ladder, absent).keys()];
   if (order.length < FULL_LINEUP) return [];
   const pick = (r) => order[r - 1];
-  return PROPOSAL_EXAMPLES.map((e) => {
+  return COMMITTEE_EXAMPLES.map((e) => {
     const lineup = {};
     SINGLES.forEach((f, i) => { lineup[f] = pick(e.singles[i]); });
     DOUBLES.forEach((f, i) => { lineup[f] = e.doubles[i].map(pick); });
@@ -200,38 +127,18 @@ function pidsAt(lineup, f) {
   return (Array.isArray(v) ? v : [v]).filter(Boolean);
 }
 
-// 50% rule. seasonSlots: pid -> { S1: n, ..., D4: n } (season appearances).
-// Returns pid -> { k, n, total }: the singles position number (1-4) they
-// played in 50%+ of their matches, and the counts behind it.
-export function majoritySingles(seasonSlots = {}) {
-  const out = new Map();
-  for (const [pid, slots] of Object.entries(seasonSlots)) {
-    const total = Object.values(slots || {}).reduce((a, b) => a + (b || 0), 0);
-    if (!total) continue;
-    for (const f of SINGLES) {
-      if ((slots[f] || 0) * 2 >= total) { out.set(pid, { k: Number(f[1]), n: slots[f], total }); break; }
-    }
-  }
-  return out;
-}
-
-// Check a lineup under one version of the rules.
+// Check a lineup.
 //   lineup: { S1: pid|null, ..., D1: [pid|null, pid|null]|null, ... }
-//   opts:   see the header; missing keys take the draft's value
-//   ctx:    { seasonSlots, names } — season positions for the 50% rule, and
-//           pid -> name to make its messages readable
-// Returns { valid, available, defaulted, checks: [{ id, rule, ok, na, text, fix }] }.
-// Every check is reported, passing or not, so the page can show the whole list.
-// A failing check carries `fix`: what to change, in plain language, naming the
-// players and flights involved. It is one way to repair the lineup, not the
-// only one — the coach may prefer another legal arrangement.
-export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
-  const o = withDefaults(opts);
+//   ctx:    { names } — pid -> name, to make fix text readable
+// Returns { valid, available, defaulted, checks: [{ id, name, rule, ok, na, text, fix }] }.
+// Every check is reported, passing or not. A failing check carries `fix`: one
+// way to repair the lineup, in plain language, naming the players and flights.
+export function validateLineup(ladder, lineup, absent = [], ctx = {}) {
   const ranks = effectiveRanks(ladder, absent);
   const available = ranks.size;
   const listed = new Set(ladder);
   const gone = new Set(absent);
-  const defaulted = defaultedFlights(available, o);
+  const defaulted = defaultedFlights(available);
   const checks = [];
   const add = (id, rule, ok, text, na = false, fix = '') =>
     checks.push({ id, name: CHECK_NAME[id] || id, rule, ok: na ? true : ok, na, text, fix: (na || ok) ? '' : fix });
@@ -240,20 +147,20 @@ export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
   const nm = (pid) => (ctx.names && ctx.names[pid]) || '';
   // "#3 Jane Doe" — the ladder number on the day and the name, for fix text.
   const who = (pid) => [tag(pid), nm(pid)].filter(Boolean).join(' ');
-  const where = new Map(); // pid -> flight, for "they are at No. 3 singles now"
+  const where = new Map(); // pid -> flight, for "now at No. 3 singles"
   for (const f of FLIGHTS) for (const pid of pidsAt(lineup, f)) if (!where.has(pid)) where.set(pid, f);
   const now = (pid) => (where.has(pid) ? ` (now at ${FLIGHT_NAME[where.get(pid)]})` : ' (not in the lineup now)');
   const unused = () => [...ranks.keys()].filter((p) => !where.has(p));
 
   if (defaulted === null) {
-    add('size', '9', false,
-      `Only ${available} players are available. The format defines lineups for 8 to 12 players.`, false,
-      `Add players to the ladder or clear an absence so at least 8 are available.`);
+    add('size', 'Short lineups', false,
+      `Only ${available} players are available. A lineup needs at least 8.`, false,
+      'Add players to the ladder or clear an absence so at least 8 are available.');
     return { valid: false, available, defaulted: [], checks };
   }
   const off = new Set(defaulted);
 
-  // Every flight filled (or defaulted, per rule 9).
+  // Every flight filled, or defaulted.
   const missing = [];
   const shouldDefault = [];
   for (const f of FLIGHTS) {
@@ -263,23 +170,22 @@ export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
     else if (have < need) missing.push(f);
   }
   const spare = unused();
-  add('complete', '1', missing.length === 0,
-    missing.length ? `Empty: ${missing.map((f) => FLIGHT_NAME[f]).join(', ')}.`
-                   : 'Every flight is filled.', false,
+  add('complete', 'Lineup', missing.length === 0,
+    missing.length ? `Empty: ${missing.map((f) => FLIGHT_NAME[f]).join(', ')}.` : 'Every flight is filled.', false,
     `Fill ${missing.map((f) => FLIGHT_NAME[f]).join(', ')}` +
       (spare.length ? `. Available and not yet in the lineup: ${spare.slice(0, 6).map(who).join(', ')}.` : '.'));
   if (available < FULL_LINEUP) {
     const names = defaulted.map((f) => FLIGHT_NAME[f]).join(', ');
-    add('defaults', '9', shouldDefault.length === 0,
+    add('defaults', 'Short lineups', shouldDefault.length === 0,
       shouldDefault.length
         ? `With ${available} players, ${names} must be defaulted; ` +
           `${shouldDefault.map((f) => FLIGHT_NAME[f]).join(', ')} has a player in it.`
         : `With ${available} players, ${names} is defaulted.`, false,
       `Empty ${shouldDefault.map((f) => FLIGHT_NAME[f]).join(' and ')} and leave it as a default. ` +
-      `Use those players elsewhere in the lineup if a flight still needs them.`);
+      'Use those players elsewhere in the lineup if a flight still needs them.');
   }
 
-  // Eligibility: on the ladder, present, and in one flight only.
+  // Ladder: on the ladder, present, and in one flight only.
   const seen = new Map();
   const bad = [], fixes = [];
   for (const f of FLIGHTS) for (const pid of pidsAt(lineup, f)) {
@@ -296,145 +202,57 @@ export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
     } else seen.set(pid, f);
   }
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  add('eligible', 'Ladder rule 1', bad.length === 0,
+  add('eligible', 'Ladder', bad.length === 0,
     bad.length ? `Ineligible: ${[...new Set(bad)].join('; ')}.` : 'Every player is on the ladder and plays once.',
     false, cap([...new Set(fixes)].join('; ')) + '.');
 
-  // Rule 2: ladder #1 at S1 or D1.
+  // Rule 1: ladder #1 at No. 1 singles or No. 1 doubles.
   const top = [...ranks.keys()][0];
   const topAt = seen.get(top);
-  if (o.topRule) {
-    add('top', '2', topAt === 'S1' || topAt === 'D1',
-      topAt === 'S1' || topAt === 'D1'
-        ? `Ladder #1 plays ${FLIGHT_NAME[topAt]}.`
-        : 'Ladder #1 must play No. 1 singles or No. 1 doubles.',
-      false, `Move ${who(top)}${now(top)} to No. 1 singles or into No. 1 doubles.`);
-  }
+  add('top', 'Rule 1', topAt === 'S1' || topAt === 'D1',
+    topAt === 'S1' || topAt === 'D1'
+      ? `Ladder #1 plays ${FLIGHT_NAME[topAt]}.`
+      : 'Ladder #1 must play No. 1 singles or No. 1 doubles.',
+    false, `Move ${who(top)}${now(top)} to No. 1 singles or into No. 1 doubles.`);
 
-  // Rule 3a: D1 pool.
+  // Rule 2: No. 1 doubles from the top six.
   const d1 = pidsAt(lineup, 'D1');
-  if (o.d1Pool) {
-    const d1Out = d1.filter((p) => !(rk(p) <= o.d1Pool));
-    add('d1pool', '3', d1.length === 2 && d1Out.length === 0,
-      d1.length < 2 ? 'No. 1 doubles is not filled.'
-        : d1Out.length ? `No. 1 doubles must come from ladder #1-#${o.d1Pool}; ${d1Out.map(tag).join(' and ')} is outside it.`
-        : `No. 1 doubles is ${d1.map(tag).join(' / ')}, inside the top ${o.d1Pool}.`,
-      d1.length < 2,
-      `Replace ${d1Out.map(who).join(' and ')} on No. 1 doubles with ` +
-        `${d1Out.length > 1 ? 'players' : 'a player'} ranked #1-#${o.d1Pool}: ` +
-        `${[...ranks.keys()].filter((p) => rk(p) <= o.d1Pool && !d1.includes(p)).map(who).join(', ')}.`);
-  } else {
-    add('d1pool', '3', true, 'No. 1 doubles may be any two players on the ladder.', true);
-  }
+  const d1Out = d1.filter((p) => !(rk(p) <= D1_POOL));
+  add('d1pool', 'Rule 2', d1.length === 2 && d1Out.length === 0,
+    d1.length < 2 ? 'No. 1 doubles is not filled.'
+      : d1Out.length ? `No. 1 doubles must come from ladder #1-#${D1_POOL}; ${d1Out.map(tag).join(' and ')} ${d1Out.length > 1 ? 'are' : 'is'} outside it.`
+      : `No. 1 doubles is ${d1.map(tag).join(' / ')}, inside the top ${D1_POOL}.`,
+    d1.length < 2,
+    `Replace ${d1Out.map(who).join(' and ')} on No. 1 doubles with ` +
+      `${d1Out.length > 1 ? 'players' : 'a player'} ranked #1-#${D1_POOL}: ` +
+      `${[...ranks.keys()].filter((p) => rk(p) <= D1_POOL && !d1.includes(p)).map(who).join(', ')}.`);
 
-  // Top six (2026-12 proposal): ladder #1-#k fill the singles flights and
-  // No. 1 doubles, k being how many seats those flights have on the day.
-  if (o.topSix) {
-    const seats = ['S1', 'S2', 'S3', 'S4', 'D1'].filter((f) => !off.has(f));
-    const k = seats.reduce((n, f) => n + (f[0] === 'S' ? 1 : 2), 0);
-    const inSeats = seats.flatMap((f) => pidsAt(lineup, f));
-    const full = inSeats.length === k;
-    const outsiders = inSeats.filter((p) => !(rk(p) <= k));
-    const missing = [...ranks.keys()].filter((p) => rk(p) <= k && !inSeats.includes(p));
-    // Defaults only ever remove singles from the bottom, so the singles seats
-    // are always No. 1 to No. n.
-    const ns = seats.filter((f) => f[0] === 'S').length;
-    const seatText = `${ns === 2 ? 'No. 1 and No. 2' : `No. 1-${ns}`} singles and No. 1 doubles`;
-    const swaps = outsiders.map((p, i) => {
-      const m = missing[i];
-      if (!m) return `move ${who(p)} out of ${FLIGHT_NAME[where.get(p)]}`;
-      return where.has(m)
-        ? `swap ${who(p)} (${FLIGHT_NAME[where.get(p)]}) and ${who(m)} (${FLIGHT_NAME[where.get(m)]})`
-        : `put ${who(m)} in ${FLIGHT_NAME[where.get(p)]} in place of ${who(p)}`;
-    });
-    add('topsix', 'Top six', !outsiders.length && !missing.length,
-      !outsiders.length && !missing.length
-        ? `Ladder #1-#${k} fill ${seatText}.`
-        : `${seatText} must be ladder #1-#${k} in some order. ${outsiders.map(tag).join(' and ')} ${outsiders.length > 1 ? 'are' : 'is'} not.`,
-      !full && !outsiders.length,
-      swaps.length ? swaps.join('; ').replace(/^./, (c) => c.toUpperCase()) + '.' : '');
-    // The flights this check is about: where the outsiders sit, and where the
-    // top-six players who belong in their place are now.
-    checks[checks.length - 1].flights = [...new Set([...outsiders, ...missing].map((p) => where.get(p)).filter(Boolean))];
-  }
-
-  // Rule 3b: who plays S1 and S2.
-  const d1Set = new Set(d1);
-  const notD1 = [...ranks.keys()].filter((p) => !d1Set.has(p));
-  const s1 = pidsAt(lineup, 'S1')[0], s2 = pidsAt(lineup, 'S2')[0];
-  if (o.rule3 === 'pairs') {
-    if (s1 && s2) {
-      add('s1s2', 'Singles', rk(s1) < rk(s2),
-        rk(s1) < rk(s2) ? `No. 1 singles (${tag(s1)}) ranks above No. 2 singles (${tag(s2)}).`
-                        : `No. 1 singles (${tag(s1)}) must rank above No. 2 singles (${tag(s2)}).`,
-        false, `Swap No. 1 and No. 2 singles: ${who(s2)} to No. 1 singles, ${who(s1)} to No. 2 singles.`);
-    } else {
-      add('s1s2', 'Singles', true, "Doesn't apply yet: No. 1 and No. 2 singles aren't both filled.", true);
+  // Rule 3: singles in pairs.
+  for (const [a, b, id] of [['S1', 'S2', 's1s2'], ['S3', 'S4', 's3s4']]) {
+    const pa = pidsAt(lineup, a)[0], pb = pidsAt(lineup, b)[0];
+    if (!pa || !pb) {
+      add(id, 'Rule 3', true, `Doesn't apply yet: ${FLIGHT_NAME[a]} and ${FLIGHT_NAME[b]} aren't both filled.`, true);
+      continue;
     }
-  } else if (o.rule3 === 'literal') {
-    // Ladder #1 at S1 is rule 2. Beyond that, the text pins only No. 2 singles:
-    // the highest-ranked player not on D1, setting aside whoever is at S1.
-    const want = notD1.filter((p) => p !== s1)[0];
-    add('s1', '3', true, d1Set.has(top)
-      ? 'No. 1 singles is the coach\'s choice: rule 3 as written names no one for it when #1 plays doubles.'
-      : 'No. 1 singles is ladder #1 (rule 2).', true);
-    if (!s2) add('s2', '3', true, 'No. 2 singles is not filled.', true);
-    else add('s2', '3', s2 === want,
-      s2 === want
-        ? `No. 2 singles is ${tag(s2)}, the next-highest-ranked player not on No. 1 doubles.`
-        : `No. 2 singles must be the next-highest-ranked player not on No. 1 doubles (${tag(want)}).`,
-      false, `Put ${who(want)}${now(want)} at No. 2 singles, and move ${who(s2)} to another flight.`);
-  } else {
-    // Fix text for a wrong player at No. 1 / No. 2 singles under the examples' reading.
-    const singlesFix = (f, got, want) => {
-      const other = f === 'S1' ? 'S2' : 'S1';
-      if (where.get(want) === other && got === (f === 'S1' ? notD1[1] : notD1[0])) {
-        return `Swap No. 1 and No. 2 singles: ${who(notD1[0])} to No. 1 singles, ${who(notD1[1])} to No. 2 singles.`;
-      }
-      let t = `Put ${who(want)}${now(want)} at ${FLIGHT_NAME[f]}, and move ${who(got)} to another flight.`;
-      if (where.has(want) && where.get(want)[0] === 'D') {
-        t += ` If you want ${nm(want) || tag(want)} in doubles instead, the only doubles flight they can play is No. 1 doubles: ` +
-          'the two highest-ranked players not on No. 1 doubles must play No. 1 and No. 2 singles.';
-      }
-      return t;
-    };
-    for (const [f, got, want] of [['S1', s1, notD1[0]], ['S2', s2, notD1[1]]]) {
-      const which = f === 'S1' ? 'highest' : 'next-highest';
-      if (!got) { add(f.toLowerCase(), '3', true, `${FLIGHT_NAME[f]} is not filled.`, true); continue; }
-      add(f.toLowerCase(), '3', got === want,
-        got === want
-          ? `${FLIGHT_NAME[f]} is ${tag(got)}, the ${which}-ranked player not on No. 1 doubles.`
-          : `${FLIGHT_NAME[f]} must be the ${which}-ranked player not on No. 1 doubles (${tag(want)}).`,
-        false,
-        singlesFix(f, got, want));
-    }
+    add(id, 'Rule 3', rk(pa) < rk(pb),
+      rk(pa) < rk(pb) ? `${FLIGHT_NAME[a]} (${tag(pa)}) ranks above ${FLIGHT_NAME[b]} (${tag(pb)}).`
+                      : `${FLIGHT_NAME[a]} (${tag(pa)}) must rank above ${FLIGHT_NAME[b]} (${tag(pb)}).`,
+      false, `Swap ${FLIGHT_NAME[a]} and ${FLIGHT_NAME[b]}: ${who(pb)} to ${FLIGHT_NAME[a]}, ${who(pa)} to ${FLIGHT_NAME[b]}.`);
   }
 
-  // Rule 6a: S3 above S4.
-  const s3 = pidsAt(lineup, 'S3')[0], s4 = pidsAt(lineup, 'S4')[0];
-  if (s3 && s4) {
-    add('s3s4', '6', rk(s3) < rk(s4),
-      rk(s3) < rk(s4) ? `No. 3 singles (${tag(s3)}) ranks above No. 4 singles (${tag(s4)}).`
-                      : `No. 3 singles (${tag(s3)}) must rank above No. 4 singles (${tag(s4)}).`,
-      false, `Swap No. 3 and No. 4 singles: ${who(s4)} to No. 3 singles, ${who(s3)} to No. 4 singles.`);
-  } else {
-    add('s3s4', '6', true, "Doesn't apply yet: No. 3 and No. 4 singles aren't both filled.", true);
-  }
-
-  // Rule 6b: doubles order on combined ladder number (lower = stronger).
+  // Rule 4: doubles in order on combined ladder number (lower = stronger; equal allowed).
   const sum = (f) => {
     const p = pidsAt(lineup, f);
     return p.length === 2 && p.every(rk) ? rk(p[0]) + rk(p[1]) : null;
   };
-  const pairs = o.doublesOrder === 'all' ? [['D1', 'D2'], ['D2', 'D3'], ['D3', 'D4']] : [['D3', 'D4']];
-  for (const [a, b] of pairs) {
+  for (const [a, b] of [['D1', 'D2'], ['D2', 'D3'], ['D3', 'D4']]) {
     const ca = sum(a), cb = sum(b);
     const id = `${a}${b}`.toLowerCase();
     if (ca === null || cb === null) {
-      add(id, '6', true, `Doesn't apply yet: ${FLIGHT_NAME[a]} and ${FLIGHT_NAME[b]} aren't both filled.`, true);
+      add(id, 'Rule 4', true, `Doesn't apply yet: ${FLIGHT_NAME[a]} and ${FLIGHT_NAME[b]} aren't both filled.`, true);
       continue;
     }
-    add(id, '6', cb >= ca,
+    add(id, 'Rule 4', cb >= ca,
       cb >= ca ? `${FLIGHT_NAME[a]} (${ca}) is equal to or stronger than ${FLIGHT_NAME[b]} (${cb}).`
                : `${FLIGHT_NAME[b]} (combined ${cb}) is a stronger pair than ${FLIGHT_NAME[a]} (combined ${ca}); ` +
                  `${FLIGHT_NAME[a]} must be equal or stronger.`,
@@ -444,30 +262,12 @@ export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
         `Or re-pair them so ${FLIGHT_NAME[a]}'s combined number is ${cb} or lower.`);
   }
 
-  // 50% rule: a check on the LADDER (as submitted, before absences).
-  if (o.fiftyRule) {
-    const maj = majoritySingles(ctx.seasonSlots);
-    const name = (pid) => (ctx.names && ctx.names[pid]) || pid;
-    const pos = new Map(ladder.map((pid, i) => [pid, i + 1]));
-    const low = [...maj].filter(([pid, m]) => pos.has(pid) && pos.get(pid) > m.k);
-    add('fifty', '50%', low.length === 0,
-      !ctx.seasonSlots ? 'No season positions to check against.'
-        : low.length
-          ? `Lower on the ladder than the singles position they played most: ${low.map(([pid, m]) => `${name(pid)} (No. ${m.k} singles in ${m.n} of ${m.total} matches, laddered #${pos.get(pid)})`).join('; ')}.`
-          : 'No player is laddered below the singles position they played 50%+ of the season.',
-      !ctx.seasonSlots,
-      `On the Ladder tab, move ${low.map(([pid, m]) => `${name(pid)} up to #${m.k} or higher`).join('; ')}.` +
-        ([1, 2, 3, 4].some((k) => [...maj.values()].filter((m) => m.k <= k).length > k)
-          ? ` This team has more players with a 50% season position in the top spots than there are spots, so no ladder satisfies the rule as written.`
-          : ''));
-  }
-
-  // When putting the right player at No. 1 singles also puts ladder #1 there,
-  // rule 2 and rule 3 have the same fix. Give them the same text, so the page
-  // can list both problems under one instruction instead of two.
+  // When ladder #1 sits at No. 2 singles behind a lower-ranked No. 1, rule 1
+  // and rule 3 have the same fix: swap No. 1 and No. 2 singles. Give them the
+  // same text so the page lists both problems under one instruction.
   const topC = checks.find((c) => c.id === 'top' && !c.ok);
-  const s1C = checks.find((c) => c.id === 's1' && !c.ok);
-  if (topC && s1C && notD1[0] === top) topC.fix = s1C.fix;
+  const s12 = checks.find((c) => c.id === 's1s2' && !c.ok);
+  if (topC && s12 && topAt === 'S2') topC.fix = s12.fix;
 
   return { valid: checks.every((c) => c.ok), available, defaulted, checks };
 }
