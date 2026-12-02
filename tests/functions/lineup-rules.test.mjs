@@ -219,3 +219,45 @@ describe('one instruction per fix', () => {
     assert.match([...fixes][0], /^Swap No\. 1 and No\. 2 singles/);
   });
 });
+
+describe('the top-six proposal (2026-12)', () => {
+  const T = R.presetById('topsix').opts;
+  const names = Object.fromEntries(L15.map((id) => [id, `Player ${id}`]));
+  const run = (l, opts = T, ladder = L15) => R.validateLineup(ladder, l, [], opts, { names });
+
+  it('every example arrangement of the top six is valid', () => {
+    const ex = R.exampleLineups(L15, [], T);
+    assert.equal(ex.length, R.EXAMPLE_PATTERNS.length);
+    for (const e of ex) assert.equal(run(e.lineup).valid, true, `${e.id}: ${failed(run(e.lineup))}`);
+  });
+  it('#1 at No. 3 singles is legal here but not under the draft', () => {
+    const e = R.exampleLineups(L15, [], T).find((x) => x.id === 'one-at-three');
+    assert.equal(run(e.lineup).valid, true);
+    assert.ok(failed(run(e.lineup, R.DRAFT)).includes('top'));
+  });
+  it('a seventh player in the top six spots breaks it, with a swap as the fix', () => {
+    const l = { ...example1, S4: '7', D2: ['4', '8'] };
+    const res = run(l);
+    const c = res.checks.find((x) => x.id === 'topsix');
+    assert.equal(c.ok, false);
+    assert.match(c.fix, /^Swap #7 Player 7 \(No\. 4 singles\) and #4 Player 4 \(No\. 2 doubles\)\.$/);
+  });
+  it('No. 1 singles must rank above No. 2 singles', () => {
+    const res = run({ ...example1, S1: '2', S2: '1' });
+    assert.deepEqual(failed(res), ['s1s2']);
+    assert.match(res.checks.find((c) => c.id === 's1s2').fix, /^Swap No\. 1 and No\. 2 singles: #1 Player 1 to No\. 1 singles/);
+  });
+  it('No. 2 singles may outrank No. 3 singles (only the pairs are ordered)', () => {
+    const l = { ...example1, S1: '3', S2: '4', S3: '1', S4: '2' };
+    assert.equal(run(l).valid, true);
+  });
+  it('the doubles teams must run strongest to weakest', () => {
+    const l = { ...example1, D2: ['9', '11'], D3: ['7', '8'] };
+    assert.deepEqual(failed(run(l)), ['d2d3']);
+  });
+  it('with 11 players the top group is #1-#5 (No. 4 singles is a default)', () => {
+    const ex = R.exampleLineups(ladder(11), [], T);
+    assert.ok(ex.some((e) => e.id === 'singles-first'));
+    for (const e of ex) assert.equal(run(e.lineup, T, ladder(11)).valid, true, `${e.id}: ${failed(run(e.lineup, T, ladder(11)))}`);
+  });
+});

@@ -34,6 +34,15 @@
 //   shortDefaults 'draft' — rule 9 as written.
 //                 'eight-doubles' — with 8 players, default No. 3 and No. 4
 //                  doubles instead (survey proposal); 9-11 as the draft.
+//   rule3 'pairs' — the 2026-12 proposal: No. 1 singles ranks above No. 2, and
+//                  No. 3 above No. 4. Nothing else ties singles to the ladder.
+//   topRule      true (draft) — ladder #1 plays No. 1 singles or No. 1 doubles.
+//                false — no separate rule for #1 (the 2026-12 proposal).
+//   topSix       false (draft), or true — ladder #1-#6 fill No. 1-4 singles and
+//                  No. 1 doubles, in any arrangement (the 2026-12 proposal: a
+//                  school may play its best four at No. 1-4 singles and #5/#6 at
+//                  No. 1 doubles, or arrange the six any other way). With fewer
+//                  singles flights (rule 9), the group shrinks to match.
 
 export const SINGLES = ['S1', 'S2', 'S3', 'S4'];
 export const DOUBLES = ['D1', 'D2', 'D3', 'D4'];
@@ -45,14 +54,24 @@ export const FLIGHT_NAME = {
 export const FULL_LINEUP = 12;
 
 export const DRAFT = Object.freeze({
-  rule3: 'examples', d1Pool: 6, doublesOrder: 'd3d4', fiftyRule: false, shortDefaults: 'draft',
+  topSix: false, topRule: true, rule3: 'examples', d1Pool: 6, doublesOrder: 'd3d4',
+  fiftyRule: false, shortDefaults: 'draft',
 });
 
 // The choices for each option, in the order the page lists them.
 export const OPTIONS = [
-  { key: 'rule3', label: 'Who plays No. 1 and No. 2 singles', choices: [
-    ['examples', 'The two highest-ranked players not on No. 1 doubles (draft examples)'],
+  { key: 'topSix', label: 'No. 1-4 singles and No. 1 doubles', choices: [
+    [false, 'No requirement (draft)'],
+    [true, 'Must be ladder #1-#6, in any order'],
+  ] },
+  { key: 'topRule', label: 'Ladder #1 must play', choices: [
+    [true, 'No. 1 singles or No. 1 doubles (draft)'],
+    [false, 'Any of those top six spots'],
+  ] },
+  { key: 'rule3', label: 'Singles order', choices: [
+    ['examples', 'No. 1 and No. 2 singles are the two highest-ranked players not on No. 1 doubles (draft examples)'],
     ['literal', 'Only No. 2 singles is set (draft text as written)'],
+    ['pairs', 'No. 1 above No. 2, and No. 3 above No. 4'],
   ] },
   { key: 'd1Pool', label: 'No. 1 doubles comes from', choices: [
     [6, 'Ladder #1-#6 (draft)'],
@@ -78,6 +97,9 @@ export const OPTIONS = [
 export const PRESETS = [
   { id: 'draft', name: 'Draft (current text)', opts: { ...DRAFT },
     note: 'The latest written draft. Rule 3 follows its worked examples.' },
+  { id: 'topsix', name: 'Top six in any order (new proposal)',
+    opts: { ...DRAFT, topSix: true, topRule: false, rule3: 'pairs', doublesOrder: 'all' },
+    note: 'Ladder #1-#6 fill No. 1-4 singles and No. 1 doubles in any order. No. 1 singles ranks above No. 2, No. 3 above No. 4, and each doubles team is at least as strong as the one below it.' },
   { id: 'literal', name: 'Draft, rule 3 as literally written', opts: { ...DRAFT, rule3: 'literal' },
     note: 'Rule 3 as worded: when #1 plays doubles, it names no one for No. 1 singles.' },
   { id: 'ordered', name: 'Draft + all doubles in order', opts: { ...DRAFT, doublesOrder: 'all' },
@@ -91,7 +113,8 @@ export const PRESETS = [
 export const CHECK_NAME = {
   size: 'Enough players', complete: 'Every flight filled', defaults: 'Short-lineup defaults',
   eligible: 'Eligible players', top: 'Ladder #1 placement', d1pool: 'No. 1 doubles pool',
-  s1: 'No. 1 singles', s2: 'No. 2 singles', s3s4: 'No. 3 and No. 4 singles order',
+  s1: 'No. 1 singles', s2: 'No. 2 singles', s1s2: 'No. 1 and No. 2 singles order',
+  s3s4: 'No. 3 and No. 4 singles order', topsix: 'Top six placement',
   d1d2: 'Doubles order', d2d3: 'Doubles order', d3d4: 'Doubles order', fifty: '50% rule',
 };
 
@@ -131,6 +154,66 @@ export function defaultLineup(ladder, absent = [], opts) {
     lineup[f] = [order[i++] ?? null, order[i++] ?? null];
   }
   return lineup;
+}
+
+// Different ways to arrange the top of a ladder, to show the committee and
+// coaches that a version allows more than one lineup. Each entry lists ladder
+// positions (1-based, on the day) for No. 1-4 singles and then the No. 1
+// doubles pair; everyone below fills No. 2-4 doubles in ladder order. They are
+// examples to look at under any version, not lineups any version endorses: the
+// page shows each one's result under the version on screen.
+export const EXAMPLE_PATTERNS = [
+  { id: 'singles-first', name: 'Best four in singles',
+    note: '#1-#4 play No. 1-4 singles; #5 and #6 play No. 1 doubles.',
+    singles: [1, 2, 3, 4], d1: 'next' },
+  { id: 'top-pair', name: 'Top two in doubles',
+    note: '#1 and #2 play No. 1 doubles; #3-#6 play singles.',
+    singles: [3, 4, 5, 6], d1: [1, 2] },
+  { id: 'one-singles', name: '#1 in singles, #2 and #3 in doubles',
+    note: '#1 plays No. 1 singles; #2 and #3 play No. 1 doubles.',
+    singles: [1, 4, 5, 6], d1: [2, 3] },
+  { id: 'one-four', name: '#1 and #4 in doubles',
+    note: '#1 and #4 play No. 1 doubles; #2, #3, #5 and #6 play singles.',
+    singles: [2, 3, 5, 6], d1: [1, 4] },
+  { id: 'four-six', name: '#4 and #6 in doubles',
+    note: '#4 and #6 play No. 1 doubles; #5 plays No. 4 singles.',
+    singles: [1, 2, 3, 5], d1: [4, 6] },
+  { id: 'one-at-three', name: '#1 at No. 3 singles',
+    note: '#2 and #3 play No. 1 and No. 2 singles, #1 plays No. 3 and #4 plays No. 4.',
+    singles: [2, 3, 1, 4], d1: [5, 6] },
+];
+
+// Build the example lineups for this ladder. With fewer than four singles
+// flights (rule 9) only the patterns that still make sense are offered, cut
+// down to the singles flights that are played.
+export function exampleLineups(ladder, absent = [], opts) {
+  const order = [...effectiveRanks(ladder, absent).keys()];
+  const off = new Set(defaultedFlights(order.length, opts) || []);
+  const singles = SINGLES.filter((f) => !off.has(f));
+  const n = singles.length;
+  const out = [];
+  for (const pat of EXAMPLE_PATTERNS) {
+    // A pattern is used only if, cut to the singles played, it still uses
+    // exactly the top n + 2 players.
+    const s = pat.singles.slice(0, n);
+    const d1 = pat.d1 === 'next' ? [n + 1, n + 2] : pat.d1;
+    const top = [...s, ...d1];
+    if (new Set(top).size !== n + 2 || Math.max(...top) > n + 2) continue;
+    if (order.length < n + 2) break;
+    const pick = (r) => order[r - 1] ?? null;
+    const lineup = {};
+    SINGLES.forEach((f) => { lineup[f] = null; });
+    singles.forEach((f, i) => { lineup[f] = pick(s[i]); });
+    lineup.D1 = d1.map(pick);
+    const rest = order.slice(n + 2);
+    let i = 0;
+    for (const f of DOUBLES.slice(1)) {
+      if (off.has(f)) { lineup[f] = null; continue; }
+      lineup[f] = [rest[i++] ?? null, rest[i++] ?? null];
+    }
+    out.push({ id: pat.id, name: pat.name, note: pat.note, lineup });
+  }
+  return out;
 }
 
 function pidsAt(lineup, f) {
@@ -242,11 +325,13 @@ export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
   // Rule 2: ladder #1 at S1 or D1.
   const top = [...ranks.keys()][0];
   const topAt = seen.get(top);
-  add('top', '2', topAt === 'S1' || topAt === 'D1',
-    topAt === 'S1' || topAt === 'D1'
-      ? `Ladder #1 plays ${FLIGHT_NAME[topAt]}.`
-      : 'Ladder #1 must play No. 1 singles or No. 1 doubles.',
-    false, `Move ${who(top)}${now(top)} to No. 1 singles or into No. 1 doubles.`);
+  if (o.topRule) {
+    add('top', '2', topAt === 'S1' || topAt === 'D1',
+      topAt === 'S1' || topAt === 'D1'
+        ? `Ladder #1 plays ${FLIGHT_NAME[topAt]}.`
+        : 'Ladder #1 must play No. 1 singles or No. 1 doubles.',
+      false, `Move ${who(top)}${now(top)} to No. 1 singles or into No. 1 doubles.`);
+  }
 
   // Rule 3a: D1 pool.
   const d1 = pidsAt(lineup, 'D1');
@@ -264,11 +349,51 @@ export function validateLineup(ladder, lineup, absent = [], opts, ctx = {}) {
     add('d1pool', '3', true, 'No. 1 doubles may be any two players on the ladder.', true);
   }
 
+  // Top six (2026-12 proposal): ladder #1-#k fill the singles flights and
+  // No. 1 doubles, k being how many seats those flights have on the day.
+  if (o.topSix) {
+    const seats = ['S1', 'S2', 'S3', 'S4', 'D1'].filter((f) => !off.has(f));
+    const k = seats.reduce((n, f) => n + (f[0] === 'S' ? 1 : 2), 0);
+    const inSeats = seats.flatMap((f) => pidsAt(lineup, f));
+    const full = inSeats.length === k;
+    const outsiders = inSeats.filter((p) => !(rk(p) <= k));
+    const missing = [...ranks.keys()].filter((p) => rk(p) <= k && !inSeats.includes(p));
+    // Defaults only ever remove singles from the bottom, so the singles seats
+    // are always No. 1 to No. n.
+    const ns = seats.filter((f) => f[0] === 'S').length;
+    const seatText = `${ns === 2 ? 'No. 1 and No. 2' : `No. 1-${ns}`} singles and No. 1 doubles`;
+    const swaps = outsiders.map((p, i) => {
+      const m = missing[i];
+      if (!m) return `move ${who(p)} out of ${FLIGHT_NAME[where.get(p)]}`;
+      return where.has(m)
+        ? `swap ${who(p)} (${FLIGHT_NAME[where.get(p)]}) and ${who(m)} (${FLIGHT_NAME[where.get(m)]})`
+        : `put ${who(m)} in ${FLIGHT_NAME[where.get(p)]} in place of ${who(p)}`;
+    });
+    add('topsix', 'Top six', !outsiders.length && !missing.length,
+      !outsiders.length && !missing.length
+        ? `Ladder #1-#${k} fill ${seatText}.`
+        : `${seatText} must be ladder #1-#${k} in some order. ${outsiders.map(tag).join(' and ')} ${outsiders.length > 1 ? 'are' : 'is'} not.`,
+      !full && !outsiders.length,
+      swaps.length ? swaps.join('; ').replace(/^./, (c) => c.toUpperCase()) + '.' : '');
+    // The flights this check is about: where the outsiders sit, and where the
+    // top-six players who belong in their place are now.
+    checks[checks.length - 1].flights = [...new Set([...outsiders, ...missing].map((p) => where.get(p)).filter(Boolean))];
+  }
+
   // Rule 3b: who plays S1 and S2.
   const d1Set = new Set(d1);
   const notD1 = [...ranks.keys()].filter((p) => !d1Set.has(p));
   const s1 = pidsAt(lineup, 'S1')[0], s2 = pidsAt(lineup, 'S2')[0];
-  if (o.rule3 === 'literal') {
+  if (o.rule3 === 'pairs') {
+    if (s1 && s2) {
+      add('s1s2', 'Singles', rk(s1) < rk(s2),
+        rk(s1) < rk(s2) ? `No. 1 singles (${tag(s1)}) ranks above No. 2 singles (${tag(s2)}).`
+                        : `No. 1 singles (${tag(s1)}) must rank above No. 2 singles (${tag(s2)}).`,
+        false, `Swap No. 1 and No. 2 singles: ${who(s2)} to No. 1 singles, ${who(s1)} to No. 2 singles.`);
+    } else {
+      add('s1s2', 'Singles', true, "Doesn't apply yet: No. 1 and No. 2 singles aren't both filled.", true);
+    }
+  } else if (o.rule3 === 'literal') {
     // Ladder #1 at S1 is rule 2. Beyond that, the text pins only No. 2 singles:
     // the highest-ranked player not on D1, setting aside whoever is at S1.
     const want = notD1.filter((p) => p !== s1)[0];

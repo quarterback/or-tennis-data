@@ -177,6 +177,11 @@
 
   /* lineup check */
   /* Lineup result panel */
+  .ex-table td { vertical-align: middle; }
+  .ex-table .ex-note { display: block; font-size: 0.84rem; color: var(--ink-3); margin-top: 2px; }
+  .ex-table td.v { font-weight: 700; }
+  .ex-table td.v.ok { color: var(--win); } .ex-table td.v.bad { color: var(--loss); }
+  .ex-table td.ex-act { text-align: right; white-space: nowrap; }
   #lu-result .res { margin: 0 0 10px; font-size: 1rem; }
   #lu-result .res.ok b { color: var(--win); }
   #lu-result .res.bad b { color: var(--loss); }
@@ -234,6 +239,15 @@
        wraps to two lines, instead of the last tab running off the edge. */
     .tabs { overflow-x: visible; }
     .tabs .tab { flex: 1 1 0; min-width: 0; padding: 9px 4px; white-space: normal; text-align: center; line-height: 1.2; font-size: 0.84rem; }
+
+    /* Example lineups: one block per example, description on top, then the
+       result and the button on one line. */
+    .ex-table thead { display: none; }
+    .ex-table, .ex-table tbody { display: block; width: 100%; }
+    .ex-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+    .ex-table td { display: block; border: 0; padding: 0; }
+    .ex-table td:first-child { flex-basis: 100%; }
+    .ex-table td.ex-act { margin-left: auto; }
 
     /* Lineup check: each flight stacks so a player's name gets the full width. */
     .lu-table, .lu-table tbody, .lu-table tr, .lu-table td { display: block; width: 100%; }
@@ -406,6 +420,20 @@
           <summary class="small">Change individual rules</summary>
           <div class="rv-opts" id="rv-opts"></div>
         </details>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <span>Example lineups</span>
+        <span class="muted small" style="margin-left:auto">Built from this team's ladder</span>
+      </div>
+      <div class="card-body flush">
+        <div class="table-wrap">
+        <table class="ex-table">
+          <thead><tr><th>Arrangement</th><th>Under this version</th><th></th></tr></thead>
+          <tbody id="ex-body"></tbody>
+        </table>
+        </div>
       </div>
     </div>
     <div class="check-grid">
@@ -827,7 +855,7 @@ function matchPreset(o) {
 }
 // The version lives in the URL (?rules=<preset> or ?rules=custom&r3=..&pool=..)
 // so a committee member can send a link to exactly what they are looking at.
-const URL_KEYS = { rule3: 'r3', d1Pool: 'pool', doublesOrder: 'dbl', fiftyRule: 'fifty', shortDefaults: 'short' };
+const URL_KEYS = { topSix: 'six', topRule: 'top', rule3: 'r3', d1Pool: 'pool', doublesOrder: 'dbl', fiftyRule: 'fifty', shortDefaults: 'short' };
 function readRulesFromUrl() {
   const q = new URLSearchParams(location.search);
   const pr = RULES.presetById(q.get('rules') || 'draft');
@@ -870,6 +898,30 @@ function renderVersion() {
   });
 }
 
+// The example arrangements of the top of this team's ladder, each with its
+// result under the version on screen. "Use this" loads it into the lineup.
+function renderExamples() {
+  const abs = [...absent], ctx = seasonCtx();
+  const ex = RULES.exampleLineups(workingOrder, abs, ruleOpts);
+  const body = document.getElementById('ex-body');
+  if (!ex.length) {
+    body.innerHTML = '<tr><td colspan="3" class="muted">Not enough players for an example.</td></tr>';
+    return;
+  }
+  body.innerHTML = ex.map((e, i) => {
+    const res = RULES.validateLineup(workingOrder, e.lineup, abs, ruleOpts, ctx);
+    const why = res.valid ? '' : ` <span class="small muted">(${escapeHtml([...new Set(res.checks.filter(c => !c.ok).map(c => c.name))].join(', '))})</span>`;
+    return `<tr><td><b>${escapeHtml(e.name)}</b><span class="ex-note">${escapeHtml(e.note)}</span></td>` +
+      `<td class="v ${res.valid ? 'ok' : 'bad'}">${res.valid ? 'Valid' : 'Not valid'}${why}</td>` +
+      `<td class="ex-act"><button data-ex="${i}">Use this</button></td></tr>`;
+  }).join('');
+  body.querySelectorAll('button[data-ex]').forEach(b => b.onclick = () => {
+    lineup = JSON.parse(JSON.stringify(ex[+b.dataset.ex].lineup));
+    renderCheck();
+    document.getElementById('lu-body').closest('.card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+}
+
 function renderCompare() {
   const abs = [...absent], ctx = seasonCtx();
   const rows = RULES.PRESETS.map(p => ({ id: p.id, name: p.name, opts: p.opts }));
@@ -908,6 +960,7 @@ function renderCheck() {
   const res = RULES.validateLineup(workingOrder, lineup, abs, ruleOpts, seasonCtx());
   renderVersion();
   renderCompare();
+  renderExamples();
   const off = new Set(res.defaulted || []);
 
   // Result: what is wrong and what to do, said once. Problems that share a
@@ -956,13 +1009,14 @@ function renderCheck() {
     return h;
   };
   // Mark the flights each broken rule is about (not every flight its message mentions).
-  const FLIGHTS_OF = { s1: ['S1'], s2: ['S2'], s3s4: ['S3', 'S4'], d1pool: ['D1'],
+  const FLIGHTS_OF = { s1: ['S1'], s2: ['S2'], s1s2: ['S1', 'S2'], s3s4: ['S3', 'S4'], d1pool: ['D1'],
     d1d2: ['D1', 'D2'], d2d3: ['D2', 'D3'], d3d4: ['D3', 'D4'] };
   const filled = (f) => { const x = lineup[f]; return (Array.isArray(x) ? x : [x]).filter(Boolean).length; };
   const topPid = [...ranks.keys()][0];
   const errFlights = new Set();
   bad.forEach(c => {
-    if (FLIGHTS_OF[c.id]) FLIGHTS_OF[c.id].forEach(f => errFlights.add(f));
+    if (c.flights) c.flights.forEach(f => errFlights.add(f));
+    else if (FLIGHTS_OF[c.id]) FLIGHTS_OF[c.id].forEach(f => errFlights.add(f));
     else if (c.id === 'complete') RULES.FLIGHTS.forEach(f => { if (!off.has(f) && filled(f) < (f[0] === 'S' ? 1 : 2)) errFlights.add(f); });
     else if (c.id === 'defaults') off.forEach(f => { if (filled(f)) errFlights.add(f); });
     else if (c.id === 'top') RULES.FLIGHTS.forEach(f => { const x = lineup[f]; if ((Array.isArray(x) ? x : [x]).includes(topPid)) errFlights.add(f); });
