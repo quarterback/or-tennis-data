@@ -902,10 +902,10 @@ function renderVersion() {
 // result under the version on screen. "Use this" loads it into the lineup.
 function renderExamples() {
   const abs = [...absent], ctx = seasonCtx();
-  const ex = RULES.exampleLineups(workingOrder, abs, ruleOpts);
+  const ex = RULES.exampleLineups(workingOrder, abs);
   const body = document.getElementById('ex-body');
   if (!ex.length) {
-    body.innerHTML = '<tr><td colspan="3" class="muted">Not enough players for an example.</td></tr>';
+    body.innerHTML = `<tr><td colspan="3" class="muted">The examples use a 12-player ladder. This team has ${RULES.effectiveRanks(workingOrder, abs).size} available.</td></tr>`;
     return;
   }
   body.innerHTML = ex.map((e, i) => {

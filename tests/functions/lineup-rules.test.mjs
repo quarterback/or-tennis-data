@@ -220,44 +220,57 @@ describe('one instruction per fix', () => {
   });
 });
 
-describe('the top-six proposal (2026-12)', () => {
-  const T = R.presetById('topsix').opts;
+describe('the 2026-12 proposal and its four worked examples', () => {
+  const P = R.presetById('proposal').opts;
   const names = Object.fromEntries(L15.map((id) => [id, `Player ${id}`]));
-  const run = (l, opts = T, ladder = L15) => R.validateLineup(ladder, l, [], opts, { names });
+  const run = (l, opts = P, ladder = L15) => R.validateLineup(ladder, l, [], opts, { names });
+  const ex = (id) => R.exampleLineups(ladder(12)).find((e) => e.id === id).lineup;
+  const sum = (l, f) => l[f].reduce((a, b) => a + Number(b), 0);
 
-  it('every example arrangement of the top six is valid', () => {
-    const ex = R.exampleLineups(L15, [], T);
-    assert.equal(ex.length, R.EXAMPLE_PATTERNS.length);
-    for (const e of ex) assert.equal(run(e.lineup).valid, true, `${e.id}: ${failed(run(e.lineup))}`);
+  it('all four examples are valid under the proposal', () => {
+    const all = R.exampleLineups(ladder(12));
+    assert.equal(all.length, 4);
+    for (const e of all) assert.equal(run(e.lineup, P, ladder(12)).valid, true, `${e.id}: ${failed(run(e.lineup, P, ladder(12)))}`);
   });
-  it('#1 at No. 3 singles is legal here but not under the draft', () => {
-    const e = R.exampleLineups(L15, [], T).find((x) => x.id === 'one-at-three');
-    assert.equal(run(e.lineup).valid, true);
-    assert.ok(failed(run(e.lineup, R.DRAFT)).includes('top'));
+  it('the examples match the committee sheet, combined numbers included', () => {
+    assert.deepEqual(['D1', 'D2', 'D3', 'D4'].map((f) => sum(ex('top-four-singles'), f)), [11, 15, 19, 23]);
+    assert.deepEqual(['D1', 'D2', 'D3', 'D4'].map((f) => sum(ex('top-two-doubles'), f)), [3, 15, 19, 23]);
+    assert.deepEqual(['D1', 'D2', 'D3', 'D4'].map((f) => sum(ex('spread'), f)), [7, 10, 18, 23]);
+    assert.deepEqual(['D1', 'D2', 'D3', 'D4'].map((f) => sum(ex('equal-doubles'), f)), [7, 9, 21, 21]);
+    assert.deepEqual(['S1', 'S2', 'S3', 'S4'].map((f) => ex('spread')[f]), ['1', '3', '7', '9']);
   });
-  it('a seventh player in the top six spots breaks it, with a swap as the fix', () => {
-    const l = { ...example1, S4: '7', D2: ['4', '8'] };
-    const res = run(l);
-    const c = res.checks.find((x) => x.id === 'topsix');
-    assert.equal(c.ok, false);
-    assert.match(c.fix, /^Swap #7 Player 7 \(No\. 4 singles\) and #4 Player 4 \(No\. 2 doubles\)\.$/);
+  it('the top six do not have to fill the singles and No. 1 doubles', () => {
+    assert.equal(run(ex('spread'), P, ladder(12)).valid, true);
+    assert.ok(failed(run(ex('spread'), { ...P, topSix: true }, ladder(12))).includes('topsix'));
+  });
+  it('the draft accepts examples 1-3 and rejects example 4 (#4 at No. 2 singles while #3 plays doubles)', () => {
+    for (const id of ['top-four-singles', 'top-two-doubles', 'spread']) assert.equal(run(ex(id), R.DRAFT, ladder(12)).valid, true, id);
+    assert.deepEqual(failed(run(ex('equal-doubles'), R.DRAFT, ladder(12))), ['s2']);
+  });
+  it('ladder #1 must still play No. 1 singles or No. 1 doubles', () => {
+    const l = { ...example1, S1: '2', S2: '3', S3: '1', S4: '4' };
+    assert.ok(failed(run(l)).includes('top'));
+  });
+  it('No. 1 doubles must still come from the top six', () => {
+    const l = { ...example1, S4: '5', D1: ['4', '7'], D2: ['6', '8'] };
+    assert.ok(failed(run(l)).includes('d1pool'));
   });
   it('No. 1 singles must rank above No. 2 singles', () => {
     const res = run({ ...example1, S1: '2', S2: '1' });
-    assert.deepEqual(failed(res), ['s1s2']);
+    assert.ok(failed(res).includes('s1s2'));
     assert.match(res.checks.find((c) => c.id === 's1s2').fix, /^Swap No\. 1 and No\. 2 singles: #1 Player 1 to No\. 1 singles/);
   });
-  it('No. 2 singles may outrank No. 3 singles (only the pairs are ordered)', () => {
-    const l = { ...example1, S1: '3', S2: '4', S3: '1', S4: '2' };
-    assert.equal(run(l).valid, true);
+  it('each doubles team must be at least as strong as the one below it; equal is allowed', () => {
+    assert.deepEqual(failed(run({ ...example1, D2: ['9', '11'], D3: ['7', '8'] })), ['d2d3']);
+    assert.equal(run(ex('equal-doubles'), P, ladder(12)).valid, true);
   });
-  it('the doubles teams must run strongest to weakest', () => {
-    const l = { ...example1, D2: ['9', '11'], D3: ['7', '8'] };
-    assert.deepEqual(failed(run(l)), ['d2d3']);
+  it('the examples are offered only with twelve available', () => {
+    assert.equal(R.exampleLineups(ladder(11)).length, 0);
+    assert.equal(R.exampleLineups(L15, ['1', '2', '3', '4']).length, 0);
   });
-  it('with 11 players the top group is #1-#5 (No. 4 singles is a default)', () => {
-    const ex = R.exampleLineups(ladder(11), [], T);
-    assert.ok(ex.some((e) => e.id === 'singles-first'));
-    for (const e of ex) assert.equal(run(e.lineup, T, ladder(11)).valid, true, `${e.id}: ${failed(run(e.lineup, T, ladder(11)))}`);
+  it('a top-six break, with that switch on, names the swap', () => {
+    const res = run({ ...example1, S4: '7', D2: ['4', '8'] }, { ...P, topSix: true });
+    const c = res.checks.find((x) => x.id === 'topsix');
+    assert.match(c.fix, /^Swap #7 Player 7 \(No\. 4 singles\) and #4 Player 4 \(No\. 2 doubles\)\.$/);
   });
 });

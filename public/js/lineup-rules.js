@@ -36,13 +36,16 @@
 //                  doubles instead (survey proposal); 9-11 as the draft.
 //   rule3 'pairs' — the 2026-12 proposal: No. 1 singles ranks above No. 2, and
 //                  No. 3 above No. 4. Nothing else ties singles to the ladder.
+//                  The proposal keeps rule 2 (#1 at No. 1 singles or doubles)
+//                  and the top-six pool for No. 1 doubles, and orders all four
+//                  doubles teams. Its four worked examples are PROPOSAL_EXAMPLES.
 //   topRule      true (draft) — ladder #1 plays No. 1 singles or No. 1 doubles.
-//                false — no separate rule for #1 (the 2026-12 proposal).
+//                false — no separate rule for #1.
 //   topSix       false (draft), or true — ladder #1-#6 fill No. 1-4 singles and
-//                  No. 1 doubles, in any arrangement (the 2026-12 proposal: a
-//                  school may play its best four at No. 1-4 singles and #5/#6 at
-//                  No. 1 doubles, or arrange the six any other way). With fewer
-//                  singles flights (rule 9), the group shrinks to match.
+//                  No. 1 doubles, in any arrangement. NOT part of the proposal
+//                  (its third and fourth examples put #7-#9 in singles); kept
+//                  as a switch for comparison. With fewer singles flights
+//                  (rule 9), the group shrinks to match.
 
 export const SINGLES = ['S1', 'S2', 'S3', 'S4'];
 export const DOUBLES = ['D1', 'D2', 'D3', 'D4'];
@@ -97,9 +100,9 @@ export const OPTIONS = [
 export const PRESETS = [
   { id: 'draft', name: 'Draft (current text)', opts: { ...DRAFT },
     note: 'The latest written draft. Rule 3 follows its worked examples.' },
-  { id: 'topsix', name: 'Top six in any order (new proposal)',
-    opts: { ...DRAFT, topSix: true, topRule: false, rule3: 'pairs', doublesOrder: 'all' },
-    note: 'Ladder #1-#6 fill No. 1-4 singles and No. 1 doubles in any order. No. 1 singles ranks above No. 2, No. 3 above No. 4, and each doubles team is at least as strong as the one below it.' },
+  { id: 'proposal', name: 'New proposal (singles pairs, doubles in order)',
+    opts: { ...DRAFT, rule3: 'pairs', doublesOrder: 'all' },
+    note: 'No. 1 singles ranks above No. 2, and No. 3 above No. 4. Each doubles team\'s combined ladder number is equal to or higher than the team above it. Ladder #1 plays No. 1 singles or No. 1 doubles, and No. 1 doubles comes from the top six.' },
   { id: 'literal', name: 'Draft, rule 3 as literally written', opts: { ...DRAFT, rule3: 'literal' },
     note: 'Rule 3 as worded: when #1 plays doubles, it names no one for No. 1 singles.' },
   { id: 'ordered', name: 'Draft + all doubles in order', opts: { ...DRAFT, doublesOrder: 'all' },
@@ -156,64 +159,39 @@ export function defaultLineup(ladder, absent = [], opts) {
   return lineup;
 }
 
-// Different ways to arrange the top of a ladder, to show the committee and
-// coaches that a version allows more than one lineup. Each entry lists ladder
-// positions (1-based, on the day) for No. 1-4 singles and then the No. 1
-// doubles pair; everyone below fills No. 2-4 doubles in ladder order. They are
-// examples to look at under any version, not lineups any version endorses: the
-// page shows each one's result under the version on screen.
-export const EXAMPLE_PATTERNS = [
-  { id: 'singles-first', name: 'Best four in singles',
-    note: '#1-#4 play No. 1-4 singles; #5 and #6 play No. 1 doubles.',
-    singles: [1, 2, 3, 4], d1: 'next' },
-  { id: 'top-pair', name: 'Top two in doubles',
+// The four worked examples that accompany the 2026-12 proposal, written
+// against a 12-player ladder. Each lists ladder positions (1-based, on the
+// day): No. 1-4 singles, then the four doubles pairs. They show coaches more
+// than one legal way to split the top of a ladder between singles and
+// doubles. The page loads them onto the selected team's ladder and shows each
+// one's result under the version on screen.
+export const PROPOSAL_EXAMPLES = [
+  { id: 'top-four-singles', name: 'Top four in singles',
+    note: '#1-#4 play singles; #5 and #6 play No. 1 doubles.',
+    singles: [1, 2, 3, 4], doubles: [[5, 6], [7, 8], [9, 10], [11, 12]] },
+  { id: 'top-two-doubles', name: 'Top two in doubles',
     note: '#1 and #2 play No. 1 doubles; #3-#6 play singles.',
-    singles: [3, 4, 5, 6], d1: [1, 2] },
-  { id: 'one-singles', name: '#1 in singles, #2 and #3 in doubles',
-    note: '#1 plays No. 1 singles; #2 and #3 play No. 1 doubles.',
-    singles: [1, 4, 5, 6], d1: [2, 3] },
-  { id: 'one-four', name: '#1 and #4 in doubles',
-    note: '#1 and #4 play No. 1 doubles; #2, #3, #5 and #6 play singles.',
-    singles: [2, 3, 5, 6], d1: [1, 4] },
-  { id: 'four-six', name: '#4 and #6 in doubles',
-    note: '#4 and #6 play No. 1 doubles; #5 plays No. 4 singles.',
-    singles: [1, 2, 3, 5], d1: [4, 6] },
-  { id: 'one-at-three', name: '#1 at No. 3 singles',
-    note: '#2 and #3 play No. 1 and No. 2 singles, #1 plays No. 3 and #4 plays No. 4.',
-    singles: [2, 3, 1, 4], d1: [5, 6] },
+    singles: [3, 4, 5, 6], doubles: [[1, 2], [7, 8], [9, 10], [11, 12]] },
+  { id: 'spread', name: 'Top six spread across singles and doubles',
+    note: '#1 and #3 play No. 1 and No. 2 singles; #2/#5 and #4/#6 play No. 1 and No. 2 doubles; #7 and #9 play No. 3 and No. 4 singles.',
+    singles: [1, 3, 7, 9], doubles: [[2, 5], [4, 6], [8, 10], [11, 12]] },
+  { id: 'equal-doubles', name: 'Equal combined numbers in doubles',
+    note: 'No. 3 and No. 4 doubles both total 21, which is allowed.',
+    singles: [1, 4, 7, 8], doubles: [[2, 5], [3, 6], [9, 12], [10, 11]] },
 ];
 
-// Build the example lineups for this ladder. With fewer than four singles
-// flights (rule 9) only the patterns that still make sense are offered, cut
-// down to the singles flights that are played.
-export function exampleLineups(ladder, absent = [], opts) {
+// Build the examples on this team's ladder. They are written for twelve
+// players, so they are offered only when twelve or more are available.
+export function exampleLineups(ladder, absent = []) {
   const order = [...effectiveRanks(ladder, absent).keys()];
-  const off = new Set(defaultedFlights(order.length, opts) || []);
-  const singles = SINGLES.filter((f) => !off.has(f));
-  const n = singles.length;
-  const out = [];
-  for (const pat of EXAMPLE_PATTERNS) {
-    // A pattern is used only if, cut to the singles played, it still uses
-    // exactly the top n + 2 players.
-    const s = pat.singles.slice(0, n);
-    const d1 = pat.d1 === 'next' ? [n + 1, n + 2] : pat.d1;
-    const top = [...s, ...d1];
-    if (new Set(top).size !== n + 2 || Math.max(...top) > n + 2) continue;
-    if (order.length < n + 2) break;
-    const pick = (r) => order[r - 1] ?? null;
+  if (order.length < FULL_LINEUP) return [];
+  const pick = (r) => order[r - 1];
+  return PROPOSAL_EXAMPLES.map((e) => {
     const lineup = {};
-    SINGLES.forEach((f) => { lineup[f] = null; });
-    singles.forEach((f, i) => { lineup[f] = pick(s[i]); });
-    lineup.D1 = d1.map(pick);
-    const rest = order.slice(n + 2);
-    let i = 0;
-    for (const f of DOUBLES.slice(1)) {
-      if (off.has(f)) { lineup[f] = null; continue; }
-      lineup[f] = [rest[i++] ?? null, rest[i++] ?? null];
-    }
-    out.push({ id: pat.id, name: pat.name, note: pat.note, lineup });
-  }
-  return out;
+    SINGLES.forEach((f, i) => { lineup[f] = pick(e.singles[i]); });
+    DOUBLES.forEach((f, i) => { lineup[f] = e.doubles[i].map(pick); });
+    return { id: e.id, name: e.name, note: e.note, lineup };
+  });
 }
 
 function pidsAt(lineup, f) {
