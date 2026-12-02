@@ -24,6 +24,12 @@
 </head>
 <body>
 <h1>Changelog</h1>
+<h2>2026-12-02</h2>
+<h3>Added: Playoff lineup validator</h3>
+<p><strong>What:</strong> A tab on the Lineups page (&quot;Lineup ✅&quot;) that checks a team tennis lineup against the OSAA rules for the 2027 state championships. A coach picks a team, fills in eight flights, and the tool says whether the lineup is valid and, if not, what to change, naming the players and flights. It includes the committee&#x27;s four example lineups on the team&#x27;s own ladder, absences, and the short-lineup defaults. The rankings site links to it as &quot;Playoff Lineup Validator&quot;.</p>
+<p><strong>Why:</strong> The championships add a ladder-and-lineup rule to stop stacking. A rule like that is only fair if every coach can check a lineup the same way before submitting it.</p>
+<p><strong>Impact:</strong> Nothing changes for rankings or results. The validator reads the rosters and ladders the Lineups page already has, saves nothing, and checks against the rules the committee settled in December 2026. Earlier versions of the rule that the tool compared side by side have been removed.</p>
+<p><strong>Detail:</strong> <a href="aar-playoff-lineup-validator.html">Playoff Lineup Validator AAR</a>.</p>
 <h2>2026-08-04</h2>
 <h3>Added: Coaches can report dual matches on the site</h3>
 <p><strong>What:</strong> A reporting system where coaches sign in, keep a roster, and enter dual match results directly. Entered results take precedence over the TennisReporting scrape and feed the rankings through the existing pipeline. The home coach files a dual; the away coach confirms or disputes it.</p>
