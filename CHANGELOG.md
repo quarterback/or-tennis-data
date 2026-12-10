@@ -36,6 +36,16 @@ time the site uses the database, so nobody runs SQL or scripts. An address in
 teams from the site's own committee data, so they don't need the coach
 reporting data loaded.
 
+### Added: A demo of the chair tools
+
+Until the site has a database, the chair tools run as a demo. Anyone can open
+them without signing in, act as chair for any class, confirm champions, pick
+the at-large teams and finalize the field. Their choices are saved only in
+their browser, and the packets on that device show them, so the bracketing
+packet opens with a real field. A note above the packet says the choices come
+from the demo; it doesn't print. Add `?demo=1` to see the demo on a site that
+has a database.
+
 ### Changed: The selection packet is now two packets
 
 **At-large selection** covers the teams competing for at-large bids. The

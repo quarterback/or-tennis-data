@@ -54,7 +54,8 @@
 // at-large selection meeting and the bracketing meeting, for boys and girls.
 // Site administrators add chairs (POST /api/committee/chairs) and can act for
 // any classification. Everything here writes through /api/committee and is
-// recorded in the audit log.
+// recorded in the audit log. Without a ready server (or with ?demo=1), it runs
+// as a demo backed by this browser (js/committee-demo.js).
 //
 // Copy follows the 18F content guide and AP style.
 
@@ -63,6 +64,12 @@ import { api, escapeHtml as esc, setStatus } from './js/coach-common.js';
 import {
   DEFAULT_DEPTH, applyState, autoQualifiers, candidates, field, loadSeason, loadState,
 } from './js/committee-field.js';
+import { committeeDemoApi, isCommitteeDemo, resetCommitteeDemo } from './js/committee-demo.js';
+
+// In the demo, committee calls go to the browser instead of the server.
+let DEMO = false;
+const call = (path, options) => (DEMO && path.startsWith('/api/committee/')
+  ? committeeDemoApi(path, options) : api(path, options));
 
 applyBrand('Chair tools', {
   current: 'Selection',
@@ -159,7 +166,7 @@ async function write(path, method, body, done) {
   status.textContent = 'Saving…';
   status.className = 'status';
   try {
-    await api(path, { method, body: body ? JSON.stringify(body) : undefined });
+    await call(path, { method, body: body ? JSON.stringify(body) : undefined });
     await load();
     setStatus($('status'), done, 'ok');
   } catch (e) {
@@ -340,7 +347,7 @@ function render() {
     const list = $('final-problems');
     list.innerHTML = '';
     try {
-      await api('/api/committee/final', { method: 'PUT', body: JSON.stringify(scopeBody({ final: true })) });
+      await call('/api/committee/final', { method: 'PUT', body: JSON.stringify(scopeBody({ final: true })) });
       await load();
       setStatus($('status'), 'The field is final.', 'ok');
     } catch (e) {
@@ -378,7 +385,7 @@ async function renderChairs() {
   const year = $('year').value;
   const mount = $('chairs');
   let rows = [];
-  try { rows = (await api(`/api/committee/chairs?year=${year}`)).chairs; } catch (e) {
+  try { rows = (await call(`/api/committee/chairs?year=${year}`)).chairs; } catch (e) {
     mount.innerHTML = `<p class="status err">${esc(e.message)}</p>`; return;
   }
   mount.innerHTML = `<section class="panel">
@@ -405,7 +412,7 @@ async function renderChairs() {
     const email = $('chair-email').value.trim();
     if (!email.includes('@')) return setStatus($('chair-status'), 'Enter a valid email address.', 'err');
     try {
-      await api('/api/committee/chairs', { method: 'POST', body: JSON.stringify({
+      await call('/api/committee/chairs', { method: 'POST', body: JSON.stringify({
         year: Number(year), classification: $('chair-class').value, email, name: $('chair-name').value.trim(),
       }) });
       await renderChairs();
@@ -415,20 +422,33 @@ async function renderChairs() {
   for (const b of mount.querySelectorAll('.js-revoke')) {
     b.onclick = async () => {
       const q = new URLSearchParams({ year, classification: b.dataset.class, coachId: b.dataset.id });
-      try { await api(`/api/committee/chairs?${q}`, { method: 'DELETE' }); await renderChairs(); }
+      try { await call(`/api/committee/chairs?${q}`, { method: 'DELETE' }); await renderChairs(); }
       catch (e) { setStatus($('chair-status'), e.message, 'err'); }
     };
   }
 }
 
+function showDemo() {
+  notice(`<p><strong>This is a demo.</strong> Sign-in is off, and you can act as chair for any class. Your choices are saved only in this browser, and the packets on this device show them.</p>
+    <p>Try it: confirm each league’s champion, check the teams in the at-large packet, pick the at-large teams and finalize the field. Then open the bracketing packet.</p>
+    <p><button class="ghost tiny" id="demo-reset">Clear demo choices</button></p>`);
+  $('demo-reset').onclick = () => { resetCommitteeDemo(); location.reload(); };
+}
+
 async function boot() {
-  if (!(await backendReady())) {
-    notice('The chair tools need the oregontennis.org server, and it isn’t available right now. Try again later.');
-    return;
-  }
+  DEMO = await isCommitteeDemo();
   let s = null;
-  try { s = await api('/api/auth/me'); } catch { s = null; }
-  if (!s?.coach) { showSignIn(); return; }
+  if (DEMO) {
+    showDemo();
+    s = { coach: { isAdmin: true }, chairs: [] };
+  } else {
+    if (!(await backendReady())) {
+      notice('The chair tools need the oregontennis.org server, and it isn’t available right now. Try again later.');
+      return;
+    }
+    try { s = await api('/api/auth/me'); } catch { s = null; }
+    if (!s?.coach) { showSignIn(); return; }
+  }
 
   const chairs = s.coach.isAdmin
     ? null
@@ -438,7 +458,9 @@ async function boot() {
     return;
   }
   const thisYear = new Date().getFullYear();
-  const years = chairs ? [...new Set(chairs.map((c) => c.year))] : [thisYear + 1, thisYear, thisYear - 1];
+  // The demo offers only seasons that have results to try it on.
+  const years = chairs ? [...new Set(chairs.map((c) => c.year))]
+    : DEMO ? [2026] : [thisYear + 1, thisYear, thisYear - 1];
   $('year').innerHTML = years.sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
   const fillClasses = () => {
     const y = Number($('year').value);
@@ -450,7 +472,7 @@ async function boot() {
   $('class').onchange = load;
   $('gender').onchange = load;
   $('app').style.display = '';
-  if (s.coach.isAdmin) {
+  if (s.coach.isAdmin && !DEMO) {
     renderChairs();
     $('year').addEventListener('change', renderChairs);
   }

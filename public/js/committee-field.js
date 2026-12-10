@@ -6,7 +6,10 @@
 //
 // Inputs:
 //   data   public/data/committee/<year>/<class>-<gender>.json (build_committee_data.py)
-//   state  GET /api/committee/state, or null when the backend can't be reached
+//   state  GET /api/committee/state, or null when the backend can't be reached.
+//          Without a ready server, the browser demo's state (committee-demo.js).
+
+import { committeeDemoApi, isCommitteeDemo } from './committee-demo.js';
 
 export const DEFAULT_DEPTH = 2;
 
@@ -20,6 +23,9 @@ export async function loadSeason(year, cls, gender) {
 
 export async function loadState(year, cls, gender) {
   const q = new URLSearchParams({ year, classification: cls, gender: gender.toLowerCase() });
+  if (await isCommitteeDemo()) {
+    try { return await committeeDemoApi(`/api/committee/state?${q}`); } catch { return null; }
+  }
   try {
     const res = await fetch(`/api/committee/state?${q}`, { credentials: 'same-origin' });
     if (!res.ok) return null;
