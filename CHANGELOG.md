@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-10
+
+### Added: Printable selection packet for the team tournament committee
+
+**What:** `committee-packet.html` prints the season of every team in contention
+for a state team-tournament bid, one class and gender at a time. A cover page
+explains the numbers and lists the automatic qualifiers. Two landscape pages
+compare the field: every contender side by side with its record against
+automatic qualifiers and against the other contenders, then a head-to-head
+grid of every meeting between them and the wins over automatic qualifiers by
+teams without a bid. Then one page per team: record by tier of opponent, how
+close its wins and losses were, win % at each line, and the full schedule. No
+player names appear anywhere in the packet.
+
+**Who is in it:** every automatic qualifier; the next teams by class rank, two
+per at-large bid (`?depth=` changes that); and any other team that beat one of
+those, with the win that put it there printed on its page. Field sizes are
+those already set in `build_committee_data.py`: 12 in 6A, 8 in 5A and 4A-1A.
+
+**Why:** The selection committee needs to read every contender's season on
+paper and in one place. The selection board is built for clicking through;
+this is built for printing and scrolling.
+
+**Impact:** Rankings are unchanged. The committee data gains a per-dual `sets`
+count. It is left empty for a dual whose set scores contradict its own line
+winners in the TennisReporting feed: 545 of 10,395 lines in 2026, across 216
+of 1,858 duals.
+
 ## 2026-12-02
 
 ### Added: Playoff lineup validator

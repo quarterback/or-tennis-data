@@ -33,7 +33,7 @@ import sys
 from collections import defaultdict
 
 import generate_site as gs
-from scoreline import result_letter, scoreline, tiebreak
+from scoreline import result_letter, scoreline, sets_and_games, tiebreak
 from season_duals import load_year
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -194,6 +194,29 @@ def derive_champion(members: list[dict], duals_by_pair: dict) -> dict | None:
             "tied_with": level, "undecided": True}
 
 
+def _sets_agree(meet: dict) -> bool:
+    """True when every line's set scores agree with the line's recorded winner.
+
+    The TennisReporting feed sometimes stores a line's games against the wrong
+    side: the winner is flagged on one team, the set scores favour the other.
+    """
+    for match_type in ("Singles", "Doubles"):
+        for line in (meet.get("matches") or {}).get(match_type, []) or []:
+            teams = line.get("matchTeams") or []
+            if len(teams) != 2 or not line.get("sets"):
+                continue
+            a, b = str(teams[0].get("id")), str(teams[1].get("id"))
+            won_a = won_b = 0
+            for st in line["sets"]:
+                x, y = st.get(a), st.get(b)
+                if isinstance(x, int) and isinstance(y, int):
+                    won_a += x > y
+                    won_b += y > x
+            if won_a != won_b and (won_a > won_b) != bool(teams[0].get("isWinner")):
+                return False
+    return True
+
+
 def load_ladder(year, gender_id, school_id):
     path = os.path.join(LINEUPS_DIR, str(year), f"{gender_id}{school_id}.json")
     if not os.path.exists(path):
@@ -307,6 +330,12 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                 "opponentClassification": (opp or {}).get("classification"),
                 "opponentPowerIndex": (opp or {}).get("power_index"),
                 "scoreline": scoreline(meet, sid),
+                # Sets won and lost across every flight: how close the dual was
+                # beyond the flight score. The selection packet prints it.
+                # Null when the feed's set scores contradict its own line
+                # winners (about one dual in eight in 2026), rather than print a
+                # count that disagrees with the result beside it.
+                "sets": list(sets_and_games(meet, sid)[:2]) if _sets_agree(meet) else None,
                 "result": letter,
                 "h2h": {"win": "W", "loss": "L", "tie": "T"}.get(h2h, ""),
                 "league": bool(opp and opp.get("league") == t.get("league")),
