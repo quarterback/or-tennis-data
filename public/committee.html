@@ -79,6 +79,7 @@
     <button id="compare" disabled>Compare 0</button>
     <button id="clear" class="no-print">Clear</button>
     <button onclick="window.print()">Print</button>
+    <a class="no-print" href="committee-packet.html">Open printable packets</a>
   </div>
 
   <div class="panel">
@@ -117,6 +118,7 @@
 
 <script type="module">
 import { applyBrand } from './js/brand.js';
+import { applyState, loadState } from './js/committee-field.js';
 
 applyBrand('Selection Board', {
   current: 'Selection',
@@ -169,6 +171,8 @@ async function load() {
   const slug = cls.replace(/\//g, '').replace(/\s/g, '').toLowerCase();
   data = await fetch(`data/committee/${year}/${slug}-${gender.toLowerCase()}.json`)
     .then((r) => r.json());
+  // Automatic qualifiers the chair has confirmed replace the projected ones.
+  applyState(data, await loadState(year, cls, gender));
   picked.clear();
   document.getElementById('comparison').innerHTML = '';
   render();

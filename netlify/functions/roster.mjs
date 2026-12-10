@@ -14,6 +14,7 @@
 // Reading a roster needs no session — the site already publishes who played.
 // Writing needs a claim on the team.
 
+import { ensureSchema } from './lib/schema.mjs';
 import {
   HttpError, currentCoach, db, json, nextIds, readJson, requireClaim,
   requireCoach, route, segments, tx,
@@ -108,6 +109,7 @@ export default async function handler(req) {
   return route(async () => {
     const parts = segments(req, 'roster');
     if (parts[0] === '__ping') return json({ ok: true });
+    await ensureSchema();
     if (!parts.length) throw new HttpError(400, 'team required');
 
     const sql = db();

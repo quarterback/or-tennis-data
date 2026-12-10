@@ -1,5 +1,86 @@
 # Changelog
 
+## 2026-12-10
+
+### Added: Chair tools for the state team tournament
+
+**What:** `committee-chair.html`, where the chair the OSAA appoints for each
+classification works through four steps, for boys and girls:
+
+1. Confirm each league's automatic qualifier and how it was decided (league
+   record, league tournament, tiebreaker, or another reason with a note). Each
+   league starts with the champion its standings point to.
+2. Set the teams in the at-large packet: add a team the default list leaves
+   out, or remove one it includes.
+3. Record the at-large picks, up to the number of at-large bids.
+4. Finalize the field. That publishes the picks and opens the bracketing
+   packet. A chair can reopen selection if something changes.
+
+Site administrators add chairs on the same page. Chairs sign in with the same
+emailed link coaches use, and the coach page links them to the chair tools.
+
+**Why:** Packets can't go to a committee until the system knows who the
+automatic qualifiers are, and the people who know that are the OSAA's chairs,
+not the standings and not a file in this repository.
+
+**Impact:** Confirmed qualifiers show up right away on the selection board and
+in both packets, without waiting for a site rebuild. At-large picks stay
+private to the chair until the field is final. Every change goes to the audit
+log. `league_champions.csv` still works as before, and a chair's confirmation
+takes precedence over it.
+
+**To turn it on:** in Netlify, add a database and set `SESSION_SECRET`,
+`ADMIN_EMAILS` and `RESEND_API_KEY`. The tables create themselves the first
+time the site uses the database, so nobody runs SQL or scripts. An address in
+`ADMIN_EMAILS` can sign in right away and add the chairs. The chair tools read
+teams from the site's own committee data, so they don't need the coach
+reporting data loaded.
+
+### Added: A demo of the chair tools
+
+Until the site has a database, the chair tools run as a demo. Anyone can open
+them without signing in, act as chair for any class, confirm champions, pick
+the at-large teams and finalize the field. Their choices are saved only in
+their browser, and the packets on that device show them, so the bracketing
+packet opens with a real field. A note above the packet says the choices come
+from the demo; it doesn't print. Add `?demo=1` to see the demo on a site that
+has a database.
+
+### Changed: The selection packet is now two packets
+
+**At-large selection** covers the teams competing for at-large bids. The
+automatic qualifiers appear in the comparison table and the head-to-head grid
+for reference, but no longer get summary pages. **Bracketing** covers the
+final field only: a summary page for every team, with its league and city, and
+no suggested seeds. Both carry a draft notice until the chair has confirmed
+every automatic qualifier or finalized the field.
+
+### Added: Printable selection packet for the team tournament committee
+
+**What:** `committee-packet.html` prints the season of every team in contention
+for a state team-tournament bid, one class and gender at a time. A cover page
+explains the numbers and lists the automatic qualifiers. Two landscape pages
+compare the field: every contender side by side with its record against
+automatic qualifiers and against the other contenders, then a head-to-head
+grid of every meeting between them and the wins over automatic qualifiers by
+teams without a bid. Then one page per team: record by tier of opponent, how
+close its wins and losses were, win % at each line, and the full schedule. No
+player names appear anywhere in the packet.
+
+**Who is in it:** every automatic qualifier; the next teams by class rank, two
+per at-large bid (`?depth=` changes that); and any other team that beat one of
+those, with the win that put it there printed on its page. Field sizes are
+those already set in `build_committee_data.py`: 12 in 6A, 8 in 5A and 4A-1A.
+
+**Why:** The selection committee needs to read every contender's season on
+paper and in one place. The selection board is built for clicking through;
+this is built for printing and scrolling.
+
+**Impact:** Rankings are unchanged. The committee data gains a per-dual `sets`
+count. It is left empty for a dual whose set scores contradict its own line
+winners in the TennisReporting feed: 545 of 10,395 lines in 2026, across 216
+of 1,858 duals.
+
 ## 2026-12-02
 
 ### Added: Playoff lineup validator

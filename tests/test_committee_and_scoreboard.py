@@ -159,3 +159,20 @@ def test_the_published_committee_data_is_coherent():
                 assert team["bestWin"]["result"] == "W"
             if team["worstLoss"]:
                 assert team["worstLoss"]["result"] == "L"
+
+
+def _meet_with_line(winner_first: bool, first_games: int, second_games: int) -> dict:
+    line = {"matchTeams": [{"id": 1, "isWinner": winner_first, "players": []},
+                           {"id": 2, "isWinner": not winner_first, "players": []}],
+            "sets": [{"1": first_games, "2": second_games, "number": 1},
+                     {"1": first_games, "2": second_games, "number": 2}]}
+    return {"matches": {"Singles": [line], "Doubles": []}}
+
+
+def test_set_scores_that_agree_with_the_winner_are_kept():
+    assert committee._sets_agree(_meet_with_line(True, 6, 2))
+
+
+def test_set_scores_that_contradict_the_winner_are_flagged():
+    # The feed flags the first team as the winner but credits the sets to the second.
+    assert not committee._sets_agree(_meet_with_line(True, 2, 6))

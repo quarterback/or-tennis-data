@@ -13,6 +13,7 @@
 // spreadsheet should not need an account, and everything in it is already
 // published on the site. Every other route requires an administrator.
 
+import { ensureSchema } from './lib/schema.mjs';
 import {
   HttpError, csv, db, json, readJson, requireAdmin, route, segments,
 } from './lib/db.mjs';
@@ -81,6 +82,7 @@ export default async function handler(req) {
   return route(async () => {
     const parts = segments(req, 'admin');
     if (parts[0] === '__ping') return json({ ok: true });
+    await ensureSchema();
     if (parts[0] === 'export' && req.method === 'GET') return exportCsv(req);
 
     const admin = await requireAdmin(req);

@@ -26,6 +26,7 @@
 //   2. Writes carry the `updatedAt` the client loaded. A mismatch is a 409, not
 //      a silent overwrite.
 
+import { ensureSchema } from './lib/schema.mjs';
 import {
   HttpError, currentCoach, db, json, nextIds, readJson, requireAdmin,
   requireClaim, requireCoach, route, segments, tx,
@@ -482,6 +483,7 @@ export default async function handler(req) {
   return route(async () => {
     const parts = segments(req, 'duals');
     if (parts[0] === '__ping') return json({ ok: true });
+    await ensureSchema();
 
     if (!parts.length) {
       if (req.method === 'GET') return listDuals(req);

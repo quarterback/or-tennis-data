@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Committee packets | Oregon Scorebook</title>
+<meta name="description" content="Printable selection packet for the Oregon state team tennis tournament committee.">
+<meta name="theme-color" content="#14181f">
+<link rel="icon" href="favicon.ico">
+<style>
+  /* A print document first. Every "page" below is one sheet of paper; on screen
+     they stack like a PDF so the committee can scroll the same thing they print. */
+  :root {
+    --ink: #16181d; --ink-2: #3b3f48; --ink-3: #6b707b; --rule: #d6d8dd; --wash: #f3f4f6;
+    --win: #1f6f43; --loss: #a8322d; --tie: #7a5b00; --aq: #1d4f91; --aq-wash: #e6eef9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9eaed; font-size: 10.5pt; line-height: 1.35; }
+
+  .controls { position: sticky; top: 0; z-index: 2; background: #14181f; color: #fff;
+              display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 18px; }
+  .controls label { font-size: 0.9rem; display: flex; gap: 6px; align-items: center; }
+  .controls select, .controls button { font: inherit; font-size: 0.9rem; padding: 4px 8px; }
+  .controls .sp { flex: 1; }
+  .controls a { color: #c9d4ff; font-size: 0.85rem; }
+  .demo-note { max-width: 8.5in; margin: 16px auto 0; padding: 10px 14px; background: #fff8e1;
+               border: 1.5px solid var(--tie); border-radius: 5px; font-size: 0.9rem; }
+
+  .page { background: #fff; width: 8.5in; min-height: 11in; margin: 18px auto; padding: 0.5in;
+          box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .page.wide { width: 11in; min-height: 8.5in; }
+
+  h1 { font-size: 16pt; margin: 0 0 4px; }
+  h2 { font-size: 11.5pt; margin: 14px 0 5px; }
+  p { margin: 0 0 7px; }
+  .sub { color: var(--ink-3); font-size: 9.5pt; }
+
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 3px 5px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 8.5pt; color: var(--ink-2); font-weight: 600;
+       border-bottom: 1.5px solid var(--ink-2); }
+  td { font-size: 9pt; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .mid { text-align: center; }
+  .muted { color: var(--ink-3); }
+  .lg { display: block; color: var(--ink-3); font-size: 7.5pt; }
+  .draft { border: 1.5px solid var(--tie); background: #fff8e1; border-radius: 5px; padding: 6px 9px; margin: 8px 0; }
+  .W { color: var(--win); font-weight: 700; } .L { color: var(--loss); font-weight: 700; } .T { color: var(--tie); font-weight: 700; }
+  .aq { display: inline-block; font-size: 7pt; font-weight: 700; color: var(--aq); border: 1px solid var(--aq);
+        border-radius: 3px; padding: 0 3px; line-height: 1.4; vertical-align: 1px; }
+  .tag { display: inline-block; font-size: 7pt; color: var(--ink-3); border: 1px solid var(--rule);
+         border-radius: 3px; padding: 0 3px; line-height: 1.4; vertical-align: 1px; }
+  tr.isaq td { background: var(--aq-wash); }
+
+  /* Head-to-head grid */
+  table.grid td, table.grid th { border: 1px solid var(--rule); padding: 2px 3px; font-size: 7.5pt; text-align: center; }
+  table.grid th.rowh, table.grid td.rowh { text-align: left; white-space: nowrap; font-size: 8pt; }
+  table.grid td.self { background: var(--wash); }
+  table.grid { table-layout: fixed; }
+  table.grid th.rowh { width: 1.55in; }
+  table.grid td { line-height: 1.15; white-space: nowrap; }
+  table.grid td .m { display: block; }
+  table.grid td .s { color: var(--ink-3); font-size: 6.5pt; }
+
+  /* One-sheet */
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+          border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+  .kpis > div { border: 1px solid var(--rule); border-radius: 5px; padding: 5px 7px; }
+  .kpis .k { font-size: 8pt; color: var(--ink-3); }
+  .kpis .v { font-size: 12pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  ul.notes { margin: 4px 0 0; padding-left: 18px; } ul.notes li { margin-bottom: 3px; }
+  dl.defs { display: grid; grid-template-columns: 170px 1fr; gap: 5px 12px; margin: 0; font-size: 9.5pt; }
+  dl.defs dt { font-weight: 600; } dl.defs dd { margin: 0; }
+
+  @page { size: letter portrait; margin: 0; }
+  @page wide { size: letter landscape; margin: 0; }
+  @media print {
+    body { background: #fff; }
+    .controls, .demo-note { display: none; }
+    .page { margin: 0; box-shadow: none; break-after: page; min-height: auto; }
+    .page.wide { page: wide; }
+    .page:last-child { break-after: auto; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label>Season <select id="year"><option>2026</option></select></label>
+  <label>Packet <select id="packet-kind">
+    <option value="at-large">At-large selection</option>
+    <option value="bracket">Bracketing</option>
+  </select></label>
+  <label>Class <select id="class"></select></label>
+  <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
+  <button onclick="window.print()">Print packet</button>
+  <span class="sp"></span>
+  <a href="committee-chair.html">Chair tools</a>
+  <a href="committee.html">Back to selection board</a>
+</div>
+<div id="demo-note" class="demo-note" hidden></div>
+<div id="packet"></div>
+
+<script type="module">
+// Committee packets for the state team tournament, on paper.
+//
+//   At-large selection: the teams competing for at-large bids, with the
+//     automatic qualifiers shown for reference in the comparison and the grid.
+//   Bracketing: the final field only, every team with a summary page.
+//
+// Reads the season data built by build_committee_data.py and the chair's
+// decisions from /api/committee/state (js/committee-field.js does both). No
+// player names appear anywhere: committees judge a team's season.
+//
+// Copy follows the 18F content guide and AP style: sentence-case headings,
+// numbers one through nine spelled out in prose, "No." for rank, AP month
+// abbreviations, no labels set above headings.
+//
+// URL parameters: ?year=2026&packet=at-large|bracket&class=6A&gender=Girls,
+// plus &depth=2 (non-automatic teams per at-large bid in the default list).
+
+import {
+  DEFAULT_DEPTH, applyState, autoQualifiers, candidates, field, loadSeason, loadState,
+} from './js/committee-field.js';
+import { demoHasChoices, isCommitteeDemo } from './js/committee-demo.js';
+
+const params = new URLSearchParams(location.search);
+const DEPTH = Math.max(1, Number(params.get('depth')) || DEFAULT_DEPTH);
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
+  (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const f3 = (v) => (v == null ? 'None' : Number(v).toFixed(3));
+const rec = (r) => `${r[0]}-${r[1]}${r[2] ? `-${r[2]}` : ''}`;
+
+// AP style helpers.
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'];
+const num = (n) => (n >= 0 && n < 10 ? WORDS[n] : String(n));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ordinal = (n) => {
+  if (n < 10) return ORD[n];
+  const t = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+  return `${n}${t}`;
+};
+const MONTHS = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const apDate = (iso) => { const [, m, d] = String(iso).slice(0, 10).split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
+const rankOf = (n) => (n == null ? 'Unranked' : `No. ${n}`);
+const series = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+
+// City names arrive from the school list in mixed case ("Lake oswego").
+const city = (c) => String(c || '').toLowerCase()
+  .replace(/\b([a-z])/g, (m) => m.toUpperCase())
+  .replace(/\bMc([a-z])/g, (m, x) => `Mc${x.toUpperCase()}`);
+
+const AUTO = '<span class="aq">Automatic bid</span>';
+const AT_LARGE = '<span class="tag">At large</span>';
+
+// Lines won and lost in a dual, from its scoreline ("5-3", "4-4 (9-8)").
+function lines(r) {
+  const m = /^(\d+)-(\d+)/.exec(r.scoreline || '');
+  return m ? [Number(m[1]), Number(m[2])] : null;
+}
+
+function closeness(r) {
+  const l = lines(r);
+  if (!l) return null;
+  const margin = Math.abs(l[0] - l[1]);
+  if (margin === 0) return 'level';
+  if (l[1] === 0 || l[0] === 0) return 'shutout';
+  return margin <= 2 ? 'close' : 'clear';
+}
+
+// How a league champion was set, in plain words.
+function championText(c) {
+  if (!c.derived) {
+    const how = c.how === 'other' ? (c.note || 'Other') : `Decided by ${c.how}`;
+    return `Confirmed by the chair. ${esc(how)}${c.how !== 'other' && c.note ? `. ${esc(c.note)}` : ''}.`;
+  }
+  if (c.basis === 'league record') return 'Projected from the best league record.';
+  if (c.basis === 'league record, head to head') {
+    return `Projected: tied with ${esc(series(c.tiedWith))} on league record, won the head-to-head.`;
+  }
+  return `Undecided: tied with ${esc(series(c.tiedWith))} on league record and head-to-head.`;
+}
+
+// Record (W-L-T) against a set of opponents. A lost tiebreak is a tie, as on
+// every record on the site; the head-to-head grid says who won the meeting.
+function recordVs(t, ids) {
+  const r = [0, 0, 0];
+  for (const x of t.results) {
+    if (!ids.has(x.opponentId) || x.opponentId === t.schoolId) continue;
+    const i = { W: 0, L: 1, T: 2 }[x.result];
+    if (i != null) r[i]++;
+  }
+  return r;
+}
+
+const resultCell = (x) =>
+  `<span class="${x.h2h || x.result}">${esc(x.h2h || x.result)}</span> ${esc(x.scoreline)}`;
+const gameCell = (g) => (g ? `${esc(g.opponent)} (${rankOf(g.opponentClassRank)}), ${esc(g.scoreline)}` : 'None');
+
+function terms(groupTerm, groupDef) {
+  return `
+    <h2>Terms used in this packet</h2>
+    <dl class="defs">
+      <dt>Class rank</dt><dd>Rank within the classification by Power Index.</dd>
+      <dt>Power Index</dt><dd>The season rating on oregontennis.org. It combines record adjusted for schedule (65%), lines won weighted by opponent strength (25%) and games won weighted by opponent strength (10%).</dd>
+      <dt>Schedule strength</dt><dd>Opponents' winning percentage, adjusted for league strength. A higher number means a harder schedule.</dd>
+      <dt>Against automatic qualifiers</dt><dd>Record against teams with automatic bids, not counting the team itself.</dd>
+      <dt>${groupTerm}</dt><dd>${groupDef}</dd>
+      <dt>Lines</dt><dd>Singles and doubles matches won and lost across all duals.</dd>
+      <dt>Tiebreak</dt><dd>A dual tied 4-4 on lines goes to the team that won more sets, then more games. A score of 4-4 (9-8) means the tiebreak went 9 sets to 8. The team that loses the tiebreak gets a tie on its record and a loss in head-to-head results.</dd>
+      <dt>Margins</dt><dd>Shutout: the losing team won no lines. Clear: decided by three or more lines. Close: decided by one or two lines.</dd>
+    </dl>
+    <h2>Gaps in the data</h2>
+    <ul class="notes">
+      <li>Most imported results leave out No. 4 singles and No. 4 doubles, so most duals show six lines instead of eight.</li>
+      <li>Some imported duals list set scores that contradict the line winners. Those duals show “No data” for sets. Their results and scores still come from the line winners.</li>
+      <li>Results include every dual recorded on oregontennis.org. They don't include tournaments or individual state results.</li>
+    </ul>`;
+}
+
+function qualifierTable(data) {
+  return `<table>
+    <tr><th>League</th><th>Champion</th><th>Status</th></tr>
+    ${data.leagues.map((lg) => {
+      const c = data.champions[lg];
+      return `<tr><td>${esc(lg)}</td><td>${c ? esc(c.name) : '<b>Not set</b>'}</td>
+        <td class="muted">${c ? championText(c) : 'No league results recorded.'}</td></tr>`;
+    }).join('')}
+  </table>`;
+}
+
+function draftNote(data) {
+  const n = data.leagues.length;
+  if (data.confirmedCount >= n) return '';
+  const done = data.confirmedCount === 0
+    ? 'The chair hasn’t confirmed any automatic qualifiers yet.'
+    : `The chair has confirmed ${num(data.confirmedCount)} of ${num(n)} automatic qualifiers.`;
+  return `<p class="draft">This is a draft. ${done} A projected qualifier can change, and the list of teams in this packet can change with it.</p>`;
+}
+
+/* ---------- Pages shared by both packets ---------- */
+
+function comparisonPage(data, title, teams, groupIds, groupHeader, tagFor, note) {
+  const aqIds = new Set(data.teams.filter((t) => t.autoBid).map((t) => t.schoolId));
+  const rows = teams.map((t) => `<tr class="${t.autoBid ? 'isaq' : ''}">
+      <td class="num">${t.classRank ?? 'Unranked'}</td>
+      <td><b>${esc(t.name)}</b> ${tagFor(t)}<span class="lg">${esc(t.league)}</span></td>
+      <td class="mid">${esc(t.record)}</td>
+      <td class="mid">${esc(t.leagueRecord)}</td>
+      <td class="num">${f3(t.powerIndex)}</td>
+      <td class="num">${f3(t.owp)}</td>
+      <td class="mid">${rec(recordVs(t, aqIds))}</td>
+      <td class="mid">${rec(recordVs(t, groupIds))}</td>
+      <td>${gameCell(t.bestWin)}</td>
+      <td>${gameCell(t.worstLoss)}</td>
+      <td class="mid">${t.flightsWon ?? 0}-${(t.flightsPlayed ?? 0) - (t.flightsWon ?? 0)}</td>
+    </tr>`).join('');
+  return `<section class="page wide">
+    <h1>${esc(title)}</h1>
+    <table>
+      <tr><th class="num">Rank</th><th>Team</th><th class="mid">Record</th><th class="mid">League record</th><th class="num">Power Index</th><th class="num">Schedule strength</th>
+          <th class="mid">Against automatic qualifiers</th><th class="mid">${groupHeader}</th><th>Best win</th><th>Worst loss</th><th class="mid">Lines won-lost</th></tr>
+      ${rows}
+    </table>
+    <p class="sub" style="margin-top:6px">${note} Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
+  </section>`;
+}
+
+function gridPage(title, teams, extra = '') {
+  const ids = new Set(teams.map((t) => t.schoolId));
+  const meetings = (a, b) => a.results.filter((r) => r.opponentId === b.schoolId);
+  const pairs = teams.length * (teams.length - 1) / 2;
+  const played = new Set();
+  for (const a of teams) for (const r of a.results) if (ids.has(r.opponentId))
+    played.add([a.schoolId, r.opponentId].sort().join('-'));
+  const grid = `<table class="grid">
+    <tr><th class="rowh"></th>${teams.map((t) => `<th>${rankOf(t.classRank)}</th>`).join('')}</tr>
+    ${teams.map((a) => `<tr><td class="rowh">${rankOf(a.classRank)} ${esc(a.name)}</td>${teams.map((b) => {
+      if (a === b) return '<td class="self"></td>';
+      return `<td>${meetings(a, b).map((x) => `<span class="m"><span class="${x.h2h || x.result}">${x.h2h || x.result}</span> <span class="s">${esc((x.scoreline || '').split(' ')[0])}</span></span>`).join('')}</td>`;
+    }).join('')}</tr>`).join('')}
+  </table>`;
+  return `<section class="page wide">
+    <h1>${esc(title)}</h1>
+    <p class="sub">Read across each row for that team's result against the team in each column. Each meeting gets its own line. A 4-4 dual decided by tiebreak shows as a win or a loss. A blank cell means the teams didn't play. These teams met in ${num(played.size)} of ${num(pairs)} possible pairings.</p>
+    ${grid}
+    ${extra}
+  </section>`;
+}
+
+/**
+ * One team's summary page.
+ *   groups  [label, Set of school ids] tiers for "Record by opponent"
+ *   mark    (opponentId) -> badge for the schedule
+ *   lines   extra header sentences
+ */
+function teamPage(data, t, { groups, mark, extraLines = [] }) {
+  const classIds = new Set(data.teams.map((x) => x.schoolId));
+  const grouped = new Set(groups.flatMap(([, ids]) => [...ids]));
+  const rest = new Set([...classIds].filter((i) => !grouped.has(i)));
+  const outside = new Set(t.results.map((r) => r.opponentId).filter((i) => !classIds.has(i)));
+  const tiers = [...groups, [`Rest of ${data.classification}`, rest], ['Other classifications', outside]]
+    .map(([k, ids]) => [k, recordVs(t, ids)]);
+
+  const prof = { W: { shutout: 0, clear: 0, close: 0, level: 0 }, L: { shutout: 0, clear: 0, close: 0, level: 0 } };
+  for (const r of t.results) {
+    const side = r.h2h === 'W' ? 'W' : r.h2h === 'L' ? 'L' : null;
+    const c = closeness(r);
+    if (side && c) prof[side][c]++;
+  }
+  const ties = t.results.filter((r) => r.h2h === 'T').length;
+  const KINDS = ['shutout', 'clear', 'close', 'level'];
+
+  const sched = [...t.results].sort((a, b) => a.date.localeCompare(b.date)).map((r) => {
+    const rank = r.opponentClassRank != null ? rankOf(r.opponentClassRank)
+      : `<span class="muted">${r.opponentClassification ? esc(r.opponentClassification) : 'Other class'}</span>`;
+    return `<tr><td class="muted">${apDate(r.date)}</td><td>${esc(r.opponent)}${mark(r.opponentId)}${r.league ? ' <span class="tag">League</span>' : ''}</td>
+      <td class="num">${rank}</td><td>${resultCell(r)}</td>
+      <td class="num muted">${r.sets ? `${r.sets[0]}-${r.sets[1]}` : 'No data'}</td></tr>`;
+  }).join('');
+
+  const fb = t.flightBreakdown || {};
+  const pct = (v) => (v == null ? '<span class="muted">Not played</span>' : `${Math.round(v)}%`);
+  const lineRow = (label, kind) => `<tr><td>${label}</td>${[1, 2, 3, 4].map((n) =>
+    `<td class="num">${pct(fb[`${kind}${n}`])}</td>`).join('')}</tr>`;
+  const lost = (t.flightsPlayed ?? 0) - (t.flightsWon ?? 0);
+  const leagueLine = [esc(t.league), `${esc(t.leagueRecord)} in league`]
+    .concat(t.leagueRank ? [`${ordinal(t.leagueRank)} place`] : []).join(', ');
+  const champ = data.champions[t.league];
+  const bidLine = t.autoBid && champ ? `Automatic bid. ${championText(champ)}` : '';
+
+  return `<section class="page">
+    <div class="head">
+      <div>
+        <h1>${esc(t.name)} ${t.autoBid ? AUTO : ''}</h1>
+        <div class="sub">${leagueLine}</div>
+        ${bidLine ? `<div class="sub">${bidLine}</div>` : ''}
+        ${extraLines.map((x) => `<div class="sub">${x}</div>`).join('')}
+      </div>
+    </div>
+    <div class="kpis">
+      <div><div class="k">Record</div><div class="v">${esc(t.record)}</div></div>
+      <div><div class="k">Class rank</div><div class="v">${t.classRank ?? 'Unranked'}</div></div>
+      <div><div class="k">State rank</div><div class="v">${t.stateRank ?? 'Unranked'}</div></div>
+      <div><div class="k">Power Index</div><div class="v">${f3(t.powerIndex)}</div></div>
+      <div><div class="k">Schedule strength</div><div class="v">${f3(t.owp)}</div></div>
+      <div><div class="k">Lines won-lost</div><div class="v">${t.flightsWon ?? 0}-${lost}</div></div>
+    </div>
+    <div class="two">
+      <div>
+        <h2>Record by opponent</h2>
+        <table>${tiers.map(([k, r]) => `<tr><td>${k}</td><td class="num"><b>${rec(r)}</b></td></tr>`).join('')}</table>
+        <h2>Margins</h2>
+        <table>
+          <tr><th></th><th class="num">Shutout</th><th class="num">Clear</th><th class="num">Close</th><th class="num">Tiebreak</th></tr>
+          <tr><td class="W">Wins</td>${KINDS.map((k) => `<td class="num">${prof.W[k]}</td>`).join('')}</tr>
+          <tr><td class="L">Losses</td>${KINDS.map((k) => `<td class="num">${prof.L[k]}</td>`).join('')}</tr>
+        </table>
+        ${ties ? `<p class="sub" style="margin-top:4px">${cap(num(ties))} other dual${ties > 1 ? 's' : ''} ended in a tie.</p>` : ''}
+      </div>
+      <div>
+        <h2>Best win and worst loss</h2>
+        <table>
+          <tr><td class="W">Best win</td><td>${gameCell(t.bestWin)}</td></tr>
+          <tr><td class="L">Worst loss</td><td>${gameCell(t.worstLoss)}</td></tr>
+        </table>
+        <h2>Win percentage by line</h2>
+        <table>
+          <tr><th></th><th class="num">No. 1</th><th class="num">No. 2</th><th class="num">No. 3</th><th class="num">No. 4</th></tr>
+          ${lineRow('Singles', 'S')}${lineRow('Doubles', 'D')}
+        </table>
+      </div>
+    </div>
+    <h2>Schedule</h2>
+    <table>
+      <tr><th>Date</th><th>Opponent</th><th class="num">Opponent rank</th><th>Result</th><th class="num">Sets</th></tr>
+      ${sched}
+    </table>
+    <p class="sub" style="margin-top:4px">Results show who won each meeting, so a 4-4 dual lost on a tiebreak shows as L. Opponent rank is class rank within ${esc(data.classification)}. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
+  </section>`;
+}
+
+/* ---------- At-large selection packet ---------- */
+
+function atLargePacket(data) {
+  const who = `${data.classification} ${data.gender.toLowerCase()}`;
+  const aqs = autoQualifiers(data);
+  const pool = candidates(data, DEPTH);
+  const poolTeams = pool.map((p) => p.team);
+  const everyone = [...aqs, ...poolTeams].sort((a, b) => (a.classRank ?? 999) - (b.classRank ?? 999));
+  const aqIds = new Set(aqs.map((t) => t.schoolId));
+  const poolIds = new Set(poolTeams.map((t) => t.schoolId));
+  const allIds = new Set(everyone.map((t) => t.schoolId));
+  const why = new Map(pool.map((p) => [p.team.schoolId, p]));
+  const next = Math.max(1, data.atLargeBids) * DEPTH;
+
+  const cover = `<section class="page">
+    <h1>${esc(who)} at-large selection packet</h1>
+    <p class="sub">${data.year} season. The field has ${data.fieldSize} teams: ${num(data.autoBids)} automatic bids and ${num(data.atLargeBids)} at-large bids. This packet covers the ${num(poolTeams.length)} teams competing for the at-large bids.</p>
+    ${draftNote(data)}
+    <h2>What this packet includes</h2>
+    <ol>
+      <li>A comparison of the teams competing for at-large bids, with the automatic qualifiers included for reference, followed by a grid of every head-to-head result between them.</li>
+      <li>A one-page summary for each team competing for an at-large bid, in order of class rank, with its full schedule.</li>
+    </ol>
+    <p>Automatic qualifiers don't get summary pages, since they're already in the field. The packet leaves out player names.</p>
+    <h2>Which teams are included</h2>
+    <ul class="notes">
+      <li>The next ${num(next)} teams in class rank after the automatic qualifiers, ${num(DEPTH)} for each at-large bid.</li>
+      <li>Any other team that beat an automatic qualifier or one of those teams. Its summary page lists the wins that put it in the packet.</li>
+      <li>Any team the chair added.</li>
+    </ul>
+    <p>The chair can also remove a team. Teams not listed here aren't in contention.</p>
+    <h2>Automatic qualifiers</h2>
+    ${qualifierTable(data)}
+    ${terms('Against contenders', 'Record against every other team in this packet, automatic qualifiers included.')}
+  </section>`;
+
+  const tagFor = (t) => {
+    if (t.autoBid) return AUTO;
+    const w = why.get(t.schoolId);
+    if (w?.why === 'beat') return ' <span class="tag">Added</span>';
+    if (w?.why === 'chair') return ' <span class="tag">Chair added</span>';
+    return '';
+  };
+
+  const upsets = [];
+  for (const t of poolTeams) for (const r of t.results)
+    if (r.h2h === 'W' && aqIds.has(r.opponentId)) upsets.push({ t, r });
+  const upsetBlock = `<h2>Wins over automatic qualifiers by teams competing for at-large bids</h2>
+    ${upsets.length ? `<table><tr><th>Winner</th><th>Opponent</th><th>Score</th><th>Date</th></tr>
+      ${upsets.map(({ t, r }) => `<tr><td>${rankOf(t.classRank)} ${esc(t.name)}</td><td>${rankOf(r.opponentClassRank)} ${esc(r.opponent)}</td><td>${esc(r.scoreline)}</td><td class="muted">${apDate(r.date)}</td></tr>`).join('')}</table>`
+      : '<p class="sub">No team competing for an at-large bid beat an automatic qualifier.</p>'}`;
+
+  const mark = (id) => (aqIds.has(id) ? ` ${AUTO}` : poolIds.has(id) ? ' <span class="tag">Contender</span>' : '');
+  const pages = poolTeams.map((t) => {
+    const w = why.get(t.schoolId);
+    const extra = w.why === 'beat'
+      ? [`Included because it beat ${esc(series(w.beat.map((r) => `${r.opponent} (${rankOf(r.opponentClassRank)}) ${r.scoreline}`)))}.`]
+      : w.why === 'chair' ? ['Added to this packet by the chair.'] : [];
+    return teamPage(data, t, {
+      groups: [['Automatic qualifiers', aqIds], ['Other contenders', poolIds]],
+      mark, extraLines: extra,
+    });
+  });
+
+  return cover
+    + comparisonPage(data, `${who} teams in contention`, everyone, allIds, 'Against contenders', tagFor,
+      `Shaded rows are automatic qualifiers, shown for reference. Teams marked Added rank below the next ${num(next)} but beat a team in contention.`)
+    + gridPage(`${who} head-to-head results`, everyone, upsetBlock)
+    + pages.join('');
+}
+
+/* ---------- Bracketing packet ---------- */
+
+function bracketPacket(data) {
+  const who = `${data.classification} ${data.gender.toLowerCase()}`;
+  if (!data.atLargePicks) {
+    return `<section class="page">
+      <h1>${esc(who)} bracketing packet</h1>
+      <p>The bracketing packet opens when the field is final. The ${esc(data.classification)} chair finalizes the field after the at-large selection meeting.</p>
+    </section>`;
+  }
+  const teams = field(data);
+  const ids = new Set(teams.map((t) => t.schoolId));
+  const aqIds = new Set(teams.filter((t) => t.autoBid).map((t) => t.schoolId));
+  const atLargeIds = new Set(teams.filter((t) => !t.autoBid).map((t) => t.schoolId));
+  const tagFor = (t) => (t.autoBid ? AUTO : AT_LARGE);
+  const missing = data.fieldSize - teams.length;
+
+  const cover = `<section class="page">
+    <h1>${esc(who)} bracketing packet</h1>
+    <p class="sub">${data.year} season. The field has ${data.fieldSize} teams: ${plural(aqIds.size, 'automatic qualifier', 'automatic qualifiers')} and ${plural(atLargeIds.size, 'at-large team', 'at-large teams')}.</p>
+    ${data.final ? '' : `<p class="draft">This is a preview for the chair. The field isn't final yet, so it can still change.${missing > 0 ? ` ${cap(plural(missing, 'spot is', 'spots are'))} still open.` : ''}</p>`}
+    <h2>What this packet includes</h2>
+    <ol>
+      <li>A comparison of every team in the field, followed by a grid of every head-to-head result between them.</li>
+      <li>A one-page summary for each team, in order of class rank, with its league, city and full schedule.</li>
+    </ol>
+    <p>The packet leaves out player names.</p>
+    <h2>The field</h2>
+    <table>
+      <tr><th class="num">Rank</th><th>Team</th><th>How it qualified</th><th>League</th><th>City</th><th class="mid">Record</th></tr>
+      ${teams.map((t) => `<tr class="${t.autoBid ? 'isaq' : ''}"><td class="num">${t.classRank ?? 'Unranked'}</td><td><b>${esc(t.name)}</b></td>
+        <td>${t.autoBid ? 'Automatic bid' : 'At large'}</td><td>${esc(t.league)}</td><td>${esc(city(t.city))}</td><td class="mid">${esc(t.record)}</td></tr>`).join('')}
+    </table>
+    ${terms('Against the field', 'Record against every other team in the field.')}
+  </section>`;
+
+  const mark = (id) => (aqIds.has(id) ? ` ${AUTO}` : atLargeIds.has(id) ? ` ${AT_LARGE}` : '');
+  const pages = teams.map((t) => teamPage(data, t, {
+    groups: [['Automatic qualifiers', aqIds], ['At-large teams', atLargeIds]],
+    mark, extraLines: t.city ? [`City: ${esc(city(t.city))}`] : [],
+  }));
+
+  return cover
+    + comparisonPage(data, `${who} field`, teams, ids, 'Against the field', tagFor,
+      'Shaded rows are automatic qualifiers.')
+    + gridPage(`${who} head-to-head results in the field`, teams)
+    + pages.join('');
+}
+
+/* ---------- Page setup ---------- */
+
+async function boot() {
+  const year = params.get('year') || '2026';
+  const index = await fetch(`data/committee/${year}/index.json`).then((r) => r.json());
+  const classes = [...new Set(index.fields.map((f) => f.classification))];
+  const cs = document.getElementById('class');
+  cs.innerHTML = classes.map((c) => `<option>${esc(c)}</option>`).join('');
+  cs.value = classes.includes(params.get('class')) ? params.get('class') : classes[classes.length - 1];
+  const g = document.getElementById('gender');
+  if (params.get('gender')) g.value = params.get('gender');
+  const k = document.getElementById('packet-kind');
+  if (params.get('packet') === 'bracket') k.value = 'bracket';
+  for (const el of [cs, g, k]) el.onchange = () => {
+    params.set('packet', k.value); params.set('class', cs.value); params.set('gender', g.value);
+    history.replaceState(null, '', `?${params}`);
+    render(year, k.value, cs.value, g.value);
+  };
+  await render(year, k.value, cs.value, g.value);
+}
+
+async function render(year, kind, cls, gender) {
+  const [data, state] = await Promise.all([loadSeason(year, cls, gender), loadState(year, cls, gender)]);
+  const out = document.getElementById('packet');
+  if (!data) {
+    out.innerHTML = '<section class="page"><h1>No season data yet</h1><p>Packets appear once the season has results.</p></section>';
+    return;
+  }
+  applyState(data, state);
+  const note = document.getElementById('demo-note');
+  note.hidden = !((await isCommitteeDemo()) && demoHasChoices(year, cls, gender));
+  note.innerHTML = 'This packet shows choices made in the <a href="committee-chair.html">chair tools demo</a> on this device. This note doesn’t print.';
+  const label = kind === 'bracket' ? 'bracketing packet' : 'at-large selection packet';
+  document.title = `${cls} ${gender.toLowerCase()} ${label}, ${year} | Oregon Scorebook`;
+  out.innerHTML = kind === 'bracket' ? bracketPacket(data) : atLargePacket(data);
+  fitPages();
+}
+
+// One section, one sheet of paper. A team with a long schedule or a class with
+// many contenders can run a little past the page; rather than spill onto a
+// second sheet, that section alone is scaled down to fit. Below 72% it would be
+// hard to read, so past that it is left to break across pages.
+function fitPages() {
+  const DPI = 96, PAD = 0.5 * DPI * 2;
+  for (const page of document.querySelectorAll('.page')) {
+    const inner = document.createElement('div');
+    inner.className = 'in';
+    inner.append(...page.childNodes);
+    page.append(inner);
+    const avail = (page.classList.contains('wide') ? 8.5 : 11) * DPI - PAD - 16;
+    const h = inner.scrollHeight;
+    if (h > avail) inner.style.zoom = Math.max(0.72, avail / h);
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
