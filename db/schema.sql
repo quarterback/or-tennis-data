@@ -277,4 +277,79 @@ CREATE TABLE IF NOT EXISTS audit_log (
 CREATE INDEX IF NOT EXISTS audit_log_entity_idx ON audit_log (entity, entity_id, at DESC);
 CREATE INDEX IF NOT EXISTS audit_log_actor_idx ON audit_log (actor_coach_id, at DESC);
 
+-- ---------------------------------------------------------------------------
+-- State team tournament: selection and bracketing
+--
+-- The OSAA appoints a chair for each classification. The chair runs both the
+-- at-large selection meeting and the bracketing meeting, for boys and girls.
+-- In order:
+--   1. the chair confirms each league's automatic qualifier (auto_bid);
+--   2. the at-large committee reads the at-large packet, whose team list the
+--      chair can widen or narrow (packet_team);
+--   3. the chair records the at-large picks (at_large_pick);
+--   4. the chair finalizes the field (committee_field), which publishes the
+--      picks and opens the bracketing packet.
+-- Every write is recorded in audit_log.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS committee_chair (
+    year           INTEGER NOT NULL,
+    classification TEXT    NOT NULL,          -- as in team_season: '6A', '5A', '4A/3A/2A/1A'
+    coach_id       BIGINT  NOT NULL REFERENCES coach(id) ON DELETE CASCADE,
+    granted_by     BIGINT  REFERENCES coach(id),
+    granted_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, classification, coach_id)
+);
+
+-- One automatic qualifier per league, per gender. No row means the league's
+-- champion is still projected from the standings.
+CREATE TABLE IF NOT EXISTS auto_bid (
+    year           INTEGER  NOT NULL,
+    classification TEXT     NOT NULL,
+    gender_id      SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),
+    league         TEXT     NOT NULL,
+    school_id      BIGINT   NOT NULL,
+    how            TEXT     NOT NULL DEFAULT 'league record'
+                            CHECK (how IN ('league record', 'league tournament',
+                                           'tiebreaker', 'other')),
+    note           TEXT     NOT NULL DEFAULT '',
+    set_by         BIGINT   REFERENCES coach(id),
+    set_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, classification, gender_id, league)
+);
+
+-- The chair's changes to who appears in the at-large packet. include = TRUE
+-- adds a team the default rule leaves out; FALSE removes one it puts in.
+CREATE TABLE IF NOT EXISTS packet_team (
+    year           INTEGER  NOT NULL,
+    classification TEXT     NOT NULL,
+    gender_id      SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),
+    school_id      BIGINT   NOT NULL,
+    include        BOOLEAN  NOT NULL,
+    set_by         BIGINT   REFERENCES coach(id),
+    set_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, classification, gender_id, school_id)
+);
+
+CREATE TABLE IF NOT EXISTS at_large_pick (
+    year           INTEGER  NOT NULL,
+    classification TEXT     NOT NULL,
+    gender_id      SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),
+    school_id      BIGINT   NOT NULL,
+    picked_by      BIGINT   REFERENCES coach(id),
+    picked_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, classification, gender_id, school_id)
+);
+
+-- A row here means the field is final: the picks are public and the
+-- bracketing packet is open. Deleting it reopens selection.
+CREATE TABLE IF NOT EXISTS committee_field (
+    year           INTEGER  NOT NULL,
+    classification TEXT     NOT NULL,
+    gender_id      SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),
+    finalized_by   BIGINT   REFERENCES coach(id),
+    finalized_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, classification, gender_id)
+);
+
 COMMIT;

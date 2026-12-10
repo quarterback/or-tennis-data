@@ -118,6 +118,7 @@
 
 <script type="module">
 import { applyBrand } from './js/brand.js';
+import { applyState, loadState } from './js/committee-field.js';
 
 applyBrand('Selection Board', {
   current: 'Selection',
@@ -170,6 +171,8 @@ async function load() {
   const slug = cls.replace(/\//g, '').replace(/\s/g, '').toLowerCase();
   data = await fetch(`data/committee/${year}/${slug}-${gender.toLowerCase()}.json`)
     .then((r) => r.json());
+  // Automatic qualifiers the chair has confirmed replace the projected ones.
+  applyState(data, await loadState(year, cls, gender));
   picked.clear();
   document.getElementById('comparison').innerHTML = '';
   render();

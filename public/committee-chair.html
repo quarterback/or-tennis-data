@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chair tools | Oregon Scorebook</title>
+<meta name="description" content="Tools for the state team tennis tournament committee chairs.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14181f">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/coach.css">
+<style>
+  .steps { display: grid; gap: 16px; }
+  .panel-head .count { font-size: 0.88rem; color: var(--ink-3); }
+  td select, td input[type="text"] { font: inherit; font-size: 0.88rem; padding: 4px 6px; max-width: 100%; }
+  td input[type="text"] { width: 100%; }
+  td.why { color: var(--ink-3); font-size: 0.84rem; }
+  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; }
+  .problems { margin: 0; padding: 12px 16px 0 34px; color: var(--red); font-size: 0.9rem; }
+  label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  input[type="checkbox"] { width: 18px; height: 18px; }
+  .done { color: var(--green); font-weight: 600; }
+</style>
+</head>
+<body>
+<header class="mast"></header>
+
+<div class="wrap">
+  <div class="pagehead">
+    <h1>State team tournament chair tools</h1>
+    <p class="sub">Confirm the automatic qualifiers, set the teams in the at-large packet, record the at-large picks and finalize the field.</p>
+  </div>
+
+  <div id="notice"></div>
+  <div id="signin" style="display:none"></div>
+
+  <div id="app" style="display:none">
+    <div class="controls">
+      <label>Season <select id="year"></select></label>
+      <label>Class <select id="class"></select></label>
+      <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
+      <span id="status" class="status"></span>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div id="chairs" style="margin-top:16px"></div>
+  </div>
+</div>
+
+<script type="module">
+// Chair tools for the state team tournament.
+//
+// The OSAA appoints a chair for each classification; the chair runs both the
+// at-large selection meeting and the bracketing meeting, for boys and girls.
+// Site administrators add chairs (POST /api/committee/chairs) and can act for
+// any classification. Everything here writes through /api/committee and is
+// recorded in the audit log.
+//
+// Copy follows the 18F content guide and AP style.
+
+import { applyBrand } from './js/brand.js';
+import { api, escapeHtml as esc, setStatus } from './js/coach-common.js';
+import {
+  DEFAULT_DEPTH, applyState, autoQualifiers, candidates, field, loadSeason, loadState,
+} from './js/committee-field.js';
+
+applyBrand('Chair tools', {
+  current: 'Selection',
+  links: [
+    { href: 'scorebook.html', label: 'Home' },
+    { href: 'committee.html', label: 'Selection' },
+    { href: 'committee-packet.html', label: 'Packets' },
+    { href: 'index.html', label: 'Rankings' },
+  ],
+});
+
+const CLASSES = ['6A', '5A', '4A/3A/2A/1A'];
+const HOW = [
+  ['league record', 'League record'],
+  ['league tournament', 'League tournament'],
+  ['tiebreaker', 'Tiebreaker'],
+  ['other', 'Other (explain in the note)'],
+];
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const num = (n) => (n >= 0 && n < 10 ? WORDS[n] : String(n));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const MONTHS = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const apDate = (iso) => { const d = new Date(iso); return `${MONTHS[d.getMonth()]} ${d.getDate()}`; };
+const rankOf = (n) => (n == null ? 'Unranked' : `No. ${n}`);
+
+const $ = (id) => document.getElementById(id);
+let data = null;
+let state = null;
+// Unsaved edits to qualifier rows, by league. Saving any row redraws the page,
+// and without this every other row's unsaved choice would snap back.
+const drafts = new Map();
+
+function notice(html) {
+  $('notice').innerHTML = `<div class="card"><div class="card-body">${html}</div></div>`;
+}
+
+async function backendReady() {
+  try {
+    const res = await fetch('/api/setup', { credentials: 'same-origin' });
+    return res.ok && Boolean((await res.json()).ready);
+  } catch {
+    return false;
+  }
+}
+
+function showSignIn() {
+  const mount = $('signin');
+  mount.style.display = '';
+  mount.innerHTML = `
+    <div class="card">
+      <div class="card-head">Sign in</div>
+      <div class="card-body">
+        <p class="lede">Enter the email address the OSAA gave for you as chair. We'll send a link that signs you in. There's no password.</p>
+        <div class="row">
+          <input type="email" id="signin-email" placeholder="name@example.org" autocomplete="email" class="grow">
+          <button class="primary" id="signin-go">Send sign-in link</button>
+        </div>
+        <p class="small muted" style="margin-top:10px">The link opens the coach page. Choose Chair tools from there. If no link arrives, ask an oregontennis.org administrator to add you as chair.</p>
+        <div id="signin-status" class="status" style="margin-top:8px"></div>
+      </div>
+    </div>`;
+  const status = $('signin-status');
+  const send = async () => {
+    const email = $('signin-email').value.trim();
+    if (!email.includes('@')) return setStatus(status, 'Enter a valid email address.', 'err');
+    $('signin-go').disabled = true;
+    try {
+      await api('/api/auth/request', { method: 'POST', body: JSON.stringify({ email }) });
+      status.textContent = 'If that address is set up, a sign-in link is on its way.';
+      status.className = 'status ok';
+    } catch (e) {
+      setStatus(status, e.message, 'err');
+    } finally {
+      $('signin-go').disabled = false;
+    }
+  };
+  $('signin-go').onclick = send;
+  $('signin-email').addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+}
+
+/* ---------- Writes ---------- */
+
+const scopeKey = () => `${$('year').value}|${$('class').value}|${$('gender').value}`;
+
+function scopeBody(extra = {}) {
+  return {
+    year: Number($('year').value), classification: $('class').value,
+    gender: $('gender').value.toLowerCase(), ...extra,
+  };
+}
+
+async function write(path, method, body, done) {
+  const status = $('status');
+  status.textContent = 'Saving…';
+  status.className = 'status';
+  try {
+    await api(path, { method, body: body ? JSON.stringify(body) : undefined });
+    await load();
+    setStatus($('status'), done, 'ok');
+  } catch (e) {
+    setStatus($('status'), e.message, 'err');
+  }
+}
+
+/* ---------- Steps ---------- */
+
+function qualifiersStep() {
+  const confirmed = new Map((state?.autoBids || []).map((b) => [b.league, b]));
+  const locked = Boolean(state?.final);
+  const rows = data.leagues.map((league) => {
+    const teams = data.teams.filter((t) => t.league === league)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const c = data.champions[league];
+    const saved = confirmed.get(league);
+    const draft = drafts.get(league) || {};
+    const current = draft.schoolId ?? (saved ? saved.schoolId : c?.schoolId);
+    const how = draft.how ?? saved?.how ?? 'league record';
+    const note = draft.note ?? saved?.note ?? '';
+    const status = saved
+      ? `<span class="done">Confirmed</span> ${apDate(saved.setAt)}${saved.setBy ? ` by ${esc(saved.setBy)}` : ''}`
+      : c ? 'Projected from standings' : 'No league results';
+    return `<tr data-league="${esc(league)}">
+      <td>${esc(league)}</td>
+      <td><select class="js-champ" ${locked ? 'disabled' : ''}>
+        ${teams.map((t) => `<option value="${t.schoolId}" ${t.schoolId === current ? 'selected' : ''}>${esc(t.name)} (${esc(t.leagueRecord)} league)</option>`).join('')}
+      </select></td>
+      <td><select class="js-how" ${locked ? 'disabled' : ''}>
+        ${HOW.map(([v, label]) => `<option value="${v}" ${how === v ? 'selected' : ''}>${label}</option>`).join('')}
+      </select></td>
+      <td><input type="text" class="js-note" value="${esc(note)}" placeholder="Optional" ${locked ? 'disabled' : ''}></td>
+      <td class="why">${status}${drafts.has(league) ? '<br><b>Not saved</b>' : ''}</td>
+      <td><button class="js-confirm" ${locked ? 'disabled' : ''}>${saved ? 'Update' : 'Confirm'}</button>
+          ${saved && !locked ? '<button class="ghost js-clear">Clear</button>' : ''}</td>
+    </tr>`;
+  }).join('');
+  const n = data.leagues.length;
+  const done = data.confirmedCount;
+  return `<section class="panel">
+    <div class="panel-head"><h2>1. Confirm the automatic qualifiers</h2>
+      <span class="count">${cap(num(done))} of ${num(n)} confirmed</span></div>
+    <div class="panel-body flush scroll">
+      <table>
+        <tr><th>League</th><th>Champion</th><th>How it was decided</th><th>Note</th><th>Status</th><th></th></tr>
+        ${rows}
+      </table>
+    </div>
+    <p class="small muted" style="padding:0 16px 12px">Each league starts with the champion its standings point to. Confirm it, or pick the team that actually won the league.</p>
+  </section>`;
+}
+
+function packetStep() {
+  const pool = candidates(data, DEFAULT_DEPTH);
+  const defaultPool = candidates({ ...data, packetChanges: new Map() }, DEFAULT_DEPTH);
+  const inPacket = new Set(pool.map((p) => p.team.schoolId));
+  const byDefault = new Map(defaultPool.map((p) => [p.team.schoolId, p]));
+  const changes = data.packetChanges;
+  const teams = data.teams.filter((t) => !t.autoBid)
+    .sort((a, b) => (a.classRank ?? 999) - (b.classRank ?? 999));
+  const next = Math.max(1, data.atLargeBids) * DEFAULT_DEPTH;
+
+  const why = (t) => {
+    if (changes.has(t.schoolId)) return changes.get(t.schoolId) ? 'Added by the chair' : 'Removed by the chair';
+    const d = byDefault.get(t.schoolId);
+    if (!d) return '';
+    if (d.why === 'rank') return `In the next ${num(next)} by class rank`;
+    return `Beat ${d.beat.map((r) => esc(r.opponent)).join(', ')}`;
+  };
+  return `<section class="panel">
+    <div class="panel-head"><h2>2. Set the teams in the at-large packet</h2>
+      <span class="count">${cap(num(inPacket.size))} teams in the packet</span></div>
+    <div class="panel-body flush scroll" style="max-height:420px">
+      <table>
+        <tr><th>In packet</th><th class="num">Rank</th><th>Team</th><th>Record</th><th>Why</th><th></th></tr>
+        ${teams.map((t) => `<tr data-id="${t.schoolId}">
+          <td><input type="checkbox" class="js-inpacket" ${inPacket.has(t.schoolId) ? 'checked' : ''} aria-label="${esc(t.name)} in packet"></td>
+          <td class="num">${t.classRank ?? 'Unranked'}</td><td>${esc(t.name)}</td><td>${esc(t.record)}</td>
+          <td class="why">${why(t)}</td>
+          <td>${changes.has(t.schoolId) ? '<button class="ghost tiny js-reset">Undo change</button>' : ''}</td>
+        </tr>`).join('')}
+      </table>
+    </div>
+    <div class="actions"><a href="committee-packet.html?${new URLSearchParams({ year: $('year').value, packet: 'at-large', class: $('class').value, gender: $('gender').value })}">Open the at-large packet</a></div>
+  </section>`;
+}
+
+function picksStep() {
+  const pool = candidates(data, DEFAULT_DEPTH);
+  const picks = new Set(data.atLargePicks || []);
+  const locked = Boolean(state?.final);
+  const bids = data.atLargeBids;
+  return `<section class="panel">
+    <div class="panel-head"><h2>3. Record the at-large picks</h2>
+      <span class="count" id="pick-count">${cap(num(picks.size))} of ${num(bids)} picked</span></div>
+    <div class="panel-body">
+      ${pool.map(({ team: t }) => `<label class="check">
+        <input type="checkbox" class="js-pick" value="${t.schoolId}" ${picks.has(t.schoolId) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
+        ${esc(t.name)} <span class="muted">${rankOf(t.classRank)}, ${esc(t.record)}</span></label>`).join('')}
+    </div>
+    <div class="actions"><button class="primary" id="save-picks" ${locked ? 'disabled' : ''}>Save picks</button>
+      <span class="small muted">Picks stay private until the field is final.</span></div>
+  </section>`;
+}
+
+function finalStep() {
+  const teams = field(data);
+  const final = state?.final;
+  const params = new URLSearchParams({ year: $('year').value, packet: 'bracket', class: $('class').value, gender: $('gender').value });
+  return `<section class="panel">
+    <div class="panel-head"><h2>4. Finalize the field</h2>
+      <span class="count">${cap(num(teams.length))} of ${num(data.fieldSize)} spots filled</span></div>
+    <div class="panel-body">
+      ${final ? `<p><span class="done">The field is final</span> as of ${apDate(final.at)}. The picks are public, and the bracketing packet is open.</p>`
+        : '<p>Finalizing publishes the at-large picks and opens the bracketing packet. You can reopen selection if something changes.</p>'}
+      <ol>${teams.map((t) => `<li>${esc(t.name)} <span class="muted">${t.autoBid ? 'automatic bid' : 'at large'}</span></li>`).join('')}</ol>
+    </div>
+    <ul class="problems" id="final-problems"></ul>
+    <div class="actions">
+      ${final ? '<button id="reopen">Reopen selection</button>' : '<button class="primary" id="finalize">Finalize field</button>'}
+      <a href="committee-packet.html?${params}">Open the bracketing packet</a>
+    </div>
+  </section>`;
+}
+
+function render() {
+  $('steps').innerHTML = qualifiersStep() + packetStep() + picksStep() + finalStep();
+
+  for (const row of document.querySelectorAll('tr[data-league]')) {
+    const league = row.dataset.league;
+    const keep = () => drafts.set(league, {
+      schoolId: Number(row.querySelector('.js-champ').value),
+      how: row.querySelector('.js-how').value,
+      note: row.querySelector('.js-note').value,
+    });
+    for (const sel of ['.js-champ', '.js-how', '.js-note']) {
+      row.querySelector(sel).addEventListener(sel === '.js-note' ? 'input' : 'change', keep);
+    }
+    row.querySelector('.js-confirm')?.addEventListener('click', () => {
+      const how = row.querySelector('.js-how').value;
+      const note = row.querySelector('.js-note').value.trim();
+      if (how === 'other' && !note) return setStatus($('status'), 'Explain how the champion was decided in the note.', 'err');
+      const body = scopeBody({ league, schoolId: Number(row.querySelector('.js-champ').value), how, note });
+      drafts.delete(league);
+      write('/api/committee/auto-bid', 'PUT', body, `${league} confirmed.`);
+    });
+    row.querySelector('.js-clear')?.addEventListener('click', () => {
+      const q = new URLSearchParams({ ...scopeBody(), league });
+      drafts.delete(league);
+      write(`/api/committee/auto-bid?${q}`, 'DELETE', null, `${league} is back to projected.`);
+    });
+  }
+
+  for (const row of document.querySelectorAll('tr[data-id]')) {
+    const schoolId = Number(row.dataset.id);
+    row.querySelector('.js-inpacket').addEventListener('change', (e) => {
+      write('/api/committee/packet-team', 'PUT', scopeBody({ schoolId, include: e.target.checked }),
+        e.target.checked ? 'Team added to the packet.' : 'Team removed from the packet.');
+    });
+    row.querySelector('.js-reset')?.addEventListener('click', () => {
+      write('/api/committee/packet-team', 'PUT', scopeBody({ schoolId, include: null }), 'Change undone.');
+    });
+  }
+
+  const boxes = [...document.querySelectorAll('.js-pick')];
+  const count = () => {
+    const n = boxes.filter((b) => b.checked).length;
+    $('pick-count').textContent = `${cap(num(n))} of ${num(data.atLargeBids)} picked`;
+  };
+  boxes.forEach((b) => b.addEventListener('change', count));
+  $('save-picks')?.addEventListener('click', () => {
+    const schoolIds = boxes.filter((b) => b.checked).map((b) => Number(b.value));
+    write('/api/committee/at-large', 'PUT', scopeBody({ schoolIds }), 'Picks saved.');
+  });
+
+  $('finalize')?.addEventListener('click', async () => {
+    const list = $('final-problems');
+    list.innerHTML = '';
+    try {
+      await api('/api/committee/final', { method: 'PUT', body: JSON.stringify(scopeBody({ final: true })) });
+      await load();
+      setStatus($('status'), 'The field is final.', 'ok');
+    } catch (e) {
+      list.innerHTML = e.message.split(/(?<=\.)\s+/).map((m) => `<li>${esc(m)}</li>`).join('');
+    }
+  });
+  $('reopen')?.addEventListener('click', () => {
+    write('/api/committee/final', 'PUT', scopeBody({ final: false }), 'Selection is open again.');
+  });
+}
+
+async function load() {
+  if (load.scope !== scopeKey()) { drafts.clear(); load.scope = scopeKey(); }
+  const year = $('year').value;
+  const cls = $('class').value;
+  const gender = $('gender').value;
+  const [season, st] = await Promise.all([loadSeason(year, cls, gender), loadState(year, cls, gender)]);
+  if (!season) {
+    $('steps').innerHTML = '<div class="card"><div class="card-body">There are no results for this season yet. These steps open once teams have played.</div></div>';
+    return;
+  }
+  state = st;
+  data = applyState(season, st);
+  if (st?.atLargeBids != null) data.atLargeBids = st.atLargeBids;
+  if (!st?.canEdit) {
+    $('steps').innerHTML = `<div class="card"><div class="card-body">You aren't the ${esc(cls)} chair for ${esc(year)}. Choose a class you chair, or ask an oregontennis.org administrator to add you.</div></div>`;
+    return;
+  }
+  render();
+}
+
+/* ---------- Administrators: who chairs each classification ---------- */
+
+async function renderChairs() {
+  const year = $('year').value;
+  const mount = $('chairs');
+  let rows = [];
+  try { rows = (await api(`/api/committee/chairs?year=${year}`)).chairs; } catch (e) {
+    mount.innerHTML = `<p class="status err">${esc(e.message)}</p>`; return;
+  }
+  mount.innerHTML = `<section class="panel">
+    <div class="panel-head"><h2>Committee chairs for ${esc(year)}</h2>
+      <span class="count">Only administrators see this section</span></div>
+    <div class="panel-body flush">
+      <table>
+        <tr><th>Class</th><th>Name</th><th>Email</th><th></th></tr>
+        ${rows.length ? rows.map((r) => `<tr><td>${esc(r.classification)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}</td>
+          <td><button class="ghost tiny js-revoke" data-class="${esc(r.classification)}" data-id="${r.coach_id}">Remove</button></td></tr>`).join('')
+          : '<tr><td colspan="4" class="muted">No chairs added yet.</td></tr>'}
+      </table>
+    </div>
+    <div class="actions">
+      <select id="chair-class">${CLASSES.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
+      <input type="text" id="chair-name" placeholder="Name">
+      <input type="email" id="chair-email" placeholder="Email" autocomplete="off">
+      <button class="primary" id="chair-add">Add chair</button>
+      <span id="chair-status" class="status"></span>
+    </div>
+    <p class="small muted" style="padding:0 16px 12px">A chair can act for boys and girls in their class. They sign in with this email address.</p>
+  </section>`;
+  $('chair-add').onclick = async () => {
+    const email = $('chair-email').value.trim();
+    if (!email.includes('@')) return setStatus($('chair-status'), 'Enter a valid email address.', 'err');
+    try {
+      await api('/api/committee/chairs', { method: 'POST', body: JSON.stringify({
+        year: Number(year), classification: $('chair-class').value, email, name: $('chair-name').value.trim(),
+      }) });
+      await renderChairs();
+      setStatus($('chair-status'), 'Chair added.', 'ok');
+    } catch (e) { setStatus($('chair-status'), e.message, 'err'); }
+  };
+  for (const b of mount.querySelectorAll('.js-revoke')) {
+    b.onclick = async () => {
+      const q = new URLSearchParams({ year, classification: b.dataset.class, coachId: b.dataset.id });
+      try { await api(`/api/committee/chairs?${q}`, { method: 'DELETE' }); await renderChairs(); }
+      catch (e) { setStatus($('chair-status'), e.message, 'err'); }
+    };
+  }
+}
+
+async function boot() {
+  if (!(await backendReady())) {
+    notice('The chair tools need the oregontennis.org server, and it isn’t available right now. Try again later.');
+    return;
+  }
+  let s = null;
+  try { s = await api('/api/auth/me'); } catch { s = null; }
+  if (!s?.coach) { showSignIn(); return; }
+
+  const chairs = s.coach.isAdmin
+    ? null
+    : (s.chairs || []);
+  if (chairs && !chairs.length) {
+    notice('This account isn’t set up as a committee chair. Ask an oregontennis.org administrator to add you.');
+    return;
+  }
+  const thisYear = new Date().getFullYear();
+  const years = chairs ? [...new Set(chairs.map((c) => c.year))] : [thisYear + 1, thisYear, thisYear - 1];
+  $('year').innerHTML = years.sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
+  const fillClasses = () => {
+    const y = Number($('year').value);
+    const mine = chairs ? chairs.filter((c) => c.year === y).map((c) => c.classification) : CLASSES;
+    $('class').innerHTML = CLASSES.filter((c) => mine.includes(c)).map((c) => `<option>${esc(c)}</option>`).join('');
+  };
+  fillClasses();
+  $('year').onchange = () => { fillClasses(); load(); };
+  $('class').onchange = load;
+  $('gender').onchange = load;
+  $('app').style.display = '';
+  if (s.coach.isAdmin) {
+    renderChairs();
+    $('year').addEventListener('change', renderChairs);
+  }
+  await load();
+}
+
+boot();
+</script>
+</body>
+</html>

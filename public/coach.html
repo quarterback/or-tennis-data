@@ -127,13 +127,20 @@ async function boot() {
   checkBackend(document.getElementById('backend'));
   document.getElementById('signout').onclick = signOut;
 
+  // Committee chairs (and administrators) reach the chair tools from here,
+  // since the sign-in link always lands on this page.
+  const isChair = s.coach.isAdmin || (s.chairs || []).length > 0;
+  const chairLink = '<div class="banner"><a href="committee-chair.html">Open chair tools</a> ' +
+    'for the state team tournament.</div>';
+
   teams = s.teams || [];
   if (!teams.length) {
-    document.getElementById('app').innerHTML =
+    document.getElementById('app').innerHTML = isChair ? chairLink :
       '<div class="banner warn">You are signed in, but no team is assigned to ' +
       'this address yet. An administrator can assign one.</div>';
     return;
   }
+  if (isChair) document.getElementById('app').insertAdjacentHTML('afterbegin', chairLink);
 
   const picker = document.getElementById('team-picker');
   picker.innerHTML = teams.map((t) =>

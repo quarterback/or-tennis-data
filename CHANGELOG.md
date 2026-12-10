@@ -2,6 +2,46 @@
 
 ## 2026-12-10
 
+### Added: Chair tools for the state team tournament
+
+**What:** `committee-chair.html`, where the chair the OSAA appoints for each
+classification works through four steps, for boys and girls:
+
+1. Confirm each league's automatic qualifier and how it was decided (league
+   record, league tournament, tiebreaker, or another reason with a note). Each
+   league starts with the champion its standings point to.
+2. Set the teams in the at-large packet: add a team the default list leaves
+   out, or remove one it includes.
+3. Record the at-large picks, up to the number of at-large bids.
+4. Finalize the field. That publishes the picks and opens the bracketing
+   packet. A chair can reopen selection if something changes.
+
+Site administrators add chairs on the same page. Chairs sign in with the same
+emailed link coaches use, and the coach page links them to the chair tools.
+
+**Why:** Packets can't go to a committee until the system knows who the
+automatic qualifiers are, and the people who know that are the OSAA's chairs,
+not the standings and not a file in this repository.
+
+**Impact:** Confirmed qualifiers show up right away on the selection board and
+in both packets, without waiting for a site rebuild. At-large picks stay
+private to the chair until the field is final. Every change goes to the audit
+log. `league_champions.csv` still works as before, and a chair's confirmation
+takes precedence over it.
+
+**To turn it on:** apply `db/schema.sql` to the production database. It only
+adds five tables (`committee_chair`, `auto_bid`, `packet_team`,
+`at_large_pick`, `committee_field`), and running it again changes nothing.
+
+### Changed: The selection packet is now two packets
+
+**At-large selection** covers the teams competing for at-large bids. The
+automatic qualifiers appear in the comparison table and the head-to-head grid
+for reference, but no longer get summary pages. **Bracketing** covers the
+final field only: a summary page for every team, with its league and city, and
+no suggested seeds. Both carry a draft notice until the chair has confirmed
+every automatic qualifier or finalized the field.
+
 ### Added: Printable selection packet for the team tournament committee
 
 **What:** `committee-packet.html` prints the season of every team in contention

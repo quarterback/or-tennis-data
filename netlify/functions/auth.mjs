@@ -2,7 +2,7 @@
 //
 //   POST /api/auth/request  {email}   -> 204 (always)
 //   GET  /api/auth/callback?token=    -> 302 to /coach.html, session cookie set
-//   GET  /api/auth/me                 -> {coach, teams}
+//   GET  /api/auth/me                 -> {coach, teams, chairs}
 //   POST /api/auth/logout             -> 204
 //   GET  /api/auth/__ping             -> {ok: true}
 //
@@ -150,6 +150,11 @@ async function handleMe(req) {
   return json({
     coach: { id: coach.id, email: coach.email, name: coach.name, isAdmin: coach.is_admin },
     teams: await claimedTeams(coach),
+    // Classifications this person chairs for the state team tournament.
+    chairs: (await db()`
+      SELECT year, classification FROM committee_chair
+       WHERE coach_id = ${coach.id} ORDER BY year DESC, classification
+    `).map((r) => ({ year: Number(r.year), classification: r.classification })),
   });
 }
 
