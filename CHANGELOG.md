@@ -29,9 +29,12 @@ private to the chair until the field is final. Every change goes to the audit
 log. `league_champions.csv` still works as before, and a chair's confirmation
 takes precedence over it.
 
-**To turn it on:** apply `db/schema.sql` to the production database. It only
-adds five tables (`committee_chair`, `auto_bid`, `packet_team`,
-`at_large_pick`, `committee_field`), and running it again changes nothing.
+**To turn it on:** in Netlify, add a database and set `SESSION_SECRET`,
+`ADMIN_EMAILS` and `RESEND_API_KEY`. The tables create themselves the first
+time the site uses the database, so nobody runs SQL or scripts. An address in
+`ADMIN_EMAILS` can sign in right away and add the chairs. The chair tools read
+teams from the site's own committee data, so they don't need the coach
+reporting data loaded.
 
 ### Changed: The selection packet is now two packets
 

@@ -16,6 +16,7 @@
 // Tokens are stored only as a SHA-256 hash and consumed atomically, so a link
 // cannot be replayed and a database read yields nothing usable.
 
+import { ensureSchema } from './lib/schema.mjs';
 import {
   HttpError, claimedTeams, clearCookie, currentCoach, db, json,
   readJson, route, segments, sessionCookie, sha256Hex, signSession,
@@ -67,6 +68,11 @@ async function sendMagicLink(email, link) {
   }
 }
 
+function adminEmails() {
+  return (process.env.ADMIN_EMAILS || '')
+    .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+
 async function handleRequest(req) {
   const body = await readJson(req);
   const email = String(body.email || '').trim().toLowerCase();
@@ -78,7 +84,15 @@ async function handleRequest(req) {
 
   const sql = db();
   const rows = await sql`SELECT id, email FROM coach WHERE lower(email) = ${email}`;
-  const coach = rows[0];
+  let coach = rows[0];
+  // An address in ADMIN_EMAILS can sign in before anyone has made it an
+  // account, so the first administrator can set everything else up.
+  if (!coach && adminEmails().includes(email)) {
+    [coach] = await sql`
+      INSERT INTO coach (email, name) VALUES (${email}, '')
+      ON CONFLICT (lower(email)) DO UPDATE SET email = coach.email
+      RETURNING id, email`;
+  }
   if (!coach) return ok;
 
   const [{ recent }] = await sql`
@@ -122,8 +136,7 @@ async function handleCallback(req) {
 
   // Admin membership is held in an environment variable so the first
   // administrator can exist before anyone can grant anything.
-  const admins = (process.env.ADMIN_EMAILS || '')
-    .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  const admins = adminEmails();
   const [coach] = await sql`
     UPDATE coach SET last_login_at = now(),
                      is_admin = is_admin OR lower(email) = ANY(${admins})
@@ -173,6 +186,7 @@ export default async function handler(req) {
   return route(async () => {
     const [action] = segments(req, 'auth');
     if (action === '__ping') return json({ ok: true });
+    await ensureSchema();
 
     if (req.method === 'POST' && action === 'request') return handleRequest(req);
     if (req.method === 'GET' && action === 'callback') return handleCallback(req);

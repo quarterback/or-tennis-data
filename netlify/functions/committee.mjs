@@ -23,6 +23,7 @@
 // is final, so a link to the packet can't leak a selection before the OSAA
 // announces it.
 
+import { ensureSchema } from './lib/schema.mjs';
 import {
   HttpError, auditStmt, currentCoach, db, json, readJson, requireAdmin,
   requireCoach, route, segments, tx,
@@ -55,14 +56,23 @@ async function requireChair(req, year, classification) {
   return coach;
 }
 
-/** Varsity teams in the classification, by school, with their league. */
-async function classTeams({ year, classification, genderId }) {
-  const rows = await db()`
-    SELECT school_id, school_name, league FROM team_season
-     WHERE year = ${year} AND classification = ${classification}
-       AND gender_id = ${genderId} AND NOT is_jv
-  `;
-  return new Map(rows.map((r) => [Number(r.school_id), r]));
+/**
+ * Teams in the classification, by school, with their league.
+ *
+ * Read from the committee data the site already publishes, the same file the
+ * chair tools and packets draw, so the committee needs nothing loaded into the
+ * database first.
+ */
+async function classTeams(req, { year, classification, genderId }) {
+  const slug = classification.replace(/[\/\s]/g, '').toLowerCase();
+  const gender = genderId === 1 ? 'boys' : 'girls';
+  const url = new URL(`/data/committee/${year}/${slug}-${gender}.json`, req.url);
+  const res = await fetch(url);
+  if (!res.ok) throw new HttpError(404, `No ${year} season data for this classification yet.`);
+  const data = await res.json();
+  return new Map((data.teams || []).map((t) => [Number(t.schoolId), {
+    school_id: Number(t.schoolId), school_name: t.name, league: t.league,
+  }]));
 }
 
 async function isFinal({ year, classification, genderId }) {
@@ -86,7 +96,7 @@ async function getState(req) {
   const coach = await currentCoach(req);
   const canEdit = await isChair(coach, s.year, s.classification);
 
-  const [autoBids, packetTeams, picks, final, leagues] = await Promise.all([
+  const [autoBids, packetTeams, picks, final, teams] = await Promise.all([
     sql`SELECT a.league, a.school_id, a.how, a.note, a.set_at, c.name AS set_by_name
           FROM auto_bid a LEFT JOIN coach c ON c.id = a.set_by
          WHERE a.year = ${s.year} AND a.classification = ${s.classification}
@@ -98,17 +108,16 @@ async function getState(req) {
          WHERE year = ${s.year} AND classification = ${s.classification}
            AND gender_id = ${s.genderId} ORDER BY school_id`,
     isFinal(s),
-    sql`SELECT count(DISTINCT league)::int AS n FROM team_season
-         WHERE year = ${s.year} AND classification = ${s.classification}
-           AND gender_id = ${s.genderId} AND NOT is_jv AND league <> ''`,
+    classTeams(req, s).catch(() => new Map()),
   ]);
+  const leagues = new Set([...teams.values()].map((t) => t.league).filter(Boolean));
 
   const showPicks = Boolean(final) || canEdit;
   return json({
     year: s.year,
     classification: s.classification,
     fieldSize: FIELD_SIZE[s.classification],
-    atLargeBids: atLargeBids(s.classification, leagues[0]?.n ?? 0),
+    atLargeBids: atLargeBids(s.classification, leagues.size),
     canEdit,
     final: final ? { at: final.finalized_at } : null,
     autoBids: autoBids.map((r) => ({
@@ -133,7 +142,7 @@ async function putAutoBid(req) {
   if (!how) throw new HttpError(400, 'Choose how the champion was decided.');
   if (how === 'other' && !note) throw new HttpError(400, 'Explain how the champion was decided.');
 
-  const team = (await classTeams(s)).get(schoolId);
+  const team = (await classTeams(req, s)).get(schoolId);
   if (!team) throw new HttpError(400, 'That team isn’t in this classification.');
   if (team.league !== league) throw new HttpError(400, `That team doesn’t play in ${league}.`);
 
@@ -177,7 +186,7 @@ async function putPacketTeam(req) {
   const s = scoped(body);
   const coach = await requireChair(req, s.year, s.classification);
   const schoolId = Number(body.schoolId);
-  if (!(await classTeams(s)).has(schoolId)) {
+  if (!(await classTeams(req, s)).has(schoolId)) {
     throw new HttpError(400, 'That team isn’t in this classification.');
   }
   const sql = db();
@@ -209,7 +218,7 @@ async function putAtLarge(req) {
   await assertOpen(s);
 
   const picks = (Array.isArray(body.schoolIds) ? body.schoolIds : []).map(Number);
-  const teams = await classTeams(s);
+  const teams = await classTeams(req, s);
   const leagues = new Set([...teams.values()].map((t) => t.league).filter(Boolean));
   const sql = db();
   const bids = await sql`
@@ -251,7 +260,7 @@ async function putFinal(req) {
     return json({ ok: true, final: false });
   }
 
-  const teams = await classTeams(s);
+  const teams = await classTeams(req, s);
   const leagues = [...new Set([...teams.values()].map((t) => t.league).filter(Boolean))].sort();
   const [bids, picks] = await Promise.all([
     sql`SELECT league FROM auto_bid
@@ -332,6 +341,7 @@ export default async function handler(req) {
     const [action] = segments(req, 'committee');
     const m = req.method;
     if (action === '__ping') return json({ ok: true });
+    await ensureSchema();
     if (action === 'state' && m === 'GET') return getState(req);
     if (action === 'auto-bid' && m === 'PUT') return putAutoBid(req);
     if (action === 'auto-bid' && m === 'DELETE') return deleteAutoBid(req);

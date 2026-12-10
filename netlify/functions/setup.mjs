@@ -2,8 +2,8 @@
 //
 //   GET /api/setup -> {ready, checks: [...]}
 //
-// Standing this system up means provisioning a database, applying a schema and
-// setting four environment variables, and until every one of those is done the
+// Standing this system up means provisioning a database and setting four
+// environment variables (the tables create themselves; see lib/schema.mjs), and until every one of those is done the
 // reporting pages fail in ways that look like bugs. This answers "what is
 // actually wrong" in one request.
 //
@@ -12,6 +12,7 @@
 // the failure that wastes the most time.
 
 import { databaseUrl, db, json, route } from './lib/db.mjs';
+import { ensureSchema } from './lib/schema.mjs';
 
 async function databaseCheck() {
   if (!databaseUrl()) {
@@ -24,26 +25,24 @@ async function databaseCheck() {
     };
   }
   try {
+    await ensureSchema();
     const [{ n }] = await db()`SELECT count(*)::int AS n FROM team_season`;
     return {
       key: 'Database',
       ok: true,
       detail: `Connected. ${n} team-season${n === 1 ? '' : 's'} on file.`,
+      // The committee tools don't need team_season; coach score reporting does.
       fix: n === 0
-        ? 'Schema is applied but empty — run scripts/seed_reporting_db.py.'
+        ? 'Tables are ready. Coach score reporting needs teams loaded with '
+        + 'scripts/seed_reporting_db.py. The committee tools work without them.'
         : '',
     };
   } catch (err) {
-    const missingSchema = /relation .* does not exist/i.test(String(err.message));
     return {
       key: 'Database',
       ok: false,
-      detail: missingSchema
-        ? 'Connected, but the tables do not exist yet.'
-        : `Could not query: ${err.message}`,
-      fix: missingSchema
-        ? 'Apply the schema: psql "$DATABASE_URL" -f db/schema.sql'
-        : 'Check the connection string is the pooled URL from your provider.',
+      detail: `Could not query: ${err.message}`,
+      fix: 'Check the connection string is the pooled URL from your provider.',
     };
   }
 }

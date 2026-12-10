@@ -7,10 +7,12 @@
 -- database exists.
 --
 -- Target: Neon serverless Postgres, reached over HTTP from the Netlify
--- functions in netlify/functions/. Apply with:
---     psql "$DATABASE_URL" -f db/schema.sql
--- The file is idempotent — every object is CREATE ... IF NOT EXISTS — so it
--- doubles as the migration path for additive changes.
+-- functions in netlify/functions/. The functions create these tables on first
+-- use (netlify/functions/lib/schema.mjs), so nobody has to apply this by hand.
+-- After editing this file, run `node scripts/embed-schema.mjs` to update the
+-- functions' copy. The file is idempotent — every object is CREATE ... IF NOT
+-- EXISTS — so it doubles as the migration path for additive changes. Put a new
+-- table at the end and name it in NEWEST_TABLE in lib/schema.mjs.
 
 BEGIN;
 
