@@ -230,6 +230,39 @@ def load_ladder(year, gender_id, school_id):
     ]
 
 
+def osaa_apr(entries: list[dict], duals: list[dict], gender: str) -> dict:
+    """OSAA's APR, unchanged, ranked statewide across every classification.
+
+    APR = 0.25 WP + 0.50 OWP + 0.25 OOWP, the formula the OSAA uses in other
+    sports, with none of the adjustments in the site's Power Index. WP is the
+    team's dual winning percentage with ties as half a win. OWP and OOWP average
+    over every dual, so an opponent played twice counts twice, and an opponent
+    with no Oregon record (an out-of-state team) counts as .500, as in
+    generate_site.py. Returns {school_id: {"apr": float, "rank": int}}.
+    """
+    gender_id = GENDER_ID[gender]
+    wp = {e["school_id"]: e["wp"] for e in entries
+          if e["gender"] == gender and e.get("wp") is not None}
+    opponents = defaultdict(list)
+    for d in duals:
+        if d["gender_id"] != gender_id:
+            continue
+        a, b = d["winner"]["id"], d["loser"]["id"]
+        opponents[a].append(b)
+        opponents[b].append(a)
+
+    def mean_over(sid, values):
+        opps = opponents.get(sid) or []
+        return sum(values.get(o, 0.5) for o in opps) / len(opps) if opps else 0.5
+
+    owp = {sid: mean_over(sid, wp) for sid in wp}
+    oowp = {sid: mean_over(sid, owp) for sid in wp}
+    apr = {sid: 0.25 * wp[sid] + 0.50 * owp[sid] + 0.25 * oowp[sid]
+           for sid in wp if opponents.get(sid)}
+    order = sorted(apr, key=lambda sid: -apr[sid])
+    return {sid: {"apr": round(apr[sid], 4), "rank": i + 1} for i, sid in enumerate(order)}
+
+
 def build(year: int, classification: str, gender: str, entries: list[dict],
           duals: list[dict], champions: dict) -> dict | None:
     gender_id = GENDER_ID[gender]
@@ -241,6 +274,10 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                               e["class_rank"] if e["class_rank"] is not None else 999))
 
     field = FIELD_SIZE.get(classification, 8)
+    # Every team of this gender, any classification, so a schedule can show the
+    # record and APR rank of opponents from other classes too.
+    statewide = {e["school_id"]: e for e in entries if e["gender"] == gender}
+    osaa = osaa_apr(entries, duals, gender)
     leagues = sorted({t["league"] for t in teams if t.get("league")})
     class_rank = {t["school_id"]: t["class_rank"] for t in teams}
     by_id = {t["school_id"]: t for t in teams}
@@ -327,7 +364,9 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                 "opponent": (opp or {}).get("school_name")
                             or d["winner" if d["winner"]["id"] == opp_id else "loser"]["name"],
                 "opponentClassRank": opp_rank,
-                "opponentClassification": (opp or {}).get("classification"),
+                "opponentClassification": (statewide.get(opp_id) or {}).get("classification"),
+                "opponentRecord": (statewide.get(opp_id) or {}).get("record"),
+                "opponentOsaaRank": (osaa.get(opp_id) or {}).get("rank"),
                 "opponentPowerIndex": (opp or {}).get("power_index"),
                 "scoreline": scoreline(meet, sid),
                 # Sets won and lost across every flight: how close the dual was
@@ -367,6 +406,8 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
             "league": t.get("league"),
             "classRank": t.get("class_rank"),
             "stateRank": t.get("rank"),
+            "osaaApr": (osaa.get(sid) or {}).get("apr"),
+            "osaaRank": (osaa.get(sid) or {}).get("rank"),
             "leagueRank": t.get("league_rank"),
             "record": t.get("record"),
             "wins": t.get("wins"), "losses": t.get("losses"), "ties": t.get("ties"),
