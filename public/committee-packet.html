@@ -210,7 +210,7 @@ function terms(groupTerm, groupDef) {
     <dl class="defs">
       <dt>Class rank</dt><dd>Rank within the classification by Power Index.</dd>
       <dt>Power Index</dt><dd>The season rating on oregontennis.org. It combines record adjusted for schedule (65%), lines won weighted by opponent strength (25%) and games won weighted by opponent strength (10%).</dd>
-      <dt>OSAA APR rank</dt><dd>Statewide rank, across all classifications, by the OSAA’s APR formula with no changes: 25% winning percentage, 50% opponents’ winning percentage and 25% opponents’ opponents’ winning percentage. Ties count as half a win.</dd>
+      <dt>OSAA APR rank</dt><dd>Rank within the team’s own classification, as on the OSAA’s rankings pages, by the OSAA’s APR formula with no changes: 25% winning percentage, 50% opponents’ winning percentage and 25% opponents’ opponents’ winning percentage. Ties count as half a win. Duals against other classifications count toward the rating.</dd>
       <dt>Schedule strength</dt><dd>Opponents' winning percentage, adjusted for league strength. A higher number means a harder schedule.</dd>
       <dt>Against automatic qualifiers</dt><dd>Record against teams with automatic bids, not counting the team itself.</dd>
       <dt>${groupTerm}</dt><dd>${groupDef}</dd>
@@ -385,7 +385,7 @@ function teamPage(data, t, { groups, mark, extraLines = [] }) {
       <tr><th>Date</th><th>Opponent</th><th class="mid">Opponent record</th><th class="num">OSAA APR rank</th><th>Result</th><th class="num">Sets</th></tr>
       ${sched}
     </table>
-    <p class="sub" style="margin-top:4px">Results show who won each meeting, so a 4-4 dual lost on a tiebreak shows as L. OSAA APR rank is statewide, across all classifications, so opponents from other classes are ranked too. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
+    <p class="sub" style="margin-top:4px">Results show who won each meeting, so a 4-4 dual lost on a tiebreak shows as L. OSAA APR rank is within the opponent’s own classification, which the tag after its name shows when it’s not ${esc(data.classification)}. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
   </section>`;
 }
 

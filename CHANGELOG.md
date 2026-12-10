@@ -39,10 +39,12 @@ reporting data loaded.
 ### Changed: Team pages show each opponent's record and OSAA APR rank
 
 The schedule on each team page now lists the opponent's record and its rank by
-the OSAA's own APR formula, with no changes, across every classification. Teams
-from other classes used to show only their classification; now they're ranked
-and their records show too, which helps a committee judge a nonleague schedule.
-The page's state rank is now the team's OSAA APR rank. Class rank and the Power
+the OSAA's own APR formula, with no changes. As on the OSAA's rankings pages,
+each team is ranked within its own classification, and duals against other
+classes count toward the rating. Teams from other classes used to show only
+their classification; now they show their record and their rank in their own
+class, which helps a committee judge a nonleague schedule. The page's state
+rank is now the team's OSAA APR rank in its class. Class rank and the Power
 Index stay as they were.
 
 ### Added: A demo of the chair tools

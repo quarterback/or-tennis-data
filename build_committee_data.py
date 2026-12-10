@@ -231,14 +231,16 @@ def load_ladder(year, gender_id, school_id):
 
 
 def osaa_apr(entries: list[dict], duals: list[dict], gender: str) -> dict:
-    """OSAA's APR, unchanged, ranked statewide across every classification.
+    """OSAA's APR, unchanged, ranked within each classification as the OSAA does.
 
     APR = 0.25 WP + 0.50 OWP + 0.25 OOWP, the formula the OSAA uses in other
     sports, with none of the adjustments in the site's Power Index. WP is the
     team's dual winning percentage with ties as half a win. OWP and OOWP average
     over every dual, so an opponent played twice counts twice, and an opponent
     with no Oregon record (an out-of-state team) counts as .500, as in
-    generate_site.py. Returns {school_id: {"apr": float, "rank": int}}.
+    generate_site.py. Duals against other classifications count toward the
+    rating, but each team is ranked only against its own classification.
+    Returns {school_id: {"apr": float, "rank": int}}.
     """
     gender_id = GENDER_ID[gender]
     wp = {e["school_id"]: e["wp"] for e in entries
@@ -259,8 +261,16 @@ def osaa_apr(entries: list[dict], duals: list[dict], gender: str) -> dict:
     oowp = {sid: mean_over(sid, owp) for sid in wp}
     apr = {sid: 0.25 * wp[sid] + 0.50 * owp[sid] + 0.25 * oowp[sid]
            for sid in wp if opponents.get(sid)}
-    order = sorted(apr, key=lambda sid: -apr[sid])
-    return {sid: {"apr": round(apr[sid], 4), "rank": i + 1} for i, sid in enumerate(order)}
+    cls = {e["school_id"]: e.get("classification") for e in entries if e["gender"] == gender}
+    by_class = defaultdict(list)
+    for sid in apr:
+        if cls.get(sid):
+            by_class[cls[sid]].append(sid)
+    out = {}
+    for members in by_class.values():
+        for i, sid in enumerate(sorted(members, key=lambda x: -apr[x])):
+            out[sid] = {"apr": round(apr[sid], 4), "rank": i + 1}
+    return out
 
 
 def build(year: int, classification: str, gender: str, entries: list[dict],
