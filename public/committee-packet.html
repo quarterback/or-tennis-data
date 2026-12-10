@@ -210,6 +210,7 @@ function terms(groupTerm, groupDef) {
     <dl class="defs">
       <dt>Class rank</dt><dd>Rank within the classification by Power Index.</dd>
       <dt>Power Index</dt><dd>The season rating on oregontennis.org. It combines record adjusted for schedule (65%), lines won weighted by opponent strength (25%) and games won weighted by opponent strength (10%).</dd>
+      <dt>OSAA rank</dt><dd>Rank within the team’s classification by the OSAA’s ranking method: the average of its RPI rank and Colley rank, with ties going to the better Colley rank. RPI is 35% winning percentage and 65% opponents’ winning percentage, leaving out each opponent’s duals against the team. Colley counts only duals between Oregon teams in the same classification or one classification away. Tennis results don’t record which team hosted, so every dual counts as a neutral site.</dd>
       <dt>Schedule strength</dt><dd>Opponents' winning percentage, adjusted for league strength. A higher number means a harder schedule.</dd>
       <dt>Against automatic qualifiers</dt><dd>Record against teams with automatic bids, not counting the team itself.</dd>
       <dt>${groupTerm}</dt><dd>${groupDef}</dd>
@@ -319,10 +320,11 @@ function teamPage(data, t, { groups, mark, extraLines = [] }) {
   const KINDS = ['shutout', 'clear', 'close', 'level'];
 
   const sched = [...t.results].sort((a, b) => a.date.localeCompare(b.date)).map((r) => {
-    const rank = r.opponentClassRank != null ? rankOf(r.opponentClassRank)
-      : `<span class="muted">${r.opponentClassification ? esc(r.opponentClassification) : 'Other class'}</span>`;
-    return `<tr><td class="muted">${apDate(r.date)}</td><td>${esc(r.opponent)}${mark(r.opponentId)}${r.league ? ' <span class="tag">League</span>' : ''}</td>
-      <td class="num">${rank}</td><td>${resultCell(r)}</td>
+    const otherClass = r.opponentClassification !== data.classification
+      ? ` <span class="tag">${r.opponentClassification ? esc(r.opponentClassification) : 'Out of state'}</span>` : '';
+    return `<tr><td class="muted">${apDate(r.date)}</td><td>${esc(r.opponent)}${mark(r.opponentId)}${r.league ? ' <span class="tag">League</span>' : ''}${otherClass}</td>
+      <td class="mid">${r.opponentRecord ? esc(r.opponentRecord) : '<span class="muted">No data</span>'}</td>
+      <td class="num">${rankOf(r.opponentOsaaRank)}</td><td>${resultCell(r)}</td>
       <td class="num muted">${r.sets ? `${r.sets[0]}-${r.sets[1]}` : 'No data'}</td></tr>`;
   }).join('');
 
@@ -348,7 +350,7 @@ function teamPage(data, t, { groups, mark, extraLines = [] }) {
     <div class="kpis">
       <div><div class="k">Record</div><div class="v">${esc(t.record)}</div></div>
       <div><div class="k">Class rank</div><div class="v">${t.classRank ?? 'Unranked'}</div></div>
-      <div><div class="k">State rank</div><div class="v">${t.stateRank ?? 'Unranked'}</div></div>
+      <div><div class="k">OSAA rank</div><div class="v">${t.osaaRank ?? 'Unranked'}</div></div>
       <div><div class="k">Power Index</div><div class="v">${f3(t.powerIndex)}</div></div>
       <div><div class="k">Schedule strength</div><div class="v">${f3(t.owp)}</div></div>
       <div><div class="k">Lines won-lost</div><div class="v">${t.flightsWon ?? 0}-${lost}</div></div>
@@ -380,10 +382,10 @@ function teamPage(data, t, { groups, mark, extraLines = [] }) {
     </div>
     <h2>Schedule</h2>
     <table>
-      <tr><th>Date</th><th>Opponent</th><th class="num">Opponent rank</th><th>Result</th><th class="num">Sets</th></tr>
+      <tr><th>Date</th><th>Opponent</th><th class="mid">Opponent record</th><th class="num">OSAA rank</th><th>Result</th><th class="num">Sets</th></tr>
       ${sched}
     </table>
-    <p class="sub" style="margin-top:4px">Results show who won each meeting, so a 4-4 dual lost on a tiebreak shows as L. Opponent rank is class rank within ${esc(data.classification)}. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
+    <p class="sub" style="margin-top:4px">Results show who won each meeting, so a 4-4 dual lost on a tiebreak shows as L. OSAA rank is within the opponent’s own classification, which the tag after its name shows when it’s not ${esc(data.classification)}. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
   </section>`;
 }
 

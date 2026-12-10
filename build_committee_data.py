@@ -230,6 +230,99 @@ def load_ladder(year, gender_id, school_id):
     ]
 
 
+# Tennis classifications from largest to smallest. Colley counts contests
+# between teams at most one step apart in this order.
+CLASS_ORDER = {"6A": 0, "5A": 1, "4A/3A/2A/1A": 2}
+
+
+def osaa_ranking(entries: list[dict], duals: list[dict], gender: str) -> dict:
+    """The OSAA's ranking method, as its rankings FAQ describes it.
+
+    RPI = 0.35 WWP + 0.65 OWP. WWP weights each contest by where it was
+    played; the tennis feed doesn't record the host, so every dual counts as a
+    neutral site (a win is 1.0 of 1.0, a tie 0.5 of 1.0). OWP averages each
+    opponent's unweighted winning percentage, once per contest, after removing
+    the opponent's contests against the team being rated. An opponent with no
+    other contests on record (usually an out-of-state team) is left out of OWP.
+
+    Colley: each team starts as 1-1; only contests between Oregon teams in the
+    same classification or one classification away count, and out-of-state
+    contests don't.
+
+    The OSAA rank is the average of the RPI rank and the Colley rank within the
+    team's classification, with ties going to the better Colley rank. Returns
+    {school_id: {"rank", "rpi", "rpiRank", "colley", "colleyRank"}}.
+    """
+    import numpy as np
+
+    gender_id = GENDER_ID[gender]
+    cls = {e["school_id"]: e.get("classification") for e in entries
+           if e["gender"] == gender and e.get("classification") in CLASS_ORDER}
+
+    # Every contest once, as (a, b, points for a): 1 win, 0.5 tie, 0 loss.
+    games = []
+    for d in duals:
+        if d["gender_id"] != gender_id:
+            continue
+        a, b = d["winner"]["id"], d["loser"]["id"]
+        if a == b:
+            continue
+        pa = 0.5 if d["winner_id"] is None else (1.0 if d["winner_id"] == a else 0.0)
+        games.append((a, b, pa))
+
+    played = defaultdict(list)            # team -> [(opponent, points)]
+    for a, b, pa in games:
+        played[a].append((b, pa))
+        played[b].append((a, 1.0 - pa))
+
+    def win_pct(team, without=None):
+        pts = [p for o, p in played[team] if o != without]
+        return sum(pts) / len(pts) if pts else None
+
+    rpi = {}
+    for team in cls:
+        if not played[team]:
+            continue
+        wwp = win_pct(team)
+        opp = [w for w in (win_pct(o, without=team) for o, _ in played[team]) if w is not None]
+        owp = sum(opp) / len(opp) if opp else 0.5
+        rpi[team] = 0.35 * wwp + 0.65 * owp
+
+    colley = {}
+    for c, level in CLASS_ORDER.items():
+        pool = [t for t in cls if abs(CLASS_ORDER[cls[t]] - level) <= 1]
+        ix = {t: i for i, t in enumerate(pool)}
+        m = np.diag(np.full(len(pool), 2.0))
+        rhs = np.ones(len(pool))
+        for a, b, pa in games:
+            if a not in ix or b not in ix:
+                continue
+            if abs(CLASS_ORDER[cls[a]] - CLASS_ORDER[cls[b]]) > 1:
+                continue
+            i, j = ix[a], ix[b]
+            m[i, i] += 1
+            m[j, j] += 1
+            m[i, j] -= 1
+            m[j, i] -= 1
+            rhs[i] += (pa - (1.0 - pa)) / 2
+            rhs[j] += ((1.0 - pa) - pa) / 2
+        x = np.linalg.solve(m, rhs)
+        for t in pool:
+            if cls[t] == c:
+                colley[t] = float(x[ix[t]])
+
+    out = {}
+    for c in CLASS_ORDER:
+        members = [t for t in rpi if cls[t] == c]
+        by_rpi = {t: i + 1 for i, t in enumerate(sorted(members, key=lambda t: -rpi[t]))}
+        by_colley = {t: i + 1 for i, t in enumerate(sorted(members, key=lambda t: -colley[t]))}
+        order = sorted(members, key=lambda t: ((by_rpi[t] + by_colley[t]) / 2, by_colley[t]))
+        for i, t in enumerate(order):
+            out[t] = {"rank": i + 1, "rpi": round(rpi[t], 4), "rpiRank": by_rpi[t],
+                      "colley": round(colley[t], 4), "colleyRank": by_colley[t]}
+    return out
+
+
 def build(year: int, classification: str, gender: str, entries: list[dict],
           duals: list[dict], champions: dict) -> dict | None:
     gender_id = GENDER_ID[gender]
@@ -241,6 +334,10 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                               e["class_rank"] if e["class_rank"] is not None else 999))
 
     field = FIELD_SIZE.get(classification, 8)
+    # Every team of this gender, any classification, so a schedule can show the
+    # record and OSAA rank of opponents from other classes too.
+    statewide = {e["school_id"]: e for e in entries if e["gender"] == gender}
+    osaa = osaa_ranking(entries, duals, gender)
     leagues = sorted({t["league"] for t in teams if t.get("league")})
     class_rank = {t["school_id"]: t["class_rank"] for t in teams}
     by_id = {t["school_id"]: t for t in teams}
@@ -327,7 +424,9 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                 "opponent": (opp or {}).get("school_name")
                             or d["winner" if d["winner"]["id"] == opp_id else "loser"]["name"],
                 "opponentClassRank": opp_rank,
-                "opponentClassification": (opp or {}).get("classification"),
+                "opponentClassification": (statewide.get(opp_id) or {}).get("classification"),
+                "opponentRecord": (statewide.get(opp_id) or {}).get("record"),
+                "opponentOsaaRank": (osaa.get(opp_id) or {}).get("rank"),
                 "opponentPowerIndex": (opp or {}).get("power_index"),
                 "scoreline": scoreline(meet, sid),
                 # Sets won and lost across every flight: how close the dual was
@@ -367,6 +466,11 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
             "league": t.get("league"),
             "classRank": t.get("class_rank"),
             "stateRank": t.get("rank"),
+            "osaaRank": (osaa.get(sid) or {}).get("rank"),
+            "osaaRpi": (osaa.get(sid) or {}).get("rpi"),
+            "osaaRpiRank": (osaa.get(sid) or {}).get("rpiRank"),
+            "osaaColley": (osaa.get(sid) or {}).get("colley"),
+            "osaaColleyRank": (osaa.get(sid) or {}).get("colleyRank"),
             "leagueRank": t.get("league_rank"),
             "record": t.get("record"),
             "wins": t.get("wins"), "losses": t.get("losses"), "ties": t.get("ties"),

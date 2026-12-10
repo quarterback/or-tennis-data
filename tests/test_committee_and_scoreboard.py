@@ -176,3 +176,38 @@ def test_set_scores_that_agree_with_the_winner_are_kept():
 def test_set_scores_that_contradict_the_winner_are_flagged():
     # The feed flags the first team as the winner but credits the sets to the second.
     assert not committee._sets_agree(_meet_with_line(True, 2, 6))
+
+
+def _dual(winner, loser, tie=False):
+    return {"gender_id": 2, "winner": {"id": winner}, "loser": {"id": loser},
+            "winner_id": None if tie else winner}
+
+
+def test_colley_matches_the_osaa_faq_example():
+    # The five-team example in the OSAA rankings FAQ, question 38.
+    A, B, C, D, E = 1, 2, 3, 4, 5
+    duals = [_dual(A, B), _dual(A, D), _dual(A, D), _dual(B, C),
+             _dual(C, E), _dual(E, C), _dual(E, C)]
+    entries = [{"school_id": s, "gender": "Girls", "classification": "6A"}
+               for s in (A, B, C, D, E)]
+    got = committee.osaa_ranking(entries, duals, "Girls")
+    colley = {s: round(got[s]["colley"], 3) for s in got}
+    assert colley == {A: 0.756, B: 0.524, C: 0.339, D: 0.378, E: 0.503}
+
+
+def test_osaa_rpi_leaves_out_an_opponents_games_against_the_team():
+    # B is 1-1, but its loss to A doesn't count toward A's OWP: B's record
+    # without A is 1-0, so A's OWP is 1.0 and its RPI is 0.35 + 0.65.
+    A, B, C = 1, 2, 3
+    entries = [{"school_id": s, "gender": "Girls", "classification": "6A"} for s in (A, B, C)]
+    got = committee.osaa_ranking(entries, [_dual(A, B), _dual(B, C)], "Girls")
+    assert got[A]["rpi"] == 1.0
+    assert got[A]["rank"] == 1
+
+
+def test_colley_ignores_duals_two_classifications_apart():
+    A, B = 1, 2
+    entries = [{"school_id": A, "gender": "Girls", "classification": "6A"},
+               {"school_id": B, "gender": "Girls", "classification": "4A/3A/2A/1A"}]
+    got = committee.osaa_ranking(entries, [_dual(A, B)], "Girls")
+    assert got[A]["colley"] == 0.5 and got[B]["colley"] == 0.5
