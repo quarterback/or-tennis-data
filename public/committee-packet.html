@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Selection Packet — Oregon Scorebook</title>
+<title>Selection packet | Oregon Scorebook</title>
 <meta name="description" content="Printable selection packet for the Oregon state team tennis tournament committee.">
 <meta name="theme-color" content="#14181f">
 <link rel="icon" href="favicon.ico">
@@ -30,17 +30,14 @@
           box-shadow: 0 1px 4px rgba(0,0,0,.15); }
   .page.wide { width: 11in; min-height: 8.5in; }
 
-  h1 { font-size: 18pt; margin: 0 0 2px; }
-  h2 { font-size: 13pt; margin: 0 0 6px; }
-  h3 { font-size: 10.5pt; margin: 14px 0 5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+  h1 { font-size: 16pt; margin: 0 0 4px; }
+  h2 { font-size: 11.5pt; margin: 14px 0 5px; }
   p { margin: 0 0 7px; }
   .sub { color: var(--ink-3); font-size: 9.5pt; }
-  .runner { display: flex; justify-content: space-between; color: var(--ink-3); font-size: 8.5pt;
-            border-bottom: 1px solid var(--rule); padding-bottom: 4px; margin-bottom: 10px; }
 
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: left; padding: 3px 5px; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  th { font-size: 8pt; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-3); font-weight: 600;
+  th { font-size: 8.5pt; color: var(--ink-2); font-weight: 600;
        border-bottom: 1.5px solid var(--ink-2); }
   td { font-size: 9pt; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -53,7 +50,6 @@
   .tag { display: inline-block; font-size: 7pt; color: var(--ink-3); border: 1px solid var(--rule);
          border-radius: 3px; padding: 0 3px; line-height: 1.4; vertical-align: 1px; }
   tr.isaq td { background: var(--aq-wash); }
-  tr.cutline td { border-top: 2px dashed var(--ink-2); }
 
   /* Head-to-head grid */
   table.grid td, table.grid th { border: 1px solid var(--rule); padding: 2px 3px; font-size: 7.5pt; text-align: center; }
@@ -70,15 +66,11 @@
           border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
   .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
   .kpis > div { border: 1px solid var(--rule); border-radius: 5px; padding: 5px 7px; }
-  .kpis .k { font-size: 7.5pt; color: var(--ink-3); text-transform: uppercase; letter-spacing: .03em; }
+  .kpis .k { font-size: 8pt; color: var(--ink-3); }
   .kpis .v { font-size: 12pt; font-weight: 700; font-variant-numeric: tabular-nums; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .flights { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-  .flights > div { border: 1px solid var(--rule); border-radius: 4px; text-align: center; padding: 3px 0; }
-  .flights .p { font-size: 7.5pt; color: var(--ink-3); }
-  .flights .v { font-weight: 700; font-variant-numeric: tabular-nums; }
   ul.notes { margin: 4px 0 0; padding-left: 18px; } ul.notes li { margin-bottom: 3px; }
-  dl.defs { display: grid; grid-template-columns: 150px 1fr; gap: 5px 12px; margin: 0; font-size: 9.5pt; }
+  dl.defs { display: grid; grid-template-columns: 170px 1fr; gap: 5px 12px; margin: 0; font-size: 9.5pt; }
   dl.defs dt { font-weight: 600; } dl.defs dd { margin: 0; }
 
   @page { size: letter portrait; margin: 0; }
@@ -100,9 +92,10 @@
   <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
   <button onclick="window.print()">Print packet</button>
   <span class="sp"></span>
-  <a href="committee.html">Selection board</a>
+  <a href="committee.html">Back to selection board</a>
 </div>
 <div id="packet"></div>
+
 
 <script>
 // Selection packet: the season of every team in contention for a state
@@ -111,19 +104,40 @@
 // build_committee_data.py). No player names appear anywhere: the committee is
 // judging a team's season, not its No. 1 singles player.
 //
+// Copy follows the 18F content guide and AP style: sentence-case headings,
+// numbers one through nine spelled out in prose, "No." for rank, AP month
+// abbreviations, no labels set above headings.
+//
 // URL parameters: ?year=2026&class=6A&gender=Girls, plus
 //   &depth=2   how many non-automatic teams per at-large bid are in contention
-//              (default 2: with 5 at-large bids, the next 10 ranked teams).
+//              (default 2: with five at-large bids, the next 10 ranked teams).
 
 const params = new URLSearchParams(location.search);
 const DEPTH = Math.max(1, Number(params.get('depth')) || 2);
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const f3 = (v) => (v == null ? '—' : Number(v).toFixed(3));
+const f3 = (v) => (v == null ? 'None' : Number(v).toFixed(3));
 const rec = (r) => `${r[0]}-${r[1]}${r[2] ? `-${r[2]}` : ''}`;
-const pct = (v) => (v == null ? '—' : `${Math.round(v)}%`);
 const slugOf = (cls) => cls.replace(/\//g, '').replace(/\s/g, '').toLowerCase();
+
+// AP style helpers.
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const ORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'];
+const num = (n) => (n >= 0 && n < 10 ? WORDS[n] : String(n));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ordinal = (n) => {
+  if (n < 10) return ORD[n];
+  const t = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th');
+  return `${n}${t}`;
+};
+const MONTHS = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July', 'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const apDate = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${MONTHS[m - 1]} ${d}`; };
+const rankOf = (n) => (n == null ? 'Unranked' : `No. ${n}`);
+const series = (xs) => (xs.length < 2 ? xs.join('')
+  : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
+const AUTO = '<span class="aq">Automatic bid</span>';
 
 // Lines won and lost in a dual, from its scoreline ("5-3", "4-4 (9-8)").
 function lines(r) {
@@ -131,7 +145,7 @@ function lines(r) {
   return m ? [Number(m[1]), Number(m[2])] : null;
 }
 
-// How a dual was decided, in the committee's terms.
+// How a dual was decided.
 function closeness(r) {
   const l = lines(r);
   if (!l) return null;
@@ -139,6 +153,16 @@ function closeness(r) {
   if (margin === 0) return 'level';
   if (l[1] === 0 || l[0] === 0) return 'shutout';
   return margin <= 2 ? 'close' : 'clear';
+}
+
+// How a league champion was set, in plain words.
+function basisText(c) {
+  if (!c.derived) return esc(c.basis || 'Entered by an administrator');
+  if (c.basis === 'league record') return 'Projected from the best league record';
+  if (c.basis === 'league record, head to head') {
+    return `Projected: tied with ${esc(series(c.tiedWith))} on league record, won the head-to-head`;
+  }
+  return `Undecided: tied with ${esc(series(c.tiedWith))} on league record and head-to-head`;
 }
 
 /* Who is in contention:
@@ -175,83 +199,84 @@ function recordVs(t, ids) {
   return r;
 }
 
-function resultCell(x) {
-  const tb = x.tiebreak ? ` <span class="muted">tb</span>` : '';
-  return `<span class="${x.h2h || x.result}">${esc(x.h2h || x.result)}</span> ${esc(x.scoreline)}${tb}`;
-}
+const resultCell = (x) =>
+  `<span class="${x.h2h || x.result}">${esc(x.h2h || x.result)}</span> ${esc(x.scoreline)}`;
+const gameCell = (g) => (g ? `${esc(g.opponent)} (${rankOf(g.opponentClassRank)}), ${esc(g.scoreline)}` : 'None');
 
 function cover(data, pool) {
-  const aqs = data.teams.filter((t) => t.autoBid);
-  const derived = data.derivedChampions || [];
+  const who = `${data.classification} ${data.gender.toLowerCase()}`;
+  const next = Math.max(1, data.atLargeBids) * DEPTH;
+  const projected = (data.derivedChampions || []).length;
   return `<section class="page">
-    <h1>${esc(data.classification)} ${esc(data.gender)} · State Team Tournament Selection Packet</h1>
-    <p class="sub">${data.year} season · ${data.fieldSize}-team field · ${data.autoBids} automatic bids · ${data.atLargeBids} at-large bids · ${pool.length} teams in this packet</p>
+    <h1>${esc(who)} state team tournament selection packet</h1>
+    <p class="sub">${data.year} season. The field has ${data.fieldSize} teams: ${num(data.autoBids)} automatic bids and ${num(data.atLargeBids)} at-large bids. This packet covers ${num(pool.length)} teams.</p>
 
-    <h3>What is in this packet</h3>
+    <h2>What this packet includes</h2>
     <ol>
-      <li><b>The field</b>: every team in contention side by side, then a head-to-head grid of every meeting between them.</li>
-      <li><b>Team one-sheets</b>: one page per team, in class-rank order, with the full schedule.</li>
+      <li>A comparison of every team in contention, followed by a grid of every head-to-head result between them.</li>
+      <li>A one-page summary for each team, in order of class rank, with its full schedule.</li>
     </ol>
-    <p>No player names appear in this packet. It describes each team's season across every line it played.</p>
+    <p>The packet leaves out player names. It shows each team's full season across every line it played.</p>
 
-    <h3>Who is included</h3>
+    <h2>Which teams are included</h2>
     <ul class="notes">
-      <li>Every automatic qualifier (league or special district champion).</li>
-      <li>The next ${Math.max(1, data.atLargeBids) * DEPTH} teams by class rank (${DEPTH} for each at-large bid).</li>
-      <li>Any other team that beat one of those teams. Its one-sheet says which win put it here.</li>
+      <li>Every automatic qualifier, the champion of each league or special district.</li>
+      <li>The next ${num(next)} teams in class rank, ${num(DEPTH)} for each at-large bid.</li>
+      <li>Any other team that beat a team in either group. Its summary page lists the wins that put it in the packet.</li>
     </ul>
-    <p class="sub">Teams outside these three groups are not in contention and are not printed. The committee may ask for any team to be added.</p>
+    <p>Teams outside these groups are not in contention, so the packet leaves them out. The committee can ask to add any team.</p>
 
-    <h3>Automatic qualifiers</h3>
+    <h2>Automatic qualifiers</h2>
     <table>
-      <tr><th>League</th><th>Champion</th><th>Basis</th></tr>
+      <tr><th>League</th><th>Champion</th><th>How the champion was set</th></tr>
       ${data.leagues.map((lg) => {
         const c = data.champions[lg];
-        return `<tr><td>${esc(lg)}</td><td>${c ? esc(c.name) : '<b>Not designated</b>'}</td>
-          <td class="muted">${c ? esc(c.derived ? `Projected from league standings: ${c.basis}` : c.basis) : 'No league results recorded'}</td></tr>`;
+        return `<tr><td>${esc(lg)}</td><td>${c ? esc(c.name) : '<b>Not set</b>'}</td>
+          <td class="muted">${c ? basisText(c) : 'No league results recorded'}</td></tr>`;
       }).join('')}
     </table>
-    ${derived.length ? `<p class="sub" style="margin-top:6px">Champions marked “projected” are read from league standings, not certified by the league. Confirm before selection.</p>` : ''}
+    ${projected ? '<p class="sub" style="margin-top:6px">Projected champions come from league standings. No league has certified them yet. Confirm each one before selection.</p>' : ''}
 
-    <h3>How to read the numbers</h3>
+    <h2>Terms used in this packet</h2>
     <dl class="defs">
-      <dt>Class rank</dt><dd>Rank within the classification by Power Index, oregontennis.org's season rating.</dd>
-      <dt>Power Index</dt><dd>65% schedule-adjusted record (RPI-style), 25% flight results weighted by opponent strength, 10% games won weighted by opponent strength.</dd>
-      <dt>SOS</dt><dd>Strength of schedule: opponents' win percentage, adjusted for league depth. Higher is harder.</dd>
-      <dt>vs AQ</dt><dd>Record against automatic qualifiers (not counting itself).</dd>
-      <dt>vs contenders</dt><dd>Record against every other team in this packet.</dd>
-      <dt>Lines</dt><dd>Individual singles and doubles lines won and lost across all duals.</dd>
-      <dt>4-4 (9-8)</dt><dd>A dual level on lines, decided on sets (then games). On a record it counts as a tie for the team that lost the tiebreak; in head-to-head it counts as a loss.</dd>
-      <dt>Close</dt><dd>Decided by one or two lines, or on a tiebreak. <b>Clear</b>: three or more lines. <b>Shutout</b>: the loser won no lines.</dd>
+      <dt>Class rank</dt><dd>Rank within the classification by Power Index.</dd>
+      <dt>Power Index</dt><dd>The season rating on oregontennis.org. It combines record adjusted for schedule (65%), lines won weighted by opponent strength (25%) and games won weighted by opponent strength (10%).</dd>
+      <dt>Schedule strength</dt><dd>Opponents' winning percentage, adjusted for league strength. A higher number means a harder schedule.</dd>
+      <dt>Against automatic qualifiers</dt><dd>Record against teams with automatic bids, not counting the team itself.</dd>
+      <dt>Against contenders</dt><dd>Record against every other team in this packet.</dd>
+      <dt>Lines</dt><dd>Singles and doubles matches won and lost across all duals.</dd>
+      <dt>Tiebreak</dt><dd>A dual tied 4-4 on lines goes to the team that won more sets, then more games. A score of 4-4 (9-8) means the tiebreak went 9 sets to 8. The team that loses the tiebreak gets a tie on its record and a loss in head-to-head results.</dd>
+      <dt>Margins</dt><dd>Shutout: the losing team won no lines. Clear: decided by three or more lines. Close: decided by one or two lines.</dd>
     </dl>
 
-    <h3>Known gaps in the data</h3>
+    <h2>Gaps in the data</h2>
     <ul class="notes">
-      <li>Fourth singles and fourth doubles are mostly missing from imported results, so most duals show six lines rather than eight.</li>
-      <li>Some imported duals record set scores that contradict the line winners. Their sets column shows “—”; the result and score are unaffected.</li>
-      <li>Results run through the last dual recorded on oregontennis.org. Tournaments and individual state results are not included.</li>
+      <li>Most imported results leave out No. 4 singles and No. 4 doubles, so most duals show six lines instead of eight.</li>
+      <li>Some imported duals list set scores that contradict the line winners. Those duals show “No data” for sets. Their results and scores still come from the line winners.</li>
+      <li>Results include every dual recorded on oregontennis.org. They don't include tournaments or individual state results.</li>
     </ul>
   </section>`;
 }
 
 function fieldPages(data, pool) {
+  const who = `${data.classification} ${data.gender.toLowerCase()}`;
+  const next = Math.max(1, data.atLargeBids) * DEPTH;
   const ids = new Set(pool.map((p) => p.team.schoolId));
   const aqIds = new Set(data.teams.filter((t) => t.autoBid).map((t) => t.schoolId));
   const rows = pool.map(({ team: t, why }) => {
     const vsAq = recordVs(t, new Set([...aqIds].filter((i) => i !== t.schoolId)));
     const vsC = recordVs(t, new Set([...ids].filter((i) => i !== t.schoolId)));
-    const bw = t.bestWin, wl = t.worstLoss;
     return `<tr class="${t.autoBid ? 'isaq' : ''}">
-      <td class="num">${t.classRank ?? 'NR'}</td>
-      <td><b>${esc(t.name)}</b> ${t.autoBid ? '<span class="aq">AQ</span>' : ''}${why ? ' <span class="tag">added</span>' : ''}<span class="lg">${esc(t.league)}</span></td>
+      <td class="num">${t.classRank ?? 'Unranked'}</td>
+      <td><b>${esc(t.name)}</b> ${t.autoBid ? AUTO : ''}${why ? ' <span class="tag">Added</span>' : ''}<span class="lg">${esc(t.league)}</span></td>
       <td class="mid">${esc(t.record)}</td>
       <td class="mid">${esc(t.leagueRecord)}</td>
       <td class="num">${f3(t.powerIndex)}</td>
       <td class="num">${f3(t.owp)}</td>
       <td class="mid">${rec(vsAq)}</td>
       <td class="mid">${rec(vsC)}</td>
-      <td>${bw ? `${esc(bw.opponent)} <span class="muted">#${bw.opponentClassRank} · ${esc(bw.scoreline)}</span>` : '—'}</td>
-      <td>${wl ? `${esc(wl.opponent)} <span class="muted">#${wl.opponentClassRank} · ${esc(wl.scoreline)}</span>` : '—'}</td>
+      <td>${gameCell(t.bestWin)}</td>
+      <td>${gameCell(t.worstLoss)}</td>
       <td class="mid">${t.flightsWon ?? 0}-${(t.flightsPlayed ?? 0) - (t.flightsWon ?? 0)}</td>
     </tr>`;
   }).join('');
@@ -259,14 +284,12 @@ function fieldPages(data, pool) {
   // Head-to-head grid among contenders. Column headers are class ranks so a
   // 20-team grid still fits across a landscape page.
   const order = pool.map((p) => p.team);
-  const label = (t) => (t.classRank != null ? `#${t.classRank}` : 'NR');
   const meetings = (a, b) => a.results.filter((r) => r.opponentId === b.schoolId);
   const grid = `<table class="grid">
-    <tr><th class="rowh"></th>${order.map((t) => `<th>${label(t)}</th>`).join('')}</tr>
-    ${order.map((a) => `<tr><td class="rowh">${label(a)} ${esc(a.name)}${a.autoBid ? ' <span class="aq">AQ</span>' : ''}</td>${order.map((b) => {
+    <tr><th class="rowh"></th>${order.map((t) => `<th>${rankOf(t.classRank)}</th>`).join('')}</tr>
+    ${order.map((a) => `<tr><td class="rowh">${rankOf(a.classRank)} ${esc(a.name)}</td>${order.map((b) => {
       if (a === b) return '<td class="self"></td>';
-      const m = meetings(a, b);
-      return `<td>${m.map((x) => `<span class="m"><span class="${x.h2h || x.result}">${x.h2h || x.result}</span> <span class="s">${esc((x.scoreline || '').split(' ')[0])}</span></span>`).join('')}</td>`;
+      return `<td>${meetings(a, b).map((x) => `<span class="m"><span class="${x.h2h || x.result}">${x.h2h || x.result}</span> <span class="s">${esc((x.scoreline || '').split(' ')[0])}</span></span>`).join('')}</td>`;
     }).join('')}</tr>`).join('')}
   </table>`;
 
@@ -284,24 +307,22 @@ function fieldPages(data, pool) {
     played.add([a.schoolId, r.opponentId].sort().join('-'));
 
   return `<section class="page wide">
-    <div class="runner"><span>${esc(data.classification)} ${esc(data.gender)} · ${data.year} · The field</span><span>${data.fieldSize} teams · ${data.autoBids} AQ · ${data.atLargeBids} at large</span></div>
-    <h2>Teams in contention</h2>
+    <h1>${esc(who)} teams in contention</h1>
     <table>
-      <tr><th class="num">Rank</th><th>Team</th><th class="mid">Record</th><th class="mid">League</th><th class="num">Power Index</th><th class="num">SOS</th>
-          <th class="mid">vs AQ</th><th class="mid">vs contenders</th><th>Best win</th><th>Worst loss</th><th class="mid">Lines</th></tr>
+      <tr><th class="num">Rank</th><th>Team</th><th class="mid">Record</th><th class="mid">League record</th><th class="num">Power Index</th><th class="num">Schedule strength</th>
+          <th class="mid">Against automatic qualifiers</th><th class="mid">Against contenders</th><th>Best win</th><th>Worst loss</th><th class="mid">Lines won-lost</th></tr>
       ${rows}
     </table>
-    <p class="sub" style="margin-top:6px">Shaded rows hold automatic bids. “Added” teams are outside the top ${Math.max(1, data.atLargeBids) * DEPTH} non-automatic teams but beat a team in contention.</p>
+    <p class="sub" style="margin-top:6px">Shaded rows have automatic bids. Teams marked Added rank below the next ${num(next)} but beat a team in contention. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
   </section>
   <section class="page wide">
-    <div class="runner"><span>${esc(data.classification)} ${esc(data.gender)} · ${data.year} · Head to head</span><span>${played.size} of ${pairs} possible pairings met</span></div>
-    <h2>Head to head among contenders</h2>
-    <p class="sub">Read across: the row team's result against the column team, one line per meeting. A 4-4 decided on a tiebreak shows as W or L. Blank: they did not play.</p>
+    <h1>${esc(who)} head-to-head results</h1>
+    <p class="sub">Read across each row for that team's result against the team in each column. Each meeting gets its own line. A 4-4 dual decided by tiebreak shows as a win or a loss. A blank cell means the teams didn't play. Teams in contention met in ${num(played.size)} of ${num(pairs)} possible pairings.</p>
     ${grid}
-    <h3>Wins over automatic qualifiers by teams without a bid</h3>
-    ${upsets.length ? `<table><tr><th>Winner</th><th>Beat</th><th>Score</th><th>Date</th></tr>
-      ${upsets.map(({ t, r }) => `<tr><td>#${t.classRank ?? 'NR'} ${esc(t.name)}</td><td>#${r.opponentClassRank} ${esc(r.opponent)} <span class="aq">AQ</span></td><td>${esc(r.scoreline)}</td><td class="muted">${esc(r.date)}</td></tr>`).join('')}</table>`
-      : '<p class="sub">None.</p>'}
+    <h2>Wins over automatic qualifiers by teams without an automatic bid</h2>
+    ${upsets.length ? `<table><tr><th>Winner</th><th>Opponent</th><th>Score</th><th>Date</th></tr>
+      ${upsets.map(({ t, r }) => `<tr><td>${rankOf(t.classRank)} ${esc(t.name)}</td><td>${rankOf(r.opponentClassRank)} ${esc(r.opponent)}</td><td>${esc(r.scoreline)}</td><td class="muted">${apDate(r.date)}</td></tr>`).join('')}</table>`
+      : '<p class="sub">No team without an automatic bid beat an automatic qualifier.</p>'}
   </section>`;
 }
 
@@ -330,69 +351,77 @@ function oneSheet(data, entry, pool) {
     if (side && c) prof[side][c]++;
   }
   const ties = t.results.filter((r) => r.h2h === 'T').length;
+  const KINDS = ['shutout', 'clear', 'close', 'level'];
 
   const sched = [...t.results].sort((a, b) => a.date.localeCompare(b.date)).map((r) => {
-    const mark = aqIds.has(r.opponentId) ? ' <span class="aq">AQ</span>'
-      : ids.has(r.opponentId) ? ' <span class="tag">C</span>' : '';
-    const rank = r.opponentClassRank != null ? `#${r.opponentClassRank}`
-      : `<span class="muted">${esc(r.opponentClassification || 'other class')}</span>`;
-    return `<tr><td class="muted">${esc(r.date.slice(5))}</td><td>${esc(r.opponent)}${mark}${r.league ? ' <span class="tag">lg</span>' : ''}</td>
+    const mark = aqIds.has(r.opponentId) ? ` ${AUTO}`
+      : ids.has(r.opponentId) ? ' <span class="tag">Contender</span>' : '';
+    const rank = r.opponentClassRank != null ? rankOf(r.opponentClassRank)
+      : `<span class="muted">${r.opponentClassification ? esc(r.opponentClassification) : 'Other class'}</span>`;
+    return `<tr><td class="muted">${apDate(r.date)}</td><td>${esc(r.opponent)}${mark}${r.league ? ' <span class="tag">League</span>' : ''}</td>
       <td class="num">${rank}</td><td>${resultCell(r)}</td>
-      <td class="num muted">${r.sets ? `${r.sets[0]}-${r.sets[1]}` : '—'}</td></tr>`;
+      <td class="num muted">${r.sets ? `${r.sets[0]}-${r.sets[1]}` : 'No data'}</td></tr>`;
   }).join('');
 
   const fb = t.flightBreakdown || {};
-  const flights = ['S1', 'S2', 'S3', 'S4', 'D1', 'D2', 'D3', 'D4'];
+  const pct = (v) => (v == null ? '<span class="muted">Not played</span>' : `${Math.round(v)}%`);
+  const lineRow = (label, kind) => `<tr><td>${label}</td>${[1, 2, 3, 4].map((n) =>
+    `<td class="num">${pct(fb[`${kind}${n}`])}</td>`).join('')}</tr>`;
   const lost = (t.flightsPlayed ?? 0) - (t.flightsWon ?? 0);
 
+  const leagueLine = [esc(t.league), `${esc(t.leagueRecord)} in league`]
+    .concat(t.leagueRank ? [`${ordinal(t.leagueRank)} place`] : []).join(', ');
+
   return `<section class="page">
-    <div class="runner"><span>${esc(data.classification)} ${esc(data.gender)} · ${data.year} · Team one-sheet</span><span>Class rank ${t.classRank ?? 'NR'}</span></div>
     <div class="head">
       <div>
-        <h1>${esc(t.name)} ${t.autoBid ? '<span class="aq" style="font-size:9pt">AUTOMATIC QUALIFIER</span>' : ''}</h1>
-        <div class="sub">${esc(t.league)} · league ${esc(t.leagueRecord)}${t.leagueRank ? `, ${t.leagueRank}${['th','st','nd','rd'][t.leagueRank % 10 > 3 || [11,12,13].includes(t.leagueRank % 100) ? 0 : t.leagueRank % 10]} in league` : ''}</div>
-        ${t.autoBid && t.autoBidDerived ? `<div class="sub">Bid projected from league standings: ${esc(t.autoBidBasis)}</div>` : ''}
-        ${entry.why ? `<div class="sub"><b>In this packet because it beat:</b> ${entry.why.map((r) => `${esc(r.opponent)} (#${r.opponentClassRank}, ${esc(r.scoreline)})`).join('; ')}</div>` : ''}
+        <h1>${esc(t.name)} ${t.autoBid ? AUTO : ''}</h1>
+        <div class="sub">${leagueLine}</div>
+        ${t.autoBid && t.autoBidDerived ? `<div class="sub">${basisText({ derived: true, basis: t.autoBidBasis, tiedWith: t.autoBidTiedWith || [] })}. Not yet certified by the league.</div>` : ''}
+        ${entry.why ? `<div class="sub">Included because it beat ${esc(series(entry.why.map((r) => `${r.opponent} (${rankOf(r.opponentClassRank)}) ${r.scoreline}`)))}.</div>` : ''}
       </div>
     </div>
     <div class="kpis">
       <div><div class="k">Record</div><div class="v">${esc(t.record)}</div></div>
-      <div><div class="k">Class rank</div><div class="v">${t.classRank ?? 'NR'}</div></div>
-      <div><div class="k">State rank</div><div class="v">${t.stateRank ?? 'NR'}</div></div>
+      <div><div class="k">Class rank</div><div class="v">${t.classRank ?? 'Unranked'}</div></div>
+      <div><div class="k">State rank</div><div class="v">${t.stateRank ?? 'Unranked'}</div></div>
       <div><div class="k">Power Index</div><div class="v">${f3(t.powerIndex)}</div></div>
-      <div><div class="k">SOS</div><div class="v">${f3(t.owp)}</div></div>
-      <div><div class="k">Lines</div><div class="v">${t.flightsWon ?? 0}-${lost}</div></div>
+      <div><div class="k">Schedule strength</div><div class="v">${f3(t.owp)}</div></div>
+      <div><div class="k">Lines won-lost</div><div class="v">${t.flightsWon ?? 0}-${lost}</div></div>
     </div>
 
     <div class="two">
       <div>
-        <h3>Record by opponent</h3>
+        <h2>Record by opponent</h2>
         <table>${tiers.map(([k, r]) => `<tr><td>${k}</td><td class="num"><b>${rec(r)}</b></td></tr>`).join('')}</table>
-        <h3>How close</h3>
+        <h2>Margins</h2>
         <table>
           <tr><th></th><th class="num">Shutout</th><th class="num">Clear</th><th class="num">Close</th><th class="num">Tiebreak</th></tr>
-          <tr><td class="W">Wins</td>${['shutout', 'clear', 'close', 'level'].map((k) => `<td class="num">${prof.W[k]}</td>`).join('')}</tr>
-          <tr><td class="L">Losses</td>${['shutout', 'clear', 'close', 'level'].map((k) => `<td class="num">${prof.L[k]}</td>`).join('')}</tr>
+          <tr><td class="W">Wins</td>${KINDS.map((k) => `<td class="num">${prof.W[k]}</td>`).join('')}</tr>
+          <tr><td class="L">Losses</td>${KINDS.map((k) => `<td class="num">${prof.L[k]}</td>`).join('')}</tr>
         </table>
-        ${ties ? `<p class="sub" style="margin-top:4px">Plus ${ties} dual${ties > 1 ? 's' : ''} left level.</p>` : ''}
+        ${ties ? `<p class="sub" style="margin-top:4px">${cap(num(ties))} other dual${ties > 1 ? 's' : ''} ended in a tie.</p>` : ''}
       </div>
       <div>
-        <h3>Best win · worst loss</h3>
+        <h2>Best win and worst loss</h2>
         <table>
-          <tr><td class="W">Best win</td><td>${t.bestWin ? `${esc(t.bestWin.opponent)} <span class="muted">#${t.bestWin.opponentClassRank} · ${esc(t.bestWin.scoreline)}</span>` : '—'}</td></tr>
-          <tr><td class="L">Worst loss</td><td>${t.worstLoss ? `${esc(t.worstLoss.opponent)} <span class="muted">#${t.worstLoss.opponentClassRank} · ${esc(t.worstLoss.scoreline)}</span>` : '—'}</td></tr>
+          <tr><td class="W">Best win</td><td>${gameCell(t.bestWin)}</td></tr>
+          <tr><td class="L">Worst loss</td><td>${gameCell(t.worstLoss)}</td></tr>
         </table>
-        <h3>Depth: win % by line</h3>
-        <div class="flights">${flights.map((k) => `<div><div class="p">${k}</div><div class="v">${pct(fb[k])}</div></div>`).join('')}</div>
+        <h2>Win percentage by line</h2>
+        <table>
+          <tr><th></th><th class="num">No. 1</th><th class="num">No. 2</th><th class="num">No. 3</th><th class="num">No. 4</th></tr>
+          ${lineRow('Singles', 'S')}${lineRow('Doubles', 'D')}
+        </table>
       </div>
     </div>
 
-    <h3>Full schedule</h3>
+    <h2>Schedule</h2>
     <table>
-      <tr><th>Date</th><th>Opponent</th><th class="num">Opp rank</th><th>Result</th><th class="num">Sets</th></tr>
+      <tr><th>Date</th><th>Opponent</th><th class="num">Opponent rank</th><th>Result</th><th class="num">Sets</th></tr>
       ${sched}
     </table>
-    <p class="sub" style="margin-top:4px"><span class="aq">AQ</span> automatic qualifier · <span class="tag">C</span> other contender · <span class="tag">lg</span> league dual · Result is head-to-head (a lost 4-4 tiebreak shows as L) · Opp rank is class rank, or the opponent's classification · Sets “—”: the source's set scores contradict its results.</p>
+    <p class="sub" style="margin-top:4px">Results show who won each meeting, so a 4-4 dual lost on a tiebreak shows as L. Opponent rank is class rank within ${esc(data.classification)}. Best win and worst loss count only opponents in ${esc(data.classification)}.</p>
   </section>`;
 }
 
@@ -416,7 +445,7 @@ async function boot() {
 async function render(year, cls, gender) {
   const data = await fetch(`data/committee/${year}/${slugOf(cls)}-${gender.toLowerCase()}.json`).then((r) => r.json());
   const pool = contenders(data);
-  document.title = `${cls} ${gender} Selection Packet ${year} — Oregon Scorebook`;
+  document.title = `${cls} ${gender.toLowerCase()} selection packet, ${year} | Oregon Scorebook`;
   document.getElementById('packet').innerHTML =
     cover(data, pool) + fieldPages(data, pool) + pool.map((p) => oneSheet(data, p, pool)).join('');
   fitPages();
@@ -435,10 +464,7 @@ function fitPages() {
     page.append(inner);
     const avail = (page.classList.contains('wide') ? 8.5 : 11) * DPI - PAD - 16;
     const h = inner.scrollHeight;
-    if (h > avail) {
-      const z = Math.max(0.72, avail / h);
-      inner.style.zoom = z;
-    }
+    if (h > avail) inner.style.zoom = Math.max(0.72, avail / h);
   }
 }
 
