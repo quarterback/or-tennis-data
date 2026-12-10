@@ -36,16 +36,17 @@ time the site uses the database, so nobody runs SQL or scripts. An address in
 teams from the site's own committee data, so they don't need the coach
 reporting data loaded.
 
-### Changed: Team pages show each opponent's record and OSAA APR rank
+### Changed: Team pages show each opponent's record and OSAA rank
 
 The schedule on each team page now lists the opponent's record and its rank by
-the OSAA's own APR formula, with no changes. As on the OSAA's rankings pages,
-each team is ranked within its own classification, and duals against other
-classes count toward the rating. Teams from other classes used to show only
-their classification; now they show their record and their rank in their own
-class, which helps a committee judge a nonleague schedule. The page's state
-rank is now the team's OSAA APR rank in its class. Class rank and the Power
-Index stay as they were.
+the OSAA's own ranking method, from the OSAA rankings FAQ: the average of a
+team's RPI rank (35% winning percentage, 65% opponents' winning percentage)
+and Colley rank (duals within one classification), ranked within its own
+classification. Tennis results don't record the host, so every dual counts as
+a neutral site. Teams from other classes used to show only their
+classification; now they show their record and their rank in their own class,
+which helps a committee judge a nonleague schedule. The page's state rank is
+now the team's OSAA rank. Class rank and the Power Index stay as they were.
 
 ### Added: A demo of the chair tools
 
