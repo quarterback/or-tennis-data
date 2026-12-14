@@ -66,10 +66,7 @@
     box-shadow: 0 2px 8px rgba(0,0,0,.08);
   }
   .h2h-tooltip:hover .h2h-content, .h2h-tooltip:focus-within .h2h-content { display: block; }
-  .h2h-content .h2h-dates { color: #ced4da; }
-  .h2h-content .h2h-why { color: #a3cfbb; }
   .h2h-boost { margin-left: var(--s-1); cursor: help; }
-  .h2h-why-boost { margin-bottom: var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid rgba(255,255,255,.2); white-space: normal; width: min(18rem, 70vw); }
 
   /* Row expansion: win percentage at each flight */
   tr.flight-detail-row > td { background: var(--paper); padding: var(--s-3) var(--s-4); }
@@ -551,34 +548,16 @@
                             else if (losses > wins) cls += 'error';
                             else cls += 'warn';
 
-                            // Build tooltip content with swap reasons and dates
+                            // The popup lists each nearby opponent and the record
+                            // against it. Nothing else.
                             const tooltipLines = d.map(h => {
                                 const tieStr = (h.ties || 0) > 0 ? `-${h.ties}` : '';
-                                let line = `No. ${h.opponent_rank} ${h.opponent_name}: ${h.wins}-${h.losses}${tieStr}`;
-
-                                // Add match dates if available
-                                if (h.match_dates && h.match_dates.length > 0) {
-                                    line += ` <span class="h2h-dates">(${h.match_dates.join(', ')})</span>`;
-                                }
-
-                                // Add swap reason indicator
-                                if (h.swap_reason) {
-                                    if (h.swap_reason === 'League' && h.is_league_match) {
-                                        line += `<br><span class="h2h-why">League head-to-head: result recognized for league standings</span>`;
-                                    } else if (h.swap_reason === 'Statewide') {
-                                        line += ` <span class="h2h-why">(PI proximity)</span>`;
-                                    } else if (h.swap_reason === 'Both') {
-                                        line += ` <span class="h2h-why">(PI + league)</span>`;
-                                    }
-                                }
-                                return line;
+                                return `${h.opponent_name}: ${h.wins}-${h.losses}${tieStr}`;
                             }).join('<br>');
 
-                            // 🪢 marks a rank moved by a head-to-head win. The tooltip
-                            // (and the line inside the head-to-head popup, for phones)
+                            // 🪢 marks a rank moved by a head-to-head win; its tooltip
                             // says why, in the terms methodology.html uses.
                             let boostBadge = '';
-                            let boostLine = '';
                             if (row.h2h_boosted) {
                                 const why = row.h2h_boost_reason === 'Statewide'
                                     ? 'Moved up for beating the team ranked just above it, whose Power Index was within 2%.'
@@ -588,7 +567,6 @@
                                     ? 'Moved up for head-to-head wins over a nearby league rival and over the team ranked just above it statewide.'
                                     : 'Moved up for a head-to-head win.';
                                 boostBadge = `<span class="h2h-boost" role="img" aria-label="${why}" title="${why}">🪢</span>`;
-                                boostLine = `<div class="h2h-why-boost">🪢 ${why}</div>`;
                             }
 
                             // Format record with ties if present
@@ -596,7 +574,7 @@
 
                             return `<div class="h2h-tooltip" tabindex="0">
                                 <span class="${cls}">${wins}-${losses}${tieDisplay}</span>${boostBadge}
-                                <div class="h2h-content">${boostLine}${tooltipLines}</div>
+                                <div class="h2h-content">${tooltipLines}</div>
                             </div>`;
                         }
                     },
