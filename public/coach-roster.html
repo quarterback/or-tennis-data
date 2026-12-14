@@ -33,13 +33,10 @@
   <div id="app" style="display:none">
     <div class="controls">
       <label>Team <select id="team-picker"></select></label>
-      <span class="small t-muted" id="counts"></span>
       <span class="status push" id="status"></span>
     </div>
 
-    <p>Each player's record, ladder spot and positions are tracked by the names
-    on this roster. Players from last season are already listed. Check them and
-    add anyone new.</p>
+    <p>Last season's players are already listed.</p>
 
     <section class="panel">
       <div class="panel-head"><h2>Add a player</h2></div>
@@ -56,7 +53,7 @@
         <details style="margin-top:var(--s-4)">
           <summary style="cursor:pointer">Paste a whole roster</summary>
           <label for="bulk" class="small t-muted" style="display:block;margin:var(--s-2) 0">One
-          name per line, either &ldquo;First Last&rdquo; or &ldquo;Last, First.&rdquo;</label>
+          per line: First Last, or Last, First</label>
           <textarea id="bulk"></textarea>
           <button class="ghost" id="import" style="margin-top:var(--s-2)">Add these players</button>
         </details>
@@ -66,14 +63,13 @@
     <section class="panel">
       <div class="panel-head">
         <h2>Roster</h2>
-        <span class="small t-muted" id="inactive-note" style="margin-left:auto"></span>
       </div>
       <div class="panel-body flush">
-        <div id="roster-empty" class="empty">No players yet. Add them above.</div>
+        <div id="roster-empty" class="empty">No players yet.</div>
         <div class="scroll">
           <table id="roster-table" style="display:none">
             <thead><tr>
-              <th>Player</th><th class="n">Grade</th><th class="n">From last season</th>
+              <th>Player</th><th class="n">Grade</th><th class="n">Returning</th>
               <th class="n">Status</th><th></th>
             </tr></thead>
             <tbody id="roster-body"></tbody>
@@ -125,12 +121,6 @@ async function load(id) {
 }
 
 function render() {
-  const active = players.filter((p) => p.active);
-  document.getElementById('counts').textContent =
-    `${active.length} active player${active.length === 1 ? '' : 's'}`;
-  const inactive = players.length - active.length;
-  document.getElementById('inactive-note').textContent =
-    inactive ? `${inactive} inactive` : '';
 
   const table = document.getElementById('roster-table');
   const empty = document.getElementById('roster-empty');

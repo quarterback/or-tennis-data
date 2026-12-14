@@ -197,7 +197,7 @@ def masthead(root: str) -> str:
 def footer(root: str) -> str:
     return f"""<footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="{root}changelog.html">Changelog</a>
   </div>
 </footer>"""
@@ -469,7 +469,6 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
     <button class="btn primary" onclick="window.print()">Print</button>
     <a href="index.html">All packets</a>
     <a href="{ROOT_FROM_PACKET}coach.html">Report results</a>
-    <span class="t-small t-muted" style="margin-left:auto">Prints on letter paper, portrait. Print to PDF to share.</span>
   </div>
 </div>
 
@@ -546,8 +545,6 @@ def main(argv=None):
 <main class="wrap page-data">
 <div class="page-head">
 <h1>{args.year} seeding packets</h1>
-<p class="t-lede">One printable packet per league: standings, head to head, each
-team's ladder and flight records, and every dual as a scorecard.</p>
 </div>
 <div class="panel"><div class="scroll">
 <table class="table"><thead><tr><th>League</th><th>Gender</th></tr></thead>

@@ -98,10 +98,10 @@
   .matrix td.slot { font-weight: 600; }
   .matrix .name { min-width: 170px; }
   .matrix tbody tr:not(.log) { cursor: pointer; }
-  .legend .heat1, .matrix tbody tr td.heat1 { background: var(--heat1); }
-  .legend .heat2, .matrix tbody tr td.heat2 { background: var(--heat2); }
-  .legend .heat3, .matrix tbody tr td.heat3 { background: var(--heat3); }
-  .legend .heat4, .matrix tbody tr td.heat4 { background: var(--heat4); color: #fff; }
+  .matrix tbody tr td.heat1 { background: var(--heat1); }
+  .matrix tbody tr td.heat2 { background: var(--heat2); }
+  .matrix tbody tr td.heat3 { background: var(--heat3); }
+  .matrix tbody tr td.heat4 { background: var(--heat4); color: #fff; }
   .log-inner td:first-child { white-space: nowrap; }
   .log { display: none; }
   .log > td { padding: 0; background: var(--paper-2); }
@@ -109,8 +109,6 @@
   .log table { font-size: var(--step--1); }
   .res.w { color: var(--win); font-weight: 700; }
   .res.l { color: var(--loss); font-weight: 700; }
-  .legend { display: flex; gap: var(--s-4); flex-wrap: wrap; font-size: var(--step--1); color: var(--muted); margin-top: var(--s-3); }
-  .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: var(--s-1); border: 1px solid var(--line); }
 
   .status { font-size: var(--step--1); }
   .status.ok { color: var(--win); } .status.err { color: var(--loss); }
@@ -230,12 +228,12 @@
 
 <!-- ===================== LADDER TAB ===================== -->
 <div class="tab-pane active" id="pane-ladder">
-  <div id="ladder-empty" class="empty">Choose a team to see its ladder.</div>
+  <div id="ladder-empty" class="empty">Choose a team.</div>
   <div id="ladder-content" style="display:none">
     <div class="panel" id="order-panel" style="display:none">
       <div class="panel-head"><h2>Type the ladder</h2></div>
       <div class="panel-body">
-        <p class="t-small t-muted" style="margin:0 0 var(--s-2)">Type one name per line, starting with No. 1. A first or last name is enough if only one player has it. Players you leave out go to the bottom.</p>
+        <p class="t-small t-muted" style="margin:0 0 var(--s-2)">One name per line, No. 1 first. A first or last name is enough if no one else has it. Anyone left out goes to the bottom.</p>
         <textarea id="order-text" spellcheck="false"></textarea>
         <div class="order-msgs" id="order-msgs"></div>
         <div class="order-actions">
@@ -253,7 +251,7 @@
       <div class="panel-body">
         <div class="table-wrap">
         <table class="table" id="ladder-table">
-          <thead><tr><th class="n" title="Drag the handle, or type a new position">No.</th><th>Player</th><th>Record at each position</th><th class="n">Record</th></tr></thead>
+          <thead><tr><th class="n" title="Drag the handle, or type a new position">No.</th><th>Player</th><th>Positions</th><th class="n">Record</th></tr></thead>
           <tbody id="ladder-body"></tbody>
         </table>
         </div>
@@ -272,7 +270,7 @@
 
 <!-- ===================== MATRIX TAB ===================== -->
 <div class="tab-pane" id="pane-matrix">
-  <div id="matrix-empty" class="empty">Choose a team to see who played where.</div>
+  <div id="matrix-empty" class="empty">Choose a team.</div>
   <div id="matrix-content" style="display:none">
     <div class="panel">
       <div class="panel-head">
@@ -291,12 +289,6 @@
           <tbody id="matrix-body"></tbody>
         </table>
         </div>
-        <div class="legend">
-          <span><span class="sw heat1"></span>1</span>
-          <span><span class="sw heat2"></span>2–3</span>
-          <span><span class="sw heat3"></span>4–6</span>
-          <span><span class="sw heat4"></span>7+</span>
-        </div>
       </div>
     </div>
   </div>
@@ -304,7 +296,7 @@
 
 <!-- ===================== LINEUP CHECK TAB ===================== -->
 <div class="tab-pane" id="pane-check">
-  <div id="check-empty" class="empty">Choose a team to check a lineup.</div>
+  <div id="check-empty" class="empty">Choose a team.</div>
   <div id="check-content" style="display:none">
     <div class="panel">
       <div class="panel-head"><h2>The lineup rules</h2></div>
@@ -314,8 +306,7 @@
     </div>
     <div class="panel">
       <div class="panel-head">
-        <h2>Example lineups</h2>
-        <span class="t-muted t-small" style="margin-left:auto">From the committee, on this team’s ladder</span>
+        <h2>Committee examples</h2>
       </div>
       <div class="panel-body flush">
         <div class="table-wrap">
@@ -352,7 +343,7 @@
         <span class="t-muted t-small" id="avail-summary" style="margin-left:auto"></span>
       </div>
       <div class="panel-body">
-        <p class="t-small t-muted" style="margin:0 0 var(--s-3)">Check anyone who is absent. Everyone below them moves up one spot, and the numbers in the lineup change to match.</p>
+        <p class="t-small t-muted" style="margin:0 0 var(--s-3)">Check anyone absent. Players below move up one spot.</p>
         <div class="avail" id="avail-list"></div>
       </div>
     </div>
@@ -394,7 +385,7 @@ async function checkBackend() {
     const r = await fetch(`${API_BASE}/__ping`);
     backendOk = r.ok || r.status === 404;
   } catch { backendOk = false; }
-  el.textContent = backendOk ? '' : 'Saving is unavailable right now. You can still view ladders and check lineups.';
+  el.textContent = backendOk ? '' : 'Saving is unavailable right now.';
   el.className = 'backend ' + (backendOk ? 'ok' : 'fail');
 }
 
@@ -534,7 +525,7 @@ function renderLadder() {
   const lp = document.getElementById('ladder-lockpill');
   if (coachSet && stored.locked) lp.innerHTML = '<span class="tag ok">Locked coach ladder</span>';
   else if (coachSet) lp.innerHTML = '<span class="tag warn">Draft coach ladder</span>';
-  else lp.innerHTML = '<span class="t-small t-muted">No coach ladder yet. This order comes from season results.</span>';
+  else lp.innerHTML = '<span class="t-small t-muted">Order from season results</span>';
   document.getElementById('ladder-updated').textContent =
     stored && stored.updatedAt ? 'Updated ' + fmtDate(stored.updatedAt) : '';
 
@@ -668,7 +659,7 @@ function renderMatrix() {
   document.getElementById('matrix-team-name').textContent =
     `${detail.name} ${String(detail.gender).toLowerCase()}${detail.classification ? ', ' + detail.classification : ''}`;
   document.getElementById('matrix-summary').textContent =
-    `${detail.ladder.length} players, ${detail.record.win}-${detail.record.loss}${detail.record.tie?'-'+detail.record.tie:''} record`;
+    `${detail.record.win}-${detail.record.loss}${detail.record.tie?'-'+detail.record.tie:''}`;
   const body = document.getElementById('matrix-body');
   body.innerHTML = '';
   detail.ladder.forEach((p, idx) => {
@@ -782,7 +773,7 @@ function renderCheck() {
   const defaultsNote = off.size
     ? `<p class="t-small t-muted">With ${res.available} players, ${[...off].map(f => RULES.FLIGHT_NAME[f]).join(' and ')} ${off.size > 1 ? 'are defaults' : 'is a default'}.</p>` : '';
   const head = res.valid
-    ? `<p class="res ok"><b>Valid.</b> It meets every rule.</p>${defaultsNote}`
+    ? `<p class="res ok"><b>Valid.</b></p>${defaultsNote}`
     : `<p class="res bad"><b>Not valid.</b> ${byFix.size === 1 ? 'One thing to fix:' : `${byFix.size} things to fix:`}</p>` +
       `<ol class="probs">${[...byFix.entries()].map(([fix, cs]) =>
         `<li>${cs.map(c => `<span class="why">${escapeHtml(c.text)} <span class="ref">${escapeHtml(ruleRef(c))}</span></span>`).join('')}` +

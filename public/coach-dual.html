@@ -177,7 +177,6 @@
     <section class="panel" id="lineup-card">
       <div class="panel-head">
         <h2>Lineup and scores</h2>
-        <span class="small t-muted" id="entered"></span>
       </div>
       <div class="panel-body flush">
         <div class="scroll">
@@ -731,7 +730,6 @@ function updateTally() {
   const skipped = lines.filter((l) => l.outcome === 'skipped').length;
   document.getElementById('live-label').textContent =
     `${decided} of ${8 - skipped} flights entered`;
-  document.getElementById('entered').textContent = decided ? `${decided} entered` : '';
 
   // The bottom-up forfeit rule is shown as it happens rather than saved
   // against, so a coach finds out while the card is in front of them.

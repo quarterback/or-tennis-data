@@ -2195,7 +2195,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             </thead>
             <tbody></tbody>
         </table>
-        <p class="note">Power Index = 50% APR + 50% FQI. <a href="methodology.html">How it works</a></p>
+        <p class="note">Power Index = 65% APR + 25% FQI + 10% oGS. <a href="methodology.html">How it works</a></p>
     </section>
 
     <!-- Playoff Simulator Tab -->
@@ -2349,7 +2349,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -4288,7 +4288,7 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon High School
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>

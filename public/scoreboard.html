@@ -157,7 +157,7 @@
       <option value="">Both</option><option>Boys</option><option>Girls</option></select></label>
     <label>Classification <select id="class"><option value="">All</option></select></label>
     <label>League <select id="league"><option value="">All</option></select></label>
-    <label class="find">School <input type="search" id="q" placeholder="School name"></label>
+    <label class="find">School <input type="search" id="q"></label>
     <button id="drawer-clear">Clear</button>
   </div>
 
@@ -401,8 +401,8 @@ function render() {
     slate.innerHTML = '';
     empty.style.display = '';
     empty.textContent = anyFilter()
-      ? 'No duals match those filters on this date.'
-      : 'No duals were played on this date.';
+      ? 'No duals match.'
+      : 'No duals on this date.';
     return;
   }
   empty.style.display = 'none';

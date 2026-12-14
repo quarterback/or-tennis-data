@@ -348,12 +348,11 @@ export async function requireSession(mountId = 'signin') {
       <section class="panel">
         <div class="panel-head"><h2>Sign in to report results</h2></div>
         <div class="panel-body">
-          <p>Enter the coach email address your team's results are posted
-          under. We'll email you a sign-in link. There's no password.</p>
+          <p>Use the coach email your team's results are posted under.
+          We'll email you a sign-in link.</p>
           <label for="signin-email" class="t-strong">Email address</label>
           <div class="row" style="margin-top:var(--s-1)">
-            <input type="email" id="signin-email" placeholder="coach@school.org"
-                   autocomplete="email" class="grow">
+            <input type="email" id="signin-email" autocomplete="email" class="grow">
             <button class="primary" id="signin-go">Send sign-in link</button>
           </div>
           <p class="small t-muted" style="margin:var(--s-3) 0 0">If the link

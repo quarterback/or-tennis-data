@@ -36,9 +36,7 @@
       <span class="status push" id="status"></span>
     </div>
 
-    <p>Your opponents reported these duals. If a result matches your scorecard,
-    confirm it. If it doesn't, dispute it and an administrator will review it.
-    The result counts in the rankings either way.</p>
+    <p>Disputes go to an administrator. The result counts in the rankings either way.</p>
 
     <div id="list"></div>
   </div>
@@ -82,8 +80,7 @@ async function load(id) {
   const list = document.getElementById('list');
 
   if (!pending.length) {
-    list.innerHTML = '<div class="empty">Nothing to confirm. Results your opponents ' +
-      'report will appear here.</div>';
+    list.innerHTML = '<div class="empty">Nothing to confirm.</div>';
     return;
   }
 
@@ -143,7 +140,7 @@ async function renderDual(summary) {
       </div>
       <div class="js-dispute-form" style="display:none;margin-top:var(--s-3)">
         <label class="t-strong" style="display:block;margin-bottom:var(--s-1)">What's wrong?
-          <span class="small t-muted" style="font-weight:400">Name the flights and what the score should be.</span>
+          <span class="small t-muted" style="font-weight:400">Name the flights and correct scores.</span>
           <textarea class="js-note" style="margin-top:var(--s-1);font-weight:400"></textarea></label>
         <button class="danger js-dispute-send" style="margin-top:var(--s-2)">Send dispute</button>
       </div>

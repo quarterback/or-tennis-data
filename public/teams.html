@@ -63,7 +63,7 @@
 
   <div class="controls">
     <label class="find">Find a school
-      <input type="search" id="q" placeholder="School name" autocomplete="off"></label>
+      <input type="search" id="q" autocomplete="off"></label>
     <label>Gender
       <select id="gender"><option>Girls</option><option>Boys</option></select></label>
     <label>Classification <select id="class"></select></label>
@@ -218,7 +218,7 @@ async function render() {
   if (!list.length) {
     el.innerHTML = '';
     empty.style.display = '';
-    empty.textContent = 'No school by that name.';
+    empty.textContent = 'No schools match.';
     return;
   }
   empty.style.display = 'none';

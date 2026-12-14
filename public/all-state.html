@@ -66,21 +66,18 @@
 <main class="wrap page-data">
 
   <div class="page-head">
-    <a class="back" href="rankings.html">Full rankings</a>
     <h1>All-State teams</h1>
-    <p class="t-lede">The independent All-State teams oregontennis.org picked for Oregon high school tennis from 2022 through 2025.</p>
+    <p class="t-lede">2022 through 2025</p>
   </div>
 
-  <p class="notice">Starting in 2026, the OSAA picks the official All-State teams. Before that, oregontennis.org was the first and only media outlet to honor Oregon high school tennis players with All-State teams.</p>
-
   <section>
-    <h2>How players were picked</h2>
-    <p>Selections come entirely from state tournament results.</p>
+    <h2>Selection</h2>
+    <p>From state tournament results:</p>
     <ul class="criteria">
-      <li><strong>First team:</strong> state finalists (champion and runner-up) and the third-place winner</li>
-      <li><strong>Second team:</strong> fourth place, the consolation winner and quarterfinalists</li>
-      <li><strong>Third team:</strong> the consolation finalist, the round of 16 and seeded players who lost their first match</li>
-      <li><strong>Honorable mention:</strong> other notable tournament players (some years)</li>
+      <li><strong>First team:</strong> finalists and the third-place winner</li>
+      <li><strong>Second team:</strong> fourth place, consolation winner and quarterfinalists</li>
+      <li><strong>Third team:</strong> consolation finalist, round of 16 and seeded players who lost their first match</li>
+      <li><strong>Honorable mention:</strong> other notable players (some years)</li>
     </ul>
   </section>
 
@@ -92,7 +89,7 @@
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -159,7 +156,7 @@
             html += `
                 <section class="panel year-section" id="year-${yearData.year}">
                     <div class="panel-head">
-                        <h2>${yearData.year} All-State teams</h2>
+                        <h2>${yearData.year}</h2>
                         <button type="button" class="btn sm year-toggle" id="toggle-${yearData.year}"
                             aria-expanded="true" aria-controls="content-${yearData.year}"
                             onclick="toggleYear(${yearData.year})">Hide</button>

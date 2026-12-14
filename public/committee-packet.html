@@ -543,7 +543,7 @@ async function render(year, kind, cls, gender) {
   applyState(data, state);
   const note = document.getElementById('demo-note');
   note.hidden = !((await isCommitteeDemo()) && demoHasChoices(year, cls, gender));
-  note.innerHTML = 'This packet shows choices made in the <a href="committee-chair.html">chair tools demo</a> on this device. This note doesn’t print.';
+  note.innerHTML = 'Shows choices from the <a href="committee-chair.html">chair tools demo</a> on this device.';
   const label = kind === 'bracket' ? 'bracketing packet' : 'at-large selection packet';
   document.title = `${cls} ${gender.toLowerCase()} ${label}, ${year} — Oregon Scorebook`;
   out.innerHTML = kind === 'bracket' ? bracketPacket(data) : atLargePacket(data);

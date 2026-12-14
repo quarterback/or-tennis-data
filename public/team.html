@@ -124,7 +124,7 @@
           <table class="table">
             <thead><tr>
               <th class="mid">No.</th><th>Player</th><th class="mid">Grade</th>
-              <th>Positions played</th><th class="num">Record</th>
+              <th>Positions</th><th class="num">Record</th>
             </tr></thead>
             <tbody id="rosbody"></tbody>
           </table>
@@ -197,7 +197,7 @@ const gender = (params.get('g') || 'girls').toLowerCase();
 const year = params.get('y') || '2026';
 
 async function boot() {
-  if (!schoolId) return fail('No team asked for.');
+  if (!schoolId) return fail('No team chosen.');
 
   // The committee export is per classification, and a school's classification
   // is not in the URL, so find the team by walking the season's fields. There
@@ -224,14 +224,14 @@ async function boot() {
       return render(team, data);
     }
   }
-  fail('That team has no published season for this year.');
+  fail('No season published for this team.');
 }
 
 function fail(message) {
   document.getElementById('loading').style.display = 'none';
   const el = document.getElementById('missing');
   el.style.display = '';
-  el.innerHTML = `${esc(message)} <a href="scoreboard.html">Back to the scoreboard</a>`;
+  el.textContent = message;
 }
 
 function render(t, field) {

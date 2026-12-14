@@ -24,9 +24,8 @@ head-to-head grid now prints at full size instead of shrunk to fit.
 ### Added: A home page
 
 **What:** oregontennis.org now opens on a home page instead of the full
-rankings table. It says what the site is and that the rankings aren't
-official, shows whether the season is on or over, has a school finder, and
-lists the top five teams in each classification for girls and boys, each
+rankings table. It shows whether the season is on or over, has a school
+finder, and lists the top five teams in each classification for girls and boys, each
 expandable to the full list. The full table moved to `rankings.html`.
 
 **Why:** The table assumed every visitor already knew the site. A first-time

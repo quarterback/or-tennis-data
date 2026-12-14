@@ -58,7 +58,7 @@
     <div class="tiles">
       <a class="tile" id="tile-inbox" href="coach-inbox.html">
         <div class="n" id="count-inbox">0</div>
-        <div class="label">Awaiting your confirmation</div>
+        <div class="label">To confirm</div>
       </a>
       <a class="tile" href="#" id="tile-drafts">
         <div class="n" id="count-drafts">0</div>
@@ -66,19 +66,17 @@
       </a>
       <a class="tile" id="tile-roster" href="coach-roster.html">
         <div class="n" id="count-roster">&mdash;</div>
-        <div class="label">Players on the roster</div>
+        <div class="label">Roster</div>
       </a>
     </div>
 
     <section class="panel">
       <div class="panel-head">
         <h2>This season</h2>
-        <span class="small t-muted" id="season-summary"></span>
         <button class="ghost tiny" id="signout" style="margin-left:auto">Sign out</button>
       </div>
       <div class="panel-body flush">
-        <div id="duals-empty" class="empty">No results yet. After your next match,
-          select Report a dual.</div>
+        <div id="duals-empty" class="empty">No results yet.</div>
         <div class="scroll">
           <table id="duals-table" style="display:none">
             <thead><tr>
@@ -129,8 +127,7 @@ async function boot() {
   // Committee chairs (and administrators) reach the chair tools from here,
   // since the sign-in link always lands on this page.
   const isChair = s.coach.isAdmin || (s.chairs || []).length > 0;
-  const chairLink = '<div class="notice"><a href="committee-chair.html">Open chair tools</a> ' +
-    'for the state team tournament.</div>';
+  const chairLink = '<div class="notice"><a href="committee-chair.html">Open chair tools</a></div>';
 
   teams = s.teams || [];
   if (!teams.length) {
@@ -191,15 +188,11 @@ function renderDuals(duals) {
   if (!duals.length) {
     table.style.display = 'none';
     empty.style.display = '';
-    document.getElementById('season-summary').textContent = '';
     return;
   }
   table.style.display = '';
   empty.style.display = 'none';
 
-  const played = duals.filter((d) => d.status !== 'draft');
-  document.getElementById('season-summary').textContent =
-    `${played.length} dual${played.length === 1 ? '' : 's'} reported`;
 
   body.innerHTML = duals.map((d) => {
     const opponent = d.is_home ? d.away_name : d.home_name;
