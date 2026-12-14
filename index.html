@@ -37,9 +37,20 @@
   .board .rec { text-align: right; white-space: nowrap; }
   .board .more { margin-top: auto; padding-top: var(--s-2); }
 
-  .boards-head { margin-bottom: var(--s-4); }
+  .boards-head { margin-bottom: var(--s-3); }
+  #gender-tabs { margin-bottom: var(--s-4); }
+  /* Below 64rem the three classifications don't fit side by side, so one
+     shows at a time, chosen with the classification tabs. */
+  .class-tabs { margin: calc(-1 * var(--s-2)) 0 var(--s-4); border-bottom: 0; }
+  @media (max-width: 63.99rem) {
+    #boards > [data-cls]:not(.active) { display: none; }
+  }
+  @media (min-width: 64rem) {
+    .class-tabs { display: none; }
+  }
   .boards-head h2 { margin: 0; }
   .boards-note { margin-top: var(--s-4); }
+  .section.grid { row-gap: var(--s-6); }
 </style>
 </head>
 <body>
@@ -57,7 +68,7 @@
 </header>
 
 <div class="statusbar" id="status" role="status">
-  <div class="wrap"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading the latest rankings.</span></div>
+  <div class="wrap"><span id="status-text">Loading the latest rankings.</span></div>
 </div>
 
 <main class="wrap">
@@ -69,7 +80,7 @@
       <p class="t-muted">The site is independent. The OSAA doesn’t rank tennis, so these rankings aren’t official. <a href="methodology.html">How the rankings work</a></p>
     </div>
     <div class="lg-5">
-      <div class="card field">
+      <div class="field">
         <label for="find">Find a school</label>
         <input id="find" type="search" autocomplete="off" placeholder="School or city" aria-describedby="find-help">
         <p id="find-help" class="hint t-small t-muted">Each team page has its schedule, results and rank.</p>
@@ -82,11 +93,16 @@
   <section class="section" aria-labelledby="boards-title">
     <div class="cluster boards-head">
       <h2 class="push" id="boards-title">Rankings</h2>
-      <div class="seg" role="group" aria-label="Show girls or boys">
-        <button type="button" data-gender="Girls" aria-pressed="true">Girls</button>
-        <button type="button" data-gender="Boys" aria-pressed="false">Boys</button>
-      </div>
       <a href="rankings.html" class="t-strong">Full rankings table</a>
+    </div>
+    <div class="tabs" role="group" aria-label="Girls or boys" id="gender-tabs">
+      <button type="button" data-gender="Girls" aria-pressed="true">Girls</button>
+      <button type="button" data-gender="Boys" aria-pressed="false">Boys</button>
+    </div>
+    <div class="tabs class-tabs" role="group" aria-label="Classification" id="class-tabs">
+      <button type="button" data-cls="6A" aria-pressed="true">6A</button>
+      <button type="button" data-cls="5A" aria-pressed="false">5A</button>
+      <button type="button" data-cls="4A/3A/2A/1A" aria-pressed="false">4A/3A/2A/1A</button>
     </div>
     <div class="grid" id="boards"></div>
     <p class="boards-note t-small t-muted">Teams are ranked by Power Index, which weighs a team’s record by the strength of its schedule and the lines and games it won. In tennis, 4A, 3A, 2A and 1A schools compete in one classification.</p>
@@ -129,6 +145,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
 let year = 0;
 let season = [];
 let gender = 'Girls';
+let cls = '6A';
 const expanded = new Set();
 const teamUrl = (t) => `team.html?s=${t.school_id}&g=${t.gender.toLowerCase()}&y=${year}`;
 
@@ -137,7 +154,6 @@ function seasonStatus() {
   // Oregon's season runs March through mid-May. From June on, or once the
   // calendar has moved past the newest season, its rankings are final.
   const over = now.getFullYear() > year || now.getMonth() >= 5;
-  document.getElementById('status').classList.toggle('live', !over);
   document.getElementById('status-text').innerHTML = over
     ? `<strong>The ${year} season is over.</strong> These are the final rankings. The ${year + 1} season starts in March.`
     : `<strong>The ${year} season is underway.</strong> Rankings update as dual results come in.`;
@@ -145,20 +161,23 @@ function seasonStatus() {
 }
 
 function renderBoards() {
-  for (const b of document.querySelectorAll('.seg button')) {
+  for (const b of document.querySelectorAll('#gender-tabs button')) {
     b.setAttribute('aria-pressed', String(b.dataset.gender === gender));
   }
-  document.getElementById('boards').innerHTML = CLASSES.map((cls) => {
-    const all = season.filter((t) => t.gender === gender && t.classification === cls && t.class_rank)
+  for (const b of document.querySelectorAll('#class-tabs button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.cls === cls));
+  }
+  document.getElementById('boards').innerHTML = CLASSES.map((c) => {
+    const all = season.filter((t) => t.gender === gender && t.classification === c && t.class_rank)
       .sort((a, b) => a.class_rank - b.class_rank);
-    const key = `${gender}|${cls}`;
+    const key = `${gender}|${c}`;
     const open = expanded.has(key);
     const rows = open ? all : all.slice(0, TOP);
     const more = all.length > TOP
       ? `<button type="button" class="linkbtn" data-key="${esc(key)}" aria-expanded="${open}">${open ? 'Show top five' : `Show all ${all.length} teams`}</button>`
       : '';
-    return `<div class="md-4 lg-4"><div class="card board">
-      <h3>${esc(cls)} ${gender.toLowerCase()}</h3>
+    return `<div class="lg-4${c === cls ? ' active' : ''}" data-cls="${esc(c)}"><div class="card board">
+      <h3>${esc(c)} ${gender.toLowerCase()}</h3>
       <table><tbody>${rows.map((t) => `<tr>
         <td class="rk t-num">${t.class_rank}</td>
         <td class="tm"><a href="${teamUrl(t)}">${esc(t.school_name)}</a><span class="t-small t-muted">${esc(t.league)}</span></td>
@@ -204,10 +223,16 @@ async function boot() {
   renderBoards();
 }
 
-document.querySelector('.seg').addEventListener('click', (e) => {
+document.getElementById('gender-tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-gender]');
   if (!b) return;
   gender = b.dataset.gender;
+  renderBoards();
+});
+document.getElementById('class-tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-cls]');
+  if (!b) return;
+  cls = b.dataset.cls;
   renderBoards();
 });
 document.getElementById('boards').addEventListener('click', (e) => {

@@ -42,7 +42,8 @@
   --card: #fff;
 
   /* Type */
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ring: rgba(25, 135, 84, 0.5);
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
   --step-1: clamp(1.15rem, 1.08rem + 0.35vw, 1.33rem);
@@ -80,7 +81,7 @@ body {
 }
 a { color: var(--green-dark); text-underline-offset: 0.15em; }
 a:hover { color: var(--green); }
-:focus-visible { outline: 3px solid rgba(25, 135, 84, 0.45); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 img { max-width: 100%; }
 button, input { font: inherit; }
 
@@ -155,8 +156,6 @@ p { margin: 0 0 var(--s-4); max-width: var(--measure); }
 
 .statusbar { background: var(--card); border-bottom: 1px solid var(--line); font-size: var(--step--1); }
 .statusbar .wrap { padding-block: var(--s-2); }
-.statusbar .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #adb5bd; margin-right: var(--s-2); }
-.statusbar.live .dot { background: var(--green); }
 
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
@@ -173,16 +172,17 @@ p { margin: 0 0 var(--s-4); max-width: var(--measure); }
   width: 100%; padding: var(--s-3); border: 1px solid #ced4da; border-radius: 8px;
   background: #fff; color: var(--ink); font-size: var(--step-0);
 }
-.field input:focus { border-color: var(--green); outline: 3px solid rgba(25, 135, 84, 0.25); }
+.field input:focus { border-color: var(--green); outline: 2px solid var(--ring); outline-offset: 0; }
 .field .hint { margin: var(--s-2) 0 0; }
 .field .hint:last-of-type { margin-bottom: 0; }
 
-.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
-.seg button {
-  border: 0; background: transparent; padding: var(--s-2) var(--s-4); border-radius: 8px;
-  font-weight: 600; color: var(--muted); min-height: 40px; cursor: pointer;
+.tabs { display: flex; gap: var(--s-4); border-bottom: 1px solid var(--line); }
+.tabs button {
+  border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none;
+  padding: var(--s-2) 0; font-weight: 600; color: var(--muted); min-height: 44px; cursor: pointer;
 }
-.seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { color: var(--green-dark); border-bottom-color: var(--green); }
 
 .linkbtn { border: 0; background: none; padding: var(--s-2) 0; color: var(--green-dark); text-decoration: underline; cursor: pointer; }
 
