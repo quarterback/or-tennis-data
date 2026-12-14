@@ -2,6 +2,25 @@
 
 ## 2026-12-14
 
+### Changed: Every page uses the site's own stylesheet
+
+**What:** All pages now share `css/site.css`: one font, one type scale, a
+responsive grid, and page types for reading pages, big tables, team and
+player profiles, tools and print packets. Bootstrap is gone. The Scorebook
+pages keep the name Oregon Scorebook but use the same green look through
+`css/brand.css`, which now loads `site.css`. The site name in the header is
+now Oregon High School Tennis Rankings.
+
+**Why:** Pages had three different looks: Bootstrap on the rankings pages,
+the brown and gold Scorebook palette, and one-off styles on the tools.
+
+**Impact:** Copy across the site follows AP style: sentence-case headings,
+"No. 3" for ranks, no serial comma. Repeated and filler text is cut, with no
+facts removed. Two match card bugs are fixed: the tiebreak line showed
+"undefined," and a girls team page could open the boys card from the same
+day. Three seeding packets print one page longer because their
+head-to-head grid now prints at full size instead of shrunk to fit.
+
 ### Added: A home page
 
 **What:** oregontennis.org now opens on a home page instead of the full

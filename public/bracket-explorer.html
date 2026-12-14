@@ -1,80 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Bracket Permutation Explorer — 4A/3A/2A/1A 2026</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bracket permutation explorer - Oregon High School Tennis Rankings</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="stylesheet" href="css/site.css">
 <style>
-  :root {
-    --bg: #fafafa;
-    --panel: #fff;
-    --border: #d0d0d0;
-    --text: #222;
-    --muted: #777;
-    --accent: #2a6dbf;
-    --hot: #e74c3c;
-    --warm: #f39c12;
-    --cool: #3498db;
-    --dim: #ecf0f1;
-  }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
-  h1 { margin: 0 0 6px 0; font-size: 20px; }
-  h2 { margin: 16px 0 8px 0; font-size: 15px; }
-  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; }
-  .controls label { font-size: 13px; }
-  .controls select, .controls button { padding: 4px 8px; font-size: 13px; }
-  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 4px 6px; text-align: left; border-bottom: 1px solid #eee; }
-  th { background: #f5f5f5; font-weight: 600; }
-  td.q { text-align: center; font-variant-numeric: tabular-nums; min-width: 38px; }
-  .seedrow td { background: #fff8d6; }
-  .dcrow td { background: #e6f5e6; }
-  .bracket-list { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.5; max-height: 540px; overflow-y: auto; padding: 4px; }
-  .bracket-list .bye { color: #aaa; }
-  .bracket-list .seed { color: var(--accent); font-weight: 600; }
-  .bracket-list .dc { color: #2e7d32; font-weight: 600; }
-  .bracket-list .q-divider { border-top: 1px dashed #ccc; margin: 4px 0; }
-  .counts { font-size: 13px; line-height: 1.7; }
-  .counts span.num { font-variant-numeric: tabular-nums; font-weight: 600; }
-  .heat-0 { background: #ffffff; }
-  .heat-1 { background: #f7fbff; }
-  .heat-2 { background: #d9eaff; }
-  .heat-3 { background: #a4cdf5; }
-  .heat-4 { background: #5fa6e8; color: #fff; }
-  .heat-5 { background: #2a6dbf; color: #fff; }
-  .pill { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 11px; }
-  .pill.s { background: #fff3a8; }
-  .pill.d { background: #c8e6c9; }
-  .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .seed-config { display: flex; gap: 8px; align-items: center; }
-  button { cursor: pointer; }
-  .warn { color: var(--hot); font-size: 12px; }
+  /* Page-only pieces. Shared type, color and components are in css/site.css. */
+  .two-up { display: grid; gap: 0 var(--s-4); }
+  @media (min-width: 64rem) { .two-up { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+  .status { margin: 0 0 var(--s-4); }
+  .status .warn { color: #8a1c27; }
+  .controls select { max-width: 100%; }
+  .controls label { min-width: 0; max-width: 100%; }
+
+  .table td.q, .table th.q { text-align: center; font-variant-numeric: tabular-nums; min-width: 3.5rem; }
+  .table .seedrow td { background: #fff8e1; }
+  .table .dcrow td { background: var(--green-wash); }
+  /* Heat: share of sampled brackets, light to dark green */
+  .table td.heat-0 { background: var(--card); }
+  .table td.heat-1 { background: #f3faf6; }
+  .table td.heat-2 { background: #d7efe1; }
+  .table td.heat-3 { background: #a3d9bb; }
+  .table td.heat-4 { background: #5fb98a; color: var(--ink); }
+  .table td.heat-5 { background: var(--green); color: #fff; }
+
+  .counts { list-style: none; padding: 0; margin: 0 0 var(--s-3); }
+  .counts li { padding: var(--s-1) 0; }
+  .counts .num { font-weight: 600; }
+
+  .bracket-list { overflow-x: auto; }
+  .bracket-list .bye td { color: var(--muted); }
+  .bracket-list .seed td { color: #7a5300; font-weight: 600; }
+  .bracket-list .dc td { color: var(--green-dark); font-weight: 600; }
+  .bracket-list .q-divider td { border-top: 2px solid var(--line); }
+  .bracket-list td { white-space: nowrap; }
 </style>
 </head>
 <body>
 
-<h1>Bracket Permutation Explorer — 4A/3A/2A/1A 2026</h1>
-<div class="subtitle">
-  Where do the multi-qualifier schools land under OSAA/USTA bracket rules? Sampled across valid configurations.
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="rankings.html">Full rankings</a>
+      <a href="weekly-rankings.html">Weekly rankings</a>
+      <a href="lineups.html?tab=check">Lineup validator</a>
+      <a href="methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page-tool">
+
+<div class="page-head">
+  <h1>Bracket permutation explorer</h1>
+  <p class="t-lede">Where do schools with more than one qualifier land under OSAA and USTA bracket rules? This samples valid brackets for 4A/3A/2A/1A girls in 2026.</p>
 </div>
 
 <div class="controls">
-  <label>Event:
+  <label>Event
     <select id="eventSel">
       <option value="doubles">Doubles</option>
       <option value="singles">Singles</option>
     </select>
   </label>
-  <div class="seed-config">
-    <label>S1: <select id="s1Sel"></select></label>
-    <label>S2: <select id="s2Sel"></select></label>
-    <label>S3: <select id="s3Sel"></select></label>
-    <label>S4: <select id="s4Sel"></select></label>
-  </div>
-  <label>Samples:
+  <label>Seed 1 <select id="s1Sel"></select></label>
+  <label>Seed 2 <select id="s2Sel"></select></label>
+  <label>Seed 3 <select id="s3Sel"></select></label>
+  <label>Seed 4 <select id="s4Sel"></select></label>
+  <label>Samples
     <select id="sampleSel">
       <option value="2000">2,000</option>
       <option value="5000" selected>5,000</option>
@@ -82,38 +78,57 @@
       <option value="25000">25,000</option>
     </select>
   </label>
-  <button id="runBtn">Re-run sampling</button>
-  <button id="reshuffleBtn">Reshuffle sample bracket</button>
-  <span id="status" class="note"></span>
+  <button class="btn primary" id="runBtn">Rerun sampling</button>
+  <button class="btn" id="reshuffleBtn">Reshuffle sample bracket</button>
+</div>
+<p id="status" class="status t-small" role="status"></p>
+
+<div class="two-up">
+  <section class="panel">
+    <div class="panel-head"><h2>Quarter heatmap</h2></div>
+    <div class="panel-body">
+      <p class="note">Share of valid sampled brackets in which each qualifier lands in each quarter, Q1 to Q4. Seeds (S1 to S4) and district champions (DC) are marked.</p>
+      <div class="scroll">
+        <table id="heatTable" class="table">
+          <thead><tr><th>Qualifier</th><th>School</th><th>District</th><th>Tag</th><th class="q">Q1</th><th class="q">Q2</th><th class="q">Q3</th><th class="q">Q4</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <h3>Structural counts</h3>
+      <div id="countsBox"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Sample bracket</h2></div>
+    <div class="panel-body">
+      <p class="note" id="sampleNote">One valid bracket, drawn at random. Reshuffle for another.</p>
+      <div class="bracket-list" id="bracketList"></div>
+    </div>
+  </section>
 </div>
 
-<div class="grid">
-  <div class="panel">
-    <h2>Multi-school quarter heatmap</h2>
-    <div class="note">% of valid sampled brackets in which each qualifier lands in Q1 / Q2 / Q3 / Q4. Seeds shown for context.</div>
-    <table id="heatTable">
-      <thead><tr><th>Qualifier</th><th>School</th><th>SD</th><th>Tag</th><th class="q">Q1</th><th class="q">Q2</th><th class="q">Q3</th><th class="q">Q4</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <h2 style="margin-top:18px">Structural counts</h2>
-    <div class="counts" id="countsBox"></div>
+<section class="panel">
+  <div class="panel-head"><h2>Most likely quarterfinal matchups</h2></div>
+  <div class="panel-body">
+    <p class="note">Pairs of qualifiers that land in the same quarter, by share of sampled brackets. Top 12 shown.</p>
+    <div class="scroll">
+      <table id="pairTable" class="table">
+        <thead><tr><th>Qualifier A</th><th>Qualifier B</th><th class="q">Brackets</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
   </div>
+</section>
 
-  <div class="panel">
-    <h2>Sample bracket</h2>
-    <div class="note" id="sampleNote">One randomly drawn valid bracket. Click "Reshuffle" for another.</div>
-    <div class="bracket-list" id="bracketList"></div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="changelog.html">Changelog</a>
   </div>
-</div>
-
-<div class="panel" style="margin-top:12px">
-  <h2>Top potential QF matchups (across same-quarter sample pairings)</h2>
-  <div class="note">Pairs of qualifiers that end up in the same quarter — how often, across sampled brackets. Most-common 12 shown.</div>
-  <table id="pairTable">
-    <thead><tr><th>Qualifier A</th><th>Qualifier B</th><th class="q">% of brackets</th></tr></thead>
-    <tbody></tbody>
-  </table>
-</div>
+</footer>
 
 <script>
 // =====================================================================
@@ -379,7 +394,7 @@ function runSampling() {
   // Validate: 4 distinct seeds
   const u = new Set(seedIds);
   if (u.size !== 4) {
-    document.getElementById('status').innerHTML = '<span class="warn">Pick four distinct seeds.</span>';
+    document.getElementById('status').innerHTML = '<span class="warn">Pick four different seeds.</span>';
     return;
   }
 
@@ -392,10 +407,10 @@ function runSampling() {
       const a = byId[seedIds[i]], b = byId[seedIds[j]];
       const la = seedLineMap[i], lb = seedLineMap[j];
       if (a.sd === b.sd && eighthOf(la) === eighthOf(lb)) {
-        issues.push(`S${i+1} and S${j+1} are same district (${a.sd}) and would share an eighth — illegal.`);
+        issues.push(`S${i+1} and S${j+1} are in the same district (${a.sd}) and can’t share an eighth.`);
       }
       if (a.school === b.school && quarterOf(la) === quarterOf(lb)) {
-        issues.push(`S${i+1} and S${j+1} are same school (${a.school}) and would share a quarter — illegal.`);
+        issues.push(`S${i+1} and S${j+1} are from the same school (${a.school}) and can’t share a quarter.`);
       }
       // 1st-2nd same school halves rule check on seeds
       const sd = a.sd;
@@ -404,7 +419,7 @@ function runSampling() {
         if ((a.id === sortedSD[0].id && b.id === sortedSD[1].id) ||
             (a.id === sortedSD[1].id && b.id === sortedSD[0].id)) {
           if (halfOf(la) === halfOf(lb)) {
-            issues.push(`S${i+1} and S${j+1} are 1st+2nd same-school in ${sd} and would share a half — illegal.`);
+            issues.push(`S${i+1} and S${j+1} are the same school’s first- and second-place finishers in ${sd} and can’t share a half.`);
           }
         }
       }
@@ -412,7 +427,7 @@ function runSampling() {
   }
   if (issues.length > 0) {
     document.getElementById('status').innerHTML =
-      '<span class="warn">Invalid seed setup: ' + issues.join(' / ') + '</span>';
+      '<span class="warn">These seeds don’t work. ' + issues.join(' ') + '</span>';
     return;
   }
 
@@ -463,7 +478,7 @@ function runSampling() {
     const t1 = performance.now();
     const elapsed = (t1 - t0).toFixed(0);
     document.getElementById('status').textContent =
-      `Sampled ${succeeded.toLocaleString()} valid brackets (${attempts.toLocaleString()} attempts) in ${elapsed} ms`;
+      `Sampled ${succeeded.toLocaleString()} valid brackets (${attempts.toLocaleString()} attempts) in ${elapsed} ms.`;
 
     renderHeatmap(entries, seedIds, quarterCount, succeeded);
     renderCounts(entries, seedIds);
@@ -512,8 +527,8 @@ function renderHeatmap(entries, seedIds, qCount, total) {
     const pcts = counts.map(c => total>0 ? (100*c/total) : 0);
 
     let tag = '';
-    if (isSeed) tag = `<span class="pill s">S${seedIdx+1}</span>`;
-    else if (isDC) tag = '<span class="pill d">DC</span>';
+    if (isSeed) tag = `<span class="tag warn">S${seedIdx+1}</span>`;
+    else if (isDC) tag = '<span class="tag ok">DC</span>';
 
     tr.innerHTML = `
       <td>${e.name}</td>
@@ -541,12 +556,14 @@ function renderCounts(entries, seedIds) {
 
   const box = document.getElementById('countsBox');
   box.innerHTML = `
-    <div>Unseeded district champions: <span class="num">${unseededDCs.length}</span> (${unseededDCs.map(e=>e.school).join(', ') || 'none'})</div>
-    <div>Tier A — seeds 3/4 order: locked by your selection (<span class="num">${tierA}</span> way)</div>
-    <div>Tier B — which unseeded DCs to lines 8/25 (ordered): <span class="num">${tierB}</span> way${tierB===1?'':'s'}</div>
-    <div>Tier C — extra-DC line placement: <span class="num">${tierC}</span> way${tierC===1?'':'s'}</div>
-    <div style="margin-top:6px">A×B×C structural skeletons: <span class="num">${tierA*tierB*tierC}</span></div>
-    <div class="note">Tier D (placing the remaining ${entries.length - 4 - unseededDCs.length} teams under same-district/eighth and same-school/quarter constraints) is approximated by Monte Carlo above.</div>
+    <ul class="counts">
+    <li>Unseeded district champions: <span class="num">${unseededDCs.length}</span> (${unseededDCs.map(e=>e.school).join(', ') || 'none'})</li>
+    <li>Tier A, order of seeds 3 and 4: locked by your selection (<span class="num">${tierA}</span> way)</li>
+    <li>Tier B, which unseeded DCs go to lines 8 and 25 (ordered): <span class="num">${tierB}</span> way${tierB===1?'':'s'}</li>
+    <li>Tier C, extra-DC line placement: <span class="num">${tierC}</span> way${tierC===1?'':'s'}</li>
+    <li>A×B×C structural skeletons: <span class="num">${tierA*tierB*tierC}</span></li>
+    </ul>
+    <p class="note">Tier D (placing the remaining ${entries.length - 4 - unseededDCs.length} teams under the same-district eighth and same-school quarter rules) is approximated by the Monte Carlo sampling above.</p>
   `;
 }
 
@@ -557,7 +574,7 @@ let LAST_BRACKET = null;
 function renderBracket(b, seedIds) {
   LAST_BRACKET = b;
   const div = document.getElementById('bracketList');
-  if (!b) { div.textContent = '(no valid bracket found)'; return; }
+  if (!b) { div.innerHTML = '<p class="empty">No valid bracket found.</p>'; return; }
   const seedSet = new Set(seedIds);
   const lines = [];
   for (let L = 1; L <= 32; L++) {
@@ -565,22 +582,21 @@ function renderBracket(b, seedIds) {
     let cls = '', text;
     if (!e) {
       cls = 'bye';
-      text = `Line ${String(L).padStart(2)}: (bye)`;
+      text = `<td class="num">${L}</td><td colspan="4">Bye</td>`;
     } else {
       const isSeed = seedSet.has(e.id);
       const seedIdx = seedIds.indexOf(e.id);
       const isDC = e.fin === 1;
       if (isSeed) cls = 'seed';
       else if (isDC) cls = 'dc';
-      const tag = isSeed ? ` [S${seedIdx+1}]` : (isDC ? ' [DC]' : '');
-      text = `Line ${String(L).padStart(2)}: ${e.name.padEnd(24)} ${e.school.padEnd(10)} ${e.sd}${tag}`;
+      const tag = isSeed ? `S${seedIdx+1}` : (isDC ? 'DC' : '');
+      text = `<td class="num">${L}</td><td>${e.name}</td><td>${e.school}</td><td>${e.sd}</td><td>${tag}</td>`;
     }
-    lines.push(`<div class="${cls}">${text}</div>`);
-    if (L === 8 || L === 16 || L === 24) {
-      lines.push(`<div class="q-divider"></div>`);
-    }
+    // A heavier rule above lines 9, 17 and 25 marks the quarters.
+    const qStart = L === 9 || L === 17 || L === 25;
+    lines.push(`<tr class="${cls}${qStart ? ' q-divider' : ''}">${text}</tr>`);
   }
-  div.innerHTML = lines.join('\n');
+  div.innerHTML = `<table class="table"><thead><tr><th class="num">Line</th><th>Entry</th><th>School</th><th>District</th><th>Tag</th></tr></thead><tbody>${lines.join('\n')}</tbody></table>`;
 }
 
 // =====================================================================
@@ -598,8 +614,8 @@ function renderPairs(entries, pairCount, total) {
     const ea = byId[r.a], eb = byId[r.b];
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td>${ea.name} <small style="color:#888">(${ea.school}, ${ea.sd})</small></td>
-      <td>${eb.name} <small style="color:#888">(${eb.school}, ${eb.sd})</small></td>
+      <td>${ea.name} <span class="t-small t-muted">(${ea.school}, ${ea.sd})</span></td>
+      <td>${eb.name} <span class="t-small t-muted">(${eb.school}, ${eb.sd})</span></td>
       <td class="q ${heatClass(r.pct)}">${r.pct.toFixed(1)}%</td>
     `;
     tbody.appendChild(tr);

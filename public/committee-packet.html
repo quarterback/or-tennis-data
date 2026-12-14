@@ -3,38 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Committee packets | Oregon Scorebook</title>
+<title>Committee packets — Oregon Scorebook</title>
 <meta name="description" content="Printable selection packet for the Oregon state team tennis tournament committee.">
-<meta name="theme-color" content="#14181f">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/site.css">
 <style>
   /* A print document first. Every "page" below is one sheet of paper; on screen
      they stack like a PDF so the committee can scroll the same thing they print. */
+  /* Site tokens (css/site.css) plus the few marks only the packet uses. */
   :root {
-    --ink: #16181d; --ink-2: #3b3f48; --ink-3: #6b707b; --rule: #d6d8dd; --wash: #f3f4f6;
-    --win: #1f6f43; --loss: #a8322d; --tie: #7a5b00; --aq: #1d4f91; --aq-wash: #e6eef9;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink);
+    --ink-3: var(--muted); --rule: var(--line); --wash: var(--line-soft);
+    --win: #146c43; --loss: #b02a37; --tie: #7a5300; --aq: var(--green-dark); --aq-wash: var(--green-wash);
   }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: #e9eaed; font-size: 10.5pt; line-height: 1.35; }
+  body { font-size: 10.5pt; line-height: 1.35; }
 
-  .controls { position: sticky; top: 0; z-index: 2; background: #14181f; color: #fff;
-              display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 10px 18px; }
-  .controls label { font-size: 0.9rem; display: flex; gap: 6px; align-items: center; }
-  .controls select, .controls button { font: inherit; font-size: 0.9rem; padding: 4px 8px; }
-  .controls .sp { flex: 1; }
-  .controls a { color: #c9d4ff; font-size: 0.85rem; }
-  .demo-note { max-width: 8.5in; margin: 16px auto 0; padding: 10px 14px; background: #fff8e1;
-               border: 1.5px solid var(--tie); border-radius: 5px; font-size: 0.9rem; }
+  /* The toolbar: screen only. */
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); }
+  .toolbar .controls { margin: 0; padding-block: var(--s-3); font-size: var(--step-0); }
+  .toolbar .controls a { align-self: center; font-size: var(--step--1); }
+  .toolbar .controls .push { margin-left: auto; }
+  .demo-note { max-width: 8.5in; margin: var(--s-4) auto 0; }
 
+  /* The sheets keep their paper size on screen, so a phone scrolls them
+     sideways inside this column instead of widening the page. */
+  .page-print { max-width: none; overflow-x: auto; padding-bottom: var(--s-4); }
   .page { background: #fff; width: 8.5in; min-height: 11in; margin: 18px auto; padding: 0.5in;
-          box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+          border: 1px solid var(--line); }
   .page.wide { width: 11in; min-height: 8.5in; }
 
-  h1 { font-size: 16pt; margin: 0 0 4px; }
-  h2 { font-size: 11.5pt; margin: 14px 0 5px; }
-  p { margin: 0 0 7px; }
+  .page h1 { font-size: 16pt; line-height: 1.35; letter-spacing: 0; margin: 0 0 4px; }
+  .page h2 { font-size: 11.5pt; line-height: 1.35; letter-spacing: 0; margin: 14px 0 5px; }
+  .page p { margin: 0 0 7px; max-width: none; }
   .sub { color: var(--ink-3); font-size: 9.5pt; }
 
   table { border-collapse: collapse; width: 100%; }
@@ -50,19 +50,20 @@
   .W { color: var(--win); font-weight: 700; } .L { color: var(--loss); font-weight: 700; } .T { color: var(--tie); font-weight: 700; }
   .aq { display: inline-block; font-size: 7pt; font-weight: 700; color: var(--aq); border: 1px solid var(--aq);
         border-radius: 3px; padding: 0 3px; line-height: 1.4; vertical-align: 1px; }
-  .tag { display: inline-block; font-size: 7pt; color: var(--ink-3); border: 1px solid var(--rule);
-         border-radius: 3px; padding: 0 3px; line-height: 1.4; vertical-align: 1px; }
+  .page .tag { display: inline-block; font-size: 7pt; font-weight: 400; color: var(--ink-3); background: none;
+         border: 1px solid var(--rule); border-radius: 3px; padding: 0 3px; line-height: 1.4;
+         vertical-align: 1px; white-space: normal; }
   tr.isaq td { background: var(--aq-wash); }
 
   /* Head-to-head grid */
-  table.grid td, table.grid th { border: 1px solid var(--rule); padding: 2px 3px; font-size: 7.5pt; text-align: center; }
-  table.grid th.rowh, table.grid td.rowh { text-align: left; white-space: nowrap; font-size: 8pt; }
-  table.grid td.self { background: var(--wash); }
-  table.grid { table-layout: fixed; }
-  table.grid th.rowh { width: 1.55in; }
-  table.grid td { line-height: 1.15; white-space: nowrap; }
-  table.grid td .m { display: block; }
-  table.grid td .s { color: var(--ink-3); font-size: 6.5pt; }
+  table.h2h td, table.h2h th { border: 1px solid var(--rule); padding: 2px 3px; font-size: 7.5pt; text-align: center; }
+  table.h2h th.rowh, table.h2h td.rowh { text-align: left; white-space: nowrap; font-size: 8pt; }
+  table.h2h td.self { background: var(--wash); }
+  table.h2h { table-layout: fixed; }
+  table.h2h th.rowh { width: 1.55in; }
+  table.h2h td { line-height: 1.15; white-space: nowrap; }
+  table.h2h td .m { display: block; }
+  table.h2h td .s { color: var(--ink-3); font-size: 6.5pt; }
 
   /* One-sheet */
   .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
@@ -80,8 +81,9 @@
   @page wide { size: letter landscape; margin: 0; }
   @media print {
     body { background: #fff; }
-    .controls, .demo-note { display: none; }
-    .page { margin: 0; box-shadow: none; break-after: page; min-height: auto; }
+    .toolbar, .demo-note { display: none; }
+    .page-print { overflow: visible; padding: 0; }
+    .page { margin: 0; border: 0; break-after: page; min-height: auto; }
     .page.wide { page: wide; }
     .page:last-child { break-after: auto; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -89,21 +91,22 @@
 </style>
 </head>
 <body>
-<div class="controls">
-  <label>Season <select id="year"><option>2026</option></select></label>
-  <label>Packet <select id="packet-kind">
-    <option value="at-large">At-large selection</option>
-    <option value="bracket">Bracketing</option>
-  </select></label>
-  <label>Class <select id="class"></select></label>
-  <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
-  <button onclick="window.print()">Print packet</button>
-  <span class="sp"></span>
-  <a href="committee-chair.html">Chair tools</a>
-  <a href="committee.html">Back to selection board</a>
+<div class="toolbar no-print">
+  <div class="wrap controls">
+    <label>Season <select id="year"><option>2026</option></select></label>
+    <label>Packet <select id="packet-kind">
+      <option value="at-large">At-large selection</option>
+      <option value="bracket">Bracketing</option>
+    </select></label>
+    <label>Class <select id="class"></select></label>
+    <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
+    <button class="btn primary" onclick="window.print()">Print packet</button>
+    <a class="push" href="committee-chair.html">Chair tools</a>
+    <a href="committee.html">Selection board</a>
+  </div>
 </div>
-<div id="demo-note" class="demo-note" hidden></div>
-<div id="packet"></div>
+<div id="demo-note" class="notice warn demo-note no-print" hidden></div>
+<main id="packet" class="page-print"></main>
 
 <script type="module">
 // Committee packets for the state team tournament, on paper.
@@ -281,7 +284,7 @@ function gridPage(title, teams, extra = '') {
   const played = new Set();
   for (const a of teams) for (const r of a.results) if (ids.has(r.opponentId))
     played.add([a.schoolId, r.opponentId].sort().join('-'));
-  const grid = `<table class="grid">
+  const grid = `<table class="h2h">
     <tr><th class="rowh"></th>${teams.map((t) => `<th>${rankOf(t.classRank)}</th>`).join('')}</tr>
     ${teams.map((a) => `<tr><td class="rowh">${rankOf(a.classRank)} ${esc(a.name)}</td>${teams.map((b) => {
       if (a === b) return '<td class="self"></td>';
@@ -542,7 +545,7 @@ async function render(year, kind, cls, gender) {
   note.hidden = !((await isCommitteeDemo()) && demoHasChoices(year, cls, gender));
   note.innerHTML = 'This packet shows choices made in the <a href="committee-chair.html">chair tools demo</a> on this device. This note doesn’t print.';
   const label = kind === 'bracket' ? 'bracketing packet' : 'at-large selection packet';
-  document.title = `${cls} ${gender.toLowerCase()} ${label}, ${year} | Oregon Scorebook`;
+  document.title = `${cls} ${gender.toLowerCase()} ${label}, ${year} — Oregon Scorebook`;
   out.innerHTML = kind === 'bracket' ? bracketPacket(data) : atLargePacket(data);
   fitPages();
 }

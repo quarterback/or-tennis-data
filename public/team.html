@@ -19,178 +19,111 @@
 <meta name="twitter:title" content="Team — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <style>
-  /* A team's season, in the order a reference site puts it: who they are and
-     the season line, then results, then the roster. */
-  .tcard { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; padding: 16px; }
-  .tcard h1 { font-family: var(--display-font); font-size: 1.7rem; margin: 0; letter-spacing: .01em; }
-  .tcard .sub { color: var(--ink-3); font-size: 0.88rem; margin: 3px 0 0; }
-  .tcard .lines { display: flex; gap: 22px; margin-left: auto; text-align: right; flex-wrap: wrap; }
-  .tcard .lines .n { font-family: var(--display-font); font-size: 1.5rem; line-height: 1; }
-  .tcard .lines .k {
-    font-size: 0.82rem; color: var(--ink-3); margin-top: 4px;
-  }
+  /* One team's season: the page head and season line, then tabs for
+     results, the ladder, who played where and results by position. Type,
+     color and the shared pieces come from css/site.css via css/brand.css. */
+  [hidden] { display: none !important; }
 
-  /* A season reads as a timeline: a divided list of tight rows, not one card
-     per match. Result first, then opponent, then score; date and match type
-     sit under in small type. Rows are ~34px so a phone shows eight of them. */
-  /* One continuous season log — no container, no rounded rectangle. The rule
-     above the first row and between rows is the only structure it needs. */
-  /* Tabs, so a phone is not scrolling past a sixteen-game log to reach the
-     matrix. The strip scrolls sideways rather than wrapping, which keeps the
-     selected tab and its neighbours on one line at any width. */
-  .tabs {
-    display: flex; gap: 6px; margin: 20px 0 0;
-    border-bottom: 2px solid var(--ink);
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-  }
-  .tabs::-webkit-scrollbar { height: 0; }
-  .tabs button {
-    /* Four navigation choices, not a sentence. Set close together at the same
-       weight they read as one run of words, so each one carries its own field:
-       wide padding, a gap between, and a tinted top on the selected one. */
-    flex: none; background: var(--rule-2); border: 0;
-    border-radius: 7px 7px 0 0;
-    padding: 9px 20px; font-size: 0.9rem; font-weight: 600;
-    color: var(--ink-2); cursor: pointer; white-space: nowrap;
-    border-bottom: 3px solid transparent; margin-bottom: -2px;
-  }
-  .tabs button:hover { background: var(--rule); color: var(--ink); }
-  .tabs button[aria-selected="true"] {
-    color: var(--accent-2); font-weight: 700;
-    background: var(--accent-wash); border-bottom-color: var(--accent);
-  }
-  .tabs button[aria-selected="true"]:hover { background: var(--accent-wash); }
-  [role="tabpanel"] { margin-top: 4px; }
-  /* On a phone the four tabs share the width and long labels wrap, so the
-     last one never runs off the screen. */
-  @media (max-width: 640px) {
-    .tabs { overflow-x: visible; gap: 4px; }
-    .tabs button { flex: 1 1 0; min-width: 0; padding: 8px 4px; white-space: normal; text-align: center; line-height: 1.2; font-size: 0.82rem; }
-  }
+  .tabs { margin-top: var(--s-5); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; white-space: nowrap; }
+  .tabs button:hover { background: none; }
+  [role="tabpanel"] { margin-top: var(--s-2); }
+
+  /* The season as a divided list: date, opponent, match type, result. */
   .sched { display: flex; flex-direction: column; }
   .g {
     display: grid;
-    /* Date, opponent, kind, result — one line. People browse a schedule by
-       date, so it leads and it is set at reading size rather than as a
-       footnote. The result column is fixed so scores line up down the page. */
-    grid-template-columns: 4.6rem minmax(0, 21rem) 5.2rem minmax(6rem, 1fr);
-    align-items: baseline;
-    gap: 0 12px;
-    padding: 8px 2px;
-    line-height: 1.25;
-    /* The faint rule token disappeared between 48px rows. A game needs to read
-       as its own block at a glance. */
-    border-bottom: 2px solid var(--rule);
-    color: inherit;
-    text-decoration: none;
+    grid-template-columns: 4.6rem minmax(0, 21rem) 8rem minmax(6rem, 1fr);
+    align-items: baseline; gap: 0 var(--s-3);
+    padding: var(--s-2) var(--s-1);
+    border-bottom: 1px solid var(--line);
+    color: inherit; text-decoration: none;
+    transition: background-color 150ms;
   }
   .g:last-of-type { border-bottom: 0; }
-  .g:hover { background: var(--paper-2); text-decoration: none; }
-  .g:hover .opp { color: var(--accent-2); }
-
-  .g .date { font-size: 0.88rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
-  .g .kind {
-    justify-self: start; font-size: 0.78rem; font-weight: 600;
-    padding: 2px 7px; border-radius: 999px;
-    background: var(--rule-2); color: var(--ink-3); white-space: nowrap;
-  }
-  .g .kind.conf { background: var(--accent-wash); color: var(--accent-2); }
-  .g .r { font-weight: 700; font-size: 0.95rem; margin-right: 3px; }
+  .g:hover { background: var(--card); color: inherit; }
+  .g:hover .opp { color: var(--green-dark); text-decoration: underline; }
+  .g .date { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+  .g .kind { justify-self: start; }
+  .g .opp { font-weight: 600; min-width: 0; }
+  .g .opp .rk { font-weight: 400; color: var(--muted); font-size: var(--step--1); margin-right: var(--s-1); }
+  .g .r { font-weight: 700; margin-right: var(--s-1); }
   .g .r.w { color: var(--win); }
   .g .r.l { color: var(--loss); }
-  .g .r.t { color: var(--ink-3); }
-  .g .opp { font-weight: 600; font-size: 0.9rem; min-width: 0; }
-  .g .opp .rk { font-weight: 400; color: var(--ink-3); font-size: 0.8rem; margin-right: 5px; }
-  .g .sc { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.95rem; white-space: nowrap; text-align: right; }
+  .g .r.t { color: var(--muted); }
+  .g .sc { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 
   /* How often the team won each position across the season. */
-  .flights { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; padding: 4px 0; }
-  .flights div { text-align: center; background: var(--paper-2); border: 1px solid var(--rule); border-radius: 7px; padding: 7px 2px; }
-  .flights .p { font-size: 0.76rem; color: var(--ink-3); }
-  .flights .v { font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+  .flights { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s-2); margin: 0; }
+  .flights div { text-align: center; border: 1px solid var(--line); border-radius: 6px; padding: var(--s-2) var(--s-1); }
+  .flights dt { font-size: var(--step--1); color: var(--muted); }
+  .flights dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-  /* `display` beats the hidden attribute, so say so. */
-  [hidden] { display: none !important; }
-
+  /* A position and the record there; the one played most is marked. */
   .poschip {
-    display: inline-flex; align-items: baseline; gap: 4px;
-    background: var(--paper-2); border: 1px solid var(--rule);
-    border-radius: 6px; padding: 2px 7px; font-size: 0.75rem; margin: 1px 3px 1px 0;
-    white-space: nowrap;
+    display: inline-flex; align-items: baseline; gap: var(--s-1);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 0 6px; font-size: var(--step--1); margin: 1px var(--s-1) 1px 0; white-space: nowrap;
   }
   .poschip b { font-weight: 700; }
-  .poschip.primary { border-color: var(--accent); background: var(--accent-wash); }
+  .poschip.primary { border-color: var(--green); background: var(--green-wash); }
 
-  /* Where each player actually appeared. Shaded so the shape of a lineup is
-     readable before any of the numbers are. */
+  /* Where each player appeared, shaded by how often. */
   .matrix td.slot, .matrix th.slot { text-align: center; font-variant-numeric: tabular-nums; }
-  .matrix td.z { color: var(--ink-4); }
-  .matrix td.h1 { background: #fff3d0; }
-  .matrix td.h2 { background: #ffe49b; }
-  .matrix td.h3 { background: #f5c264; }
-  .matrix td.h4 { background: #e0a03c; }
+  .matrix tbody tr td.h1 { background: #e8f5ee; }
+  .matrix tbody tr td.h2 { background: #c3e3d1; }
+  .matrix tbody tr td.h3 { background: #8cc7a7; }
+  .matrix tbody tr td.h4 { background: #198754; color: #fff; }
 
-  @media (max-width: 640px) {
-    .tcard .lines { margin-left: 0; text-align: left; gap: 18px; }
-    .flights { grid-template-columns: repeat(4, 1fr); }
-    /* A phone keeps the hierarchy, wrapping the pill under the opponent rather
-       than squeezing a fourth column in. Every cell is placed explicitly —
-       leaving one to auto-placement dropped it into the row the score already
-       occupied and the two drew on top of each other. */
-    .g { padding: 7px 2px; grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 0 10px; }
-    .g .date { grid-column: 1 / 2; grid-row: 1; }
-    .g .opp { grid-column: 2 / 3; grid-row: 1; }
-    .g .sc { grid-column: 3 / 4; grid-row: 1; }
-    .g .kind {
-      grid-column: 2 / 4; grid-row: 2; justify-self: start;
-      margin-top: 2px; font-size: 0.6rem; padding: 1px 6px;
-    }
+  @media (max-width: 40rem) {
+    .flights { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    /* Date, opponent and score on one line; the match type under the name. */
+    .g { grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 0 var(--s-2); }
+    .g .date { grid-column: 1; grid-row: 1; }
+    .g .opp { grid-column: 2; grid-row: 1; }
+    .g .sc { grid-column: 3; grid-row: 1; }
+    .g .kind { grid-column: 2 / 4; grid-row: 2; margin-top: 2px; }
   }
 </style>
 </head>
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-profile">
   <div id="loading" class="empty">Loading…</div>
 
   <div id="team" style="display:none">
-    <div class="panel" style="margin-top:18px">
-      <div class="tcard">
-        <div>
-          <h1 id="tname"></h1>
-          <p class="sub" id="tsub"></p>
-        </div>
-        <div class="lines" id="tlines"></div>
-      </div>
+    <div class="page-head">
+      <h1 id="tname"></h1>
+      <p class="t-lede" id="tsub"></p>
+    </div>
+    <dl class="facts" id="tlines"></dl>
+
+    <div class="tabs" role="group" aria-label="Team sections">
+      <button type="button" data-tab="results" aria-pressed="true">Results</button>
+      <button type="button" data-tab="ladder" aria-pressed="false">Ladder</button>
+      <button type="button" data-tab="matrix" aria-pressed="false">Positions</button>
+      <button type="button" data-tab="byposition" aria-pressed="false">Flights</button>
     </div>
 
-    <div class="tabs" role="tablist">
-      <button role="tab" data-tab="results" aria-selected="true">Results</button>
-      <button role="tab" data-tab="ladder" aria-selected="false">Ladder</button>
-      <button role="tab" data-tab="matrix" aria-selected="false">Positions</button>
-      <button role="tab" data-tab="byposition" aria-selected="false">Flights</button>
-    </div>
-
-    <section id="tab-results" role="tabpanel">
+    <section id="tab-results" role="tabpanel" aria-label="Results">
       <div id="resbody" class="sched"></div>
     </section>
 
     <section id="tab-ladder" role="tabpanel" hidden>
       <div class="panel">
         <div class="panel-head"><h2>Ladder</h2>
-          <span class="chip aq" id="laddermark" hidden></span>
-          <a class="tiny" id="editladder" style="margin-left:auto" href="lineups.html">Edit the ladder</a>
+          <span class="tag ok" id="laddermark" hidden></span>
+          <a class="t-small" id="editladder" style="margin-left:auto" href="lineups.html">Edit the ladder</a>
         </div>
         <div class="panel-body flush scroll">
-          <table>
+          <table class="table">
             <thead><tr>
-              <th class="mid">#</th><th>Player</th><th class="mid">Grade</th>
+              <th class="mid">No.</th><th>Player</th><th class="mid">Grade</th>
               <th>Positions played</th><th class="num">Record</th>
             </tr></thead>
             <tbody id="rosbody"></tbody>
@@ -203,7 +136,7 @@
       <div class="panel" id="matrix-panel" style="display:none">
         <div class="panel-head"><h2>Who played where</h2></div>
         <div class="panel-body flush scroll">
-          <table class="matrix">
+          <table class="table matrix">
             <thead><tr id="matrix-head"></tr></thead>
             <tbody id="matrix-body"></tbody>
           </table>
@@ -214,13 +147,13 @@
     <section id="tab-byposition" role="tabpanel" hidden>
       <div class="panel">
         <div class="panel-head"><h2>Results by position</h2></div>
-        <div class="panel-body"><div class="flights" id="flights"></div></div>
+        <div class="panel-body"><dl class="flights" id="flights"></dl></div>
       </div>
     </section>
   </div>
 
   <div id="missing" class="empty" style="display:none"></div>
-</div>
+</main>
 
 <script type="module">
 import { applyBrand, leagueLabel } from './js/brand.js';
@@ -305,26 +238,26 @@ function render(t, field) {
   document.title = `${t.name} — Oregon Scorebook`;
   document.getElementById('tname').textContent = t.name;
   document.getElementById('tsub').textContent = [
-    t.city, `${field.classification} ${field.gender}`,
+    t.city, `${field.classification} ${String(field.gender).toLowerCase()}`,
     leagueLabel(field.classification, t.league),
-  ].filter(Boolean).join(' · ');
+  ].filter(Boolean).join(', ');
 
   document.getElementById('tlines').innerHTML = [
     [t.record, 'Record'],
     [t.leagueRecord, 'League'],
     [t.powerIndex === null ? '—' : Number(t.powerIndex).toFixed(4), 'Power Index'],
-    ranked(t.classRank) ? [`#${t.classRank}`, 'Class rank'] : null,
+    ranked(t.classRank) ? [`No. ${t.classRank}`, 'Class rank'] : null,
     [t.owp === null ? '—' : (Number(t.owp) * 100).toFixed(1) + '%', "Opponents' win %"],
   ].filter(Boolean)
-    .map(([n, k]) => `<div><div class="n">${esc(n)}</div><div class="k">${esc(k)}</div></div>`).join('');
+    .map(([n, k]) => `<div><dt>${esc(k)}</dt><dd>${esc(n)}</dd></div>`).join('');
 
   renderSchedule(t, field.classification);
 
   const fb = t.flightBreakdown || {};
   document.getElementById('flights').innerHTML = SLOTS.map((s) => {
     const v = fb[s];
-    return `<div><div class="p">${SLOT_LABEL[s]}</div>
-      <div class="v">${v === null || v === undefined ? '—' : `${Math.round(v)}%`}</div></div>`;
+    return `<div><dt>${SLOT_LABEL[s]}</dt>
+      <dd>${v === null || v === undefined ? '—' : `${Math.round(v)}%`}</dd></div>`;
   }).join('');
 
   const ladder = t.ladder || [];
@@ -333,7 +266,7 @@ function render(t, field) {
       <td class="mid">${i + 1}</td>
       <td class="js-nm" data-name="${esc(p.name)}">${esc(p.name)}</td>
       <td class="mid">${esc(p.grade || '')}</td>
-      <td class="mid">${p.primary ? `<span class="chip quiet">${esc(SLOT_LABEL[p.primary] || p.primary)}</span>` : ''}</td>
+      <td class="mid">${p.primary ? `<span class="tag">${esc(SLOT_LABEL[p.primary] || p.primary)}</span>` : ''}</td>
       <td class="num">${p.record ? `${p.record[0]}–${p.record[1]}` : '—'}</td>
     </tr>`).join('')
     || '<tr><td colspan="5" class="empty">No roster published.</td></tr>';
@@ -349,7 +282,7 @@ const heat = (n) => (n === 0 ? 'z' : n === 1 ? 'h1' : n <= 3 ? 'h2' : n <= 6 ? '
 
 // Conf / Non-Conf in the UI. "League" is what the data calls it; a schedule
 // reader calls it a conference game.
-const kindOf = (r) => (r.postseason ? 'Postseason' : (r.league ? 'Conference' : 'Non-conference'));
+const kindOf = (r) => (r.postseason ? 'Postseason' : (r.league ? 'Conference' : 'Nonconference'));
 
 /**
  * A dual scoreline, winner first.
@@ -384,9 +317,9 @@ function renderSchedule(t, ourClass) {
   const el = document.getElementById('resbody');
   el.innerHTML = results.map((r, i) => {
     const cls = r.result === 'W' ? 'w' : (r.result === 'L' ? 'l' : 't');
-    // Rank leads the name, the way a college schedule prints it — #10
+    // Rank leads the name, the way a college schedule prints it — No. 10
     // Lakeridge — and only for a ranked opponent. See `ranked`.
-    const rank = ranked(r.opponentClassRank) ? `#${r.opponentClassRank}` : '';
+    const rank = ranked(r.opponentClassRank) ? `No. ${r.opponentClassRank}` : '';
     const kind = kindOf(r);
     const href = `match.html?d=${encodeURIComponent(r.date)}`
       + `&a=${encodeURIComponent(t.schoolId)}&b=${encodeURIComponent(r.opponentId)}`
@@ -394,7 +327,7 @@ function renderSchedule(t, ourClass) {
     return `<a class="g" href="${href}">
         <span class="date">${esc(fmtDate(r.date))}</span>
         <span class="opp">${rank ? `<span class="rk">${esc(rank)}</span>` : ''}${esc(r.opponent)}</span>
-        <span class="kind ${kind === 'Conference' ? 'conf' : ''}">${esc(kind)}</span>
+        <span class="kind"><span class="tag${kind === 'Conference' ? ' ok' : ''}">${esc(kind)}</span></span>
         <span class="sc"><span class="r ${cls}">${esc(r.result)}</span> ${esc(winnerFirst(r.scoreline))}</span>
       </a>`;
   }).join('');
@@ -442,7 +375,7 @@ async function loadLineups(schoolId, genderWord) {
     if (named.length) ladder = [...named, ...rest];
     const mark = document.getElementById('laddermark');
     if (mark) {
-      mark.textContent = stored.locked ? 'Coach ladder · locked' : 'Coach ladder';
+      mark.textContent = stored.locked ? 'Locked coach ladder' : 'Coach ladder';
       mark.hidden = false;
     }
   }
@@ -455,7 +388,7 @@ async function loadLineups(schoolId, genderWord) {
       const [w, l] = p.rec_slots[sl];
       return `<span class="poschip${sl === p.primary ? ' primary' : ''}">`
         + `<b>${SLOT_LABEL[sl]}</b> ${w}\u2013${l}</span>`;
-    }).join('') || '<span class="muted">—</span>';
+    }).join('') || '<span class="t-muted">—</span>';
     const [w, l] = p.rec || [0, 0];
     return `<tr>
       <td class="mid">${i + 1}</td>
@@ -476,7 +409,7 @@ async function loadLineups(schoolId, genderWord) {
       const n = (p.slots || {})[sl] || 0;
       const rec = (p.rec_slots || {})[sl];
       const title = rec ? ` title="${SLOT_LABEL[sl]}: ${rec[0]}\u2013${rec[1]}"` : '';
-      return `<td class="slot ${heat(n)}"${title}>${n || '\u00b7'}</td>`;
+      return `<td class="slot ${heat(n)}"${title}>${n || ''}</td>`;
     }).join('');
     return `<tr><td><a href="${card(p)}">${esc(p.name)}</a></td>${cells}`
       + `<td class="slot">${p.total ?? ''}</td></tr>`;
@@ -491,7 +424,7 @@ function showTab(name, push) {
   for (const t of TABS) {
     document.getElementById(`tab-${t}`).hidden = t !== name;
     document.querySelector(`.tabs [data-tab="${t}"]`)
-      .setAttribute('aria-selected', String(t === name));
+      .setAttribute('aria-pressed', String(t === name));
   }
   if (push) history.replaceState(null, '', `#${name}`);
 }

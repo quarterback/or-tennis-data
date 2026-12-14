@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Report Results — Oregon Scorebook</title>
+<title>Report results — Oregon Scorebook</title>
 <meta name="description" content="Tennis score reporting system for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oregon Scorebook">
-<meta property="og:title" content="Report Results — Oregon Scorebook">
+<meta property="og:title" content="Report results — Oregon Scorebook">
 <meta property="og:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/coach.html">
 <meta property="og:image" content="https://oregontennis.org/scorebook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oregon Scorebook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Oregon Scorebook: score reporting for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Report Results — Oregon Scorebook">
+<meta name="twitter:title" content="Report results — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -28,35 +28,34 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <link rel="stylesheet" href="css/coach.css">
 </head>
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-tool">
   <div class="pagehead"></div>
   <div id="signin" style="display:none"></div>
 
   <div id="app" style="display:none">
-    <div class="header-bar">
+    <div class="controls">
       <label>Team
         <select id="team-picker"></select>
       </label>
-      <span id="who" class="small muted"></span>
-      <span class="backend" id="backend">checking&hellip;</span>
+      <a class="btn primary" href="#" id="tile-new">Report a dual</a>
+      <span class="push"></span>
+      <span class="small t-muted">
+        <span id="who"></span><br>
+        <span class="backend" id="backend">Checking the server&hellip;</span>
+      </span>
     </div>
 
-    <div id="not-open" class="banner warn" style="display:none">
-      Entry is not open for this team yet. You can look around, but saving is
-      disabled until your league joins the beta.
+    <div id="not-open" class="notice warn" style="display:none">
+      Entry isn't open for this team yet. You can look around, but saving is
+      off until your league joins the beta.
     </div>
 
-    <div class="tiles" style="margin:16px 0">
-      <a class="tile" href="#" id="tile-new">
-        <div class="n">+</div>
-        <div class="label">Report a dual</div>
-      </a>
+    <div class="tiles">
       <a class="tile" id="tile-inbox" href="coach-inbox.html">
         <div class="n" id="count-inbox">0</div>
         <div class="label">Awaiting your confirmation</div>
@@ -71,16 +70,16 @@
       </a>
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <span>This season</span>
-        <span class="small muted" id="season-summary"></span>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>This season</h2>
+        <span class="small t-muted" id="season-summary"></span>
         <button class="ghost tiny" id="signout" style="margin-left:auto">Sign out</button>
       </div>
-      <div class="card-body">
+      <div class="panel-body flush">
         <div id="duals-empty" class="empty">No results yet. After your next match,
           select Report a dual.</div>
-        <div class="table-wrap">
+        <div class="scroll">
           <table id="duals-table" style="display:none">
             <thead><tr>
               <th>Date</th><th>Opponent</th><th class="n">Score</th>
@@ -90,9 +89,9 @@
           </table>
         </div>
       </div>
-    </div>
+    </section>
   </div>
-</div>
+</main>
 
 <script type="module">
 import {
@@ -113,9 +112,9 @@ async function boot() {
       missing: 'That sign-in link was incomplete. Request a new one.',
     };
     const banner = document.createElement('div');
-    banner.className = 'banner err';
+    banner.className = 'notice error';
     banner.textContent = messages[params.get('error')] || 'Sign-in failed.';
-    document.querySelector('.container').prepend(banner);
+    document.querySelector('.pagehead').after(banner);
   }
 
   const s = await requireSession();
@@ -130,13 +129,13 @@ async function boot() {
   // Committee chairs (and administrators) reach the chair tools from here,
   // since the sign-in link always lands on this page.
   const isChair = s.coach.isAdmin || (s.chairs || []).length > 0;
-  const chairLink = '<div class="banner"><a href="committee-chair.html">Open chair tools</a> ' +
+  const chairLink = '<div class="notice"><a href="committee-chair.html">Open chair tools</a> ' +
     'for the state team tournament.</div>';
 
   teams = s.teams || [];
   if (!teams.length) {
     document.getElementById('app').innerHTML = isChair ? chairLink :
-      '<div class="banner warn">You are signed in, but no team is assigned to ' +
+      '<div class="notice warn">You are signed in, but no team is assigned to ' +
       'this address yet. An administrator can assign one.</div>';
     return;
   }
@@ -177,11 +176,11 @@ async function selectTeam(id) {
   renderDuals(duals.duals);
 }
 
-const STATUS_PILL = {
+const STATUS_TAG = {
   draft: ['warn', 'Draft'],
   reported: ['warn', 'Awaiting opponent'],
   confirmed: ['ok', 'Confirmed'],
-  contested: ['bad', 'Disputed'],
+  contested: ['error', 'Disputed'],
 };
 
 function renderDuals(duals) {
@@ -204,7 +203,7 @@ function renderDuals(duals) {
 
   body.innerHTML = duals.map((d) => {
     const opponent = d.is_home ? d.away_name : d.home_name;
-    const [kind, label] = STATUS_PILL[d.status] || ['', d.status];
+    const [kind, label] = STATUS_TAG[d.status] || ['', d.status];
     const us = d.is_home ? d.home_flights : d.away_flights;
     const them = d.is_home ? d.away_flights : d.home_flights;
     const score = d.status === 'draft' ? '&mdash;' : `${us}&ndash;${them}`;
@@ -213,7 +212,7 @@ function renderDuals(duals) {
       <td>${d.is_home ? 'vs' : 'at'} ${escapeHtml(opponent || 'opponent')}</td>
       <td class="n">${score}</td>
       <td class="n">${escapeHtml(d.flight_count)}</td>
-      <td><span class="pill ${kind}">${escapeHtml(label)}</span></td>
+      <td><span class="tag ${kind}">${escapeHtml(label)}</span></td>
       <td><a class="small" href="coach-dual.html?team=${team.id}&dual=${d.id}">
         ${d.is_home ? 'Edit' : 'View'}</a></td>
     </tr>`;

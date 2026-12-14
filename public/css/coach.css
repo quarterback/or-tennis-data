@@ -1,11 +1,15 @@
+/* Coach pages: what brand.css and site.css don't already cover.
+ *
+ * Every coach page loads brand.css first, so the masthead, panels, notices,
+ * tags, tables, buttons and controls come from there. This file holds the
+ * pieces only these pages use: the team bar, the hub counts, the status line,
+ * the flight entry form and the school picker.
+ */
+
 :root {
-  /* Aliases kept for the page-specific rules below; the chrome, the layout,
-     the tables, the buttons and the controls all come from brand.css, which
-     every coach page loads first. */
-  --fg: var(--ink); --muted: var(--ink-3); --pane: var(--paper-2);
-  --line: var(--rule); --line-soft: var(--rule-2); --primary: var(--accent);
-  --green: var(--win); --green-bg: var(--win-wash); --red: var(--loss); --red-bg: var(--loss-wash);
-  --amber: var(--flag); --amber-bg: var(--flag-wash); --blue-soft: var(--accent-wash);
+  /* Aliases kept for the page-specific rules below. */
+  --fg: var(--ink); --pane: var(--paper-2);
+  --red: var(--loss);
 }
 
 body {
@@ -15,179 +19,93 @@ body {
 }
 * { -webkit-tap-highlight-color: rgba(0,0,0,0.06); }
 
-.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* The team bar: labels sit above their controls. */
+.controls label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
+.controls .push { margin-left: auto; }
+.backend { font-size: var(--step--1); color: var(--ink-3); }
+.backend.ok { color: var(--win); }
+.backend.fail { color: var(--flag); }
 
-.header-bar {
-  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-  padding: 12px 16px; margin: 14px 0;
-  background: var(--paper); border: 1px solid var(--rule);
-  border-radius: var(--radius); box-shadow: var(--shadow);
-}
-.header-bar label { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--ink-3); min-width: 0; }
-.header-bar select { min-width: 0; max-width: 100%; }
-.header-bar .backend { margin-left: auto; font-size: 0.76rem; color: var(--ink-3); }
-.header-bar .backend.ok { color: var(--win); }
-.header-bar .backend.fail { color: var(--flag); }
-
-textarea {
-  font: inherit; font-size: 0.86rem; padding: 6px 10px;
-  border: 1px solid var(--rule); border-radius: 7px;
-  background: var(--paper); color: var(--ink);
-  width: 100%; min-height: 80px; max-width: 100%;
-}
-input[type="email"], input[type="date"], input[type="number"], input[type="password"] {
-  font: inherit; font-size: 0.86rem; padding: 6px 10px;
-  border: 1px solid var(--rule); border-radius: 7px;
-  background: var(--paper); color: var(--ink); max-width: 100%;
-}
+textarea { width: 100%; min-height: 80px; }
 
 /* brand.css makes a plain button the quiet one. These pages were written
    against the opposite default, so the two shapes get names instead. */
-button.ghost { background: var(--paper); }
+button.ghost { background: var(--card); }
 button.danger { background: var(--loss); border-color: var(--loss); color: #fff; }
-button.danger:hover { background: var(--loss); filter: brightness(0.92); }
-button.tiny { padding: 3px 9px; font-size: 0.76rem; }
+button.danger:hover { background: #8a1c27; border-color: #8a1c27; }
+button.tiny { min-height: 30px; padding: 2px var(--s-2); }
 
-.card {
-  background: var(--paper); border: 1px solid var(--rule);
-  border-radius: var(--radius); box-shadow: var(--shadow);
-  margin: 16px 0; overflow: hidden;
-}
-.card-head {
-  padding: 11px 16px; border-bottom: 1px solid var(--rule);
-  background: var(--paper);
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-  font-size: 0.92rem; font-weight: 700; color: var(--ink-2);
-}
-.card-body { padding: 14px 16px; }
+.panel-head h2 .t-muted { font-weight: 400; }
 
-.small { font-size: 0.82rem; }
-.stack { display: flex; flex-direction: column; gap: 10px; }
-.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.small { font-size: var(--step--1); }
+.row { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
 .grow { flex: 1 1 auto; }
 
-.pill {
-  display: inline-block; padding: 1px 7px; border-radius: 4px;
-  font-size: 0.8rem; font-weight: 600; white-space: nowrap;
-}
-.pill.s { background: var(--accent-wash); color: var(--accent-2); }
-.pill.d, .pill.grade { background: var(--rule-2); color: var(--ink-3); }
-.pill.ok { background: var(--win-wash); color: var(--win); }
-.pill.warn { background: var(--flag-wash); color: var(--flag); }
-.pill.bad { background: var(--loss-wash); color: var(--loss); }
-
-.status { font-size: 0.85rem; }
-.status.ok { color: var(--green); }
-.status.err { color: var(--red); }
+.status { font-size: var(--step--1); }
+.status.ok { color: var(--win); }
+.status.err { color: var(--loss); }
 
 td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
 
-/* Tiles on the hub */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-.tile { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); padding: 14px; text-decoration: none; color: inherit; display: block; }
-.tile:hover { border-color: var(--accent); text-decoration: none; }
-.tile .n { font-size: 1.8rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile .label { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-.tile.alert .n { color: var(--red); }
-
-/* The 8-flight entry card */
-.flight { border-bottom: 1px solid var(--line-soft); padding: 10px 0; }
-.flight:last-child { border-bottom: 0; }
-.flight.skipped { opacity: .62; }
-.flight-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
-/* The outcome control sits at the end of the flight header: most flights are
-   simply played, so it stays out of the way until it is needed. */
-.flight-outcome { margin-left: auto; font-size: 0.8rem; padding: 3px 6px; }
-.flight-head .who { font-weight: 600; font-size: 0.9rem; }
-.flight-side { display: flex; gap: 6px; align-items: center; margin: 4px 0; flex-wrap: wrap; }
-.flight-side .side-label { font-size: 0.8rem; color: var(--muted); min-width: 46px; }
-.flight-side select { flex: 1 1 150px; min-width: 0; }
-.sets { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
-.setbox { display: flex; align-items: center; gap: 3px; }
-.setbox input {
-  width: 46px; text-align: center; font-variant-numeric: tabular-nums;
-  font-size: 1rem; padding: 8px 4px;      /* big tap target for a phone */
+/* Counts on the hub. Each one links to the page it counts. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--s-3); margin: var(--s-4) 0; }
+.tile {
+  display: block; padding: var(--s-3) var(--s-4); text-decoration: none; color: inherit;
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius);
+  transition: border-color 150ms;
 }
-.setbox .dash { color: var(--muted); }
-.setbox .n { font-size: 0.72rem; color: var(--muted); margin-right: 2px; }
-/* Sits beside the flight label, not pushed right — the outcome control owns
-   the right edge of the header. */
-.winner { font-size: 0.82rem; font-weight: 600; }
-.winner.home { color: var(--green); }
-.winner.away { color: var(--red); }
+.tile:hover { border-color: var(--green); color: inherit; }
+.tile .n { font-size: var(--step-2); font-weight: 700; line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
+.tile .label { font-size: var(--step--1); color: var(--ink-3); margin-top: var(--s-1); }
+.tile.alert .n { color: var(--loss); }
 
 /* The automatic tiebreak readout on a level card. */
-.tb-win { color: var(--green); font-weight: 600; }
-.tb-lose { color: var(--red); font-weight: 600; }
+.tb-win { color: var(--win); font-weight: 600; }
 
-/* Sticky save bar */
-.savebar {
-  position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--rule);
-  padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-  display: flex; gap: 10px; align-items: center; z-index: 20;
-  box-shadow: 0 -2px 10px rgba(0,0,0,0.07);
-}
-.savebar .score { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
-
-.banner { border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 0.9rem; border: 1px solid transparent; }
-.banner.warn { background: var(--flag-wash); color: var(--flag); border-color: var(--flag); }
-.banner.err { background: var(--loss-wash); color: var(--loss); border-color: var(--loss); }
-.banner.ok { background: var(--win-wash); color: var(--win); border-color: var(--win); }
+.notice .row, .notice > :last-child { margin-bottom: 0; }
 
 @media (max-width: 640px) {
-  .flight-side .side-label { min-width: 100%; }
-  .header-bar label { flex: 1 1 44%; flex-direction: column; align-items: stretch; gap: 3px; }
-  .header-bar select { width: 100%; }
-  .savebar { flex-wrap: wrap; }
+  .controls label { flex: 1 1 100%; }
+  .controls select { width: 100%; }
+  .controls .push { margin-left: 0; }
 }
 
-/* Opponent picker.
+/* School picker.
    A native select holding 132 schools means scrolling past sixty names on a
    phone to reach yours. This is a text box that filters as you type, with the
    list anchored under it. */
 .combo { position: relative; display: flex; align-items: center; }
 .combo input[type="text"] { width: 100%; padding-right: 26px; }
 .combo-clear {
-  position: absolute; right: 4px; background: none; border: 0; color: var(--muted);
-  font-size: 1.1rem; line-height: 1; padding: 2px 6px; cursor: pointer;
+  position: absolute; right: 4px; background: none; border: 0; color: var(--ink-3);
+  font-size: var(--step-1); line-height: 1; padding: 2px 6px; min-height: 0; cursor: pointer;
 }
 .combo-clear:hover { background: none; color: var(--fg); }
 .combo-list {
   position: absolute; top: calc(100% + 3px); left: 0; right: 0; z-index: 50;
   max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  background: var(--paper); border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0,0,0,.08);
 }
 .combo-head {
-  position: sticky; top: 0; background: var(--pane); color: var(--muted);
-  font-size: 0.8rem; font-weight: 600;
-  padding: 5px 11px; border-bottom: 1px solid var(--line-soft);
+  position: sticky; top: 0; background: var(--pane); color: var(--ink-3);
+  font-size: var(--step--1); font-weight: 600;
+  padding: var(--s-1) var(--s-3); border-bottom: 1px solid var(--rule-2);
 }
 .combo-item {
-  display: flex; align-items: baseline; gap: 8px; width: 100%;
-  background: var(--paper); color: var(--ink); border: 0; border-radius: 0;
-  text-align: left; font-weight: 500; font-size: 0.92rem;
-  padding: 10px 11px;              /* a comfortable tap target */
-  border-bottom: 1px solid var(--line-soft);
+  display: flex; align-items: baseline; gap: var(--s-2); width: 100%;
+  background: var(--card); color: var(--ink); border: 0; border-radius: 0;
+  text-align: left; font-weight: 400; font-size: var(--step-0);
+  padding: var(--s-2) var(--s-3); min-height: 44px;
+  border-bottom: 1px solid var(--rule-2);
 }
 .combo-item:last-child { border-bottom: 0; }
-.combo-item:hover, .combo-item.on { background: var(--blue-soft); }
-.combo-sub { margin-left: auto; font-size: 0.72rem; color: var(--muted); font-weight: 400; }
-.combo-empty { padding: 14px 12px; color: var(--muted); font-size: 0.88rem; }
-
+.combo-item:hover, .combo-item.on { background: var(--accent-wash); }
+.combo-sub { margin-left: auto; font-size: var(--step--1); color: var(--ink-3); }
+.combo-empty { padding: var(--s-3); color: var(--ink-3); font-size: var(--step--1); }
 
 @media (max-width: 720px) {
-  /* This sheet loads after brand.css, so its base font-size beats the mobile
-     rule there — equal specificity, later wins. Restated here so a coach
-     tapping a score box on a phone does not get the page zoomed in on them. */
-  select, textarea,
-  input[type="text"], input[type="email"], input[type="date"],
-  input[type="number"], input[type="password"] {
-    font-size: 16px;
-    min-height: 40px;
-  }
-  .setbox input { width: 52px; min-height: 44px; font-size: 17px; }
-  .flight-outcome { font-size: 16px; min-height: 40px; }
+  /* Thumb-size targets on a phone. */
   button, .btn { min-height: 40px; }
   button.tiny { min-height: 32px; }
   input[type="checkbox"] { width: 24px; height: 24px; }

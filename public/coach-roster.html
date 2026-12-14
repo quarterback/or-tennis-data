@@ -3,75 +3,74 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Team Roster — Oregon Scorebook</title>
+<title>Your roster — Oregon Scorebook</title>
 <meta name="description" content="Tennis score reporting system for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oregon Scorebook">
-<meta property="og:title" content="Team Roster — Oregon Scorebook">
+<meta property="og:title" content="Your roster — Oregon Scorebook">
 <meta property="og:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/coach-roster.html">
 <meta property="og:image" content="https://oregontennis.org/scorebook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oregon Scorebook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Oregon Scorebook: score reporting for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Team Roster — Oregon Scorebook">
+<meta name="twitter:title" content="Your roster — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <link rel="stylesheet" href="css/coach.css">
 </head>
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-tool">
   <div class="pagehead"></div>
   <div id="signin" style="display:none"></div>
   <div id="app" style="display:none">
-    <div class="header-bar">
+    <div class="controls">
       <label>Team <select id="team-picker"></select></label>
-      <span class="small muted" id="counts"></span>
-      <span class="status" id="status" style="margin-left:auto"></span>
+      <span class="small t-muted" id="counts"></span>
+      <span class="status push" id="status"></span>
     </div>
 
-    <p class="lede">Each player's record, ladder spot and positions are tracked
-    by the names on this roster. Players from last season are already listed.
-    Check them and add anyone new.</p>
+    <p>Each player's record, ladder spot and positions are tracked by the names
+    on this roster. Players from last season are already listed. Check them and
+    add anyone new.</p>
 
-    <div class="card">
-      <div class="card-head">Add a player</div>
-      <div class="card-body">
-        <div class="row">
-          <input type="text" id="first" placeholder="First name" autocomplete="off">
-          <input type="text" id="last" placeholder="Last name" autocomplete="off">
-          <select id="grade">
-            <option value="">Grade</option>
+    <section class="panel">
+      <div class="panel-head"><h2>Add a player</h2></div>
+      <div class="panel-body">
+        <div class="controls" style="margin:0">
+          <label>First name <input type="text" id="first" autocomplete="off"></label>
+          <label>Last name <input type="text" id="last" autocomplete="off"></label>
+          <label>Grade <select id="grade">
+            <option value="">None</option>
             <option>9</option><option>10</option><option>11</option><option>12</option>
-          </select>
+          </select></label>
           <button class="primary" id="add">Add</button>
         </div>
-        <details style="margin-top:12px">
-          <summary class="small muted" style="cursor:pointer">Paste a whole roster</summary>
-          <p class="small muted" style="margin:8px 0">One name per line, either
-          &ldquo;First Last&rdquo; or &ldquo;Last, First&rdquo;.</p>
-          <textarea id="bulk" placeholder="One player per line: First Last, or Last, First"></textarea>
-          <button class="ghost" id="import" style="margin-top:8px">Add these players</button>
+        <details style="margin-top:var(--s-4)">
+          <summary style="cursor:pointer">Paste a whole roster</summary>
+          <label for="bulk" class="small t-muted" style="display:block;margin:var(--s-2) 0">One
+          name per line, either &ldquo;First Last&rdquo; or &ldquo;Last, First.&rdquo;</label>
+          <textarea id="bulk"></textarea>
+          <button class="ghost" id="import" style="margin-top:var(--s-2)">Add these players</button>
         </details>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <div class="card-head">
-        <span>Roster</span>
-        <span class="small muted" id="inactive-note" style="margin-left:auto"></span>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Roster</h2>
+        <span class="small t-muted" id="inactive-note" style="margin-left:auto"></span>
       </div>
-      <div class="card-body">
+      <div class="panel-body flush">
         <div id="roster-empty" class="empty">No players yet. Add them above.</div>
-        <div class="table-wrap">
+        <div class="scroll">
           <table id="roster-table" style="display:none">
             <thead><tr>
               <th>Player</th><th class="n">Grade</th><th class="n">From last season</th>
@@ -81,9 +80,9 @@
           </table>
         </div>
       </div>
-    </div>
+    </section>
   </div>
-</div>
+</main>
 
 <script type="module">
 import {
@@ -146,9 +145,9 @@ function render() {
   document.getElementById('roster-body').innerHTML = players.map((p) => `
     <tr${p.active ? '' : ' style="opacity:.55"'}>
       <td>${escapeHtml(p.last_name)}, ${escapeHtml(p.first_name)}</td>
-      <td class="n">${p.grade ? `<span class="pill grade">${escapeHtml(p.grade)}</span>` : ''}</td>
-      <td class="n small muted">${p.tr_player_id ? 'yes' : ''}</td>
-      <td class="n"><span class="pill ${p.active ? 'ok' : ''}">${p.active ? 'Active' : 'Inactive'}</span></td>
+      <td class="n">${p.grade ? escapeHtml(p.grade) : ''}</td>
+      <td class="n">${p.tr_player_id ? 'Yes' : ''}</td>
+      <td class="n"><span class="tag ${p.active ? 'ok' : ''}">${p.active ? 'Active' : 'Inactive'}</span></td>
       <td><button class="ghost tiny js-toggle" data-id="${p.id}">
         ${p.active ? 'Deactivate' : 'Reactivate'}</button></td>
     </tr>`).join('');

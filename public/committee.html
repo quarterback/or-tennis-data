@@ -3,54 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Selection Board — Oregon Scorebook</title>
+<title>Selection board — Oregon Scorebook</title>
 <meta name="description" content="Tennis score reporting system for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oregon Scorebook">
-<meta property="og:title" content="Selection Board — Oregon Scorebook">
+<meta property="og:title" content="Selection board — Oregon Scorebook">
 <meta property="og:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/committee.html">
 <meta property="og:image" content="https://oregontennis.org/scorebook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oregon Scorebook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Oregon Scorebook: score reporting for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Selection Board — Oregon Scorebook">
+<meta name="twitter:title" content="Selection board — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#14181f">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <style>
-  .fieldbar { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-end; padding: 14px 16px; }
-  .fieldbar .stat .n { font-size: 1.5rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-  .fieldbar .stat .k { font-size: 0.84rem; color: var(--ink-3); margin-top: 3px; }
+  /* Labels above their controls. */
+  .controls label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
+  .controls a { align-self: center; }
+  #undesignated .note { margin: var(--s-3) 0; max-width: var(--measure); }
 
   td.team { min-width: 190px; }
+  #board td.num { white-space: nowrap; }
+  #board td:nth-child(9), #board td:nth-child(10) { min-width: 10rem; }
   td.team .nm { font-weight: 600; }
   td.team .nm a { color: inherit; }
   td.team .nm a:hover { color: var(--accent); }
-  td.team .lg { display: block; font-size: 0.72rem; color: var(--ink-3); }
+  td.team .lg { display: block; font-size: var(--step--1); color: var(--ink-3); }
   tr.selected td { background: var(--accent-wash) !important; }
   tr.out td .nm { color: var(--ink-3); }
 
   .sheet { background: var(--paper-2); }
-  .sheet-inner { padding: 14px 16px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
-  .sheet h4 { margin: 0 0 7px; font-size: 0.92rem; color: var(--ink-2); }
-  .sheet table { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
-  .sheet td, .sheet th { font-size: 0.78rem; padding: 5px 9px; }
+  .sheet-inner { padding: var(--s-3) var(--s-4); display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--s-5); }
+  .sheet h4 { margin: 0 0 var(--s-2); color: var(--ink-2); }
+  .sheet table { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+  .sheet td, .sheet th { padding: var(--s-1) var(--s-2); }
 
   .flightgrid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
   .flightgrid div { text-align: center; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 2px; }
-  .flightgrid .p { font-size: 0.76rem; color: var(--ink-3); }
-  .flightgrid .v { font-weight: 700; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+  .flightgrid .p { font-size: var(--step--1); color: var(--ink-3); }
+  .flightgrid .v { font-weight: 700; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
 
   .cmp { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-  .cmp .col { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; }
-  .cmp .col h3 { margin: 0 0 2px; font-size: 1rem; }
-  .cmp dl { margin: 10px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font-size: 0.82rem; }
+  .cmp .col { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s-3) var(--s-4); }
+  .cmp .col h3 { margin: 0 0 var(--s-1); font-size: var(--step-0); }
+  .cmp dl { margin: var(--s-3) 0 0; display: grid; grid-template-columns: 1fr auto; gap: var(--s-1) var(--s-3); font-size: var(--step--1); }
   .cmp dt { color: var(--ink-3); }
   .cmp dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
@@ -67,7 +69,7 @@
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-tool">
   <div class="pagehead">
     <h1>Playoff selection board</h1>
   </div>
@@ -82,9 +84,7 @@
     <a class="no-print" href="committee-packet.html">Open printable packets</a>
   </div>
 
-  <div class="panel">
-    <div class="fieldbar" id="fieldbar"></div>
-  </div>
+  <dl class="facts" id="fieldbar"></dl>
 
   <div id="undesignated"></div>
 
@@ -105,7 +105,7 @@
           <th>League</th>
           <th class="num sortable" data-k="powerIndex">Power Index<span class="arrow">▾</span></th>
           <th class="num sortable" data-k="owp">Opponents' win %<span class="arrow">▾</span></th>
-          <th class="mid">vs top of class</th>
+          <th class="mid">Against top of class</th>
           <th>Best win</th>
           <th>Worst loss</th>
           <th class="mid">Pick</th>
@@ -114,13 +114,13 @@
       </table>
     </div>
   </div>
-</div>
+</main>
 
 <script type="module">
 import { applyBrand } from './js/brand.js';
 import { applyState, loadState } from './js/committee-field.js';
 
-applyBrand('Selection Board', {
+applyBrand('Selection board', {
   current: 'Selection',
   links: [
     { href: 'scorebook.html', label: 'Home' },
@@ -192,13 +192,12 @@ function ranked() {
 
 function renderFieldbar() {
   document.getElementById('fieldbar').innerHTML = `
-    <div class="stat"><div class="n">${data.fieldSize}</div><div class="k">Teams in the field</div></div>
-    <div class="stat"><div class="n">${data.autoBids}</div><div class="k">Automatic bids</div></div>
-    <div class="stat"><div class="n">${data.atLargeBids}</div><div class="k">At-large bids</div></div>
-    <div class="stat"><div class="n">${data.teams.length}</div><div class="k">Teams in class</div></div>
-    <div class="stat" style="margin-left:auto">
-      <div class="n">${data.autoBids - data.undesignated.length}/${data.autoBids}</div>
-      <div class="k">League champions set</div></div>`;
+    <div><dt>Teams in the field</dt><dd>${data.fieldSize}</dd></div>
+    <div><dt>Automatic bids</dt><dd>${data.autoBids}</dd></div>
+    <div><dt>At-large bids</dt><dd>${data.atLargeBids}</dd></div>
+    <div><dt>Teams in class</dt><dd>${data.teams.length}</dd></div>
+    <div><dt>League champions set</dt>
+      <dd>${data.autoBids - data.undesignated.length}/${data.autoBids}</dd></div>`;
 
   const un = document.getElementById('undesignated');
   const parts = [];
@@ -214,14 +213,14 @@ function renderFieldbar() {
     .filter(([, c]) => c.undecided)
     .map(([lg, c]) => `${lg} (${[c.name, ...c.tiedWith].join(', ')})`);
   if (unsettled.length) {
-    parts.push(`<div class="note flag"><strong>${unsettled.length} league(s) did not
-      produce a champion</strong> — ${esc(unsettled.join('; '))}. Level on league
-      record with head to head unable to separate them. The automatic bid is the
-      committee's to settle.</div>`);
+    parts.push(`<div class="note flag"><strong>${unsettled.length} league${unsettled.length === 1 ? '' : 's'}
+      did not produce a champion:</strong> ${esc(unsettled.join('; '))}. Those teams are level
+      on league record, and head to head doesn't separate them. The automatic bid is
+      the committee's to settle.</div>`);
   }
   if (data.undesignated.length) {
     parts.push(`<div class="note flag"><strong>No champion in
-      ${esc(data.undesignated.join(', '))}</strong> — no league matches on
+      ${esc(data.undesignated.join(', '))}:</strong> no league matches on
       record. Those bids are open.</div>`);
   }
   un.innerHTML = parts.join('');
@@ -247,7 +246,7 @@ function render() {
   teams.forEach((t, i) => {
     const inField = t.autoBid || (cutAfter !== -1 && i <= cutAfter);
     const res = (r) => (r
-      ? `<span class="tiny">${esc(r.opponent)} <span class="muted">#${r.opponentClassRank}</span>
+      ? `<span class="tiny">${esc(r.opponent)} <span class="muted">No. ${r.opponentClassRank}</span>
          <span class="muted">${esc(r.scoreline)}</span></span>`
       : '<span class="tiny muted">—</span>');
 
@@ -255,11 +254,11 @@ function render() {
       <td class="mid"><span class="rankbox">${i + 1}</span></td>
       <td class="team js-sheet" style="cursor:pointer">
         <span class="nm"><a href="team.html?s=${encodeURIComponent(t.schoolId)}&g=${esc(String(data.gender).toLowerCase())}">${esc(t.name)}</a></span>
-        <span class="lg">${esc(t.league || '')} &middot; class rank
+        <span class="lg">${esc(t.league || '')}, class rank
           ${t.classRank ?? 'NR'}</span>
       </td>
       <td class="mid">${t.autoBid
-        ? `<span class="chip aq" title="${esc(t.league)} champion — ${esc(t.autoBidBasis)}${
+        ? `<span class="chip aq" title="${esc(t.league)} champion: ${esc(t.autoBidBasis)}${
             t.autoBidTiedWith.length ? `; level with ${esc(t.autoBidTiedWith.join(', '))}` : ''
           }">Auto${t.autoBidDerived ? '*' : ''}</span>`
         : (inField ? '<span class="chip quiet">At large</span>' : '')}</td>
@@ -277,8 +276,8 @@ function render() {
 
     if (i === cutAfter) {
       rows.push(`<tr class="cutline-label"><td colspan="11">
-        At-large cut line — ${data.atLargeBids} at-large bid${data.atLargeBids === 1 ? '' : 's'}
-        used by Power Index order</td></tr>`);
+        At-large cut line: ${data.atLargeBids} at-large bid${data.atLargeBids === 1 ? '' : 's'}
+        used, in Power Index order</td></tr>`);
     }
   });
 
@@ -290,7 +289,7 @@ function render() {
   document.getElementById('boardnote').textContent =
     `Sorted by ${sortKey === 'owp' ? "opponents' win %" : 'Power Index'}. ` +
     `Each team's published class rank is under its name. ` +
-    `“vs top of class” is its record against the top ${data.fieldSize} teams in the class.`;
+    `“Against top of class” is its record against the top ${data.fieldSize} teams in the class.`;
 
   document.querySelectorAll('.js-pick').forEach((cb) => {
     cb.onclick = (e) => {
@@ -323,8 +322,8 @@ function toggleSheet(id) {
 
   const results = t.results.map((r) => `<tr>
     <td class="muted">${esc(r.date.slice(5))}</td>
-    <td>${esc(r.opponent)} ${r.opponentClassRank ? `<span class="muted">#${r.opponentClassRank}</span>` : ''}
-        ${r.league ? '<span class="chip quiet">Lg</span>' : ''}</td>
+    <td>${esc(r.opponent)} ${r.opponentClassRank ? `<span class="muted">No. ${r.opponentClassRank}</span>` : ''}
+        ${r.league ? '<span class="chip quiet">League</span>' : ''}</td>
     <td class="num">${esc(r.scoreline)}</td>
     <td class="mid"><span class="chip ${r.result === 'W' ? 'win' : r.result === 'L' ? 'loss' : 'quiet'}">${r.result}</span>
       ${r.result !== r.h2h ? `<span class="tiny muted" title="head to head">h2h ${r.h2h}</span>` : ''}</td>
@@ -351,14 +350,14 @@ function toggleSheet(id) {
     <div>
       <h4>Record by opponent quality</h4>
       <table><tbody>
-        <tr><td>vs top ${data.fieldSize}</td><td class="num">${band(t.bands.field)}</td></tr>
-        <tr><td>vs next ${data.fieldSize}</td><td class="num">${band(t.bands.next)}</td></tr>
-        <tr><td>vs the rest</td><td class="num">${band(t.bands.rest)}</td></tr>
-        <tr><td>outside the classification</td><td class="num">${band(t.bands.outside)}</td></tr>
+        <tr><td>Against top ${data.fieldSize}</td><td class="num">${band(t.bands.field)}</td></tr>
+        <tr><td>Against next ${data.fieldSize}</td><td class="num">${band(t.bands.next)}</td></tr>
+        <tr><td>Against the rest</td><td class="num">${band(t.bands.rest)}</td></tr>
+        <tr><td>Outside the classification</td><td class="num">${band(t.bands.outside)}</td></tr>
       </tbody></table>
-      <h4 style="margin-top:14px">Flight win rate</h4>
+      <h4 style="margin-top:var(--s-4)">Flight win rate</h4>
       <div class="flightgrid">${flights}</div>
-      <h4 style="margin-top:14px">Ladder</h4>
+      <h4 style="margin-top:var(--s-4)">Ladder</h4>
       ${ladder}
     </div>
   </div>`;
@@ -377,14 +376,14 @@ function renderComparison() {
 
   const cols = teams.map((t, i) => `<div class="col">
     <h3>${esc(t.name)} ${t.autoBid ? '<span class="chip aq">Auto</span>' : ''}</h3>
-    <div class="tiny muted">${esc(t.league || '')} · class rank ${t.classRank ?? 'NR'}</div>
+    <div class="tiny muted">${esc(t.league || '')}, class rank ${t.classRank ?? 'NR'}</div>
     <dl>
       <dt>Record</dt><dd>${esc(t.record)}</dd>
       <dt>League</dt><dd>${esc(t.leagueRecord)}</dd>
       <dt>Power Index</dt><dd>${n4(t.powerIndex)}</dd>
       <dt>APR</dt><dd>${n4(t.apr)}</dd>
       <dt>Opponents' win %</dt><dd>${t.owp === null || t.owp === undefined ? '—' : (Number(t.owp) * 100).toFixed(1) + '%'}</dd>
-      <dt>vs top ${data.fieldSize}</dt><dd>${band(t.bands.field)}</dd>
+      <dt>Against top ${data.fieldSize}</dt><dd>${band(t.bands.field)}</dd>
       <dt>Flights won</dt><dd>${t.flightsWon}/${t.flightsPlayed}</dd>
       <dt>Best win</dt><dd>${t.bestWin ? esc(t.bestWin.opponent) : '—'}</dd>
       <dt>Worst loss</dt><dd>${t.worstLoss ? esc(t.worstLoss.opponent) : '—'}</dd>
@@ -409,22 +408,22 @@ function renderComparison() {
     }).join('');
     const name = oppSets[0].get(id).opponent;
     const rank = oppSets[0].get(id).opponentClassRank;
-    return `<tr><td>${esc(name)} ${rank ? `<span class="muted">#${rank}</span>` : ''}</td>${cells}</tr>`;
+    return `<tr><td>${esc(name)} ${rank ? `<span class="muted">No. ${rank}</span>` : ''}</td>${cells}</tr>`;
   }).join('');
 
   document.getElementById('comparison').innerHTML = `
     <div class="panel">
       <div class="panel-head"><h2>Comparison</h2>
-        <span class="tiny muted">${teams.length} teams · ${common.length} common opponents</span></div>
+        <span class="tiny muted">${teams.length} teams, ${common.length} common opponent${common.length === 1 ? '' : 's'}</span></div>
       <div class="panel-body">
         <div class="cmp">${cols}</div>
-        ${h2hRows.length ? `<h4 style="margin:18px 0 6px">Head to head</h4>
+        ${h2hRows.length ? `<h4 style="margin:var(--s-5) 0 var(--s-2)">Head to head</h4>
           <table><tbody>${h2hRows.join('')}</tbody></table>` : ''}
-        ${commonRows ? `<h4 style="margin:18px 0 6px">Common opponents</h4>
+        ${commonRows ? `<h4 style="margin:var(--s-5) 0 var(--s-2)">Common opponents</h4>
           <div class="scroll"><table><thead><tr><th>Opponent</th>
             ${teams.map((t) => `<th class="num">${esc(t.name)}</th>`).join('')}</tr></thead>
             <tbody>${commonRows}</tbody></table></div>`
-          : '<p class="tiny muted" style="margin-top:14px">No opponents in common.</p>'}
+          : '<p class="tiny muted" style="margin-top:var(--s-4)">No opponents in common.</p>'}
       </div>
     </div>`;
   document.getElementById('comparison').scrollIntoView({ behavior: 'smooth', block: 'start' });

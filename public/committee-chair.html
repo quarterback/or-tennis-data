@@ -3,22 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chair tools | Oregon Scorebook</title>
+<title>Chair tools — Oregon Scorebook</title>
 <meta name="description" content="Tools for the state team tennis tournament committee chairs.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14181f">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/coach.css">
 <style>
-  .steps { display: grid; gap: 16px; }
-  .panel-head .count { font-size: 0.88rem; color: var(--ink-3); }
-  td select, td input[type="text"] { font: inherit; font-size: 0.88rem; padding: 4px 6px; max-width: 100%; }
+  .steps { display: grid; gap: var(--s-4); }
+  .steps .panel { margin: 0; }
+  .panel-head .count { font-size: var(--step--1); color: var(--ink-3); }
+  td select, td input[type="text"] { font-size: var(--step--1); padding: var(--s-1) var(--s-2); max-width: 100%; }
   td input[type="text"] { width: 100%; }
-  td.why { color: var(--ink-3); font-size: 0.84rem; }
-  .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 16px; }
-  .problems { margin: 0; padding: 12px 16px 0 34px; color: var(--red); font-size: 0.9rem; }
-  label.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  td.why { color: var(--ink-3); font-size: var(--step--1); }
+  .actions { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule-2); }
+  .actions.form { align-items: end; }
+  .actions label { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .panel .foot { font-size: var(--step--1); color: var(--ink-3); padding: 0 var(--s-4) var(--s-3); margin: 0; }
+  .problems { margin: 0; padding: var(--s-3) var(--s-4) 0 var(--s-6); color: var(--loss); font-size: var(--step--1); }
+  .problems:empty { display: none; }
+  label.check { display: flex; gap: var(--s-2); align-items: center; cursor: pointer; padding: var(--s-1) 0; }
   input[type="checkbox"] { width: 18px; height: 18px; }
   .done { color: var(--green); font-weight: 600; }
 </style>
@@ -26,7 +31,7 @@
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-tool">
   <div class="pagehead">
     <h1>State team tournament chair tools</h1>
     <p class="sub">Confirm the automatic qualifiers, set the teams in the at-large packet, record the at-large picks and finalize the field.</p>
@@ -43,9 +48,9 @@
       <span id="status" class="status"></span>
     </div>
     <div class="steps" id="steps"></div>
-    <div id="chairs" style="margin-top:16px"></div>
+    <div id="chairs" style="margin-top:var(--s-4)"></div>
   </div>
-</div>
+</main>
 
 <script type="module">
 // Chair tools for the state team tournament.
@@ -103,7 +108,7 @@ let state = null;
 const drafts = new Map();
 
 function notice(html) {
-  $('notice').innerHTML = `<div class="card"><div class="card-body">${html}</div></div>`;
+  $('notice').innerHTML = `<div class="notice">${html}</div>`;
 }
 
 async function backendReady() {
@@ -119,18 +124,19 @@ function showSignIn() {
   const mount = $('signin');
   mount.style.display = '';
   mount.innerHTML = `
-    <div class="card">
-      <div class="card-head">Sign in</div>
-      <div class="card-body">
-        <p class="lede">Enter the email address the OSAA gave for you as chair. We'll send a link that signs you in. There's no password.</p>
-        <div class="row">
+    <section class="panel">
+      <div class="panel-head"><h2>Sign in</h2></div>
+      <div class="panel-body">
+        <p>Enter the email address the OSAA gave for you as chair. We'll email you a sign-in link. There's no password.</p>
+        <label for="signin-email" class="t-strong">Email address</label>
+        <div class="row" style="margin-top:var(--s-1)">
           <input type="email" id="signin-email" placeholder="name@example.org" autocomplete="email" class="grow">
           <button class="primary" id="signin-go">Send sign-in link</button>
         </div>
-        <p class="small muted" style="margin-top:10px">The link opens the coach page. Choose Chair tools from there. If no link arrives, ask an oregontennis.org administrator to add you as chair.</p>
-        <div id="signin-status" class="status" style="margin-top:8px"></div>
+        <p class="small t-muted" style="margin:var(--s-3) 0 0">The link opens the coach page. Choose Open chair tools from there. If no link arrives, ask an oregontennis.org administrator to add you as chair.</p>
+        <div id="signin-status" class="status" style="margin-top:var(--s-2)"></div>
       </div>
-    </div>`;
+    </section>`;
   const status = $('signin-status');
   const send = async () => {
     const email = $('signin-email').value.trim();
@@ -212,11 +218,11 @@ function qualifiersStep() {
       <span class="count">${cap(num(done))} of ${num(n)} confirmed</span></div>
     <div class="panel-body flush scroll">
       <table>
-        <tr><th>League</th><th>Champion</th><th>How it was decided</th><th>Note</th><th>Status</th><th></th></tr>
-        ${rows}
+        <thead><tr><th>League</th><th>Champion</th><th>How it was decided</th><th>Note</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="small muted" style="padding:0 16px 12px">Each league starts with the champion its standings point to. Confirm it, or pick the team that actually won the league.</p>
+    <p class="foot" style="padding-top:var(--s-3)">Each league starts with the champion its standings point to. Confirm it, or pick the team that actually won the league.</p>
   </section>`;
 }
 
@@ -242,13 +248,13 @@ function packetStep() {
       <span class="count">${cap(num(inPacket.size))} teams in the packet</span></div>
     <div class="panel-body flush scroll" style="max-height:420px">
       <table>
-        <tr><th>In packet</th><th class="num">Rank</th><th>Team</th><th>Record</th><th>Why</th><th></th></tr>
-        ${teams.map((t) => `<tr data-id="${t.schoolId}">
+        <thead><tr><th>In packet</th><th class="num">Rank</th><th>Team</th><th>Record</th><th>Why</th><th></th></tr></thead>
+        <tbody>${teams.map((t) => `<tr data-id="${t.schoolId}">
           <td><input type="checkbox" class="js-inpacket" ${inPacket.has(t.schoolId) ? 'checked' : ''} aria-label="${esc(t.name)} in packet"></td>
           <td class="num">${t.classRank ?? 'Unranked'}</td><td>${esc(t.name)}</td><td>${esc(t.record)}</td>
           <td class="why">${why(t)}</td>
           <td>${changes.has(t.schoolId) ? '<button class="ghost tiny js-reset">Undo change</button>' : ''}</td>
-        </tr>`).join('')}
+        </tr>`).join('')}</tbody>
       </table>
     </div>
     <div class="actions"><a href="committee-packet.html?${new URLSearchParams({ year: $('year').value, packet: 'at-large', class: $('class').value, gender: $('gender').value })}">Open the at-large packet</a></div>
@@ -366,14 +372,14 @@ async function load() {
   const gender = $('gender').value;
   const [season, st] = await Promise.all([loadSeason(year, cls, gender), loadState(year, cls, gender)]);
   if (!season) {
-    $('steps').innerHTML = '<div class="card"><div class="card-body">There are no results for this season yet. These steps open once teams have played.</div></div>';
+    $('steps').innerHTML = '<div class="notice">There are no results for this season yet. These steps open once teams have played.</div>';
     return;
   }
   state = st;
   data = applyState(season, st);
   if (st?.atLargeBids != null) data.atLargeBids = st.atLargeBids;
   if (!st?.canEdit) {
-    $('steps').innerHTML = `<div class="card"><div class="card-body">You aren't the ${esc(cls)} chair for ${esc(year)}. Choose a class you chair, or ask an oregontennis.org administrator to add you.</div></div>`;
+    $('steps').innerHTML = `<div class="notice">You aren't the ${esc(cls)} chair for ${esc(year)}. Choose a class you chair, or ask an oregontennis.org administrator to add you.</div>`;
     return;
   }
   render();
@@ -393,20 +399,20 @@ async function renderChairs() {
       <span class="count">Only administrators see this section</span></div>
     <div class="panel-body flush">
       <table>
-        <tr><th>Class</th><th>Name</th><th>Email</th><th></th></tr>
-        ${rows.length ? rows.map((r) => `<tr><td>${esc(r.classification)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}</td>
+        <thead><tr><th>Class</th><th>Name</th><th>Email</th><th></th></tr></thead>
+        <tbody>${rows.length ? rows.map((r) => `<tr><td>${esc(r.classification)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}</td>
           <td><button class="ghost tiny js-revoke" data-class="${esc(r.classification)}" data-id="${r.coach_id}">Remove</button></td></tr>`).join('')
-          : '<tr><td colspan="4" class="muted">No chairs added yet.</td></tr>'}
+          : '<tr><td colspan="4" class="muted">No chairs added yet.</td></tr>'}</tbody>
       </table>
     </div>
-    <div class="actions">
-      <select id="chair-class">${CLASSES.map((c) => `<option>${esc(c)}</option>`).join('')}</select>
-      <input type="text" id="chair-name" placeholder="Name">
-      <input type="email" id="chair-email" placeholder="Email" autocomplete="off">
+    <div class="actions form">
+      <label>Class <select id="chair-class">${CLASSES.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>
+      <label>Name <input type="text" id="chair-name"></label>
+      <label>Email <input type="email" id="chair-email" autocomplete="off"></label>
       <button class="primary" id="chair-add">Add chair</button>
       <span id="chair-status" class="status"></span>
     </div>
-    <p class="small muted" style="padding:0 16px 12px">A chair can act for boys and girls in their class. They sign in with this email address.</p>
+    <p class="foot">A chair can act for boys and girls in their class. They sign in with this email address.</p>
   </section>`;
   $('chair-add').onclick = async () => {
     const email = $('chair-email').value.trim();

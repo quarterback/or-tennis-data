@@ -47,7 +47,7 @@ into `data/<year>/school_<id>_gender_<g>.json`.**
 through it. Emitting feed shape means the 4,700-line ranking pipeline, the TOSS
 formula, the head-to-head swap passes and the lineups derivation all keep working
 unchanged. The alternative — refactoring `generate_site.py` to read a normalized
-store — is a rewrite of the most load-bearing and least-tested code in the
+store — is a rewrite of the most depended-on and least-tested code in the
 repository, in exchange for nothing a coach would notice.
 
 Two pieces of existing machinery made this cheap. `dedupe_meets()` already keyed

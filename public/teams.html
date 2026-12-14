@@ -19,69 +19,66 @@
 <meta name="twitter:title" content="Teams — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <style>
-  /* The way into every team page. Without this the team pages exist and
-     nothing points at them unless you happen to be on a scoreboard card. */
-  .findbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 6px 0 16px; }
-  .findbar input { flex: 1 1 240px; min-height: 40px; font-size: 16px; }
+  /* League standings: every team, grouped by league, each linking to its
+     team page. Type, color and the shared pieces come from css/site.css. */
+  .controls label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
+  .controls .find { flex: 1 1 16rem; }
+  .controls .find input { width: 100%; }
 
-  /* Standings, not cards. A box per team ate the page; a league is a table. */
-  .lg { margin: 0 0 20px; }
-  .lg > h2 {
-    font-size: 0.92rem; font-weight: 700; margin: 0 0 4px;
-    padding-bottom: 4px; border-bottom: 2px solid var(--ink);
-  }
-  table.stand { width: 100%; border-collapse: collapse; }
-  table.stand th {
-    position: static; background: none; border-bottom: 1px solid var(--rule);
-    font-size: 0.8rem; font-weight: 700;
-    color: var(--ink-2); padding: 5px 8px; text-align: left; white-space: nowrap;
-  }
-  table.stand td { padding: 6px 8px; border-bottom: 1px solid var(--rule-2); font-size: 0.87rem; }
+  /* Two-way sort switch: buttons with aria-pressed. */
+  .switch { display: flex; flex-direction: column; gap: var(--s-1); }
+  .switch .lbl { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .switch .opts { display: flex; }
+  .switch button { border-radius: 0; margin-left: -1px; }
+  .switch button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+  .switch button:last-child { border-radius: 0 6px 6px 0; }
+  .switch button[aria-pressed="true"] { background: var(--green-wash); border-color: var(--green); color: var(--green-dark); position: relative; }
+
+  .leagues { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: 0 var(--s-6); align-items: start; }
+  .lg { margin: 0 0 var(--s-5); min-width: 0; }
+  .lg > h2 { font-size: var(--step-1); margin: 0 0 var(--s-1); padding-bottom: var(--s-1); border-bottom: 1px solid var(--line); }
+  table.stand th { position: static; background: none; }
   table.stand tr:last-child td { border-bottom: 0; }
-  table.stand tbody tr:hover td { background: var(--paper-2); }
-  table.stand .pos { color: var(--ink-3); font-variant-numeric: tabular-nums; width: 26px; text-align: right; }
+  table.stand .pos { color: var(--muted); font-variant-numeric: tabular-nums; width: 2.2rem; text-align: right; }
   table.stand .nm { font-weight: 600; }
-  table.stand .nm a { color: inherit; }
-  table.stand .nm a:hover { color: var(--accent); }
+  table.stand .nm a { color: var(--ink); text-decoration: none; }
+  table.stand .nm a:hover { color: var(--green-dark); text-decoration: underline; }
   table.stand .rec { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; width: 4.5rem; }
-  table.stand th.rec { text-align: right; }
   table.stand .lead { font-weight: 700; }
-  /* Too few league matches to be ranked on the record — shown, not hidden. */
-  table.stand tr.short td { color: var(--ink-3); }
-  table.stand tr.short .nm a { color: var(--ink-3); }
-
-  .sortby { display: flex; gap: 4px; align-items: center; margin-left: auto; }
-  .sortby button { padding: 5px 11px; font-size: 0.78rem; }
-  .sortby button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  /* Too few matches to be ranked on the record: listed below, unranked. */
+  table.stand tr.short td, table.stand tr.short .nm a { color: var(--muted); }
 </style>
 </head>
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
-  <div class="pagehead">
+<main class="wrap page-data">
+  <div class="page-head">
     <h1>League standings</h1>
   </div>
 
-  <div class="findbar">
-    <input type="search" id="q" placeholder="Find a school…" autocomplete="off">
-    <label class="tiny muted">Gender
+  <div class="controls">
+    <label class="find">Find a school
+      <input type="search" id="q" placeholder="School name" autocomplete="off"></label>
+    <label>Gender
       <select id="gender"><option>Girls</option><option>Boys</option></select></label>
-    <label class="tiny muted">Class <select id="class"></select></label>
-    <span class="sortby"><span class="tiny muted">Sort by</span>
-      <button data-sort="league" class="on">League record</button>
-      <button data-sort="overall">Overall record</button>
-    </span>
+    <label>Classification <select id="class"></select></label>
+    <div class="switch sortby" role="group" aria-labelledby="sort-lbl">
+      <span class="lbl" id="sort-lbl">Sort by</span>
+      <span class="opts">
+        <button type="button" data-sort="league" class="on" aria-pressed="true">League record</button>
+        <button type="button" data-sort="overall" aria-pressed="false">Overall record</button>
+      </span>
+    </div>
   </div>
 
-  <div id="list"></div>
+  <div id="list" class="leagues"></div>
   <div id="empty" class="empty" style="display:none"></div>
-</div>
+</main>
 
 <script type="module">
 import { applyBrand, leagueKey, leagueLabel } from './js/brand.js';
@@ -183,7 +180,10 @@ async function boot() {
     b.onclick = () => {
       sortBy = b.dataset.sort;
       document.querySelectorAll('.sortby button')
-        .forEach((x) => x.classList.toggle('on', x.dataset.sort === sortBy));
+        .forEach((x) => {
+          x.classList.toggle('on', x.dataset.sort === sortBy);
+          x.setAttribute('aria-pressed', String(x.dataset.sort === sortBy));
+        });
       render();
     };
   });
@@ -286,12 +286,12 @@ async function render() {
 
     return `<section class="lg">
       <h2>${esc(league)}</h2>
-      <table class="stand">
+      <div class="scroll"><table class="table stand">
         <thead><tr>
-          <th></th><th>Team</th><th class="rec">League</th><th class="rec">Overall</th>
+          <th class="num"><span class="sr-only">Place</span></th><th>Team</th><th class="rec">League</th><th class="rec">Overall</th>
         </tr></thead>
         <tbody>${rows}</tbody>
-      </table>
+      </table></div>
     </section>`;
   }).join('');
 }

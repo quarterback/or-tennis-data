@@ -584,8 +584,15 @@ def generate_narrative(teams, prev_teams, gender_label, week_num):
 def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None, is_latest=False,
                        prev_boys=None, prev_girls=None):
     """Generate HTML for a single week. all_weeks is list of (week_num, date_str) for archive nav.
-    prev_boys/prev_girls: previous week's results lists for week-over-week narrative."""
-    week_label = week_date.strftime('%B %d, %Y')
+    prev_boys/prev_girls: previous week's results lists for week-over-week narrative.
+
+    The page uses the site stylesheet (public/css/site.css, page-data) with the
+    site masthead and footer. Copy follows AP style."""
+    # AP date: "April 4, 2026", no leading zero.
+    week_label = f"{week_date.strftime('%B')} {week_date.day}, {week_date.year}"
+    # AP: spell out one through nine in prose.
+    min_matches_word = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
+                        'nine'][MIN_MATCHES] if MIN_MATCHES < 10 else str(MIN_MATCHES)
 
     def clean_name(name):
         return _clean_name_standalone(name)
@@ -594,27 +601,29 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
         rows = []
         for t in teams:
             rank = t['rank']
-            rc = f' class="rank-{rank}"' if rank <= 3 else ''
-            bc = 'badge-6a' if '6A' in t['classification'] else ('badge-5a' if '5A' in t['classification'] else 'badge-4a')
-            sys_cells = ''.join(f'<td class="sys-rank">{t["system_ranks"].get(s, "-")}</td>' for s in systems)
+            sys_cells = ''.join(f'<td class="num">{t["system_ranks"].get(s, "-")}</td>' for s in systems)
             qw = t['quality_wins'] if t['quality_wins'] > 0 else '-'
             display_name = clean_name(t['school_name'])
-            rows.append(f'<tr><td{rc}>{rank}</td>'
-                        f'<td><span class="school-name">{display_name}</span> <span class="badge {bc}">{t["classification"]}</span></td>'
-                        f'<td>{t["record"]}</td><td class="power-index">{t["power_index"]:.4f}</td>'
-                        f'<td>{t["composite_rank"]:.1f}</td><td>{t["median_rank"]:.0f}</td><td>{t["std_dev"]:.1f}</td>'
-                        f'<td class="sys-rank">{qw}</td>'
+            rows.append(f'<tr><td class="num rk">{rank}</td>'
+                        f'<td><span class="school-name">{display_name}</span> <span class="tag">{t["classification"]}</span></td>'
+                        f'<td class="num">{t["record"]}</td><td class="num">{t["power_index"]:.4f}</td>'
+                        f'<td class="num">{t["composite_rank"]:.1f}</td><td class="num">{t["median_rank"]:.0f}</td><td class="num">{t["std_dev"]:.1f}</td>'
+                        f'<td class="num">{qw}</td>'
                         f'{sys_cells}<td>{t["league"]}</td></tr>')
         return '\n'.join(rows)
 
-    sys_headers = ''.join(f'<th title="{s} rank">{s}</th>' for s in systems)
-    extra_headers = '<th title="Wins vs top-25 overall or top-10 in classification at time played">Quality Wins</th>'
+    sys_headers = ''.join(f'<th class="num" title="{s} rank">{s}</th>' for s in systems)
+    extra_headers = '<th class="num" title="Wins over teams in the top 25 overall or top 10 in their classification when the match was played">Quality wins</th>'
     boys_rows = team_rows(boys)
     girls_rows = team_rows(girls)
 
     # Generate narrative intros
     boys_narrative = generate_narrative(boys, prev_boys, 'boys', week_num)
     girls_narrative = generate_narrative(girls, prev_girls, 'girls', week_num)
+
+    # For archive pages, the relative path to root is ../
+    # For the main weekly-rankings.html, it's ./
+    prefix = '' if is_latest else '../'
 
     # Week navigation links
     week_nav = ''
@@ -623,165 +632,137 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
         link_prefix = 'weekly/' if is_latest else ''
         for wn, wdate in all_weeks:
             if wn == week_num:
-                links.append(f'<span class="week-link active">Week {wn}</span>')
+                links.append(f'<span aria-current="page">Week {wn}</span>')
             else:
-                links.append(f'<a class="week-link" href="{link_prefix}week-{wn}.html">Week {wn}</a>')
-        week_nav = '<div class="week-nav">' + ' '.join(links) + '</div>'
+                links.append(f'<a href="{link_prefix}week-{wn}.html">Week {wn}</a>')
+        week_nav = '<nav class="weeks" aria-label="Weeks">' + ''.join(links) + '</nav>'
 
-    # For archive pages, the relative path to root is ../
-    # For the main weekly-rankings.html, it's ./
-    prefix = '' if is_latest else '../'
+    def gender_section(g, label, rows, narrative, active):
+        narrative_html = f'<p class="narrative">{narrative}</p>' if narrative else ''
+        return f"""<section id="{g}-tab" class="gender-tab{' active' if active else ''}" aria-label="{label}">
+{narrative_html}
+<div class="controls">
+    <label>Classification
+    <select id="{g}-cf" onchange="filterRows('{g}')">
+        <option value="">All</option><option value="6A">6A</option><option value="5A">5A</option><option value="4A/3A/2A/1A">4A/3A/2A/1A</option>
+    </select></label>
+</div>
+<div class="scroll">
+<table class="table sortable" id="{g}-table">
+<thead><tr>
+    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num" title="Power Index">PI</th>
+    <th class="num" title="Average rank across all systems (lower is better)">Composite</th>
+    <th class="num" title="Median rank across systems">Median</th>
+    <th class="num" title="Standard deviation: how much the systems disagree">Spread</th>
+    {extra_headers}
+    {sys_headers}
+    <th>League</th>
+</tr></thead>
+<tbody>{rows}</tbody>
+</table>
+</div>
+</section>"""
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Weekly Rankings - Week {week_num} - Oregon HS Tennis</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly rankings, Week {week_num} - Oregon High School Tennis Rankings</title>
 <link rel="icon" type="image/x-icon" href="{prefix}favicon.ico">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{prefix}css/site.css">
 <style>
-body {{ background: #f8f9fa; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }}
-.navbar {{ background: #198754; }}
-.navbar-brand {{ color: #fff !important; font-weight: 600; }}
-.navbar .nav-link {{ color: rgba(255,255,255,0.8) !important; }}
-.navbar .nav-link:hover {{ color: #fff !important; }}
-.navbar .nav-link.active {{ color: #fff !important; font-weight: 600; }}
-.week-header {{ background: #fff; border-bottom: 1px solid #dee2e6; padding: 24px 0; }}
-.week-header h1 {{ font-size: 28px; font-weight: 700; margin: 0; }}
-.week-header .sub {{ font-size: 15px; color: #6c757d; margin-top: 4px; }}
-.week-header .meta {{ font-size: 13px; color: #adb5bd; margin-top: 4px; }}
-.week-nav {{ text-align: center; margin: 16px 0; display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }}
-.week-link {{ padding: 6px 14px; border: 1px solid #dee2e6; border-radius: 4px; text-decoration: none; color: #495057; font-size: 13px; font-weight: 500; }}
-.week-link:hover {{ background: #e9ecef; }}
-.week-link.active {{ background: #198754; color: #fff; border-color: #198754; }}
-.table {{ font-size: 13px; }}
-.table th {{ font-size: 11px; text-transform: uppercase; color: #6c757d; font-weight: 600; white-space: nowrap; cursor: pointer; }}
-.table th:hover {{ color: #198754; }}
-.rank-1 {{ color: #ffc107; font-weight: 700; }}
-.rank-2 {{ color: #6c757d; font-weight: 700; }}
-.rank-3 {{ color: #cd7f32; font-weight: 700; }}
-.school-name {{ font-weight: 600; }}
-.power-index {{ color: #0d6efd; font-weight: 700; }}
-.sys-rank {{ text-align: center; color: #495057; }}
-.badge-6a {{ background: #0d6efd; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; }}
-.badge-5a {{ background: #6f42c1; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; }}
-.badge-4a {{ background: #198754; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; }}
-.badge {{ vertical-align: middle; }}
-.filter-bar {{ background: #fff; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }}
-.filter-bar label {{ font-size: 12px; font-weight: 600; color: #6c757d; margin-right: 6px; }}
-.tab-btn {{ padding: 8px 20px; border: 1px solid #dee2e6; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; }}
-.tab-btn.active {{ background: #198754; color: #fff; border-color: #198754; }}
-.tab-btn:first-child {{ border-radius: 6px 0 0 6px; }}
-.tab-btn:last-child {{ border-radius: 0 6px 6px 0; }}
-.gender-tab {{ display: none; }}
-.gender-tab.active {{ display: block; }}
-.info {{ margin-top: 12px; padding: 10px 15px; background: #f8f9fa; border-radius: 4px; border-left: 3px solid #198754; font-size: 12px; color: #6c757d; }}
-.narrative {{ background: #fff; border: 1px solid #dee2e6; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; font-size: 14px; line-height: 1.7; color: #343a40; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }}
-.narrative-label {{ font-size: 11px; text-transform: uppercase; font-weight: 700; color: #198754; letter-spacing: 0.5px; margin-bottom: 6px; }}
+  /* Weekly rankings only. Shared pieces are in public/css/site.css.
+     Generated by scripts/generate_weekly_rankings.py; edit the template there. */
+  .weeks {{ display: flex; gap: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: var(--s-4); }}
+  .weeks a, .weeks span {{
+    padding: var(--s-2) 0; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+    font-weight: 600; font-size: var(--step--1); color: var(--muted); text-decoration: none;
+  }}
+  .weeks a:hover {{ color: var(--ink); }}
+  @media (max-width: 39.99rem) {{ .weeks {{ column-gap: var(--s-3); }} }}
+  .weeks [aria-current] {{ color: var(--green-dark); border-bottom-color: var(--green); }}
+  #gender-tabs {{ margin-bottom: var(--s-4); }}
+  .gender-tab {{ display: none; }}
+  .gender-tab.active {{ display: block; }}
+  .narrative {{ margin: 0 0 var(--s-4); }}
+  .sortable th {{ cursor: pointer; transition: color 150ms; }}
+  .sortable th:hover {{ color: var(--green-dark); }}
+  .rk {{ font-weight: 700; color: var(--green); }}
+  .school-name {{ font-weight: 600; }}
+  .sortable td {{ white-space: nowrap; }}
+  .sortable td:nth-child(2), .sortable td:last-child {{ white-space: normal; }}
+  .sortable td:nth-child(2) {{ min-width: 13rem; }}
+  .sortable td:last-child {{ min-width: 9rem; }}
+  .systems {{ margin: 0 0 var(--s-4); }}
+  .systems dt {{ font-weight: 600; }}
+  .systems dd {{ margin: 0 0 var(--s-2); }}
 </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg">
-<div class="container">
-    <a class="navbar-brand" href="{prefix}index.html">Oregon HS Tennis</a>
-    <div class="navbar-nav ms-auto">
-        <a class="nav-link" href="{prefix}index.html">Rankings</a>
-        <a class="nav-link active" href="{prefix}weekly-rankings.html">Weekly Rankings</a>
-    </div>
-</div>
-</nav>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="{prefix}rankings.html">Full rankings</a>
+      <a href="{prefix}weekly-rankings.html" aria-current="page">Weekly rankings</a>
+      <a href="{prefix}lineups.html?tab=check">Lineup validator</a>
+      <a href="{prefix}methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>
 
-<div class="week-header">
-<div class="container">
-    <h1>Weekly Rankings &mdash; Week {week_num}</h1>
-    <div class="sub">{week_label} &middot; {YEAR} Season</div>
-    <div class="meta">{len(boys)} boys teams &middot; {len(girls)} girls teams &middot; Min. {MIN_MATCHES} dual matches</div>
-</div>
-</div>
+<main class="wrap page-data">
 
-<div class="container" style="margin-top: 20px;">
+<div class="page-head">
+    <h1>Weekly rankings</h1>
+    <p class="t-lede">Week {week_num}, {week_label}</p>
+    <p class="t-muted">{len(boys)} boys teams and {len(girls)} girls teams with at least {min_matches_word} dual matches.</p>
+</div>
 
 {week_nav}
 
-<div style="text-align: center; margin-bottom: 20px;">
-    <button class="tab-btn active" onclick="showGender('boys', this)">Boys</button>
-    <button class="tab-btn" onclick="showGender('girls', this)">Girls</button>
+<div class="tabs" role="group" aria-label="Boys or girls" id="gender-tabs">
+    <button type="button" class="tab-btn active" aria-pressed="true" onclick="showGender('boys', this)">Boys</button>
+    <button type="button" class="tab-btn" aria-pressed="false" onclick="showGender('girls', this)">Girls</button>
 </div>
 
-<div id="boys-tab" class="gender-tab active">
-{f'<div class="narrative"><div class="narrative-label">Boys Week {week_num} Report</div>{boys_narrative}</div>' if boys_narrative else ''}
-<div class="filter-bar">
-    <label>Classification:</label>
-    <select id="boys-cf" onchange="filterRows('boys')">
-        <option value="">All</option><option value="6A">6A</option><option value="5A">5A</option><option value="4A/3A/2A/1A">4A/3A/2A/1A</option>
-    </select>
-</div>
-<div class="table-responsive">
-<table class="table table-sm table-hover" id="boys-table">
-<thead><tr>
-    <th>Rank</th><th>School</th><th>Record</th><th title="Power Index">PI</th>
-    <th title="Average rank across all systems (lower=better)">Composite</th>
-    <th title="Median rank across systems">Median</th>
-    <th title="Standard deviation - how much systems disagree">Spread</th>
-    {extra_headers}
-    {sys_headers}
-    <th>League</th>
-</tr></thead>
-<tbody>{boys_rows}</tbody>
-</table>
-</div>
-</div>
+{gender_section('boys', 'Boys', boys_rows, boys_narrative, True)}
 
-<div id="girls-tab" class="gender-tab">
-{f'<div class="narrative"><div class="narrative-label">Girls Week {week_num} Report</div>{girls_narrative}</div>' if girls_narrative else ''}
-<div class="filter-bar">
-    <label>Classification:</label>
-    <select id="girls-cf" onchange="filterRows('girls')">
-        <option value="">All</option><option value="6A">6A</option><option value="5A">5A</option><option value="4A/3A/2A/1A">4A/3A/2A/1A</option>
-    </select>
-</div>
-<div class="table-responsive">
-<table class="table table-sm table-hover" id="girls-table">
-<thead><tr>
-    <th>Rank</th><th>School</th><th>Record</th><th title="Power Index">PI</th>
-    <th title="Average rank across all systems (lower=better)">Composite</th>
-    <th title="Median rank across systems">Median</th>
-    <th title="Standard deviation - how much systems disagree">Spread</th>
-    {extra_headers}
-    {sys_headers}
-    <th>League</th>
-</tr></thead>
-<tbody>{girls_rows}</tbody>
-</table>
-</div>
-</div>
+{gender_section('girls', 'Girls', girls_rows, girls_narrative, False)}
 
-<div class="info">
-<strong>How it works:</strong> Five independent computer ranking systems each produce their own team ordering.
-The <strong>Composite</strong> rank is each team's average rank across all systems. <strong>Spread</strong> measures disagreement &mdash;
-low spread means consensus, high spread means the team is controversial.<br><br>
-<strong>Elo</strong> &mdash; game-by-game rating updates, flight margin weighted.
-<strong>Colley</strong> &mdash; pure W/L, opponent-adjusted (no margins).
-<strong>Massey</strong> &mdash; least-squares on flight margins, capped at &plusmn;6.
-<strong>PageRank</strong> &mdash; authority in the win/loss graph.
-<strong>Win-Score</strong> &mdash; each win earns the opponent's win percentage.<br><br>
-<strong>Quality Wins</strong> &mdash; wins against opponents who were either ranked top-25 overall <em>or</em> top-10 within their own classification at the time the match was played (not their current rank). A single win counts once even if the opponent met both criteria.<br><br>
-<strong>PI</strong> (Power Index) = 50% APR + 50% FQI, from the main rankings page. Shown for reference.
-</div>
+<section class="section">
+<h2>How the weekly rankings work</h2>
+<p>Five computer ranking systems each put the teams in their own order. <strong>Composite</strong> is a team's average rank across the systems. <strong>Spread</strong> measures how much they disagree: low spread means they agree, high spread means the team is hard to place.</p>
+<dl class="systems">
+    <dt>Elo</dt><dd>Game-by-game rating updates, weighted by flight margin.</dd>
+    <dt>Colley</dt><dd>Wins and losses only, adjusted for opponents. No margins.</dd>
+    <dt>Massey</dt><dd>Least squares on flight margins, capped at &plusmn;6.</dd>
+    <dt>PageRank</dt><dd>Authority in the win-loss graph.</dd>
+    <dt>Win-Score</dt><dd>Each win earns the opponent's winning percentage.</dd>
+</dl>
+<p><strong>Quality wins</strong> are wins over opponents ranked in the top 25 overall <em>or</em> the top 10 in their own classification when the match was played, not now. A win counts once even if the opponent met both tests.</p>
+<p><strong>PI</strong> (Power Index) is 50% APR and 50% FQI, from the <a href="{prefix}rankings.html">full rankings</a>. It's shown for reference.</p>
+<p class="note">Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}</p>
+</section>
 
-<div style="text-align: center; margin: 24px 0; font-size: 12px; color: #adb5bd;">
-    Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}
-</div>
-</div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="{prefix}changelog.html">Changelog</a>
+  </div>
+</footer>
 
 <script>
 function showGender(g, btn) {{
     document.querySelectorAll('.gender-tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {{ b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }});
     document.getElementById(g + '-tab').classList.add('active');
     btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
 }}
 function filterRows(g) {{
     const cv = document.getElementById(g + '-cf').value;
