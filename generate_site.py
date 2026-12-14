@@ -4393,6 +4393,25 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
+def write_home_summary(rankings, out_path):
+    """Write the small file the home page reads: the newest season only.
+
+    processed_rankings.json carries every season and every column (about
+    4.5 MB). The home page needs the newest season's ranks, records and
+    leagues, which is a few dozen KB, so phones load it quickly.
+    """
+    years = [int(t['year']) for t in rankings if t.get('year')]
+    if not years:
+        return
+    year = max(years)
+    keep = ('school_id', 'school_name', 'city', 'gender', 'classification',
+            'class_rank', 'league', 'record')
+    teams = [{k: t.get(k) for k in keep} for t in rankings if int(t.get('year') or 0) == year]
+    teams.sort(key=lambda t: (t['gender'], t['classification'] or '', t['class_rank'] or 9999, t['school_name']))
+    with open(out_path, 'w') as f:
+        json.dump({'year': year, 'teams': teams}, f, separators=(',', ':'))
+
+
 def main():
     script_dir = Path(__file__).parent
     repo_root = script_dir
@@ -4416,6 +4435,8 @@ def main():
     with open(json_output, 'w') as f:
         json.dump(rankings, f, indent=2)
     print(f"JSON saved to {json_output}")
+    write_home_summary(rankings, json_output.parent / 'home.json')
+    print("Home page summary saved")
 
     print("Generating HTML dashboard...")
     html = generate_html(rankings, school_data, raw_data_cache, school_info, state_results)

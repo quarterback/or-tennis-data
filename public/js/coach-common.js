@@ -358,8 +358,8 @@ export async function requireSession(mountId = 'signin') {
             <button class="primary" id="signin-go">Send the link</button>
           </div>
           <p class="small muted" style="margin-top:10px">
-            Not sure which address? It is the one on your team's TennisReporting
-            page. If the link does not arrive, ask an administrator to add you.</p>
+            Not sure which address? It is the coach email your team's results
+            are posted under. If the link does not arrive, ask an administrator to add you.</p>
           <div id="signin-status" class="status" style="margin-top:8px"></div>
         </div>
       </div>`;

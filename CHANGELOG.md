@@ -90,7 +90,7 @@ this is built for printing and scrolling.
 
 **Impact:** Rankings are unchanged. The committee data gains a per-dual `sets`
 count. It is left empty for a dual whose set scores contradict its own line
-winners in the TennisReporting feed: 545 of 10,395 lines in 2026, across 216
+winners in the source feed: 545 of 10,395 lines in 2026, across 216
 of 1,858 duals.
 
 ## 2026-12-02
@@ -121,14 +121,14 @@ the rule that the tool compared side by side have been removed.
 ### Added: Coaches can report dual matches on the site
 
 **What:** A reporting system where coaches sign in, keep a roster, and enter dual
-match results directly. Entered results take precedence over the TennisReporting
-scrape and feed the rankings through the existing pipeline. The home coach files
+match results directly. Entered results take precedence over the scraped
+feed and flow into the rankings through the existing pipeline. The home coach files
 a dual; the away coach confirms or disputes it.
 
 **Why:** Every number on this site has been a read over somebody else's data,
 which caps its quality at the quality of that feed. Oregon plays four singles and
 four doubles, but fourth singles and fourth doubles do not come through the
-TennisReporting API — only 64 and 70 of those lines exist in the entire 2026
+source feed — only 64 and 70 of those lines exist in the entire 2026
 season, against 2,879 duals that arrived as six flights. Two of a team's eight
 positions are therefore missing from the record through no fault of the coaches
 who played them. Reporting on the site is how those flights get counted.
@@ -154,7 +154,7 @@ room. Until now that meant screenshotting the rankings table.
 fourth doubles was dropped. Oregon's dual card is four singles and four doubles,
 and `generate_site.py` has always weighted 4S and 4D at 0.10 — only the Lineups
 tool was short a position. Fourth-flight data is scarce because the
-TennisReporting API does not deliver it, not because the position isn't played;
+source feed does not deliver it, not because the position isn't played;
 the tool has to be ready for it either way.
 
 **Impact:** In 2026 this hid 32 players from their team's ladder and position
@@ -260,7 +260,7 @@ The 0.75–1.25 per-match multiplier clamp that initially shipped with TOSS has 
 
 ### Fixed: Duplicate dual matches inflated team records and rankings
 
-**Problem:** Some teams showed inflated win or loss totals because both coaches posted the same dual match to tennisreporting.com, producing two distinct meet entries. The reported trigger case was Valley Catholic girls at **7-2-0** vs. Molalla girls at **6-4-0** on 2026-04-07; both teams had the April 7 VC-vs-Molalla match counted twice. An audit across 2021-2026 found 51 duplicate match pairs affecting 92 school files.
+**Problem:** Some teams showed inflated win or loss totals because both coaches posted the same dual match to the source feed, producing two distinct meet entries. The reported trigger case was Valley Catholic girls at **7-2-0** vs. Molalla girls at **6-4-0** on 2026-04-07; both teams had the April 7 VC-vs-Molalla match counted twice. An audit across 2021-2026 found 51 duplicate match pairs affecting 92 school files.
 
 **Root cause:** Every meet-iteration site (`get_dual_match_record`, `get_league_record`, `get_head_to_head`, `get_head_to_head_detailed`, `process_school_data`, FWS calculation, and the weekly match graph) consumed the raw `data['meets']` array without checking for duplicate `(date, team_a, team_b)` entries. `scripts/generate_weekly_rankings.py::extract_matches` had a partial guard, but it only gated `match_list`; `match_graph`, `team_records`, `team_top_flight`, and `team_match_log` were all written before the dedup check.
 
@@ -274,7 +274,7 @@ The 0.75–1.25 per-match multiplier clamp that initially shipped with TOSS has 
 
 **Problem:** La Salle Prep girls' record on the weekly rankings page read **3-2-5** while OSAA and the main site both reported **4-5-2**. Three of the five "ties" were 4-4 meets the Oregon tiebreaker awarded to the opponent — Summit, Hood River Valley, and Crescent Valley — and one missing win was simply a later-dated match. Every team's weekly record that included a tiebreaker outcome was off by the same pattern.
 
-**Root cause:** `scripts/generate_weekly_rankings.py::extract_matches` inferred a team's result purely from flight scores (`won = my_score > opp_score`) and treated any 4-4 as a tie, ignoring the `winnerSchoolId` field that tennisreporting.com sets based on the Oregon tiebreaker (sets won, then games won). The canonical `get_meet_result` in `generate_site.py` already handled this correctly — the weekly pipeline had a divergent copy.
+**Root cause:** `scripts/generate_weekly_rankings.py::extract_matches` inferred a team's result purely from flight scores (`won = my_score > opp_score`) and treated any 4-4 as a tie, ignoring the `winnerSchoolId` field that the source feed sets based on the Oregon tiebreaker (sets won, then games won). The canonical `get_meet_result` in `generate_site.py` already handled this correctly — the weekly pipeline had a divergent copy.
 
 **Fix:** Added a tiebreaker-aware `get_meet_result` helper to the weekly script mirroring the site version, switched `extract_matches` to tri-state `won` (True/False/None, where None marks a true tie with no `winnerSchoolId`), and updated `scripts/computer_rankings.py` so Elo, Colley, PageRank, and Win-Score handle ties explicitly (0.5 credit each way) instead of implicitly via the `margin==0` sentinel that could no longer distinguish a tiebreaker loss from a true draw. Regenerated all three 2026 weekly snapshots; a full cross-check confirms every team's weekly W-L-T now matches `processed_rankings.json` exactly.
 
@@ -282,13 +282,13 @@ The 0.75–1.25 per-match multiplier clamp that initially shipped with TOSS has 
 
 ### Fixed: Tournament-format dual matches dropped from team records
 
-**Problem:** Lincoln (Portland, OR) boys showed **4-0** on the site while tennisreporting.com reported **8-0-0**. The four "missing" wins were all titled *Caldera Tournament*. Follow-up audit found nine other schools similarly under-counted, including Bend boys (displayed 4-3-1 vs. API 8-3-1), Roseburg boys (displayed 6-3-2 vs. API 10-3-2), and South Medford boys (displayed 4-4 vs. API 8-4).
+**Problem:** Lincoln (Portland, OR) boys showed **4-0** on the site while the source feed reported **8-0-0**. The four "missing" wins were all titled *Caldera Tournament*. Follow-up audit found nine other schools similarly under-counted, including Bend boys (displayed 4-3-1 vs. API 8-3-1), Roseburg boys (displayed 6-3-2 vs. API 10-3-2), and South Medford boys (displayed 4-4 vs. API 8-4).
 
-**Root cause:** `is_dual_match()` in `generate_site.py` dropped any meet whose title contained the word "Tournament". In the 2026 data, every "Tournament" meet is actually a single head-to-head dual match (one winner, one loser, full per-flight scores) — events like the Caldera Tournament, Roseburg Invitational Tournament, and RHS Tournament are scheduled as clusters of dual matches played in one location, and tennisreporting.com's own `overallRecord` counts each one. The blanket title filter was a blunt instrument that excluded them from record totals, league standings, head-to-head tables, RPI opponent sets, and FWS.
+**Root cause:** `is_dual_match()` in `generate_site.py` dropped any meet whose title contained the word "Tournament". In the 2026 data, every "Tournament" meet is actually a single head-to-head dual match (one winner, one loser, full per-flight scores) — events like the Caldera Tournament, Roseburg Invitational Tournament, and RHS Tournament are scheduled as clusters of dual matches played in one location, and the source feed's own `overallRecord` counts each one. The blanket title filter was a blunt instrument that excluded them from record totals, league standings, head-to-head tables, RPI opponent sets, and FWS.
 
 **Fix:** Removed the `'Tournament' in title` check. The existing structural guard at the bottom of `is_dual_match()` (one winner, one loser) still filters out genuinely multi-team events — e.g., the `OES Invitational` (1 winner, 3 losers) remains correctly excluded as a points-based event.
 
-**Impact:** Ten 2026 boys teams and their opponents now reconcile exactly with tennisreporting.com's `overallRecord`. A full pass across all 264 schools × 2 genders shows **0 remaining record mismatches**, ties included. Lincoln boys moved from rank uncertain to rank #1 at 8-0-0. Upcoming events the season will see — Jesuit Tournament, Central Oregon Invite, Roseburg Tournament, Bigfoot Invitational — are all handled by this same change, because each appears in the feed as a set of 1v1 dual matches.
+**Impact:** Ten 2026 boys teams and their opponents now reconcile exactly with the source feed's `overallRecord`. A full pass across all 264 schools × 2 genders shows **0 remaining record mismatches**, ties included. Lincoln boys moved from rank uncertain to rank #1 at 8-0-0. Upcoming events the season will see — Jesuit Tournament, Central Oregon Invite, Roseburg Tournament, Bigfoot Invitational — are all handled by this same change, because each appears in the feed as a set of 1v1 dual matches.
 
 ### Fixed: Massey column silently ranked teams by school_id when match graph was disconnected
 

@@ -7,138 +7,105 @@
 <meta name="description" content="Rankings for every varsity boys and girls high school tennis team in Oregon, in 6A, 5A and 4A/3A/2A/1A, updated from each dual as results come in.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 <style>
-  /* A first page for people who don't know the site yet. Same look as the
-     rankings table (index.html): Bootstrap, white cards on light gray, the
-     green #198754. Preview only: it doesn't replace index.html. */
-  :root { --green: #198754; --green-dark: #0f5c39; --green-wash: #e8f5ee; --ink: #212529; --muted: #5c636a; --line: #dee2e6; }
-  body { background: #f8f9fa; color: var(--ink); }
-  a { color: var(--green-dark); }
-  .navbar { background: var(--green); }
-  .navbar-brand { color: #fff !important; font-weight: 600; }
-  .site-nav { display: flex; flex-wrap: wrap; gap: 2px; }
-  .site-nav a { color: rgba(255,255,255,.85); text-decoration: none; padding: 8px 12px; border-radius: 6px; font-size: .95rem; }
-  .site-nav a:hover, .site-nav a:focus-visible { color: #fff; background: rgba(255,255,255,.15); }
-  @media (max-width: 767px) {
-    .navbar-brand { font-size: 1.1rem; }
-    .site-nav { flex-wrap: nowrap; overflow-x: auto; width: 100%; margin: 0 -12px; padding: 0 4px; scrollbar-width: none; }
-    .site-nav a { white-space: nowrap; padding: 6px 10px; font-size: .9rem; }
-  }
+  /* Page-only pieces. Type, grid, color and the shared components live in
+     css/site.css. Preview only: this page doesn't replace index.html. */
+  .intro h1 { margin-bottom: var(--s-4); }
+  .intro .t-lede { margin-bottom: var(--s-3); }
 
-  .status { background: #fff; border-bottom: 1px solid var(--line); font-size: .95rem; }
-  .status .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #adb5bd; margin-right: 8px; vertical-align: 1px; }
-  .status.live .dot { background: var(--green); }
-
-  .intro h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 700; letter-spacing: -.01em; }
-  .intro .lede { font-size: 1.15rem; color: #343a40; max-width: 40rem; }
-  .intro .note { color: var(--muted); max-width: 40rem; }
-
-  .finder { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  .finder label { font-weight: 600; }
-  .finder input { font-size: 1.05rem; padding: 10px 12px; }
-  .matches { list-style: none; margin: 10px 0 0; padding: 0; }
-  .matches a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 4px; border-top: 1px solid #f1f3f5; text-decoration: none; color: var(--ink); }
+  .matches { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
+  .matches a { display: flex; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-1); border-top: 1px solid var(--line-soft); color: var(--ink); text-decoration: none; }
   .matches a:hover, .matches a:focus-visible { background: var(--green-wash); }
-  .matches .where { color: var(--muted); font-size: .9rem; }
+  .matches:empty { display: none; }
+  .matches .none { padding: var(--s-3) 0; color: var(--muted); }
 
-  .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
-  .seg button { border: 0; background: transparent; padding: 8px 18px; border-radius: 8px; font-weight: 600; color: var(--muted); min-height: 40px; }
-  .seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
-
-  .board { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 14px; height: 100%; display: flex; flex-direction: column; }
-  .board h3 { font-size: 1.15rem; font-weight: 700; margin: 0 0 6px; }
-  .board table { width: 100%; margin: 0; }
-  .board td { padding: 9px 0; border-top: 1px solid #f1f3f5; vertical-align: top; }
+  .board { display: flex; flex-direction: column; }
+  .board h3 { margin-bottom: var(--s-2); }
+  .board table { width: 100%; border-collapse: collapse; }
+  .board td { padding: var(--s-2) 0; border-top: 1px solid var(--line-soft); vertical-align: top; }
   .board tr:first-child td { border-top: 0; }
-  .board .rk { width: 2.4rem; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+  .board .rk { width: 2.4rem; font-weight: 700; color: var(--green); }
   .board .tm a { color: var(--ink); text-decoration: none; font-weight: 600; }
   .board .tm a:hover { color: var(--green-dark); text-decoration: underline; }
-  .board .lg { display: block; color: var(--muted); font-size: .85rem; }
-  .board .rec { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .board .more { margin-top: auto; padding-top: 8px; }
-  .linkbtn { border: 0; background: none; padding: 6px 0; color: var(--green-dark); text-decoration: underline; font: inherit; }
+  .board .tm span { display: block; }
+  .board .rec { text-align: right; white-space: nowrap; }
+  .board .more { margin-top: auto; padding-top: var(--s-2); }
 
-  .tool { display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; height: 100%; text-decoration: none; color: var(--ink); }
-  .tool:hover, .tool:focus-visible { border-color: var(--green); }
-  .tool strong { display: block; color: var(--green-dark); font-size: 1.05rem; margin-bottom: 4px; }
-  .tool span { color: #495057; }
-
-  .soon { background: var(--green-wash); border-radius: 12px; padding: 18px 20px; }
-  footer { border-top: 1px solid var(--line); background: #fff; color: var(--muted); font-size: .9rem; }
+  .boards-head { margin-bottom: var(--s-4); }
+  .boards-head h2 { margin: 0; }
+  .boards-note { margin-top: var(--s-4); }
 </style>
 </head>
 <body>
 
-<nav class="navbar py-2" aria-label="Main">
-  <div class="container d-flex flex-wrap align-items-center gap-2">
-    <a class="navbar-brand me-auto" href="home-preview.html">Oregon HS Tennis Rankings</a>
-    <div class="site-nav">
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="home-preview.html">Oregon HS Tennis Rankings</a>
+    <nav aria-label="Main">
       <a href="index.html">Full rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="index.html">Playoff simulator</a>
       <a href="lineups.html?tab=check">Lineup validator</a>
       <a href="methodology.html">How rankings work</a>
-    </div>
+    </nav>
   </div>
-</nav>
+</header>
 
-<div class="status" id="status" role="status">
-  <div class="container py-2"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading the latest rankings…</span></div>
+<div class="statusbar" id="status" role="status">
+  <div class="wrap"><span class="dot" aria-hidden="true"></span><span id="status-text">Loading the latest rankings…</span></div>
 </div>
 
-<main class="container py-4 py-md-5">
+<main class="wrap">
 
-  <section class="row g-4 align-items-end intro mb-5">
-    <div class="col-lg-7">
-      <h1 class="mb-3">Oregon high school tennis rankings</h1>
-      <p class="lede mb-2" id="lede">Every varsity boys and girls team in the state, ranked from the duals it has played and updated as results come in.</p>
-      <p class="note mb-0">This is an independent site. The OSAA doesn’t rank tennis, so these rankings aren’t official. <a href="methodology.html">How the rankings work</a></p>
+  <section class="section grid align-end intro">
+    <div class="lg-7">
+      <h1>Oregon high school tennis rankings</h1>
+      <p class="t-lede" id="lede">Every varsity boys and girls team in the state, ranked from the duals it has played and updated as results come in.</p>
+      <p class="t-muted">This is an independent site. The OSAA doesn’t rank tennis, so these rankings aren’t official. <a href="methodology.html">How the rankings work</a></p>
     </div>
-    <div class="col-lg-5">
-      <div class="finder">
-        <label for="find" class="form-label">Find your school</label>
-        <input id="find" class="form-control" type="search" autocomplete="off" placeholder="School or city" aria-describedby="find-help">
-        <div id="find-help" class="form-text">See its schedule, results and where it ranks.</div>
+    <div class="lg-5">
+      <div class="card field">
+        <label for="find">Find your school</label>
+        <input id="find" type="search" autocomplete="off" placeholder="School or city" aria-describedby="find-help">
+        <p id="find-help" class="hint t-small t-muted">See its schedule, results and where it ranks.</p>
         <ul class="matches" id="matches"></ul>
-        <p class="visually-hidden" aria-live="polite" id="match-count"></p>
+        <p class="sr-only" aria-live="polite" id="match-count"></p>
       </div>
     </div>
   </section>
 
-  <section class="mb-5" aria-labelledby="boards-title">
-    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-      <h2 class="h3 fw-bold mb-0 me-auto" id="boards-title">Top teams</h2>
+  <section class="section" aria-labelledby="boards-title">
+    <div class="cluster boards-head">
+      <h2 class="push" id="boards-title">Top teams</h2>
       <div class="seg" role="group" aria-label="Show girls or boys">
         <button type="button" data-gender="Girls" aria-pressed="true">Girls</button>
         <button type="button" data-gender="Boys" aria-pressed="false">Boys</button>
       </div>
-      <a href="index.html" class="fw-semibold">Full rankings table</a>
+      <a href="index.html" class="t-strong">Full rankings table</a>
     </div>
-    <div class="row g-3" id="boards"></div>
-    <p class="text-secondary small mt-3 mb-0">Teams are ranked by Power Index, which weighs a team’s record by the strength of its schedule and the lines and games it won. Tennis puts 4A, 3A, 2A and 1A schools in one classification.</p>
+    <div class="grid" id="boards"></div>
+    <p class="boards-note t-small t-muted">Teams are ranked by Power Index, which weighs a team’s record by the strength of its schedule and the lines and games it won. Tennis puts 4A, 3A, 2A and 1A schools in one classification.</p>
   </section>
 
-  <section class="mb-5" aria-labelledby="tools-title">
-    <h2 class="h3 fw-bold mb-3" id="tools-title">More on the site</h2>
-    <div class="row g-3">
-      <div class="col-sm-6 col-lg-3"><a class="tool" href="weekly-rankings.html"><strong>Weekly rankings</strong><span>How the rankings changed, one week of the season at a time.</span></a></div>
-      <div class="col-sm-6 col-lg-3"><a class="tool" href="index.html"><strong>Playoff simulator</strong><span>Build state tournament brackets from the current rankings.</span></a></div>
-      <div class="col-sm-6 col-lg-3"><a class="tool" href="lineups.html?tab=check"><strong>Lineup validator</strong><span>Check a playoff lineup against your ladder before you turn it in.</span></a></div>
-      <div class="col-sm-6 col-lg-3"><a class="tool" href="methodology.html"><strong>How rankings work</strong><span>What goes into the Power Index, and why.</span></a></div>
+  <section class="section" aria-labelledby="tools-title">
+    <h2 id="tools-title">More on the site</h2>
+    <div class="grid">
+      <div class="md-4 lg-4"><a class="card" href="weekly-rankings.html"><h3>Weekly rankings</h3><p>How the rankings changed, one week of the season at a time.</p></a></div>
+      <div class="md-4 lg-4"><a class="card" href="lineups.html?tab=check"><h3>Lineup validator</h3><p>Check a playoff lineup against your ladder before you turn it in.</p></a></div>
+      <div class="md-8 lg-4"><a class="card" href="methodology.html"><h3>How rankings work</h3><p>What goes into the Power Index, and why.</p></a></div>
     </div>
   </section>
 
-  <section class="soon" aria-labelledby="soon-title">
-    <h2 class="h5 fw-bold mb-1" id="soon-title">Coming later: score reporting for coaches</h2>
-    <p class="mb-0">Coaches will be able to report dual results here, so the rankings update the same day.</p>
+  <section class="section callout" aria-labelledby="soon-title">
+    <h2 id="soon-title">Coming later: score reporting for coaches</h2>
+    <p>Coaches will be able to report dual results here, so the rankings update the same day.</p>
   </section>
 
 </main>
 
-<footer>
-  <div class="container py-3 d-flex flex-wrap gap-3">
-    <span class="me-auto">oregontennis.org is independent and isn’t affiliated with the OSAA. Results come from TennisReporting.</span>
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
     <a href="methodology.html">Methodology</a>
     <a href="changelog.html">Changelog</a>
   </div>
@@ -147,8 +114,8 @@
 <script>
 // Home page preview: a short, explained front door to the rankings.
 //
-// Reads data/processed_rankings.json (the file index.html's table is built
-// from) and shows, for the newest season:
+// Reads data/home.json, a small summary of the newest season that
+// generate_site.py writes next to processed_rankings.json, and shows:
 //   - whether the season is on or over, from today's date;
 //   - a school finder that links to team pages;
 //   - the top five in each classification, expandable to the full list.
@@ -158,19 +125,19 @@ const CLASSES = ['6A', '5A', '4A/3A/2A/1A'];
 const TOP = 5;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const teamUrl = (t) => `team.html?s=${t.school_id}&g=${t.gender.toLowerCase()}&y=${t.year}`;
 
+let year = 0;
 let season = [];
 let gender = 'Girls';
 const expanded = new Set();
+const teamUrl = (t) => `team.html?s=${t.school_id}&g=${t.gender.toLowerCase()}&y=${year}`;
 
-function seasonStatus(year) {
+function seasonStatus() {
   const now = new Date();
   // Oregon's season runs March through mid-May. After June, or once the
   // calendar has moved past the newest season, its rankings are final.
   const over = now.getFullYear() > year || now.getMonth() >= 5;
-  const el = document.getElementById('status');
-  el.classList.toggle('live', !over);
+  document.getElementById('status').classList.toggle('live', !over);
   document.getElementById('status-text').innerHTML = over
     ? `<strong>The ${year} season is over.</strong> These are the final rankings. The ${year + 1} season starts in March.`
     : `<strong>The ${year} season is underway.</strong> Rankings update as dual results come in.`;
@@ -185,16 +152,17 @@ function renderBoards() {
     const all = season.filter((t) => t.gender === gender && t.classification === cls && t.class_rank)
       .sort((a, b) => a.class_rank - b.class_rank);
     const key = `${gender}|${cls}`;
-    const rows = expanded.has(key) ? all : all.slice(0, TOP);
+    const open = expanded.has(key);
+    const rows = open ? all : all.slice(0, TOP);
     const more = all.length > TOP
-      ? `<button type="button" class="linkbtn" data-key="${esc(key)}" aria-expanded="${expanded.has(key)}">${expanded.has(key) ? 'Show top five' : `Show all ${all.length} teams`}</button>`
+      ? `<button type="button" class="linkbtn" data-key="${esc(key)}" aria-expanded="${open}">${open ? 'Show top five' : `Show all ${all.length} teams`}</button>`
       : '';
-    return `<div class="col-md-6 col-lg-4"><div class="board">
+    return `<div class="md-4 lg-4"><div class="card board">
       <h3>${esc(cls)} ${gender.toLowerCase()}</h3>
       <table><tbody>${rows.map((t) => `<tr>
-        <td class="rk">${t.class_rank}</td>
-        <td class="tm"><a href="${teamUrl(t)}">${esc(t.school_name)}</a><span class="lg">${esc(t.league)}</span></td>
-        <td class="rec">${esc(t.record)}</td></tr>`).join('')}</tbody></table>
+        <td class="rk t-num">${t.class_rank}</td>
+        <td class="tm"><a href="${teamUrl(t)}">${esc(t.school_name)}</a><span class="t-small t-muted">${esc(t.league)}</span></td>
+        <td class="rec t-num">${esc(t.record)}</td></tr>`).join('')}</tbody></table>
       <div class="more">${more}</div>
     </div></div>`;
   }).join('');
@@ -208,32 +176,31 @@ function renderMatches(q) {
   const bySchool = new Map();
   for (const t of season) {
     if (!t.school_name.toLowerCase().includes(q) && !(t.city || '').toLowerCase().includes(q)) continue;
-    const s = bySchool.get(t.school_id) || { name: t.school_name, city: t.city, cls: t.classification, teams: [] };
+    const s = bySchool.get(t.school_id) || { name: t.school_name, teams: [] };
     s.teams.push(t);
     bySchool.set(t.school_id, s);
   }
   const hits = [...bySchool.values()].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6);
   list.innerHTML = hits.flatMap((s) => s.teams.sort((a, b) => a.gender.localeCompare(b.gender)).map((t) =>
     `<li><a href="${teamUrl(t)}"><span><strong>${esc(s.name)}</strong> ${t.gender.toLowerCase()}</span>
-      <span class="where">${t.class_rank ? `No. ${t.class_rank} in ${esc(t.classification)}` : esc(t.classification)}</span></a></li>`)).join('')
-    || '<li class="py-2 text-secondary">No school matches that. Try part of the name.</li>';
+      <span class="t-small t-muted">${t.class_rank ? `No. ${t.class_rank} in ${esc(t.classification)}` : esc(t.classification)}</span></a></li>`)).join('')
+    || '<li class="none">No school matches that. Try part of the name.</li>';
   count.textContent = hits.length ? `${hits.length} schools found` : 'No schools found';
 }
 
 async function boot() {
   let data;
   try {
-    data = await fetch('data/processed_rankings.json').then((r) => r.json());
+    data = await fetch('data/home.json').then((r) => r.json());
   } catch {
     document.getElementById('status-text').textContent = 'The rankings didn’t load. Refresh the page to try again.';
     return;
   }
-  const year = Math.max(...data.map((t) => Number(t.year)));
-  season = data.filter((t) => Number(t.year) === year);
-  const teams = season.length;
+  year = data.year;
+  season = data.teams;
   document.getElementById('lede').textContent =
-    `All ${teams} varsity boys and girls teams in the state, ranked from the duals they’ve played and updated as results come in.`;
-  seasonStatus(year);
+    `All ${season.length} varsity boys and girls teams in the state, ranked from the duals they’ve played and updated as results come in.`;
+  seasonStatus();
   renderBoards();
 }
 
