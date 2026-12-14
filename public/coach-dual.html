@@ -14,23 +14,22 @@
 <meta property="og:image" content="https://oregontennis.org/scorebook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oregon Scorebook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Oregon Scorebook: score reporting for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Report a dual — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <link rel="stylesheet" href="css/coach.css">
 <style>
   /* A data-entry form, not a stack of cards. The page is capped so the fields
      do not stretch across a 27-inch monitor, and the eight flights are a table
      dense enough to see at once. */
-  .wrap { max-width: 1120px; }
+  .wrap { max-width: 70rem; }
 
   /* Match details: labelled fields on a grid that reflows by field width. */
   .fields {
@@ -38,56 +37,43 @@
     grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr) 10rem 9rem 9rem;
     align-items: end;
   }
-  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
   .field > label {
-    font-size: 0.84rem; font-weight: 600; color: var(--ink-2);
+    font-size: var(--step--1); font-weight: 600; color: var(--ink-2); margin: 0;
   }
   .field select, .field input { width: 100%; }
+  .field input { padding: var(--s-2) var(--s-3); border-radius: 6px; border-color: #ced4da; }
+  /* The school list hangs below its box, past the panel edge. */
+  .panel.when { overflow: visible; }
 
   /* Lineup table */
   .lineup { width: 100%; table-layout: fixed; }
-  .lineup thead th {
-    position: static;
-    font-size: 0.68rem; letter-spacing: .05em;
-  }
+  .lineup thead th { position: static; }
   .lineup th.flight { width: 6rem; }
   .lineup th.score { width: 10.5rem; }
-  .lineup th.st { width: 8.6rem; }
-  .lineup td { padding: 7px 10px; vertical-align: middle; }
+  .lineup th.st { width: 10rem; }
+  .lineup td { padding: var(--s-2) var(--s-3); vertical-align: middle; }
   .lineup tbody tr:hover td { background: none; }
   /* A subtle divider between flights, and a firmer one where doubles start. */
   .lineup tbody tr { border-bottom: 1px solid var(--rule-2); }
   .lineup tbody tr.dline { border-top: 2px solid var(--rule); }
-  .lineup td.flight { font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+  .lineup td.flight { font-weight: 700; white-space: nowrap; }
   .lineup tr.away td { color: var(--ink-4); }
   .pair { display: flex; gap: 6px; min-width: 0; }
   .pair > * { flex: 1 1 0; min-width: 0; }
   .lineup .sc-in { width: 100%; font-variant-numeric: tabular-nums; }
   .lineup .sc-in.bad { border-color: var(--loss); }
-  .lineup .awarded { font-size: 0.78rem; color: var(--ink-3); }
-  .lineup .won {
-    font-size: 0.8rem; font-weight: 700; color: var(--win); white-space: nowrap;
-  }
-  .lineup .wonby {
-    font-size: 0.8rem; font-weight: 600; color: var(--ink-3); margin: 4px 0 3px;
-  }
-  .lineup .who { display: flex; gap: 5px; }
-  .lineup .who button {
-    flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .lineup .who button { padding: 4px 9px; font-size: 0.74rem; }
-  .lineup .who button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .scerr { font-size: 0.72rem; color: var(--loss); margin-top: 3px; }
+  .lineup .awarded { color: var(--ink-3); }
+  .scerr { font-size: var(--step--1); color: var(--loss); margin-top: var(--s-1); }
 
   /* Fixed action area. */
   .actions {
     position: sticky; bottom: 0; z-index: 20;
-    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
-    padding: 11px calc(16px + env(safe-area-inset-right)) calc(11px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    background: var(--paper); border-top: 1px solid var(--rule);
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.07);
+    display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap;
+    padding: var(--s-3) calc(16px + env(safe-area-inset-right)) calc(var(--s-3) + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    background: var(--card); border-top: 1px solid var(--rule);
   }
-  .actions .tally { font-weight: 700; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .actions .tally { font-weight: 700; font-size: var(--step-1); font-variant-numeric: tabular-nums; }
   .actions .grow { flex: 1 1 auto; }
 
   @media (max-width: 900px) {
@@ -100,16 +86,16 @@
     .lineup, .lineup tbody, .lineup tr, .lineup td { display: block; width: 100%; }
     .lineup thead { display: none; }
     .lineup tbody tr {
-      border: 1px solid var(--rule); border-radius: 10px;
-      padding: 10px 12px 12px; margin-bottom: 10px; background: var(--paper);
+      border: 1px solid var(--rule); border-radius: var(--radius);
+      padding: var(--s-2) var(--s-3) var(--s-3); margin-bottom: var(--s-2); background: var(--card);
     }
     .lineup tbody tr.dline { border-top: 1px solid var(--rule); }
     .lineup td { padding: 4px 0; }
-    .lineup td.flight { font-size: 0.9rem; margin-bottom: 4px; }
+    .lineup td.flight { margin-bottom: var(--s-1); }
     .lineup td[data-label]::before {
       content: attr(data-label);
-      display: block; font-size: 0.8rem; font-weight: 600; color: var(--ink-2);
-      margin-bottom: 3px;
+      display: block; font-size: var(--step--1); font-weight: 600; color: var(--ink-2);
+      margin-bottom: var(--s-1);
     }
     .pair { flex-direction: column; }
     /* Two rows, not four: the tally and its label on one line, the two
@@ -123,16 +109,16 @@
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-tool">
   <div class="pagehead"></div>
   <div id="signin" style="display:none"></div>
   <div id="app" style="display:none">
 
     <div id="banner"></div>
 
-    <div class="card">
-      <div class="card-head">When and where</div>
-      <div class="card-body">
+    <section class="panel when">
+      <div class="panel-head"><h2>When and where</h2></div>
+      <div class="panel-body">
         <div class="fields">
           <div class="field">
             <label for="played-on">Date</label>
@@ -163,7 +149,7 @@
             <label for="match-type">Match type</label>
             <select id="match-type">
               <option value="conference">Conference</option>
-              <option value="nonconference">Non-Conference</option>
+              <option value="nonconference">Nonconference</option>
               <option value="postseason">Postseason</option>
             </select>
           </div>
@@ -186,15 +172,15 @@
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card" id="lineup-card">
-      <div class="card-head">
-        <span>Lineup and scores</span>
-        <span class="small muted" id="entered"></span>
+    <section class="panel" id="lineup-card">
+      <div class="panel-head">
+        <h2>Lineup and scores</h2>
+        <span class="small t-muted" id="entered"></span>
       </div>
-      <div class="card-body flush">
-        <div class="table-wrap">
+      <div class="panel-body flush">
+        <div class="scroll">
           <table class="lineup">
             <thead><tr>
               <th class="flight">Flight</th>
@@ -207,16 +193,16 @@
           </table>
         </div>
       </div>
-    </div>
+    </section>
 
     <div id="card-problems"></div>
   </div>
-</div>
+</main>
 
 <div class="actions" id="actions" style="display:none">
   <span class="tally" id="live-score">0&ndash;0</span>
   <span class="small" id="live-tb"></span>
-  <span class="small muted" id="live-label"></span>
+  <span class="small t-muted" id="live-label"></span>
   <span class="grow"></span>
   <span class="status" id="status"></span>
   <button id="save-draft">Save draft</button>
@@ -256,7 +242,7 @@ async function boot() {
   if (!team) {
     document.getElementById('signin').style.display = '';
     document.getElementById('signin').innerHTML =
-      '<div class="banner warn">No team is assigned to this address yet.</div>';
+      '<div class="notice warn">No team is assigned to this address yet.</div>';
     return;
   }
   lastTeam.set(team.id);
@@ -507,7 +493,7 @@ async function loadExisting() {
 
   if (readOnly) {
     document.getElementById('banner').innerHTML =
-      '<div class="banner warn">The home team reports this dual. You can review ' +
+      '<div class="notice warn">The home team reports this dual. You can review ' +
       'it here and confirm or dispute it from your inbox.</div>';
     document.getElementById('save-draft').style.display = 'none';
     document.getElementById('submit').style.display = 'none';
@@ -542,7 +528,7 @@ function playerControl(i, side, slot, doubles) {
     `<option value="${n}"${isChosen(p) ? ' selected' : ''}>${escapeHtml(name(p))}</option>`).join('');
   return `<select class="js-player" aria-label="${escapeHtml(label)}"
                   data-line="${i}" data-side="${side}" data-slot="${slot}">
-            <option value="">${doubles ? `Player ${slot + 1}` : 'Search or select player'}</option>${opts}</select>`;
+            <option value="">${doubles ? `Player ${slot + 1}` : 'Select player'}</option>${opts}</select>`;
 }
 
 function sideCell(i, side, doubles) {
@@ -732,8 +718,8 @@ function updateTally() {
     tbEl.textContent = '';
     tbEl.className = 'small';
   } else if (tb.basis === null) {
-    tbEl.textContent = 'Level on sets and games — a tie';
-    tbEl.className = 'small muted';
+    tbEl.textContent = 'Tied on sets and games';
+    tbEl.className = 'small t-muted';
   } else {
     const winner = tb.homeWon ? sideName('home') : sideName('away');
     tbEl.textContent = `${winner} takes the ${tb.basis} tiebreaker `
@@ -751,7 +737,7 @@ function updateTally() {
   // against, so a coach finds out while the card is in front of them.
   const problems = cardProblems(lines);
   document.getElementById('card-problems').innerHTML = problems.length
-    ? `<div class="banner err">${escapeHtml(problems[0])}</div>` : '';
+    ? `<div class="notice error">${escapeHtml(problems[0])}</div>` : '';
 }
 
 /** 'home' | 'away' | null — who took this flight, however it was decided. */
@@ -867,7 +853,7 @@ async function save(draft) {
   } catch (e) {
     if (e.status === 409 && e.body && e.body.dualId) {
       document.getElementById('banner').innerHTML =
-        '<div class="banner warn">Your opponent has already reported this dual. ' +
+        '<div class="notice warn">Your opponent has already reported this dual. ' +
         `<a href="coach-inbox.html?team=${team.id}">Review and confirm it</a> ` +
         'instead of entering it twice.</div>';
       setStatus(status, 'Already reported.', 'err');

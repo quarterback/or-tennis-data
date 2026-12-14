@@ -146,16 +146,16 @@ export async function signOut() {
 export async function checkBackend(el) {
   if (!el) return;
   if (DEMO) {
-    el.textContent = 'demo mode';
+    el.textContent = 'Demo mode';
     el.className = 'backend';
     return;
   }
   try {
     await api('/api/auth/__ping');
-    el.textContent = 'backend connected';
+    el.textContent = 'Server connected';
     el.className = 'backend ok';
   } catch {
-    el.textContent = 'backend unavailable — changes will not save';
+    el.textContent = 'Server unavailable. Changes will not save.';
     el.className = 'backend fail';
   }
 }
@@ -171,11 +171,10 @@ function showDemoBanner() {
   if (document.getElementById('demo-banner')) return;
   const bar = document.createElement('div');
   bar.id = 'demo-banner';
-  bar.className = 'banner warn';
-  bar.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-  bar.innerHTML = '<span><strong>This is a demo.</strong> Sign-in is off, and '
+  bar.className = 'notice warn row';
+  bar.innerHTML = '<span class="grow"><strong>This is a demo.</strong> Sign-in is off, and '
     + 'anything you enter is saved only on this device.</span>'
-    + '<button class="ghost tiny" id="demo-reset" style="margin-left:auto">Clear demo data</button>';
+    + '<button class="ghost tiny" id="demo-reset">Clear demo data</button>';
   const host = document.querySelector('.wrap');
   if (host) host.prepend(bar);
   document.getElementById('demo-reset').onclick = () => { resetDemo(); location.reload(); };
@@ -305,7 +304,7 @@ export function renderChrome({ title, subtitle }) {
       { href: 'teams.html', label: 'Teams' },
       { href: 'lineups.html', label: 'Lineups' },
       { href: 'coach.html', label: 'Report' },
-      { href: 'index.html', label: 'Rankings' },
+      { href: 'rankings.html', label: 'Rankings' },
     ],
   });
   const head = document.querySelector('.pagehead');
@@ -346,23 +345,22 @@ export async function requireSession(mountId = 'signin') {
   if (mount) {
     mount.style.display = '';
     mount.innerHTML = `
-      <div class="card">
-        <div class="card-head">Sign in to report results</div>
-        <div class="card-body">
-          <p class="lede">Enter the email address your team is listed under. We
-          will send you a link that signs you in — there is no password to
-          remember.</p>
-          <div class="row">
+      <section class="panel">
+        <div class="panel-head"><h2>Sign in to report results</h2></div>
+        <div class="panel-body">
+          <p>Enter the coach email address your team's results are posted
+          under. We'll email you a sign-in link. There's no password.</p>
+          <label for="signin-email" class="t-strong">Email address</label>
+          <div class="row" style="margin-top:var(--s-1)">
             <input type="email" id="signin-email" placeholder="coach@school.org"
                    autocomplete="email" class="grow">
-            <button class="primary" id="signin-go">Send the link</button>
+            <button class="primary" id="signin-go">Send sign-in link</button>
           </div>
-          <p class="small muted" style="margin-top:10px">
-            Not sure which address? It is the one on your team's TennisReporting
-            page. If the link does not arrive, ask an administrator to add you.</p>
-          <div id="signin-status" class="status" style="margin-top:8px"></div>
+          <p class="small t-muted" style="margin:var(--s-3) 0 0">If the link
+            doesn't arrive, ask an administrator to add you.</p>
+          <div id="signin-status" class="status" style="margin-top:var(--s-2)"></div>
         </div>
-      </div>`;
+      </section>`;
 
     const status = document.getElementById('signin-status');
     const send = async () => {

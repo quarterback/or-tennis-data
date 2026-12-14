@@ -19,95 +19,80 @@
 <meta name="twitter:title" content="Match — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <style>
-  .back { display: inline-block; margin: 18px 0 0; font-size: 0.84rem; }
+  /* One dual: the two teams and the dual score, then the card, flight by
+     flight. Shared pieces come from css/site.css via css/brand.css. */
+  .back { margin-top: var(--s-5); margin-bottom: 0; }
+  .page-head { padding-top: var(--s-3); }
 
-  /* The two teams and the dual score, the way a game page leads. */
-  .head {
-    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
-    box-shadow: var(--shadow); margin: 10px 0 16px; overflow: hidden;
-  }
+  /* The score block: winner first, the way a result is reported. */
   .head .when {
-    padding: 8px 16px 0; font-size: 0.84rem; font-weight: 600; color: var(--ink-3);
-    display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+    display: flex; align-items: center; gap: var(--s-1) var(--s-3); flex-wrap: wrap;
+    padding: var(--s-3) var(--s-4) var(--s-1); font-size: var(--step--1); color: var(--muted);
   }
-  .head .when .final { color: var(--ink); }
-  .head .when .tag { color: var(--accent-2); }
+  .head .when .final { color: var(--ink); font-weight: 700; }
   .side {
-    display: flex; align-items: center; gap: 12px; padding: 9px 16px;
-    text-decoration: none; color: inherit;
+    display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4);
+    text-decoration: none; color: inherit; transition: background-color 150ms;
   }
-  .side:hover { background: var(--accent-wash); text-decoration: none; }
-  .side:hover .nm { color: var(--accent-2); }
-  .side .mark { width: 10px; color: var(--ink); font-size: 0.8rem; }
-  .side .nm { flex: 1; font-weight: 600; font-size: 1.12rem; min-width: 0; }
-  .side .nm .rec { font-weight: 400; color: var(--ink-3); font-size: 0.86rem; font-variant-numeric: tabular-nums; margin-left: 7px; }
-  .side .sc { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .side.lost .nm, .side.lost .sc { color: var(--ink-4); }
-  .head .tb {
-    padding: 0 16px 3px; text-align: right;
-    font-size: 0.78rem; color: var(--ink-3); font-variant-numeric: tabular-nums;
-  }
-  .head .foot {
-    padding: 6px 16px 9px; font-size: 0.74rem; color: var(--ink-3);
-    border-top: 1px solid var(--rule-2);
-  }
+  .side:hover { background: var(--green-wash); color: inherit; }
+  .side:hover .nm { color: var(--green-dark); text-decoration: underline; }
+  .side .mark { width: 0.75rem; font-size: var(--step--1); }
+  .side .nm { flex: 1; font-weight: 600; font-size: var(--step-1); min-width: 0; }
+  .side .nm .rec { font-weight: 400; color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; margin-left: var(--s-2); }
+  .side .sc { font-size: var(--step-3); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .side.lost .nm, .side.lost .sc { color: var(--muted); }
+  .head .tb { padding: 0 var(--s-4) var(--s-1); text-align: right; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .head .foot { padding: var(--s-2) var(--s-4); font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--line-soft); }
 
-  /* The card. Four columns, full page width — this page exists because a box
-     score does not fit in a 272px scoreboard column. */
-  .cardwrap { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; box-shadow: var(--shadow); overflow: hidden; }
-  table.card thead th { background: var(--paper-2); }
-  table.card td { vertical-align: top; }
-  table.card .slot { font-weight: 700; color: var(--ink-3); width: 46px; }
-  table.card .w { font-weight: 700; }
-  table.card .l { color: var(--ink-3); }
-  table.card .sc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  table.card td a { color: inherit; }
-  table.card td a:hover { color: var(--accent); }
-  table.card .fin {
-    font-size: 0.8rem; color: var(--flag); margin-left: 6px;
-  }
-  table.card tr.dline td { border-top: 2px solid var(--rule); }
+  /* The card, full width. */
+  table.boxscore .slot { font-weight: 700; color: var(--muted); width: 5.5rem; white-space: nowrap; }
+  table.boxscore .w { font-weight: 700; }
+  table.boxscore .l { color: var(--muted); }
+  table.boxscore .sc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.boxscore td a { color: inherit; }
+  table.boxscore td a:hover { color: var(--green-dark); }
+  table.boxscore .fin { font-size: var(--step--1); color: var(--flag); margin-left: var(--s-2); }
+  table.boxscore tr.dline td { border-top: 1px solid var(--line); }
 
-  @media (max-width: 640px) {
-    .side .nm { font-size: 1rem; }
-    .side .sc { font-size: 1.5rem; }
+  @media (max-width: 40rem) {
     .side .nm .rec { display: block; margin-left: 0; }
-    /* A flight becomes a block: the position and the whole score both readable
-       instead of four columns fighting over 390px. */
-    table.card, table.card tbody, table.card tr, table.card td { display: block; width: 100%; }
-    table.card thead { display: none; }
-    table.card tbody tr { position: relative; padding: 9px 14px 10px; border-bottom: 1px solid var(--rule-2); }
-    table.card tbody tr:last-child { border-bottom: 0; }
-    table.card tbody tr:hover td { background: none; }
-    table.card td { border: 0; padding: 0; }
-    table.card td.slot { font-size: 0.72rem; margin-bottom: 4px; width: auto; }
-    table.card td.sc { position: absolute; top: 9px; right: 14px; text-align: right; }
-    table.card td:nth-child(2), table.card td:nth-child(3) { padding-right: 7.5rem; }
-    table.card tr.dline td { border-top: 0; }
+    /* A flight becomes a block: the position, both sides and the score. */
+    table.boxscore, table.boxscore tbody, table.boxscore tr, table.boxscore td { display: block; width: 100%; }
+    table.boxscore thead { display: none; }
+    table.boxscore tbody tr { position: relative; padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line-soft); }
+    table.boxscore tbody tr:last-child { border-bottom: 0; }
+    table.boxscore tbody tr:hover td { background: none; }
+    table.boxscore td { border: 0; padding: 0; }
+    table.boxscore td.slot { margin-bottom: var(--s-1); width: auto; }
+    table.boxscore td.sc { position: absolute; top: var(--s-2); right: var(--s-4); }
+    table.boxscore td:nth-child(2), table.boxscore td:nth-child(3) { padding-right: 7.5rem; }
+    table.boxscore tr.dline td { border-top: 0; }
   }
 </style>
 </head>
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-profile">
   <div id="loading" class="empty">Loading…</div>
   <div id="content" style="display:none">
     <a class="back" id="back" href="scoreboard.html">&larr; Scoreboard</a>
-    <div class="head" id="head"></div>
-    <div class="cardwrap"><table class="card">
+    <div class="page-head">
+      <h1 id="title"></h1>
+    </div>
+    <div class="panel head" id="head"></div>
+    <div class="panel"><div class="scroll"><table class="table boxscore">
       <thead><tr>
         <th>Position</th><th id="th-a">Home</th><th id="th-b">Away</th><th class="sc">Score</th>
       </tr></thead>
       <tbody id="card"></tbody>
-    </table></div>
+    </table></div></div>
   </div>
-</div>
+</main>
 
 <script type="module">
 import { applyBrand, leagueLabel } from './js/brand.js';
@@ -120,7 +105,7 @@ applyBrand('Match', {
     { href: 'teams.html', label: 'Teams' },
     { href: 'lineups.html', label: 'Lineups' },
     { href: 'coach.html', label: 'Report' },
-    { href: 'index.html', label: 'Rankings' },
+    { href: 'rankings.html', label: 'Rankings' },
   ],
 });
 
@@ -193,13 +178,18 @@ async function boot() {
   } catch { return fail('No results published for that date.'); }
 
   const same = (x, y) => String(x) === String(y);
-  const d = (day.duals || []).find((x) => (dualId
+  const hits = (day.duals || []).filter((x) => (dualId
     ? same(x.id, dualId)
     : ((same(x.a.id, pairA) && same(x.b.id, pairB))
       || (same(x.b.id, pairA) && same(x.a.id, pairB)))));
+  // The same two schools can play a girls and a boys dual on one day; a team
+  // page passes its gender, so prefer that one.
+  const d = hits.find((x) => fromGender
+    && String(x.gender).toLowerCase() === fromGender.toLowerCase()) || hits[0];
   if (!d) return fail('No card on record for that match.');
 
-  document.title = `${d.a.name} vs ${d.b.name} — Oregon Scorebook`;
+  document.title = `${d.a.name} vs. ${d.b.name} — Oregon Scorebook`;
+  document.getElementById('title').textContent = `${d.a.name} vs. ${d.b.name}`;
 
   if (fromTeam) {
     const back = document.getElementById('back');
@@ -210,7 +200,7 @@ async function boot() {
   // The header. Winner leads, the way a tennis result is always reported.
   const aWon = d.a.score > d.b.score;
   const bWon = d.b.score > d.a.score;
-  const kind = d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Non-conference');
+  const kind = d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Nonconference');
   const league = leagueLabel(d.a.classification, d.a.league);
 
   const sideHtml = (t, won, lost) => `
@@ -224,12 +214,12 @@ async function boot() {
     <div class="when">
       <span class="final">Final</span>
       <span>${esc(longDate(date))}</span>
-      <span class="tag">${esc(kind)}</span>
+      <span class="tag${kind === 'Conference' ? ' ok' : ''}">${esc(kind)}</span>
       <span>${esc(d.gender)}</span>
     </div>
     ${sideHtml(d.a, aWon, bWon)}
     ${sideHtml(d.b, bWon, aWon)}
-    ${d.tiebreak ? `<div class="tb">Tiebreak ${esc(String(d.tiebreak.ours))}–${esc(String(d.tiebreak.theirs))} on ${esc(d.tiebreak.basis)}</div>` : ''}
+    ${d.tiebreak ? `<div class="tb">Tiebreak on ${esc(d.tiebreak.basis)}, ${esc(String(d.tiebreak.a ?? d.tiebreak.ours))}–${esc(String(d.tiebreak.b ?? d.tiebreak.theirs))}</div>` : ''}
     ${league ? `<div class="foot">${esc(league)}</div>` : ''}`;
 
   document.getElementById('th-a').textContent = d.a.name;
@@ -241,7 +231,7 @@ async function boot() {
 
   const names = (arr, roster) => (arr && arr.length
     ? arr.map((n) => playerLink(n, roster)).join(' / ')
-    : '<span class="muted">no player</span>');
+    : '<span class="t-muted">No player</span>');
 
   const flights = d.flights || [];
   document.getElementById('card').innerHTML = flights.map((f, i) => {

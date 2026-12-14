@@ -1987,282 +1987,188 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
     league_scores_json = json.dumps(league_scores)
     state_results_json = json.dumps(state_results)
 
+    def _ap_date(d):
+        # AP style: abbreviate Jan., Feb., Aug.-Dec. with a day; spell out March-July.
+        short = {1: 'Jan.', 2: 'Feb.', 8: 'Aug.', 9: 'Sept.', 10: 'Oct.', 11: 'Nov.', 12: 'Dec.'}
+        return f"{short.get(d.month, d.strftime('%B'))} {d.day}, {d.year}"
+
     html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oregon HS Tennis Rankings</title>
-    
-    <!-- Meta Description -->
-    <meta name="description" content="Oregon High School Tennis Rankings - Power Index rankings for OSAA 6A, 5A, and 4A-1A tennis teams. Featuring APR, FWS, and comprehensive team statistics.">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://oregontennis.org/">
-    <meta property="og:title" content="Oregon HS Tennis Rankings">
-    <meta property="og:description" content="Oregon High School Tennis Rankings - Power Index rankings for OSAA 6A, 5A, and 4A-1A tennis teams. Featuring APR, FWS, and comprehensive team statistics.">
-    <meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
-    
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:url" content="https://oregontennis.org/">
-    <meta name="twitter:title" content="Oregon HS Tennis Rankings">
-    <meta name="twitter:description" content="Oregon High School Tennis Rankings - Power Index rankings for OSAA 6A, 5A, and 4A-1A tennis teams. Featuring APR, FWS, and comprehensive team statistics.">
-    <meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
-    
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
-    <style>
-        body {{ background: #f8f9fa; }}
-        .navbar {{ background: #198754; }}
-        .navbar-brand {{ color: #fff !important; font-weight: 600; }}
-        .nav-tabs .nav-link {{ color: rgba(255,255,255,0.7); }}
-        .nav-tabs .nav-link:hover {{ color: #fff; }}
-        .nav-tabs .nav-link.active {{ background: rgba(255,255,255,0.2); color: #fff; border: none; }}
-        .toolbar {{ background: #fff; border-bottom: 1px solid #dee2e6; padding: 12px 16px; }}
-        .filter-group {{ display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; }}
-        .filter-group label {{ font-size: 12px; font-weight: 600; color: #6c757d; margin: 0; }}
-        .filter-group select, .filter-group input {{ font-size: 13px; }}
-        .table {{ font-size: 13px; }}
-        .table th {{ font-size: 11px; text-transform: uppercase; color: #6c757d; font-weight: 600; }}
-        .rank-1 {{ color: #ffc107; font-weight: 700; }}
-        .rank-2 {{ color: #6c757d; font-weight: 700; }}
-        .rank-3 {{ color: #cd7f32; font-weight: 700; }}
-        .rank-nr {{ color: #adb5bd; font-weight: 600; font-size: 0.85em; letter-spacing: 0.5px; }}
-        .school-name {{ font-weight: 600; }}
-        .apr-high {{ color: #198754; font-weight: 600; }}
-        .apr-mid {{ color: #6c757d; }}
-        .apr-low {{ color: #dc3545; }}
-        .fws-positive {{ background: linear-gradient(90deg, rgba(25,135,84,0.2), rgba(25,135,84,0.1)); }}
-        .fws-negative {{ background: linear-gradient(90deg, rgba(220,53,69,0.2), rgba(220,53,69,0.1)); }}
-        .power-index {{ color: #0d6efd; font-weight: 700; }}
-        .h2h-boosted {{ background: rgba(13,110,253,0.1); }}
-        .h2h-badge {{ font-size: 10px; padding: 2px 6px; border-radius: 3px; cursor: help; }}
-        .h2h-badge.h2h-win {{ background: #d1e7dd; color: #0f5132; }}
-        .h2h-badge.h2h-loss {{ background: #f8d7da; color: #842029; }}
-        .h2h-badge.h2h-split {{ background: #fff3cd; color: #664d03; }}
-        .h2h-boosted-badge {{ font-size: 14px; margin-left: 4px; cursor: help; }}
-        .h2h-tooltip {{ position: relative; display: inline-block; }}
-        .h2h-tooltip .h2h-content {{ visibility: hidden; background: #333; color: #fff; padding: 8px 12px; border-radius: 6px; position: absolute; z-index: 1000; bottom: 125%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; }}
-        .h2h-tooltip:hover .h2h-content {{ visibility: visible; }}
-        .formula-footer {{ margin-top: 12px; padding: 10px 15px; background: #f8f9fa; border-radius: 4px; border-left: 3px solid #198754; }}
-        /* Flight breakdown expandable row */
-        .flight-detail-row {{ background: #f8f9fa; }}
-        .flight-detail-row td {{ padding: 12px 16px !important; }}
-        .flight-breakdown {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }}
-        .flight-stat {{ display: inline-flex; flex-direction: column; align-items: center; padding: 6px 10px; background: #fff; border-radius: 4px; border: 1px solid #dee2e6; min-width: 50px; }}
-        .flight-stat-label {{ font-size: 10px; font-weight: 600; color: #6c757d; text-transform: uppercase; }}
-        .flight-stat-value {{ font-size: 14px; font-weight: 700; }}
-        .flight-stat-value.high {{ color: #198754; }}
-        .flight-stat-value.mid {{ color: #6c757d; }}
-        .flight-stat-value.low {{ color: #dc3545; }}
-        .flight-divider {{ width: 1px; height: 30px; background: #dee2e6; margin: 0 4px; }}
-        .expand-icon {{ cursor: pointer; color: #6c757d; margin-right: 4px; transition: transform 0.2s; }}
-        .expand-icon.open {{ transform: rotate(90deg); }}
-        #rankingsTable tbody tr {{ cursor: pointer; }}
-        #rankingsTable tbody tr:hover {{ background: rgba(13,110,253,0.05); }}
-        .sort-toggle {{ display: inline-flex; gap: 4px; }}
-        .sort-toggle .btn {{ padding: 2px 8px; font-size: 11px; }}
-        .sort-toggle .btn.active {{ background: #198754; color: #fff; border-color: #198754; }}
-        .league-group {{ border-bottom: 1px solid #dee2e6; padding: 12px 16px; }}
-        .league-group:last-child {{ border-bottom: none; }}
-        .league-group-header {{ font-weight: 600; color: #198754; margin-bottom: 8px; }}
-        .team-checkbox {{ display: flex; align-items: center; gap: 8px; padding: 4px 0; }}
-        .team-checkbox input {{ width: 18px; height: 18px; cursor: pointer; }}
-        .team-checkbox label {{ cursor: pointer; flex: 1; }}
-        .team-checkbox .team-stats {{ font-size: 12px; color: #6c757d; }}
-        .team-checkbox.selected {{ background: rgba(25,135,84,0.1); margin: -4px -8px; padding: 4px 8px; border-radius: 4px; }}
-        .badge-6a {{ background: #0d6efd; }}
-        .badge-5a {{ background: #6f42c1; }}
-        .badge-4a {{ background: #198754; }}
-        .badge-league {{ background: #e9ecef; color: #495057; font-size: 11px; }}
-        .tab-content {{ display: none; }}
-        .tab-content.active {{ display: block; }}
-        .playoff-container {{ padding: 20px; }}
-        .playoff-toolbar {{ background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
-        .playoff-toolbar .form-group {{ display: inline-block; margin-right: 16px; }}
-        .playoff-toolbar label {{ font-size: 12px; font-weight: 600; color: #6c757d; display: block; margin-bottom: 4px; }}
-        .field-list {{ background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
-        .field-header {{ padding: 12px 16px; background: #f8f9fa; border-bottom: 1px solid #dee2e6; font-weight: 600; }}
-        .field-team {{ display: flex; align-items: center; padding: 10px 16px; border-bottom: 1px solid #f0f0f0; gap: 12px; }}
-        .field-team:last-child {{ border-bottom: none; }}
-        .field-seed {{ width: 30px; font-weight: 700; color: #198754; }}
-        .field-name {{ flex: 1; font-weight: 500; }}
-        .field-record {{ width: 60px; color: #495057; font-size: 12px; }}
-        .field-apr {{ width: 70px; color: #198754; font-weight: 600; }}
-        .field-league {{ font-size: 12px; color: #6c757d; width: 150px; }}
-        .comparison-container {{ padding: 20px; }}
-        .comparison-toolbar {{ background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
-        .comparison-card {{ background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
-        .comparison-card h5 {{ margin-bottom: 12px; color: #198754; }}
-        .stat-highlight {{ font-size: 24px; font-weight: 700; color: #198754; }}
-        .stat-label {{ font-size: 11px; color: #6c757d; text-transform: uppercase; }}
-        .team-comparison {{ display: flex; gap: 16px; margin-bottom: 8px; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }}
-        .team-comparison:last-child {{ border-bottom: none; }}
-        .tc-rank {{ width: 40px; font-weight: 700; color: #198754; }}
-        .tc-name {{ flex: 1; font-weight: 500; }}
-        .tc-apr {{ width: 70px; }}
-        .tc-record {{ width: 60px; }}
-        .tc-state {{ width: 100px; text-align: right; }}
-        .tc-state-entries {{ color: #6f42c1; }}
-        .tc-state-points {{ color: #0d6efd; }}
-        .tc-no-state {{ color: #dc3545; font-weight: 600; }}
-        .badge-autobid {{ background: #198754; }}
-        .badge-atlarge {{ background: #6f42c1; }}
-        .badge-bye {{ background: #ffc107; color: #000; }}
-        .section-title {{ color: #6c757d; font-size: 12px; font-weight: 600; text-transform: uppercase; margin: 16px 0 8px; }}
-        .analysis-container {{ padding: 20px; }}
-        .analysis-toolbar {{ background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }}
-        footer {{ margin-top: 40px; padding: 16px; text-align: center; }}
-        footer a {{ color: #6c757d; font-size: 12px; }}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full rankings - Oregon High School Tennis Rankings</title>
+<meta name="description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon, with records, head-to-head results, APR and flight results.">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oregontennis.org/rankings.html">
+<meta property="og:title" content="Full rankings - Oregon High School Tennis Rankings">
+<meta property="og:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
+<meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:url" content="https://oregontennis.org/rankings.html">
+<meta name="twitter:title" content="Full rankings - Oregon High School Tennis Rankings">
+<meta name="twitter:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
+<meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  /* Full rankings page only (written by generate_site.py). Tokens, type,
+     tables, tabs, controls and notices are in css/site.css. jQuery
+     DataTables 1.13 core runs without its own stylesheet; the few pieces
+     it draws (sort arrows, page size, paging, row count) are styled here. */
+  [hidden] {{ display: none !important; }}
+  .tab-content {{ display: none; }}
+  .tab-content.active {{ display: block; }}
+  .tabs {{ margin-bottom: var(--s-2); }}
 
-        /* Responsive design for mobile devices */
-        @media (max-width: 768px) {{
-            .navbar {{ padding: 10px 0; }}
-            .navbar .container-fluid {{ flex-direction: column; gap: 10px; }}
-            .navbar-brand {{ font-size: 1rem; }}
-            
-            .nav-tabs {{ flex-wrap: wrap; justify-content: center; gap: 5px; }}
-            .nav-tabs .nav-link {{ padding: 6px 12px; font-size: 0.85rem; }}
-            
-            .toolbar {{ padding: 10px 12px; }}
-            .toolbar .filter-group {{ display: block; width: 100%; margin-right: 0; margin-bottom: 10px; }}
-            .toolbar .filter-group:last-child {{ margin-bottom: 0; }}
-            .toolbar .filter-group label {{ display: block; margin-bottom: 4px; }}
-            .toolbar .filter-group select,
-            .toolbar .filter-group input {{ width: 100%; }}
-            
-            .table {{ font-size: 11px; }}
-            .table th {{ font-size: 10px; padding: 8px 4px; }}
-            .table td {{ padding: 8px 4px; }}
-            .table-responsive {{ overflow-x: auto; -webkit-overflow-scrolling: touch; }}
-            
-            .school-name {{ font-size: 0.9rem; }}
-            
-            .playoff-container {{ padding: 10px; }}
-            .playoff-toolbar {{ padding: 12px; }}
-            .playoff-toolbar .form-group {{ display: block; width: 100%; margin-right: 0; margin-bottom: 12px; }}
-            .playoff-toolbar .form-group:last-child {{ margin-bottom: 0; }}
-            
-            .field-team {{ padding: 8px 12px; font-size: 0.9rem; }}
-            .field-seed {{ width: 25px; font-size: 0.9rem; }}
-            .field-record {{ font-size: 11px; }}
-            .field-league {{ font-size: 11px; width: 120px; }}
-            
-            .comparison-container {{ padding: 10px; }}
-            .comparison-toolbar {{ padding: 12px; }}
-            .comparison-card {{ padding: 12px; }}
-            
-            .team-comparison {{ flex-wrap: wrap; gap: 8px; }}
-            .tc-rank {{ width: 30px; font-size: 0.9rem; }}
-            .tc-name {{ font-size: 0.9rem; }}
-            .tc-apr {{ font-size: 0.85rem; }}
-            .tc-record {{ font-size: 0.85rem; }}
-            .tc-state {{ font-size: 0.85rem; width: 80px; }}
-            
-            .stat-highlight {{ font-size: 20px; }}
-            .stat-label {{ font-size: 10px; }}
-            
-            .analysis-container {{ padding: 10px; }}
-            .analysis-toolbar {{ padding: 12px; }}
-            
-            .badge {{ font-size: 0.7rem; }}
-            
-            footer {{ margin-top: 20px; padding: 12px; }}
-        }}
-        
-        @media (max-width: 480px) {{
-            .navbar-brand {{ font-size: 0.9rem; }}
-            .nav-tabs .nav-link {{ padding: 5px 10px; font-size: 0.75rem; }}
-            
-            .table {{ font-size: 10px; }}
-            .table th {{ font-size: 9px; padding: 6px 2px; }}
-            .table td {{ padding: 6px 2px; }}
-            
-            .stat-highlight {{ font-size: 18px; }}
-        }}
-    </style>
+  /* Filters */
+  .controls select {{ min-width: 6rem; }}
+  .controls select, .controls input {{ height: 2.5rem; }}
+  #searchBox {{ width: 11rem; }}
+  #minMatchesFilter {{ width: 6rem; }}
+  .ctl-group {{ display: flex; flex-direction: column; gap: var(--s-1); }}
+  .ctl-label {{ font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }}
+  .sort-toggle {{ display: flex; gap: var(--s-1); }}
+  .sort-toggle .btn {{ min-height: 40px; }}
+  .sort-toggle .btn.active {{ background: var(--green-wash); border-color: var(--green); color: var(--green-dark); }}
+  @media (max-width: 39.99rem) {{
+    .controls > label {{ flex: 1 1 9rem; }}
+    .controls > .ctl-group {{ flex: 1 1 100%; }}
+    .controls select, #searchBox, #minMatchesFilter {{ width: 100%; }}
+  }}
+
+  /* Table cells */
+  #rankingsTable tbody tr {{ cursor: pointer; }}
+  #rankingsTable tbody tr.shown td {{ background: var(--green-wash); }}
+  .table abbr {{ text-decoration: none; cursor: help; }}
+  .school-name {{ font-weight: 600; }}
+  .rank-1, .rank-2, .rank-3 {{ font-weight: 700; }}
+  .rank-nr {{ color: var(--muted); font-weight: 600; }}
+  .power-index {{ font-weight: 600; }}
+  .apr-high {{ color: var(--green-dark); font-weight: 600; }}
+  .apr-mid {{ color: var(--ink-2); }}
+  .apr-low {{ color: #b02a37; }}
+  .league-name {{ color: var(--muted); white-space: nowrap; }}
+  #rankingsTable td.t-num, #rankingsTable td.h2h {{ white-space: nowrap; }}
+
+  /* Head-to-head: a record tag with the matchups on hover */
+  .h2h-tooltip {{ position: relative; display: inline-block; }}
+  .h2h-tooltip .h2h-content {{
+    display: none; position: absolute; z-index: 10; top: calc(100% + 4px); left: 0;
+    background: var(--ink); color: #fff; padding: var(--s-2) var(--s-3); border-radius: 6px;
+    white-space: nowrap; font-size: var(--step--1); line-height: var(--lh-snug); text-align: left;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  }}
+  .h2h-tooltip:hover .h2h-content {{ display: block; }}
+  .h2h-content .h2h-dates {{ color: #ced4da; }}
+  .h2h-content .h2h-why {{ color: #a3cfbb; }}
+  .h2h-boost {{ margin-left: var(--s-1); cursor: help; }}
+
+  /* Row expansion: win percentage at each flight */
+  tr.flight-detail-row > td {{ background: var(--paper); padding: var(--s-3) var(--s-4); }}
+  #rankingsTable tbody tr.flight-detail-row {{ cursor: default; }}
+  .flight-breakdown {{ display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }}
+  .flight-title {{ font-weight: 600; color: var(--ink-2); margin-right: var(--s-2); }}
+  .flight-stat {{
+    display: inline-flex; flex-direction: column; align-items: center; min-width: 3.25rem;
+    padding: var(--s-1) var(--s-2); background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+  }}
+  .flight-stat-label {{ font-size: var(--step--1); color: var(--muted); }}
+  .flight-stat-value {{ font-weight: 700; font-variant-numeric: tabular-nums; }}
+  .flight-stat-value.high {{ color: var(--green-dark); }}
+  .flight-stat-value.mid {{ color: var(--ink-2); }}
+  .flight-stat-value.low {{ color: #b02a37; }}
+  .flight-divider {{ width: 1px; align-self: stretch; background: var(--line); margin: 0 var(--s-1); }}
+
+  /* DataTables pieces */
+  .dt-top, .dt-bottom {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin: var(--s-3) 0; font-size: var(--step--1); color: var(--ink-2); }}
+  .dataTables_length select {{ margin: 0 var(--s-1); }}
+  .dataTables_processing {{ display: none !important; }}
+  .table th.sorting, .table th.sorting_asc, .table th.sorting_desc {{ cursor: pointer; }}
+  .table th.sorting_asc::after {{ content: " \\2191"; color: var(--green); }}
+  .table th.sorting_desc::after {{ content: " \\2193"; color: var(--green); }}
+  .dataTables_paginate {{ display: flex; flex-wrap: wrap; gap: var(--s-1); }}
+  .dataTables_paginate span {{ display: contents; }}
+  .dataTables_paginate .paginate_button {{
+    display: inline-flex; align-items: center; justify-content: center; min-width: 2.25rem; min-height: 36px;
+    padding: 0 var(--s-2); border: 1px solid var(--line); border-radius: 6px; background: var(--card);
+    color: var(--ink); text-decoration: none; cursor: pointer; transition: background-color .15s;
+  }}
+  .dataTables_paginate .paginate_button:hover {{ background: var(--line-soft); }}
+  .dataTables_paginate .paginate_button.current {{ background: var(--green); border-color: var(--green); color: #fff; }}
+  .dataTables_paginate .paginate_button.disabled {{ color: var(--muted); cursor: default; background: var(--card); }}
+  .dataTables_paginate .ellipsis {{ padding: 0 var(--s-1); align-self: center; }}
+
+  .notice p:last-child {{ margin-bottom: 0; }}
+  .notice .cluster {{ gap: var(--s-4); }}
+</style>
 </head>
 <body>
-    <nav class="navbar navbar-dark">
-        <div class="container-fluid">
-            <span class="navbar-brand">Oregon HS Tennis Rankings</span>
-            <ul class="nav nav-tabs border-0">
-                <li class="nav-item">
-                    <a class="nav-link active" href="#" data-tab="rankings">Rankings</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#" data-tab="playoffs">Playoff Simulator</a>
-                </li>
-                <li class="nav-item" id="analysisNavItem" style="display:none;">
-                    <a class="nav-link" href="#" data-tab="analysis">League Analysis</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="weekly-rankings.html">Weekly Rankings</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="lineups.html?tab=check">Playoff Lineup Validator</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="methodology.html">Methodology</a>
-                </li>
-            </ul>
-        </div>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="rankings.html">Full rankings</a>
+      <a href="weekly-rankings.html">Weekly rankings</a>
+      <a href="lineups.html?tab=check">Lineup validator</a>
+      <a href="methodology.html">How rankings work</a>
     </nav>
+  </div>
+</header>
+
+<main class="wrap page-data">
+    <header class="page-head">
+        <h1>Full rankings</h1>
+        <p class="t-lede">Select a team to see its win percentage at each flight.</p>
+    </header>
+
+    <!-- Shown only with ?view=analysis or the league analysis link. -->
+    <div class="tabs" id="pageTabs" hidden>
+        <button type="button" data-tab="rankings" aria-pressed="true" class="active">Rankings</button>
+        <button type="button" data-tab="analysis" aria-pressed="false" id="analysisNavItem" hidden>League analysis</button>
+    </div>
 
     <!-- Rankings Tab -->
-    <div id="rankings-tab" class="tab-content active">
-        <div class="toolbar">
-            <div class="filter-group">
-                <label>Year</label>
-                <select id="yearFilter" class="form-select form-select-sm">
+    <section id="rankings-tab" class="tab-content active" aria-label="Rankings">
+        <div class="controls">
+            <label>Year
+                <select id="yearFilter">
                     {chr(10).join(f'<option value="{y}">{y}</option>' for y in years)}
                 </select>
-            </div>
-            <div class="filter-group">
-                <label>Gender</label>
-                <select id="genderFilter" class="form-select form-select-sm">
+            </label>
+            <label>Gender
+                <select id="genderFilter">
                     {chr(10).join(f'<option value="{g}">{g}</option>' for g in genders)}
                 </select>
-            </div>
-            <div class="filter-group">
-                <label>Class</label>
-                <select id="classFilter" class="form-select form-select-sm">
+            </label>
+            <label>Class
+                <select id="classFilter">
                     <option value="">All</option>
                     {chr(10).join(f'<option value="{c}">{c}</option>' for c in classifications)}
                 </select>
-            </div>
-            <div class="filter-group">
-                <label>League</label>
-                <select id="leagueFilter" class="form-select form-select-sm">
+            </label>
+            <label>League
+                <select id="leagueFilter">
                     <option value="">All</option>
                     {chr(10).join(f'<option value="{l}">{l}</option>' for l in leagues)}
                 </select>
-            </div>
-            <div class="filter-group">
-                <label>Search</label>
-                <input type="text" id="searchBox" class="form-control form-control-sm" placeholder="School..." style="width:140px;">
-            </div>
-            <div class="filter-group">
-                <label>Min Matches</label>
-                <input type="number" id="minMatchesFilter" class="form-control form-control-sm" value="3" min="0" max="20" style="width:70px;">
-            </div>
-            <div class="filter-group">
-                <label>Sort By</label>
+            </label>
+            <label>Search
+                <input type="text" id="searchBox" placeholder="School name">
+            </label>
+            <label>Minimum matches
+                <input type="number" id="minMatchesFilter" value="3" min="0" max="20">
+            </label>
+            <div class="ctl-group" role="group" aria-labelledby="sortByLabel">
+                <span class="ctl-label" id="sortByLabel">Sort by</span>
                 <div class="sort-toggle">
-                    <button class="btn btn-outline-secondary btn-sm active" id="sortRank">Rank</button>
-                    <button class="btn btn-outline-secondary btn-sm" id="sortPowerIndex">Power Index</button>
-                    <button class="btn btn-outline-secondary btn-sm" id="sortAPR">APR</button>
+                    <button type="button" class="btn sm active" id="sortRank" aria-pressed="true">Rank</button>
+                    <button type="button" class="btn sm" id="sortPowerIndex" aria-pressed="false">Power Index</button>
+                    <button type="button" class="btn sm" id="sortAPR" aria-pressed="false">APR</button>
                 </div>
             </div>
-            {("<div class='filter-group' id='modelFilterGroup'>"
-              "<label>Model "
-              "<span style='color:#6f42c1; font-size:10px; vertical-align:super;'>A/B</span></label>"
-              "<select id='modelFilter' class='form-select form-select-sm' style='width:130px;'>"
+            {("<label id='modelFilterGroup'>Model"
+              "<select id='modelFilter'>"
               + ("<option value='toss' selected>TOSS (primary)</option>"
                  "<option value='qws'>QWS (experimental)</option>"
                  "<option value='legacy'>Legacy (RPI)</option>"
@@ -2271,50 +2177,46 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                  "<option value='toss'>TOSS</option>"
                  "<option value='qws'>QWS</option>")
               + "</select>"
-              "</div>") if alt_models_live else ""}
+              "</label>") if alt_models_live else ""}
         </div>
 
-        <div class="table-responsive">
-            <table id="rankingsTable" class="table table-striped table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>State</th>
-                        <th>School</th>
-                        <th>Class</th>
-                        <th>Class Rank</th>
-                        <th>League</th>
-                        <th>Record</th>
-                        <th>H2H</th>
-                        <th>League Rec</th>
-                        <th>Power Index</th>
-                        <th>APR</th>
-                        <th>FQI</th>
-                    </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-            <div class="formula-footer">
-                <small class="text-muted">
-                    <strong>Power Index</strong> (TOSS model) = 50% APR + 50% FQI.
-                    <strong>FQI</strong> (Flight Quality Index) = per-match flight performance scaled by opponent strength, averaged across dual matches. Hover for FQI+ (100 = classification average).
-                    <a href="methodology.html" style="margin-left: 8px;">How does this work? &rarr;</a>
-                </small>
-                {("<div style='margin-top:8px; padding:8px 10px; border-left:3px solid #198754; background:#e8f5ee; font-size:12px; color:#0d503a;'>"
-                  "<strong>New from " + TOSS_PRIMARY_DATE.isoformat() + ":</strong> "
-                  "the primary Power Index is <strong>TOSS</strong> &mdash; APR is unchanged, and the flight component is <strong>FQI</strong> (each match's flight performance scaled by the opponent's APR, unclamped, median-normalized). "
-                  "The previous RPI-based formula is retained as <strong>Legacy</strong>, and <strong>QWS</strong> (ITA-style quality-weighted wins) continues as the experimental comparison model. Use the Model selector above to switch views. "
-                  "<a href='methodology.html#ab-test'>Methodology &rarr;</a> &middot; "
-                  "<a href='aar-power-index-ab-test.html'>Full AAR &rarr;</a>"
-                  "</div>") if toss_primary_live else
-                 ("<div style='margin-top:8px; padding:8px 10px; border-left:3px solid #6f42c1; background:#f5f3ff; font-size:12px; color:#4b3e7a;'>"
-                  "<strong>A/B test active (from " + ADJUSTED_FWS_EFFECTIVE_DATE.isoformat() + "):</strong> "
-                  "two alternative Power Index variants are being computed alongside the Current model for live comparison. "
-                  "The table below continues to use the Current model (unchanged). Starting " + TOSS_PRIMARY_DATE.isoformat() + " TOSS becomes the primary model. "
-                  "<a href='methodology.html#ab-test'>Compare models &rarr;</a>"
-                  "</div>") if alt_models_live else ""}
-            </div>
-        </div>
-    </div>
+        <table id="rankingsTable" class="table">
+            <thead>
+                <tr>
+                    <th>State rank</th>
+                    <th>School</th>
+                    <th>Class</th>
+                    <th>Class rank</th>
+                    <th>League</th>
+                    <th>Record</th>
+                    <th>Head-to-head</th>
+                    <th>League record</th>
+                    <th>Power Index</th>
+                    <th><abbr title="Adjusted Power Rating">APR</abbr></th>
+                    <th><abbr title="Flight Quality Index">FQI</abbr></th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <p class="note">
+            <strong>Power Index</strong> (TOSS model) = 50% APR + 50% FQI.
+            <strong>FQI</strong> (Flight Quality Index) = per-match flight performance scaled by opponent strength, averaged across dual matches. Hover over an FQI value for FQI+ (100 = classification average).
+            <a href="methodology.html">How rankings work</a>
+        </p>
+        {("<div class='notice ok t-small'>"
+          "<p><strong>Since " + _ap_date(TOSS_PRIMARY_DATE) + ",</strong> "
+          "the primary Power Index is TOSS. APR is unchanged, and the flight component is FQI (each match's flight performance scaled by the opponent's APR, unclamped, median-normalized). "
+          "The previous RPI-based formula is kept as Legacy, and QWS (ITA-style quality-weighted wins) continues as the experimental comparison model. Use the Model selector above to switch views.</p>"
+          "<p class='cluster'><a href='methodology.html#ab-test'>How the models compare</a>"
+          "<a href='aar-power-index-ab-test.html'>Full after-action report</a></p>"
+          "</div>") if toss_primary_live else
+         ("<div class='notice t-small'>"
+          "<p><strong>A/B test since " + _ap_date(ADJUSTED_FWS_EFFECTIVE_DATE) + ":</strong> "
+          "two alternative Power Index models are computed alongside the Current model for comparison. "
+          "The table uses the Current model until " + _ap_date(TOSS_PRIMARY_DATE) + ", when TOSS becomes the primary model.</p>"
+          "<p><a href='methodology.html#ab-test'>Compare the models</a></p>"
+          "</div>") if alt_models_live else ""}
+    </section>
 
     <!-- Playoff Simulator Tab -->
     <div id="playoffs-tab" class="tab-content">
@@ -2428,57 +2330,52 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
     </div>
 
     <!-- League Analysis Tab (Hidden) -->
-    <div id="analysis-tab" class="tab-content">
-        <div class="analysis-container">
-            <div class="analysis-toolbar">
-                <div class="form-group" style="display:inline-block; margin-right:16px;">
-                    <label style="display:block; font-size:12px; font-weight:600; color:#6c757d; margin-bottom:4px;">Year</label>
-                    <select id="analysisYear" class="form-select form-select-sm">
-                        {chr(10).join(f'<option value="{y}">{y}</option>' for y in years)}
-                    </select>
-                </div>
-                <div class="form-group" style="display:inline-block; margin-right:16px;">
-                    <label style="display:block; font-size:12px; font-weight:600; color:#6c757d; margin-bottom:4px;">Gender</label>
-                    <select id="analysisGender" class="form-select form-select-sm">
-                        {chr(10).join(f'<option value="{g}">{g}</option>' for g in genders)}
-                    </select>
-                </div>
-                <div class="form-group" style="display:inline-block;">
-                    <label style="display:block;">&nbsp;</label>
-                    <button id="refreshAnalysis" class="btn btn-success btn-sm">Refresh</button>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table id="analysisTable" class="table table-striped">
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>League</th>
-                            <th>Classification</th>
-                            <th>Avg APR</th>
-                            <th>Top 4 APR</th>
-                            <th>Schools</th>
-                            <th>Top Team</th>
-                        </tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
+    <section id="analysis-tab" class="tab-content" aria-label="League analysis">
+        <div class="controls">
+            <label>Year
+                <select id="analysisYear">
+                    {chr(10).join(f'<option value="{y}">{y}</option>' for y in years)}
+                </select>
+            </label>
+            <label>Gender
+                <select id="analysisGender">
+                    {chr(10).join(f'<option value="{g}">{g}</option>' for g in genders)}
+                </select>
+            </label>
+            <button type="button" id="refreshAnalysis" class="btn">Refresh</button>
         </div>
-    </div>
+        <div class="scroll">
+            <table id="analysisTable" class="table">
+                <thead>
+                    <tr>
+                        <th class="num">Rank</th>
+                        <th>League</th>
+                        <th>Class</th>
+                        <th class="num">Average APR</th>
+                        <th class="num">Top 4 APR</th>
+                        <th class="num">Schools</th>
+                        <th>Top team</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
 
     <!-- Oregon Scorebook is deliberately NOT linked here yet — it goes into the nav
          when it launches, not before. -->
-    <footer>
-        <a href="changelog.html">Changelog</a>
-        &middot;
-        <a href="?view=analysis" id="adminLink">Admin Analysis</a>
-    </footer>
+    <p class="note"><a href="?view=analysis" id="adminLink">League analysis</a></p>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="changelog.html">Changelog</a>
+  </div>
+</footer>
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
 
     <script>
         const rankings = {rankings_json};
@@ -2486,19 +2383,32 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         const stateResults = {state_results_json};
         let table;
 
+        // The league analysis tab (and the tab row) show only on request.
+        function showAnalysisNav() {{
+            document.getElementById('pageTabs').hidden = false;
+            document.getElementById('analysisNavItem').hidden = false;
+        }}
+        function markTab(tab) {{
+            document.querySelectorAll('[data-tab]').forEach(t => {{
+                t.classList.remove('active');
+                t.setAttribute('aria-pressed', 'false');
+            }});
+            tab.classList.add('active');
+            tab.setAttribute('aria-pressed', 'true');
+        }}
+
         // Check for analysis view URL param
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('view') === 'analysis') {{
-            document.getElementById('analysisNavItem').style.display = 'block';
+            showAnalysisNav();
         }}
 
         // Tab switching
         document.querySelectorAll('[data-tab]').forEach(tab => {{
             tab.addEventListener('click', (e) => {{
                 e.preventDefault();
-                document.querySelectorAll('[data-tab]').forEach(t => t.classList.remove('active'));
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                tab.classList.add('active');
+                markTab(tab);
                 document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
                 if (tab.dataset.tab === 'analysis') refreshAnalysisTable();
             }});
@@ -2507,10 +2417,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         // Admin link
         document.getElementById('adminLink').addEventListener('click', (e) => {{
             e.preventDefault();
-            document.getElementById('analysisNavItem').style.display = 'block';
-            document.querySelectorAll('[data-tab]').forEach(t => t.classList.remove('active'));
+            showAnalysisNav();
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelector('[data-tab="analysis"]').classList.add('active');
+            markTab(document.querySelector('[data-tab="analysis"]'));
             document.getElementById('analysis-tab').classList.add('active');
             refreshAnalysisTable();
         }});
@@ -2559,7 +2468,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             // bottom and render as "NR".
                             if (t === 'sort' || t === 'type') return r == null ? 99999 : r;
                             if (t !== 'display') return r;
-                            if (r == null) return `<span class="rank-nr" title="Not Ranked — fewer than {MIN_RANKED_MATCHES} dual matches">NR</span>`;
+                            if (r == null) return `<span class="rank-nr" title="Not ranked: fewer than {MIN_RANKED_MATCHES} dual matches">NR</span>`;
                             let cls = '';
                             if (r === 1) cls = 'rank-1';
                             else if (r === 2) cls = 'rank-2';
@@ -2572,11 +2481,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                         data: 'classification',
                         render: (d, t) => {{
                             if (t !== 'display' || !d) return d || '-';
-                            let cls = 'badge ';
-                            if (d === '6A') cls += 'badge-6a';
-                            else if (d === '5A') cls += 'badge-5a';
-                            else cls += 'badge-4a';
-                            return `<span class="${{cls}}">${{d}}</span>`;
+                            return `<span class="tag">${{d}}</span>`;
                         }}
                     }},
                     {{
@@ -2593,7 +2498,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             return `<span class="${{rankCls}}">${{r}}</span>`;
                         }}
                     }},
-                    {{ data: 'league', render: (d) => d ? `<span class="badge badge-league">${{d}}</span>` : '-' }},
+                    {{ data: 'league', render: (d) => d ? `<span class="league-name">${{d}}</span>` : '-' }},
                     {{ data: 'record' }},
                     {{
                         data: 'h2h_nearby',
@@ -2611,41 +2516,41 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
                             if (wins + losses + ties === 0) return '-';
 
-                            let cls = 'h2h-badge ';
-                            if (wins > losses) cls += 'h2h-win';
-                            else if (losses > wins) cls += 'h2h-loss';
-                            else cls += 'h2h-split';
+                            let cls = 'tag ';
+                            if (wins > losses) cls += 'ok';
+                            else if (losses > wins) cls += 'error';
+                            else cls += 'warn';
 
                             // Build tooltip content with swap reasons and dates
                             const tooltipLines = d.map(h => {{
                                 const tieStr = (h.ties || 0) > 0 ? `-${{h.ties}}` : '';
-                                let line = `#${{h.opponent_rank}} ${{h.opponent_name}}: ${{h.wins}}-${{h.losses}}${{tieStr}}`;
+                                let line = `No. ${{h.opponent_rank}} ${{h.opponent_name}}: ${{h.wins}}-${{h.losses}}${{tieStr}}`;
 
                                 // Add match dates if available
                                 if (h.match_dates && h.match_dates.length > 0) {{
-                                    line += ` <span style="color:#aaa">(${{h.match_dates.join(', ')}})</span>`;
+                                    line += ` <span class="h2h-dates">(${{h.match_dates.join(', ')}})</span>`;
                                 }}
 
                                 // Add swap reason indicator
                                 if (h.swap_reason) {{
                                     if (h.swap_reason === 'League' && h.is_league_match) {{
-                                        line += `<br><span style="color:#17a2b8">  ↳ League H2H: Result recognized for league standings</span>`;
+                                        line += `<br><span class="h2h-why">League head-to-head: result recognized for league standings</span>`;
                                     }} else if (h.swap_reason === 'Statewide') {{
-                                        line += ` <span style="color:#ffc107">(PI Proximity)</span>`;
+                                        line += ` <span class="h2h-why">(PI proximity)</span>`;
                                     }} else if (h.swap_reason === 'Both') {{
-                                        line += ` <span style="color:#ffc107">(PI + League)</span>`;
+                                        line += ` <span class="h2h-why">(PI + league)</span>`;
                                     }}
                                 }}
                                 return line;
                             }}).join('<br>');
 
-                            // Show 🪢 emoji with reason if boosted
+                            // Mark a rank moved by head-to-head, with the reason on hover
                             let boostBadge = '';
                             if (row.h2h_boosted) {{
-                                const reasonText = row.h2h_boost_reason === 'Statewide' ? 'PI Proximity' :
-                                                  row.h2h_boost_reason === 'League' ? 'League Position' :
-                                                  row.h2h_boost_reason === 'Both' ? 'PI + League' : 'H2H';
-                                boostBadge = `<span class="h2h-boosted-badge" title="Rank boosted: ${{reasonText}}">🪢</span>`;
+                                const reasonText = row.h2h_boost_reason === 'Statewide' ? 'PI proximity' :
+                                                  row.h2h_boost_reason === 'League' ? 'league position' :
+                                                  row.h2h_boost_reason === 'Both' ? 'PI + league' : 'head-to-head';
+                                boostBadge = `<span class="tag h2h-boost" title="Rank boosted: ${{reasonText}}">Boosted</span>`;
                             }}
 
                             // Format record with ties if present
@@ -2663,7 +2568,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                         render: (d, t, row) => {{
                             const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
                             if (t !== 'display') return v;
-                            const tag = isPrimaryModel(currentModel) ? '' : ` <small style="color:#6f42c1;">[${{MODEL_LABEL[currentModel]}}]</small>`;
+                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${{MODEL_LABEL[currentModel]}}</span>`;
                             return `<span class="power-index">${{v.toFixed(4)}}</span>${{tag}}`;
                         }}
                     }},
@@ -2688,15 +2593,37 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             if (fqiPlus >= 115) cls = 'apr-high';
                             else if (fqiPlus < 85) cls = 'apr-low';
                             const tooltip = `FQI+ ${{fqiPlus}} (100 = classification average)`;
-                            return `<span class="${{cls}}" title="${{tooltip}}" style="cursor:help;">${{d.toFixed(4)}}</span>`;
+                            return `<abbr class="${{cls}}" title="${{tooltip}}" style="cursor:help; text-decoration:none;">${{d.toFixed(4)}}</abbr>`;
                         }}
                     }}
+                ],
+                columnDefs: [
+                    {{ targets: [8, 9, 10], className: 'num' }},
+                    {{ targets: [0, 3, 5, 7], className: 't-num' }},
+                    {{ targets: [6], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
                 pageLength: 50,
                 lengthMenu: [[25, 50, 100, -1], [25, 50, 100, "All"]],
-                dom: 'lrtip'
+                // Same pieces as 'lrtip'; the table scrolls inside .scroll on phones.
+                dom: '<"dt-top"l>r<"scroll"t><"dt-bottom"ip>',
+                language: {{
+                    lengthMenu: 'Show _MENU_ teams',
+                    info: '_START_ to _END_ of _TOTAL_ teams',
+                    infoEmpty: 'No teams',
+                    infoFiltered: '',
+                    zeroRecords: 'No teams match these filters.'
+                }}
             }});
+
+            // Keep aria-pressed in step with the sort buttons' active class.
+            function syncSortPressed() {{
+                $('.sort-toggle .btn').each(function() {{
+                    this.setAttribute('aria-pressed', $(this).hasClass('active') ? 'true' : 'false');
+                }});
+            }}
+            // Delegated, so it runs after the sort handlers below.
+            $(document).on('click', '#sortRank, #sortPowerIndex, #sortAPR', syncSortPressed);
 
             // Sort toggle buttons
             $('#sortRank').on('click', function() {{
@@ -2724,6 +2651,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 $('#sortRank').addClass('active');
                 $('#sortPowerIndex, #sortAPR').removeClass('active');
                 table.order([[0, 'asc']]).rows().invalidate('data').draw();
+                syncSortPressed();
             }});
 
             // Filtering
@@ -2756,7 +2684,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 const flights = ['S1', 'S2', 'S3', 'S4', 'D1', 'D2', 'D3', 'D4'];
 
                 let html = '<div class="flight-breakdown">';
-                html += '<span style="font-weight:600;color:#6c757d;margin-right:8px;">Flight Win %:</span>';
+                html += '<span class="flight-title">Flight win %</span>';
 
                 // Singles
                 html += '<div class="flight-breakdown">';
@@ -3955,12 +3883,12 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             filtered.forEach((ls, idx) => {{
                 tbody.append(`
                     <tr>
-                        <td>${{idx + 1}}</td>
-                        <td><span class="badge badge-league">${{ls.league}}</span></td>
+                        <td class="num">${{idx + 1}}</td>
+                        <td>${{ls.league}}</td>
                         <td>${{ls.classification || '-'}}</td>
-                        <td class="apr-high">${{ls.avg_apr.toFixed(4)}}</td>
-                        <td>${{ls.depth_score.toFixed(4)}}</td>
-                        <td>${{ls.num_schools}}</td>
+                        <td class="num apr-high">${{ls.avg_apr.toFixed(4)}}</td>
+                        <td class="num">${{ls.depth_score.toFixed(4)}}</td>
+                        <td class="num">${{ls.num_schools}}</td>
                         <td class="school-name">${{ls.top_team}}</td>
                     </tr>
                 `);
@@ -4237,7 +4165,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
     return html
 
 
-def render_md_page(md_path, out_path, page_title='Changelog - Oregon HS Tennis'):
+def render_md_page(md_path, out_path, page_title='Changelog - Oregon High School Tennis Rankings'):
     """Render a markdown file to a simple styled HTML page.
 
     Supports headings (h1/h2/h3), paragraphs, lists, fenced code blocks,
@@ -4343,38 +4271,57 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon HS Tennis')
     flush_para()
     flush_table()
 
+    # The markdown's first H1 becomes the page head; the rest is the article.
+    head_html = ''
+    if body_parts and body_parts[0].startswith('<h1>'):
+        head_html = f'<header class="page-head">\n  {body_parts.pop(0)}\n</header>'
+
+    # Wide markdown tables scroll inside their own box on phones.
+    body_parts = [f'<div class="scroll">{b}</div>' if b.startswith('<table>') else b
+                  for b in body_parts]
+
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{page_title}</title>
+<title>{html.escape(page_title, quote=False)}</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="stylesheet" href="css/site.css">
 <style>
-  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; color: #212529; line-height: 1.6; }}
-  h1 {{ font-size: 1.7rem; margin: 0 0 8px; }}
-  h2 {{ font-size: 1.25rem; margin: 28px 0 8px; color: #0d6efd; border-bottom: 1px solid #dee2e6; padding-bottom: 4px; }}
-  h3 {{ font-size: 1.05rem; margin: 20px 0 6px; color: #212529; }}
-  p  {{ margin: 8px 0; }}
-  a  {{ color: #0d6efd; }}
-  code {{ background: #f1f3f5; padding: 1px 5px; border-radius: 3px; font-size: 0.9em; }}
-  pre {{ background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 4px; padding: 10px 14px; overflow-x: auto; font-size: 0.85em; line-height: 1.45; }}
-  pre code {{ background: none; padding: 0; }}
-  ul {{ margin: 6px 0 10px 24px; }}
-  table {{ border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }}
-  th, td {{ border: 1px solid #dee2e6; padding: 6px 12px; text-align: left; }}
-  th {{ background: #f8f9fa; }}
-  footer {{ margin-top: 40px; padding: 16px; text-align: center; }}
-  footer a {{ color: #6c757d; font-size: 12px; }}
+  /* Markdown pages (changelog, after-action reports), written by
+     generate_site.py's render_md_page. Everything else is in css/site.css. */
+  .prose {{ overflow-wrap: break-word; }}
+  .prose > :first-child {{ margin-top: 0; }}
+  .prose .scroll table {{ margin: 0; }}
+  .prose .scroll {{ margin: var(--s-4) 0; }}
 </style>
 </head>
 <body>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="rankings.html">Full rankings</a>
+      <a href="weekly-rankings.html">Weekly rankings</a>
+      <a href="lineups.html?tab=check">Lineup validator</a>
+      <a href="methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page-article">
+{head_html}
+<article class="prose">
 {chr(10).join(body_parts)}
-<footer>
-  <a href="index.html">&larr; Back to Rankings</a>
-  &middot;
-  <a href="changelog.html">Changelog</a>
-  &middot;
-  <a href="methodology.html">Methodology</a>
+</article>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="changelog.html">Changelog</a>
+  </div>
 </footer>
 </body>
 </html>
@@ -4393,6 +4340,25 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
+def write_home_summary(rankings, out_path):
+    """Write the small file the home page reads: the newest season only.
+
+    processed_rankings.json carries every season and every column (about
+    4.5 MB). The home page needs the newest season's ranks, records and
+    leagues, which is a few dozen KB, so phones load it quickly.
+    """
+    years = [int(t['year']) for t in rankings if t.get('year')]
+    if not years:
+        return
+    year = max(years)
+    keep = ('school_id', 'school_name', 'city', 'gender', 'classification',
+            'class_rank', 'league', 'record')
+    teams = [{k: t.get(k) for k in keep} for t in rankings if int(t.get('year') or 0) == year]
+    teams.sort(key=lambda t: (t['gender'], t['classification'] or '', t['class_rank'] or 9999, t['school_name']))
+    with open(out_path, 'w') as f:
+        json.dump({'year': year, 'teams': teams}, f, separators=(',', ':'))
+
+
 def main():
     script_dir = Path(__file__).parent
     repo_root = script_dir
@@ -4400,7 +4366,9 @@ def main():
     data_dir = repo_root / 'data'
     master_school_list = repo_root / 'master_school_list.csv'
     state_results_file = repo_root / 'state_tournament_results.csv'
-    output_file = repo_root / 'index.html'
+    # The rankings table. The site's home page is the static index.html at the
+    # repository root, which reads public/data/home.json.
+    output_file = repo_root / 'public' / 'rankings.html'
     json_output = repo_root / 'public' / 'data' / 'processed_rankings.json'
 
     json_output.parent.mkdir(parents=True, exist_ok=True)
@@ -4416,6 +4384,8 @@ def main():
     with open(json_output, 'w') as f:
         json.dump(rankings, f, indent=2)
     print(f"JSON saved to {json_output}")
+    write_home_summary(rankings, json_output.parent / 'home.json')
+    print("Home page summary saved")
 
     print("Generating HTML dashboard...")
     html = generate_html(rankings, school_data, raw_data_cache, school_info, state_results)
@@ -4428,7 +4398,7 @@ def main():
 
     changelog_md = repo_root / 'CHANGELOG.md'
     changelog_html = repo_root / 'public' / 'changelog.html'
-    render_md_page(changelog_md, changelog_html, page_title='Changelog - Oregon HS Tennis')
+    render_md_page(changelog_md, changelog_html, page_title='Changelog - Oregon High School Tennis Rankings')
     print(f"Changelog saved to {changelog_html}")
 
     # Render AAR pages alongside the changelog. The first H1 line of the
@@ -4437,7 +4407,7 @@ def main():
         aar_html = repo_root / 'public' / (aar_md.stem.lower() + '.html')
         with open(aar_md) as f:
             first_h1 = next((l[2:].strip() for l in f if l.startswith('# ')), aar_md.stem)
-        render_md_page(aar_md, aar_html, page_title=f'{first_h1} - Oregon HS Tennis')
+        render_md_page(aar_md, aar_html, page_title=f'{first_h1} - Oregon High School Tennis Rankings')
         print(f"AAR saved to {aar_html}")
 
     # Build the derived data for the Lineups section (ladder + position matrix).

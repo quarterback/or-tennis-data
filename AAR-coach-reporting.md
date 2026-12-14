@@ -2,7 +2,7 @@
 
 **What this is:** a coach-facing reporting system on oregontennis.org. Coaches
 sign in, manage a roster, and enter dual match results directly; those results
-become authoritative over the TennisReporting scrape and flow through the
+become authoritative over the scraped feed and flow through the
 existing rankings pipeline untouched. It also adds the print-ready league seeding
 packet that district committees need in May.
 
@@ -14,7 +14,7 @@ provisioned. Target is a 2027 beta with several leagues.
 
 ## Why this exists
 
-The site has been a one-way pipe. `fetch_data.py` scrapes TennisReporting,
+The site has been a one-way pipe. `fetch_data.py` scrapes the source feed,
 `generate_site.py` turns that into rankings, a GitHub Action commits the result.
 Everything the site does well — the TOSS Power Index, the weekly snapshots, the
 Lineups ladder, all-state — is a read over somebody else's data, which caps the
@@ -23,7 +23,7 @@ site's quality at the quality of that scrape.
 Two costs were already visible in the 2026 season:
 
 - Oregon's dual card is four singles and four doubles, but **fourth singles and
-  fourth doubles do not come through the TennisReporting API.** The 2026 season
+  fourth doubles do not come through the source feed.** The 2026 season
   holds 64 fourth-singles and 70 fourth-doubles lines statewide against 2,879
   duals that arrived as six flights. This is a known limitation of the feed, not
   a statement about how Oregon plays, and it is not ours to fix upstream — two of
@@ -40,20 +40,20 @@ championship. Dual results stop being a curiosity and become a seeding input.
 
 ## The architectural bet
 
-**Entered duals are compiled back into TennisReporting meet shape and written
+**Entered duals are compiled back into feed meet shape and written
 into `data/<year>/school_<id>_gender_<g>.json`.**
 
 `build_rankings()` globs exactly those files, and every other consumer reads
-through it. Emitting TR shape means the 4,700-line ranking pipeline, the TOSS
+through it. Emitting feed shape means the 4,700-line ranking pipeline, the TOSS
 formula, the head-to-head swap passes and the lineups derivation all keep working
 unchanged. The alternative — refactoring `generate_site.py` to read a normalized
-store — is a rewrite of the most load-bearing and least-tested code in the
+store — is a rewrite of the most depended-on and least-tested code in the
 repository, in exchange for nothing a coach would notice.
 
 Two pieces of existing machinery made this cheap. `dedupe_meets()` already keyed
 duplicate duals on `(date, unordered school pair)`, because both coaches posting
-the same match to TennisReporting was already a problem; making entered data win
-was adding a source rank to its existing tiebreak. And `sync-tr.mjs` had already
+the same match to the source feed was already a problem; making entered data win
+was adding a source rank to its existing tiebreak. And the older bracket sync script had already
 established the precedence pattern by refusing to clobber a line an operator had
 corrected.
 
@@ -63,12 +63,12 @@ corrected.
 rosters, duals, flights, sets and an append-only audit log. Three sequences start
 in reserved ranges — players at 900,000,000, duals at 800,000,000, lines at
 700,000,000 — so a compiled meet's ids can never collide with a real
-TennisReporting id, which is what lets the merge recognise and replace its own
+feed id, which is what lets the merge recognise and replace its own
 output.
 
 **Passwordless sign-in** (`netlify/functions/auth.mjs`). Every scraped school
 file already carries the team's coach email, so mailing a sign-in link to the
-address TennisReporting has on file for that team *is* the claim check — no
+address the source feed has on file for that team *is* the claim check — no
 manual verification for the 262 addresses already on record, and stronger than a
 shared access code anyone can pass along. Coaches touch this six weeks a year;
 password resets in April are a support cost nobody would absorb.
@@ -116,7 +116,7 @@ sub-varsity results into the varsity rankings.
 
 **Titles never carry the event name.** `is_dual_match` rejects any meet whose
 title contains "District", "State Championship", or "Event" with a period —
-that is how TennisReporting's individual tournaments are filtered out. A district
+that is how the feed's individual tournaments are filtered out. A district
 team playoff is still a dual and still has to count, so compiled titles are
 always "Away at Home".
 

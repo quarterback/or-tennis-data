@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
 <!-- PWA / installable home-screen app -->
-<meta name="theme-color" content="#6a3937">
+<meta name="theme-color" content="#198754">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -29,251 +29,167 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="lineups.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <style>
-  /* This page sits on css/brand.css like every other Oregon Scorebook page: the
-     masthead, .wrap, .panel, the tables, the buttons and the controls bar all
-     come from there. What is left here is what only a lineup page needs.
+  /* Ladders, who played where and the lineup validator. The masthead, panels,
+     tables, buttons, tabs and controls come from css/site.css via
+     css/brand.css; what is here only a lineup page needs. */
 
-     The heat ramp is the one thing kept literal. It encodes how often a player
-     appeared at a position and needs five steps that stay apart from each
-     other, which a token pair cannot give it. */
-  :root {
-    --heat0: #fff9e6; --heat1: #ffeeba; --heat2: #ffd97a; --heat3: #f0ac3c; --heat4: #c97e1c;
-  }
+  /* Shading for how often a player appeared at a position: a green ramp. */
+  :root { --heat1: #e8f5ee; --heat2: #c3e3d1; --heat3: #8cc7a7; --heat4: #198754; }
 
   /* Wide tables scroll inside their panel instead of widening the page. */
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-  .header-bar {
-    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    padding: 12px 16px; margin: 14px 0;
-    background: var(--paper); border: 1px solid var(--rule);
-    border-radius: 10px; box-shadow: var(--shadow);
-  }
-  .header-bar label { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--ink-3); min-width: 0; }
-  .header-bar select { min-width: 0; max-width: 100%; }
-  .header-bar .backend { margin-left: auto; font-size: 0.76rem; color: var(--ink-3); }
-  .header-bar .backend.ok { color: var(--win); }
-  .header-bar .backend.fail { color: var(--flag); }
+  /* Filters: labels above the selects. */
+  .header-bar label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
+  .header-bar #sel-district { min-width: 10rem; }
+  .header-bar #sel-team { min-width: 14rem; }
+  .backend { margin: 0; font-size: var(--step--1); color: var(--muted); }
+  .backend:empty { display: none; }
+  .backend.fail { color: var(--flag); }
 
-  /* Same tabs as the team page: each choice carries its own field so the two
-     read as navigation rather than as a line of text. */
-  .tabs {
-    display: flex; gap: 6px; margin: 20px 0 0;
-    border-bottom: 2px solid var(--ink);
-    overflow-x: auto; -webkit-overflow-scrolling: touch;
-  }
-  .tabs::-webkit-scrollbar { height: 0; }
-  .tabs .tab {
-    flex: none; background: var(--rule-2); border: 0;
-    border-radius: 7px 7px 0 0;
-    padding: 9px 20px; font-size: 0.9rem; font-weight: 600;
-    color: var(--ink-2); cursor: pointer; white-space: nowrap;
-    border-bottom: 3px solid transparent; margin-bottom: -2px;
-  }
-  .tabs .tab:hover { background: var(--rule); color: var(--ink); }
-  .tabs .tab.active {
-    color: var(--accent-2); font-weight: 700;
-    background: var(--accent-wash); border-bottom-color: var(--accent);
-  }
-  .tabs .tab.active:hover { background: var(--accent-wash); }
+  .tabs { margin-top: var(--s-4); overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; white-space: nowrap; }
+  .tabs button:hover { background: none; }
   .tab-pane { display: none; } .tab-pane.active { display: block; }
 
-  /* .card is this page's name for .panel. Kept, because the markup and the
-     mobile rules below key off it. */
-  .card {
-    background: var(--paper); border: 1px solid var(--rule);
-    border-radius: 10px; box-shadow: var(--shadow);
-    margin: 16px 0; overflow: hidden;
-  }
-  .card-head {
-    padding: 11px 16px; border-bottom: 1px solid var(--rule);
-    background: var(--paper-2);
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    font-size: 0.92rem; font-weight: 700; color: var(--ink-2);
-  }
-  .card-body { padding: 14px 16px; }
-  .card-body.flush { padding: 0; }
-
-  .small { font-size: 0.82rem; }
-
-  .pill {
-    display: inline-block; padding: 1px 7px; border-radius: 999px;
-    font-size: 0.68rem; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
-  }
-  .pill.s { background: var(--accent-wash); color: var(--accent-2); }
-  .pill.d { background: var(--rule); color: var(--ink-2); }
-  .pill.lock { background: var(--win-wash); color: var(--win); }
-  .pill.open { background: var(--flag-wash); color: var(--flag); }
-  .pill.derived, .pill.grade { background: var(--rule-2); color: var(--ink-3); }
+  .panel-head h2 { font-size: var(--step-0); }
 
   .poschip {
-    display: inline-flex; align-items: baseline; gap: 4px;
-    background: var(--paper-2); border: 1px solid var(--rule);
-    border-radius: 6px; padding: 2px 7px; font-size: 0.75rem;
-    margin: 1px 3px 1px 0; white-space: nowrap;
+    display: inline-flex; align-items: baseline; gap: var(--s-1);
+    border: 1px solid var(--line); border-radius: 4px; background: var(--card);
+    padding: 0 6px; font-size: var(--step--1); margin: 1px var(--s-1) 1px 0; white-space: nowrap;
   }
-  .poschip.primary { border-color: var(--accent); background: var(--accent-wash); }
+  .poschip.primary { border-color: var(--green); background: var(--green-wash); }
   .poschip b { font-weight: 700; }
 
-  /* ladder */
+  /* Ladder: a drag handle and a position box on every row. Both insert
+     (everyone between slides one place); neither swaps. */
   td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
   .ladder-row td { vertical-align: middle; }
-  /* A player's own page, reachable from the row without disturbing the
-     ordering control that occupies the name cell. */
-  .pcard-link { font-size: 0.72rem; margin-left: 8px; white-space: nowrap; }
-  .rank { font-weight: 700; font-size: 1.05rem; width: 34px; text-align: center; color: var(--ink); }
-  /* Ladder reordering: a drag handle and a position box on every row. Both
-     INSERT (everyone between slides one place); neither swaps. */
+  .pcard-link { font-size: var(--step--1); margin-left: var(--s-2); white-space: nowrap; }
   td.rank-cell { white-space: nowrap; width: 1%; }
-  .rank-cell .rc { display: inline-flex; align-items: center; gap: 4px; }
+  .rank-cell .rc { display: inline-flex; align-items: center; gap: var(--s-1); }
   .grip {
     cursor: grab; touch-action: none; user-select: none;
-    padding: 6px 6px; border-radius: 6px; color: var(--ink-3); font-size: 1.05rem; line-height: 1;
+    padding: var(--s-1) 6px; border-radius: 6px; color: var(--muted); line-height: 1;
   }
-  .grip:hover { background: var(--rule-2); color: var(--ink); }
-  .pos-in { width: 3.4em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; padding: 4px 2px; }
+  .grip:hover { background: var(--line-soft); color: var(--ink); }
+  .pos-in { width: 3.6em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; padding: var(--s-1) 2px; }
   .pname { font-weight: 600; }
-  .pgrade { font-size: 0.78rem; color: var(--ink-3); margin-left: 4px; }
+  .pgrade { font-size: var(--step--1); color: var(--muted); margin-left: var(--s-2); }
   .ladder-row.dragging td { opacity: 0.45; }
-  .ladder-row.drop-before td { box-shadow: inset 0 3px 0 var(--accent); }
-  .ladder-row.drop-after td { box-shadow: inset 0 -3px 0 var(--accent); }
+  .ladder-row.drop-before td { box-shadow: inset 0 2px 0 var(--green); }
+  .ladder-row.drop-after td { box-shadow: inset 0 -2px 0 var(--green); }
   body.ladder-dragging, body.ladder-dragging * { cursor: grabbing !important; user-select: none; }
-  #order-panel textarea { width: 100%; min-height: 260px; font: inherit; font-size: 0.95rem; line-height: 1.5; padding: 8px 10px; }
-  #order-panel .order-msgs { font-size: 0.86rem; margin-top: 8px; }
+  #order-panel textarea { width: 100%; min-height: 260px; line-height: var(--lh-body); }
+  #order-panel .order-msgs { font-size: var(--step--1); margin-top: var(--s-2); }
   #order-panel .order-msgs li { margin: 2px 0; }
-  .order-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
-  .move-btns { display: inline-flex; gap: 3px; }
-  .delta { font-size: 0.72rem; margin-left: 6px; }
-  .delta.up { color: var(--win); } .delta.down { color: var(--loss); }
+  .order-actions { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; margin-top: var(--s-3); }
 
-  /* matrix */
+  /* Ladder actions, under the ladder panel. */
+  .submit-bar { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; margin: var(--s-4) 0; }
+  .submit-bar .lock { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .submit-bar .push-left { margin-left: auto; }
+  .submit-bar.inset { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line); }
+
+  /* Matrix */
   .matrix th.slot, .matrix td.slot { text-align: center; width: 44px; }
   .matrix td.slot { font-weight: 600; }
-  .matrix td.slot.z { color: var(--ink-4); font-weight: 400; }
   .matrix .name { min-width: 170px; }
-  .matrix td.name a { color: var(--accent); }
-  .spread { font-size: 0.78rem; }
-  .flag { color: var(--flag); font-weight: 600; }
-  .heat0{background:var(--heat0)} .heat1{background:var(--heat1)} .heat2{background:var(--heat2)}
-  .heat3{background:var(--heat3);color:#fff} .heat4{background:var(--heat4);color:#fff}
+  .matrix tbody tr:not(.log) { cursor: pointer; }
+  .legend .heat1, .matrix tbody tr td.heat1 { background: var(--heat1); }
+  .legend .heat2, .matrix tbody tr td.heat2 { background: var(--heat2); }
+  .legend .heat3, .matrix tbody tr td.heat3 { background: var(--heat3); }
+  .legend .heat4, .matrix tbody tr td.heat4 { background: var(--heat4); color: #fff; }
+  .log-inner td:first-child { white-space: nowrap; }
+  .log { display: none; }
+  .log > td { padding: 0; background: var(--paper-2); }
+  .log-inner { padding: var(--s-2) var(--s-3) var(--s-3); }
+  .log table { font-size: var(--step--1); }
+  .res.w { color: var(--win); font-weight: 700; }
+  .res.l { color: var(--loss); font-weight: 700; }
+  .legend { display: flex; gap: var(--s-4); flex-wrap: wrap; font-size: var(--step--1); color: var(--muted); margin-top: var(--s-3); }
+  .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: var(--s-1); border: 1px solid var(--line); }
 
-  .log { display: none; background: var(--paper-2); }
-  .log td { padding: 0; }
-  .log-inner { padding: 8px 12px 12px; }
-  .log table { font-size: 0.8rem; }
-  .status { font-size: 0.84rem; }
+  .status { font-size: var(--step--1); }
   .status.ok { color: var(--win); } .status.err { color: var(--loss); }
-  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; }
-  .legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }
-  .submit-bar {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-    padding: 12px 16px; margin: 16px 0;
-    background: var(--paper); border: 1px solid var(--rule);
-    border-radius: 10px; box-shadow: var(--shadow);
-  }
 
-
-  /* lineup check */
-  /* Lineup result panel */
+  /* Lineup validator */
+  .rule-list { margin: 0; padding-left: 1.4em; }
+  .rule-list li { margin: var(--s-1) 0; }
   .ex-table td { vertical-align: middle; }
-  .ex-table .ex-note { display: block; font-size: 0.84rem; color: var(--ink-3); margin-top: 2px; }
+  .ex-table .ex-note { display: block; font-size: var(--step--1); color: var(--muted); margin-top: 2px; }
   .ex-table td.v { font-weight: 700; }
   .ex-table td.v.ok { color: var(--win); } .ex-table td.v.bad { color: var(--loss); }
   .ex-table td.ex-act { text-align: right; white-space: nowrap; }
-  #lu-result .res { margin: 0 0 10px; font-size: 1rem; }
+  #lu-result .res { margin: 0 0 var(--s-2); }
   #lu-result .res.ok b { color: var(--win); }
   #lu-result .res.bad b { color: var(--loss); }
-  #lu-result .probs { margin: 0 0 12px; padding-left: 20px; }
-  #lu-result .probs li { margin: 0 0 10px; }
+  #lu-result .probs { margin: 0 0 var(--s-3); padding-left: 1.4em; }
+  #lu-result .probs li { margin: 0 0 var(--s-3); }
   #lu-result .probs .why { display: block; font-weight: 600; }
-  #lu-result .probs .do { display: block; margin-top: 3px; color: var(--ink-2); }
-  #lu-result .ref { font-weight: 400; font-size: 0.78rem; color: var(--ink-3); white-space: nowrap; }
-  #lu-result details.met { margin-top: 8px; font-size: 0.88rem; }
+  #lu-result .probs .do { display: block; margin-top: 2px; color: var(--ink-2); }
+  #lu-result .ref { font-weight: 400; font-size: var(--step--1); color: var(--muted); white-space: nowrap; }
+  #lu-result details.met { margin-top: var(--s-2); font-size: var(--step--1); }
   #lu-result details.met summary { cursor: pointer; color: var(--ink-2); }
-  #lu-result details.met ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); }
-  #lu-result details.met li { margin: 3px 0; }
-  .lu-table td { vertical-align:middle; }
-  .lu-table .fl { font-weight:700; white-space:nowrap; width:120px; }
-  .lu-table select { min-width:0; width:100%; max-width:260px; }
-  .lu-table .pair { display:flex; gap:6px; flex-wrap:wrap; }
-  .lu-table .pair select { flex:1 1 160px; }
-  .lu-table tr.err td.fl { color:var(--loss); }
-  .lu-table tr.off td { color:var(--ink-3); }
-  .avail { columns: 2 220px; column-gap: 24px; }
-  .avail label { display:flex; gap:8px; align-items:baseline; padding:3px 0; font-size:0.86rem; break-inside:avoid; }
-  .avail .lr { width:30px; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-3); flex:none; }
-  .avail .dr { font-size:0.72rem; color:var(--accent-2); font-weight:700; }
-  .avail .gone { text-decoration:line-through; color:var(--ink-3); }
-  .check-grid { display:grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap:16px; }
-  .check-grid > .card { margin:0; }
-  .rule-list { margin: 0; padding-left: 22px; }
-  .rule-list li { margin: 4px 0; }
-  @media (max-width: 860px) { .check-grid { grid-template-columns: 1fr; } }
+  #lu-result details.met ul { margin: var(--s-2) 0 0; padding-left: 1.2em; color: var(--ink-2); }
+  #lu-result details.met li { margin: 2px 0; }
+  .lu-table td { vertical-align: middle; }
+  .lu-table .fl { font-weight: 700; white-space: nowrap; width: 120px; }
+  .lu-table select { width: 100%; max-width: 260px; }
+  .lu-table .pair { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .lu-table .pair select { flex: 1 1 160px; }
+  .lu-table tr.err td.fl { color: var(--loss); }
+  .lu-table tr.off td { color: var(--muted); }
+  .avail { columns: 2 220px; column-gap: var(--s-5); }
+  .avail label { display: flex; gap: var(--s-2); align-items: baseline; padding: 3px 0; font-size: var(--step--1); break-inside: avoid; }
+  .avail .lr { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); flex: none; }
+  .avail .dr { font-size: var(--step--1); color: var(--green-dark); font-weight: 700; }
+  .avail .gone { text-decoration: line-through; color: var(--muted); }
+  .check-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); }
+  .check-grid > .panel { margin: 0; }
+  @media (max-width: 54rem) { .check-grid { grid-template-columns: 1fr; } }
 
-  /* ===== Mobile ===== */
-  @media (max-width: 640px) {
-    /* Filters go two-up and full-width; the 16px/40px sizing that stops iOS
-       zooming on focus is in brand.css and applies here. */
-    .header-bar { gap: 10px; padding: 12px; }
-    .header-bar label { flex: 1 1 44%; flex-direction: column; align-items: stretch; gap: 3px;
-                        font-size: 0.82rem; }
-    .header-bar select { width: 100%; min-width: 0 !important; }
-    .header-bar .backend { flex-basis: 100%; margin-left: 0; text-align: right; }
+  /* Phones */
+  @media (max-width: 40rem) {
+    .header-bar label { flex: 1 1 44%; }
+    .header-bar select, .header-bar #sel-district, .header-bar #sel-team { width: 100%; min-width: 0; }
 
-    /* All three tabs fit the screen: they share the width and a long label
-       wraps to two lines, instead of the last tab running off the edge. */
-    .tabs { overflow-x: visible; }
-    .tabs .tab { flex: 1 1 0; min-width: 0; padding: 9px 4px; white-space: normal; text-align: center; line-height: 1.2; font-size: 0.84rem; }
-
-    /* Example lineups: one block per example, description on top, then the
-       result and the button on one line. */
+    /* Example lineups: one block each, the description on top. */
     .ex-table thead { display: none; }
     .ex-table, .ex-table tbody { display: block; width: 100%; }
-    .ex-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+    .ex-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line-soft); }
     .ex-table td { display: block; border: 0; padding: 0; }
     .ex-table td:first-child { flex-basis: 100%; }
     .ex-table td.ex-act { margin-left: auto; }
 
-    /* Lineup check: each flight stacks so a player's name gets the full width. */
+    /* Lineup: each flight stacks so a name gets the full width. */
     .lu-table, .lu-table tbody, .lu-table tr, .lu-table td { display: block; width: 100%; }
-    .lu-table tr { padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+    .lu-table tr { padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line-soft); }
     .lu-table td { border: 0; padding: 2px 0; }
     .lu-table .fl { width: auto; }
     .lu-table select { max-width: none; }
     .lu-table .pair select { flex: 1 1 100%; }
 
-    /* Ladder becomes one card per player.
-       As a four-column table the name dropdown gets whatever width is left
-       after the position chips, which on a phone is enough for "Eva Bl…".
-       Stacking gives the name the full width and lets the chips wrap under it,
-       which is the only way this is usable on the device most coaches have in
-       their hand at a match. */
+    /* Ladder: one block per player, so the name gets the full width and the
+       position chips wrap under it. */
     #ladder-table, #ladder-table tbody, #ladder-table tr, #ladder-table td { display: block; width: 100%; }
     #ladder-table thead { display: none; }
-    #ladder-table .ladder-row {
-      border: 1px solid var(--rule); border-radius: 10px;
-      padding: 10px 12px 12px; margin-bottom: 10px; background: var(--paper);
-      position: relative;
-    }
-    #ladder-table .ladder-row td { border: 0; padding: 3px 0; }
+    #ladder-table .ladder-row { border-bottom: 1px solid var(--line); padding: var(--s-2) 0 var(--s-3); }
+    #ladder-table .ladder-row:last-child { border-bottom: 0; }
+    #ladder-table .ladder-row td { border: 0; padding: 2px 0; }
     #ladder-table .ladder-row:hover td { background: none; }
-    /* Rank sits as a badge in the corner rather than its own column. */
     #ladder-table .rank-cell { width: auto; }
-    /* A thumb-sized handle and position box. */
-    .grip { padding: 10px 12px; font-size: 1.3rem; margin-left: -8px; }
-    .pos-in { width: 3.6em; }
-    /* Overall record loses its header when the table stacks, so name it. */
-    #ladder-table .ladder-row td.n { text-align: left; font-size: 0.82rem; color: var(--ink-3); }
+    .grip { padding: var(--s-2) var(--s-3); font-size: var(--step-1); margin-left: calc(-1 * var(--s-2)); }
+    /* The overall record loses its header when the table stacks, so name it. */
+    #ladder-table .ladder-row td.n { text-align: left; font-size: var(--step--1); color: var(--muted); }
     #ladder-table .ladder-row td.n::before { content: 'Overall '; }
 
     .submit-bar { flex-direction: column; align-items: stretch; }
-    .submit-bar > * { width: 100%; }
+    .submit-bar .push-left { margin-left: 0; }
 
-    /* Matrix stays dense but scrolls sideways inside its wrapper */
     .matrix th, .matrix td { padding: 6px 4px; }
-    .card-head { flex-wrap: wrap; }
     #matrix-summary, #ladder-updated { margin-left: 0 !important; flex-basis: 100%; }
   }
 </style>
@@ -282,12 +198,12 @@
 
 <header class="mast"></header>
 
-<div class="wrap">
-  <div class="pagehead">
+<main class="wrap page-tool">
+  <div class="page-head">
     <h1>Ladders and lineups</h1>
   </div>
 
-<div class="header-bar">
+<div class="controls header-bar">
   <label>Year
     <select id="sel-year"></select>
   </label>
@@ -295,31 +211,31 @@
     <select id="sel-class"><option value="">All</option></select>
   </label>
   <label>District
-    <select id="sel-district" style="min-width:150px"><option value="">All</option></select>
+    <select id="sel-district"><option value="">All</option></select>
   </label>
   <label>Gender
     <select id="sel-gender"><option value="">All</option><option>Boys</option><option>Girls</option></select>
   </label>
   <label>Team
-    <select id="sel-team" style="min-width:220px"><option value="">Choose a team</option></select>
+    <select id="sel-team"><option value="">Choose a team</option></select>
   </label>
-  <span id="backend" class="backend"></span>
 </div>
+<p id="backend" class="backend"></p>
 
-<div class="tabs">
-  <button class="tab active" data-tab="ladder">Ladder</button>
-  <button class="tab" data-tab="matrix">Positions</button>
-  <button class="tab" data-tab="check">Lineup ✅</button>
+<div class="tabs" role="group" aria-label="Lineup tools">
+  <button type="button" class="tab active" data-tab="ladder" aria-pressed="true">Ladder</button>
+  <button type="button" class="tab" data-tab="matrix" aria-pressed="false">Positions</button>
+  <button type="button" class="tab" data-tab="check" aria-pressed="false">Lineup validator</button>
 </div>
 
 <!-- ===================== LADDER TAB ===================== -->
 <div class="tab-pane active" id="pane-ladder">
   <div id="ladder-empty" class="empty">Choose a team to see its ladder.</div>
   <div id="ladder-content" style="display:none">
-    <div class="card" id="order-panel" style="display:none">
-      <div class="card-head">Type the ladder</div>
-      <div class="card-body">
-        <p class="small muted" style="margin:0 0 8px">Type one name per line, starting with No. 1. A first or last name is enough if only one player has it. Players you leave out go to the bottom.</p>
+    <div class="panel" id="order-panel" style="display:none">
+      <div class="panel-head"><h2>Type the ladder</h2></div>
+      <div class="panel-body">
+        <p class="t-small t-muted" style="margin:0 0 var(--s-2)">Type one name per line, starting with No. 1. A first or last name is enough if only one player has it. Players you leave out go to the bottom.</p>
         <textarea id="order-text" spellcheck="false"></textarea>
         <div class="order-msgs" id="order-msgs"></div>
         <div class="order-actions">
@@ -328,16 +244,16 @@
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
-        <span id="ladder-team-name">Team</span>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="ladder-team-name">Team</h2>
         <span id="ladder-lockpill"></span>
-        <span class="muted small" id="ladder-updated" style="margin-left:auto"></span>
+        <span class="t-muted t-small" id="ladder-updated" style="margin-left:auto"></span>
       </div>
-      <div class="card-body">
+      <div class="panel-body">
         <div class="table-wrap">
-        <table id="ladder-table">
-          <thead><tr><th class="n" title="Drag the handle, or type a new position">#</th><th>Player</th><th>Record at each position</th><th class="n">Record</th></tr></thead>
+        <table class="table" id="ladder-table">
+          <thead><tr><th class="n" title="Drag the handle, or type a new position">No.</th><th>Player</th><th>Record at each position</th><th class="n">Record</th></tr></thead>
           <tbody id="ladder-body"></tbody>
         </table>
         </div>
@@ -347,9 +263,8 @@
     <div class="submit-bar">
       <button id="btn-order-open">Type the order</button>
       <button id="btn-reset-order">Go back to season order</button>
-      <label class="small"><input type="checkbox" id="chk-lock"> Lock this as the final ladder</label>
-      <span style="margin-left:auto"></span>
-      <button class="primary" id="btn-submit">Save ladder</button>
+      <label class="t-small lock"><input type="checkbox" id="chk-lock"> Lock this as the final ladder</label>
+      <button class="primary push-left" id="btn-submit">Save ladder</button>
       <span id="submit-status" class="status"></span>
     </div>
   </div>
@@ -359,14 +274,14 @@
 <div class="tab-pane" id="pane-matrix">
   <div id="matrix-empty" class="empty">Choose a team to see who played where.</div>
   <div id="matrix-content" style="display:none">
-    <div class="card">
-      <div class="card-head">
-        <span id="matrix-team-name">Team</span>
-        <span class="muted small" id="matrix-summary" style="margin-left:auto"></span>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="matrix-team-name">Team</h2>
+        <span class="t-muted t-small" id="matrix-summary" style="margin-left:auto"></span>
       </div>
-      <div class="card-body">
+      <div class="panel-body">
         <div class="table-wrap">
-        <table class="matrix" id="matrix-table">
+        <table class="table matrix" id="matrix-table">
           <thead><tr>
             <th class="name">Player</th><th>Grade</th>
             <th class="slot">1S</th><th class="slot">2S</th><th class="slot">3S</th><th class="slot">4S</th>
@@ -391,20 +306,20 @@
 <div class="tab-pane" id="pane-check">
   <div id="check-empty" class="empty">Choose a team to check a lineup.</div>
   <div id="check-content" style="display:none">
-    <div class="card">
-      <div class="card-head">The lineup rules</div>
-      <div class="card-body">
+    <div class="panel">
+      <div class="panel-head"><h2>The lineup rules</h2></div>
+      <div class="panel-body">
         <ol class="rule-list" id="rule-list"></ol>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
-        <span>Example lineups</span>
-        <span class="muted small" style="margin-left:auto">From the committee, on this team's ladder</span>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Example lineups</h2>
+        <span class="t-muted t-small" style="margin-left:auto">From the committee, on this team’s ladder</span>
       </div>
-      <div class="card-body flush">
+      <div class="panel-body flush">
         <div class="table-wrap">
-        <table class="ex-table">
+        <table class="table ex-table">
           <thead><tr><th>Arrangement</th><th>Result</th><th></th></tr></thead>
           <tbody id="ex-body"></tbody>
         </table>
@@ -412,40 +327,38 @@
       </div>
     </div>
     <div class="check-grid">
-      <div class="card">
-        <div class="card-head">
-          <span>Lineup</span>
-        </div>
-        <div class="card-body flush">
+      <div class="panel">
+        <div class="panel-head"><h2>Lineup</h2></div>
+        <div class="panel-body flush">
           <div class="table-wrap">
-          <table class="lu-table">
+          <table class="table lu-table">
             <tbody id="lu-body"></tbody>
           </table>
           </div>
         </div>
-        <div class="submit-bar" style="margin:0;border:0;border-top:1px solid var(--rule);border-radius:0;box-shadow:none">
+        <div class="submit-bar inset">
           <button id="btn-lu-default">Fill in from the ladder</button>
           <button id="btn-lu-clear">Empty every flight</button>
         </div>
       </div>
-      <div class="card">
-        <div class="card-head">Is this lineup valid?</div>
-        <div class="card-body" id="lu-result"></div>
+      <div class="panel">
+        <div class="panel-head"><h2>Is this lineup valid?</h2></div>
+        <div class="panel-body" id="lu-result"></div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-head">
-        <span>Who's playing today</span>
-        <span class="muted small" id="avail-summary" style="margin-left:auto"></span>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Who’s playing today</h2>
+        <span class="t-muted t-small" id="avail-summary" style="margin-left:auto"></span>
       </div>
-      <div class="card-body">
-        <p class="small muted" style="margin:0 0 10px">Check anyone who is absent. Everyone below them moves up one spot, and the numbers in the lineup change to match.</p>
+      <div class="panel-body">
+        <p class="t-small t-muted" style="margin:0 0 var(--s-3)">Check anyone who is absent. Everyone below them moves up one spot, and the numbers in the lineup change to match.</p>
         <div class="avail" id="avail-list"></div>
       </div>
     </div>
   </div>
 </div>
-</div><!-- /.wrap -->
+</main>
 
 <script type="module">
 import { applyBrand } from './js/brand.js';
@@ -457,7 +370,7 @@ applyBrand('Lineups', {
     { href: 'teams.html', label: 'Teams' },
     { href: 'lineups.html', label: 'Lineups' },
     { href: 'coach.html', label: 'Report' },
-    { href: 'index.html', label: 'Rankings' },
+    { href: 'rankings.html', label: 'Rankings' },
   ],
 });
 </script>
@@ -557,7 +470,7 @@ function refreshTeamOptions() {
     .filter(t => (!cls || t.classification === cls) && (!dist || t.league === dist) && (!gen || t.gender === gen))
     .sort((a,b) => a.name.localeCompare(b.name) || a.gender.localeCompare(b.gender));
   sel.innerHTML = '<option value="">Choose a team</option>' +
-    teams.map(t => `<option value="${t.key}">${escapeHtml(t.name)} — ${t.gender} (${t.classification||'?'})</option>`).join('');
+    teams.map(t => `<option value="${t.key}">${escapeHtml(t.name)} ${String(t.gender).toLowerCase()} (${t.classification||'?'})</option>`).join('');
 }
 
 async function selectTeam(key) {
@@ -599,7 +512,7 @@ function posChips(p) {
     const primary = s === p.primary ? ' primary' : '';
     return `<span class="poschip ${kind}${primary}"><b>${SLOT_LABEL[s]}</b> ${w}–${l}</span>`;
   });
-  return chips.length ? chips.join('') : '<span class="muted">—</span>';
+  return chips.length ? chips.join('') : '<span class="t-muted">—</span>';
 }
 
 function render() {
@@ -616,12 +529,12 @@ function render() {
 
 function renderLadder() {
   document.getElementById('ladder-team-name').textContent =
-    `${detail.name} — ${detail.gender} ${detail.classification||''}`;
+    `${detail.name} ${String(detail.gender).toLowerCase()}${detail.classification ? ', ' + detail.classification : ''}`;
   const coachSet = !!(stored && stored.ladder && stored.ladder.length);
   const lp = document.getElementById('ladder-lockpill');
-  if (coachSet && stored.locked) lp.innerHTML = '<span class="pill lock">Coach ladder · locked</span>';
-  else if (coachSet) lp.innerHTML = '<span class="pill open">Coach ladder · draft</span>';
-  else lp.innerHTML = '<span class="pill derived">No coach ladder yet. This order comes from season results.</span>';
+  if (coachSet && stored.locked) lp.innerHTML = '<span class="tag ok">Locked coach ladder</span>';
+  else if (coachSet) lp.innerHTML = '<span class="tag warn">Draft coach ladder</span>';
+  else lp.innerHTML = '<span class="t-small t-muted">No coach ladder yet. This order comes from season results.</span>';
   document.getElementById('ladder-updated').textContent =
     stored && stored.updatedAt ? 'Updated ' + fmtDate(stored.updatedAt) : '';
 
@@ -637,8 +550,8 @@ function renderLadder() {
         `<span class="grip" title="Drag to move" aria-hidden="true">⠿</span>` +
         `<input class="pos-in" type="number" inputmode="numeric" min="1" max="${workingOrder.length}" value="${i+1}" aria-label="Ladder position for ${escapeHtml(p.name)}">` +
       `</span></td>` +
-      `<td><span class="pname">${escapeHtml(p.name)}</span>${p.grade?`<span class="pgrade">gr ${escapeHtml(p.grade)}</span>`:''}` +
-        `<a class="pcard-link" href="player.html?t=${encodeURIComponent(teamKey())}&p=${encodeURIComponent(pid)}" title="Player card">card</a></td>` +
+      `<td><span class="pname">${escapeHtml(p.name)}</span>${p.grade?`<span class="pgrade">Grade ${escapeHtml(p.grade)}</span>`:''}` +
+        `<a class="pcard-link" href="player.html?t=${encodeURIComponent(teamKey())}&p=${encodeURIComponent(pid)}" title="Player page">Profile</a></td>` +
       `<td>${posChips(p)}</td>` +
       `<td class="n">${recStr(p.rec)}</td>`;
     tr.dataset.pid = pid;
@@ -753,9 +666,9 @@ function heatClass(n) { return n===0?'heat0':n===1?'heat1':n<=3?'heat2':n<=6?'he
 
 function renderMatrix() {
   document.getElementById('matrix-team-name').textContent =
-    `${detail.name} — ${detail.gender} ${detail.classification||''}`;
+    `${detail.name} ${String(detail.gender).toLowerCase()}${detail.classification ? ', ' + detail.classification : ''}`;
   document.getElementById('matrix-summary').textContent =
-    `${detail.ladder.length} players · record ${detail.record.win}-${detail.record.loss}${detail.record.tie?'-'+detail.record.tie:''}`;
+    `${detail.ladder.length} players, ${detail.record.win}-${detail.record.loss}${detail.record.tie?'-'+detail.record.tie:''} record`;
   const body = document.getElementById('matrix-body');
   body.innerHTML = '';
   detail.ladder.forEach((p, idx) => {
@@ -763,14 +676,14 @@ function renderMatrix() {
       const n = p.slots[s];
       const wl = (p.rec_slots || {})[s];
       const title = wl ? `${SLOT_LABEL[s]}: ${wl[0]}–${wl[1]}` : '';
-      return `<td class="slot ${n?heatClass(n):'z'}"${title?` title="${title}"`:''}>${n||'·'}</td>`;
+      return `<td class="slot ${n?heatClass(n):'z'}"${title?` title="${title}"`:''}>${n||''}</td>`;
     }).join('');
     const tr = document.createElement('tr');
     tr.dataset.pid = p.pid;
     tr.style.cursor = 'pointer';
     tr.innerHTML =
       `<td class="name"><a href="player.html?t=${encodeURIComponent(teamKey())}&p=${encodeURIComponent(p.pid)}">${escapeHtml(p.name)}</a></td>` +
-      `<td class="small muted">${escapeHtml(p.grade||'')}</td>` +
+      `<td class="t-small t-muted">${escapeHtml(p.grade||'')}</td>` +
       cells +
       `<td class="n">${p.total}</td>` +
       `<td class="n">${recStr(p.rec)}</td>`;
@@ -784,16 +697,16 @@ function renderMatrix() {
 }
 
 function matchLog(p) {
-  if (!p.matches.length) return '<span class="muted small">No matches.</span>';
+  if (!p.matches.length) return '<span class="t-muted t-small">No matches.</span>';
   const rows = p.matches.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(m =>
     `<tr><td>${escapeHtml(m.date||'')}</td>` +
-    `<td><span class="pill ${m.slot[0]==='S'?'s':'d'}">${SLOT_LABEL[m.slot]}</span></td>` +
-    `<td>${m.won?'<span style="color:var(--green);font-weight:600">W</span>':'<span style="color:var(--red)">L</span>'}</td>` +
+    `<td><span class="tag${m.slot[0]==='S'?' ok':''}">${SLOT_LABEL[m.slot]}</span></td>` +
+    `<td>${m.won?'<span class="res w">W</span>':'<span class="res l">L</span>'}</td>` +
     `<td style="font-variant-numeric:tabular-nums;white-space:nowrap">${escapeHtml(m.score||'')}</td>` +
     `<td>${escapeHtml(m.opp||'')}</td>` +
-    `<td class="small muted">${m.post?'<span class="pill d">post</span>':''} ${escapeHtml(m.meet||'')}</td></tr>`
+    `<td class="t-small t-muted">${m.post?'<span class="tag">Postseason</span>':''} ${escapeHtml(m.meet||'')}</td></tr>`
   ).join('');
-  return `<table><thead><tr><th>Date</th><th>Position</th><th>Res</th><th>Score</th><th>Opponent</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table><thead><tr><th>Date</th><th>Position</th><th>Result</th><th>Score</th><th>Opponent</th><th>Match</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 
@@ -816,20 +729,20 @@ function renderExamples() {
   const ex = RULES.exampleLineups(workingOrder, abs);
   const body = document.getElementById('ex-body');
   if (!ex.length) {
-    body.innerHTML = `<tr><td colspan="3" class="muted">The examples use a 12-player ladder. This team has ${RULES.effectiveRanks(workingOrder, abs).size} available.</td></tr>`;
+    body.innerHTML = `<tr><td colspan="3" class="t-muted">The examples use a 12-player ladder. This team has ${RULES.effectiveRanks(workingOrder, abs).size} available.</td></tr>`;
     return;
   }
   body.innerHTML = ex.map((e, i) => {
     const res = RULES.validateLineup(workingOrder, e.lineup, abs, ctx);
-    const why = res.valid ? '' : ` <span class="small muted">(${escapeHtml([...new Set(res.checks.filter(c => !c.ok).map(c => c.name))].join(', '))})</span>`;
+    const why = res.valid ? '' : ` <span class="t-small t-muted">(${escapeHtml([...new Set(res.checks.filter(c => !c.ok).map(c => c.name))].join(', '))})</span>`;
     return `<tr><td><b>${escapeHtml(e.name)}</b><span class="ex-note">${escapeHtml(e.note)}</span></td>` +
       `<td class="v ${res.valid ? 'ok' : 'bad'}">${res.valid ? 'Valid' : 'Not valid'}${why}</td>` +
-      `<td class="ex-act"><button data-ex="${i}">Use this</button></td></tr>`;
+      `<td class="ex-act"><button class="sm" data-ex="${i}">Use this</button></td></tr>`;
   }).join('');
   body.querySelectorAll('button[data-ex]').forEach(b => b.onclick = () => {
     lineup = JSON.parse(JSON.stringify(ex[+b.dataset.ex].lineup));
     renderCheck();
-    document.getElementById('lu-body').closest('.card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    document.getElementById('lu-body').closest('.panel').scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
 }
 
@@ -867,7 +780,7 @@ function renderCheck() {
   bad.forEach(c => { const k = c.fix || c.text; if (!byFix.has(k)) byFix.set(k, []); byFix.get(k).push(c); });
   const ruleRef = (c) => `${/^\d/.test(c.rule) ? 'Rule ' : ''}${c.rule}`;
   const defaultsNote = off.size
-    ? `<p class="small muted">With ${res.available} players, ${[...off].map(f => RULES.FLIGHT_NAME[f]).join(' and ')} ${off.size > 1 ? 'are defaults' : 'is a default'}.</p>` : '';
+    ? `<p class="t-small t-muted">With ${res.available} players, ${[...off].map(f => RULES.FLIGHT_NAME[f]).join(' and ')} ${off.size > 1 ? 'are defaults' : 'is a default'}.</p>` : '';
   const head = res.valid
     ? `<p class="res ok"><b>Valid.</b> It meets every rule.</p>${defaultsNote}`
     : `<p class="res bad"><b>Not valid.</b> ${byFix.size === 1 ? 'One thing to fix:' : `${byFix.size} things to fix:`}</p>` +
@@ -898,7 +811,7 @@ function renderCheck() {
       const at = placed.get(pid);
       const taken = pid !== sel && at && !(at.f === f && at.i === i);
       h += `<option value="${pid}"${pid===sel?' selected':''}${taken?' disabled':''}>` +
-        `${r ? '#' + r + ' ' : '(absent) '}${escapeHtml(p.name)}${taken ? ' (' + RULES.FLIGHT_NAME[at.f] + ')' : ''}</option>`;
+        `${r ? 'No. ' + r + ' ' : '(absent) '}${escapeHtml(p.name)}${taken ? ' (' + RULES.FLIGHT_NAME[at.f] + ')' : ''}</option>`;
     });
     return h;
   };
@@ -925,10 +838,10 @@ function renderCheck() {
       const pr = lineup[f] || [null, null];
       cell = `<div class="pair"><select data-f="${f}" data-i="0">${opt(pr[0], f, 0)}</select><select data-f="${f}" data-i="1">${opt(pr[1], f, 1)}</select></div>`;
       const c = RULES.combined(workingOrder, pr, abs);
-      extra = c ? `<span class="small muted">combined ${c}</span>` : '';
+      extra = c ? `<span class="t-small t-muted">Combined ${c}</span>` : '';
     }
-    if (off.has(f)) extra = '<span class="pill open">default</span>';
-    return `<tr class="${cls}"><td class="fl">${RULES.FLIGHT_NAME[f]}</td><td>${cell}</td><td class="small" style="white-space:nowrap">${extra}</td></tr>`;
+    if (off.has(f)) extra = '<span class="tag warn">Default</span>';
+    return `<tr class="${cls}"><td class="fl">${RULES.FLIGHT_NAME[f]}</td><td>${cell}</td><td class="t-small" style="white-space:nowrap">${extra}</td></tr>`;
   }).join('');
   body.querySelectorAll('select').forEach(sel => sel.onchange = () => {
     const f = sel.dataset.f, i = +sel.dataset.i, pid = sel.value || null;
@@ -943,9 +856,9 @@ function renderCheck() {
   document.getElementById('avail-list').innerHTML = workingOrder.map((pid, i) => {
     const p = playerByPid(pid); if (!p) return '';
     const gone = absent.has(pid), r = ranks.get(pid);
-    const moved = !gone && r !== i + 1 ? ` <span class="dr">→ #${r}</span>` : '';
-    return `<label><span class="lr">#${i+1}</span><input type="checkbox" data-pid="${pid}"${gone?' checked':''}>` +
-      `<span class="${gone?'gone':''}">${escapeHtml(p.name)}</span>${gone?' <span class="small muted">absent</span>':''}${moved}</label>`;
+    const moved = !gone && r !== i + 1 ? ` <span class="dr">→ No. ${r}</span>` : '';
+    return `<label><span class="lr">No. ${i+1}</span><input type="checkbox" data-pid="${pid}"${gone?' checked':''}>` +
+      `<span class="${gone?'gone':''}">${escapeHtml(p.name)}</span>${gone?' <span class="t-small t-muted">Absent</span>':''}${moved}</label>`;
   }).join('');
   document.querySelectorAll('#avail-list input').forEach(cb => cb.onchange = () => {
     if (cb.checked) absent.add(cb.dataset.pid); else absent.delete(cb.dataset.pid);
@@ -956,8 +869,8 @@ function renderCheck() {
 // ---------- submit ----------
 async function submitLadder() {
   const st = document.getElementById('submit-status');
-  if (!backendOk) { st.textContent = 'Backend offline — cannot submit.'; st.className='status err'; return; }
-  st.textContent = 'Submitting…'; st.className = 'status';
+  if (!backendOk) { st.textContent = 'Saving is unavailable right now.'; st.className='status err'; return; }
+  st.textContent = 'Saving…'; st.className = 'status';
   try {
     // No access code while the tool is being demonstrated: a coach or an AD
     // being shown the ladder needs to be able to submit one. The header is
@@ -969,11 +882,11 @@ async function submitLadder() {
     });
     const j = await r.json();
     if (!r.ok) { st.textContent = j.error || ('Error ' + r.status); st.className = 'status err'; return; }
-    st.textContent = j.locked ? 'Saved & locked ✓' : 'Saved ✓'; st.className = 'status ok';
+    st.textContent = j.locked ? 'Saved and locked.' : 'Saved.'; st.className = 'status ok';
     await loadStored();
     renderLadder();
   } catch (e) {
-    st.textContent = 'Network error.'; st.className = 'status err';
+    st.textContent = 'Couldn’t reach the server. Try again.'; st.className = 'status err';
   }
 }
 
@@ -983,9 +896,9 @@ function fmtDate(iso){ try { return new Date(iso).toLocaleString(); } catch { re
 
 // ---------- wire up ----------
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x=>{ x.classList.remove('active'); x.setAttribute('aria-pressed','false'); });
   document.querySelectorAll('.tab-pane').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');
+  t.classList.add('active'); t.setAttribute('aria-pressed','true');
   document.getElementById('pane-'+t.dataset.tab).classList.add('active');
 });
 document.getElementById('sel-year').onchange = () => { refreshClassOptions(); refreshDistrictOptions(); refreshTeamOptions(); selectTeam(''); document.getElementById('sel-team').value=''; };

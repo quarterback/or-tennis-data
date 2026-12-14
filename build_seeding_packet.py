@@ -118,60 +118,92 @@ def meet_scores(meet: dict) -> dict[int, int]:
 # Rendering
 # ---------------------------------------------------------------------------
 
+# The site's own stylesheet (public/css/site.css) supplies the type, color,
+# masthead, footer and print setup. This adds only the sheet layout and the
+# marks a seeding packet needs. Every packet page is one letter-size sheet.
 STYLE = """
-  @page { size: letter portrait; margin: 0.5in; }
-  * { box-sizing: border-box; }
-  body { font-family: "Helvetica Neue", Arial, sans-serif; margin: 0; color: #111;
-         background: #eee; font-size: 11px; }
-  .page { width: 7.5in; min-height: 10in; padding: 0.2in; background: #fff;
-          box-shadow: 0 1px 4px rgba(0,0,0,0.15); margin: 16px auto;
+  body { font-size: 11px; }
+  .page { line-height: normal; }
+  .page-print { max-width: none; }
+  .toolbar { background: var(--card); border-bottom: 1px solid var(--line); }
+  .toolbar .controls { margin: 0; padding-block: var(--s-3); font-size: var(--step-0); align-items: center; }
+  .page { width: 100%; max-width: 7.5in; min-height: 10in; padding: 0.2in; background: #fff;
+          border: 1px solid var(--line); margin: 16px auto;
           page-break-after: always; }
   .page:last-child { page-break-after: auto; }
-  .toolbar { max-width: 7.5in; margin: 12px auto 0; padding: 8px 12px; background: #fff;
-             border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-             display: flex; gap: 12px; align-items: center; font-size: 12px; }
-  .toolbar button { padding: 6px 12px; border: 1px solid #888; background: #f5f5f5;
-                    border-radius: 3px; cursor: pointer; font-size: 12px; }
   @media print {
-    body { background: #fff; }
-    .page { margin: 0; box-shadow: none; }
-    .toolbar { display: none; }
+    body { background: #fff; font-size: 11px; }
+    .page { margin: 0; border: 0; }
+    .scroll { overflow: visible; }
     /* Heat and status shading has to survive the printer, or the completeness
        line and the win/loss cells lose their meaning on paper. */
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
-  h1 { margin: 0 0 2px; font-size: 17px; font-weight: 700; }
-  h2 { margin: 18px 0 6px; font-size: 13px; font-weight: 700;
-       border-bottom: 1px solid #ccc; padding-bottom: 3px; }
-  h3 { margin: 14px 0 4px; font-size: 12px; font-weight: 700; }
-  .sub { color: #555; font-size: 11px; margin: 0 0 10px; }
-  table { border-collapse: collapse; width: 100%; font-size: 10px; }
-  th, td { border: 1px solid #ddd; padding: 3px 5px; text-align: left; }
-  th { background: #f2f2f2; font-size: 9px; text-transform: uppercase;
-       letter-spacing: .03em; color: #444; }
+  .page h1 { margin: 0 0 2px; font-size: 17px; line-height: normal; letter-spacing: 0; }
+  .page h2 { margin: 18px 0 6px; font-size: 13px; line-height: normal; letter-spacing: 0;
+       border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+  .page h3 { margin: 14px 0 4px; font-size: 12px; line-height: normal; }
+  .page p { max-width: none; }
+  .sub { color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+  .page table { border-collapse: collapse; width: 100%; font-size: 10px; }
+  .page th, .page td { border: 1px solid var(--line); padding: 3px 5px; text-align: left; }
+  .page th { background: var(--line-soft); font-size: 9px; font-weight: 600; color: var(--ink-2); }
   thead { display: table-header-group; }
-  table { page-break-inside: avoid; }
+  .page table { page-break-inside: avoid; }
   td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
-  .grid td { text-align: center; font-size: 9px; }
-  .grid td.self { background: #333; }
-  .grid td.win { background: #d8f0e0; }
-  .grid td.loss { background: #f8dcdc; }
-  .grid th.side { text-align: left; font-size: 9px; white-space: nowrap; }
-  .note { font-size: 9px; color: #666; margin-top: 4px; }
-  .completeness { border: 1px solid #ccc; background: #fafafa; padding: 8px 10px;
+  .h2h td { text-align: center; font-size: 9px; }
+  .h2h td.self { background: var(--ink-2); }
+  .h2h td.win { background: var(--green-wash); }
+  .h2h td.loss { background: #f8d7da; }
+  .h2h th.side { text-align: left; font-size: 9px; white-space: nowrap; }
+  .h2h .date { color: var(--muted); }
+  .page .note { font-size: 9px; margin: 4px 0 0; }
+  .completeness { border: 1px solid var(--line); background: var(--paper); padding: 8px 10px;
                   margin: 10px 0; font-size: 10px; }
   .completeness b { font-size: 11px; }
-  .tag { display: inline-block; padding: 1px 6px; border-radius: 8px; font-size: 8px;
-         font-weight: 700; vertical-align: 1px; }
-  .tag.entered { background: #d8f0e0; color: #14532d; }
-  .tag.scraped { background: #e8e8e8; color: #444; }
-  .tag.contested { background: #f8dcdc; color: #7f1d1d; }
-  .tag.coach { background: #dbeafe; color: #1e3a8a; }
-  .tag.derived { background: #eee; color: #555; }
-  .blank-line { border-bottom: 1px solid #999; height: 14px; }
-  .bracket-slot { border: 1px solid #999; height: 20px; margin: 3px 0; padding: 2px 4px;
-                  font-size: 9px; color: #999; }
+  .page .tag { font-size: 8px; line-height: 1.5; vertical-align: 1px; }
+  .bracket-slot { border: 1px solid var(--line); height: 20px; margin: 3px 0; padding: 2px 4px;
+                  font-size: 9px; color: var(--muted); }
 """
+
+MONTHS = ["Jan.", "Feb.", "March", "April", "May", "June", "July", "Aug.", "Sept.",
+          "Oct.", "Nov.", "Dec."]
+
+
+def ap_date(iso: str) -> str:
+    """'2026-04-14' as AP style writes it in a heading: 'April 14'."""
+    try:
+        _, m, d = (int(x) for x in str(iso)[:10].split("-"))
+        return f"{MONTHS[m - 1]} {d}"
+    except (ValueError, IndexError):
+        return str(iso)
+
+
+def masthead(root: str) -> str:
+    """The site masthead. `root` is the path back to public/ from the page."""
+    return f"""<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="{root}rankings.html">Full rankings</a>
+      <a href="{root}weekly-rankings.html">Weekly rankings</a>
+      <a href="{root}lineups.html?tab=check">Lineup validator</a>
+      <a href="{root}methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>"""
+
+
+def footer(root: str) -> str:
+    return f"""<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="{root}changelog.html">Changelog</a>
+  </div>
+</footer>"""
+
+
+ROOT_FROM_PACKET = "../../"
 
 
 def render_standings(teams: list[dict]) -> str:
@@ -188,10 +220,10 @@ def render_standings(teams: list[dict]) -> str:
             f"<td class='n'>{esc(t.get('class_rank') if t.get('class_rank') is not None else 'NR')}</td>"
             "</tr>")
     return (
-        "<table><thead><tr><th class='n'>#</th><th>School</th><th class='n'>League</th>"
+        "<div class='scroll'><table><thead><tr><th class='n'>#</th><th>School</th><th class='n'>League</th>"
         "<th class='n'>Overall</th><th class='n'>Flights</th><th class='n'>Power Index</th>"
         "<th class='n'>State</th><th class='n'>Class</th></tr></thead>"
-        f"<tbody>{''.join(rows)}</tbody></table>"
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
         "<p class='note'>League standings are ordered by Power Index. "
         "&ldquo;NR&rdquo; means fewer than three duals played, which is not enough "
         "to support a rank.</p>")
@@ -244,14 +276,14 @@ def render_h2h(teams: list[dict], duals: list[dict]) -> str:
                 if mine is None or theirs is None:
                     continue
                 kind = "win" if mine > theirs else ("loss" if mine < theirs else "")
-                parts.append(f"{mine}&ndash;{theirs}<br><span style='color:#777'>"
+                parts.append(f"{mine}&ndash;{theirs}<br><span class='date'>"
                              f"{esc(meet['_date'][5:])}</span>")
             cells.append(f"<td class='{kind}'>{'<hr>'.join(parts) or '&middot;'}</td>")
         rows.append(f"<tr><th class='side'>{esc(short[a])}</th>{''.join(cells)}</tr>")
 
     return (
-        f"<table class='grid'><thead><tr><th class='side'></th>{header}</tr></thead>"
-        f"<tbody>{''.join(rows)}</tbody></table>"
+        f"<div class='scroll'><table class='h2h'><thead><tr><th class='side'></th>{header}</tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
         "<p class='note'>Read across: the row team's flight score first. "
         "Green is a win for the row team. A dot means the two have not met.</p>")
 
@@ -264,9 +296,9 @@ def render_team_page(team: dict, ladder: dict | None, duals: list[dict]) -> str:
         for s in SLOTS)
 
     if ladder and ladder.get("ladder"):
-        source = ("<span class='tag coach'>Coach ladder</span>"
+        source = ("<span class='tag ok'>Coach ladder</span>"
                   if ladder.get("coach_submitted") else
-                  "<span class='tag derived'>Data-derived order</span>")
+                  "<span class='tag'>Data-derived order</span>")
         ladder_rows = "".join(
             f"<tr><td class='n'>{i}</td><td>{esc(p['name'])}</td>"
             f"<td class='n'>{esc(p.get('grade') or '')}</td>"
@@ -275,7 +307,7 @@ def render_team_page(team: dict, ladder: dict | None, duals: list[dict]) -> str:
             for i, p in enumerate(ladder["ladder"][:14], 1))
         ladder_html = (
             f"<h3>Ladder {source}</h3>"
-            "<table><thead><tr><th class='n'>#</th><th>Player</th><th class='n'>Gr</th>"
+            "<table><thead><tr><th class='n'>#</th><th>Player</th><th class='n'>Grade</th>"
             "<th class='n'>Usual</th><th class='n'>Record</th></tr></thead>"
             f"<tbody>{ladder_rows}</tbody></table>")
     else:
@@ -293,9 +325,9 @@ def render_team_page(team: dict, ladder: dict | None, duals: list[dict]) -> str:
     return f"""
     <div class="page">
       <h1>{esc(team['school_name'])}</h1>
-      <p class="sub">{esc(team.get('classification'))} &middot; {esc(team.get('league'))}
-        &middot; {esc(team.get('record'))} overall, {esc(team.get('league_record'))} in league
-        &middot; Power Index {team.get('power_index', 0):.4f}</p>
+      <p class="sub">{esc(team.get('classification'))}, {esc(team.get('league'))}<br>
+        {esc(team.get('record'))} overall, {esc(team.get('league_record'))} in league,
+        Power Index {team.get('power_index', 0):.4f}</p>
 
       <h3>Flight win rate</h3>
       <table style="width:45%"><thead><tr><th>Position</th><th class='n'>Won</th></tr></thead>
@@ -305,8 +337,8 @@ def render_team_page(team: dict, ladder: dict | None, duals: list[dict]) -> str:
       {ladder_html}
 
       <h3>League results</h3>
-      <table><thead><tr><th>Date</th><th>Opponent</th><th class='n'>Score</th>
-        <th class='n'>Source</th></tr></thead><tbody>{results}</tbody></table>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Opponent</th><th class='n'>Score</th>
+        <th class='n'>Source</th></tr></thead><tbody>{results}</tbody></table></div>
     </div>"""
 
 
@@ -320,10 +352,10 @@ def opponent_name(meet: dict, school_id: int) -> str:
 
 def source_tag(meet: dict) -> str:
     if meet.get("contested"):
-        return "<span class='tag contested'>Disputed</span>"
+        return "<span class='tag error'>Disputed</span>"
     if meet.get("source") == "entered":
-        return "<span class='tag entered'>Coach</span>"
-    return "<span class='tag scraped'>Imported</span>"
+        return "<span class='tag ok'>Coach</span>"
+    return "<span class='tag'>Imported</span>"
 
 
 def render_scorecards(duals: list[dict]) -> str:
@@ -366,8 +398,8 @@ def render_scorecards(duals: list[dict]) -> str:
             for side in ("winners", "losers")
             for s in (meet.get("schools") or {}).get(side) or [])
         cards.append(
-            f"<h3>{esc(meet['_date'])} &middot; {esc(title)} {source_tag(meet)}</h3>"
-            "<table><thead><tr><th>Pos</th><th>Home</th><th>Away</th>"
+            f"<h3>{esc(ap_date(meet['_date']))}: {esc(title)} {source_tag(meet)}</h3>"
+            "<table><thead><tr><th>Flight</th><th>Home</th><th>Away</th>"
             "<th class='n'>Score</th></tr></thead>"
             f"<tbody>{''.join(rows) or '<tr><td colspan=4>No flight detail recorded.</td></tr>'}"
             "</tbody></table>")
@@ -409,12 +441,12 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
     total_pairs = len(teams) * (len(teams) - 1) // 2
     unmet = total_pairs - pairs_met
     completeness = (
-        f"<div class='completeness'><b>{len(duals)}</b> league duals on file &middot; "
+        f"<div class='completeness'><b>{len(duals)}</b> league duals on file. "
         f"{pairs_met} of {total_pairs} pairings have met"
         + (f", {unmet} still to play" if unmet > 0 else "")
-        + f" &middot; {entered} reported by coaches, {len(duals) - entered} imported"
-        + (f" &middot; <b>{contested} disputed</b>" if contested else "")
-        + ".<br>A disputed result still counts; it is flagged so the committee "
+        + f". {entered} reported by coaches, {len(duals) - entered} imported"
+        + (f", <b>{contested} disputed</b>" if contested else "")
+        + ".<br>A disputed result still counts. It's flagged so the committee "
           "knows to check it.</div>")
 
     team_pages = "".join(
@@ -426,20 +458,25 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(league)} {GENDERS[gender_id]} {year} — Seeding Packet</title>
+<title>{esc(league)} {GENDERS[gender_id].lower()} seeding packet, {year} - Oregon High School Tennis Rankings</title>
+<link rel="stylesheet" href="{ROOT_FROM_PACKET}css/site.css">
 <style>{STYLE}</style>
 </head>
 <body>
-<div class="toolbar">
-  <button onclick="window.print()">Print</button>
-  <a href="../../coach.html">Report results</a>
-  <a href="index.html">All packets</a>
-  <span style="margin-left:auto;color:#666">Letter portrait &middot; print to PDF to share</span>
+{masthead(ROOT_FROM_PACKET)}
+<div class="toolbar no-print">
+  <div class="wrap controls">
+    <button class="btn primary" onclick="window.print()">Print</button>
+    <a href="index.html">All packets</a>
+    <a href="{ROOT_FROM_PACKET}coach.html">Report results</a>
+    <span class="t-small t-muted" style="margin-left:auto">Prints on letter paper, portrait. Print to PDF to share.</span>
+  </div>
 </div>
 
+<main class="wrap page-print">
 <div class="page">
-  <h1>{esc(league)} &middot; {GENDERS[gender_id]}</h1>
-  <p class="sub">{year} season seeding packet &middot; {esc(teams[0].get('classification'))}</p>
+  <h1>{esc(league)} {GENDERS[gender_id].lower()}</h1>
+  <p class="sub">{year} seeding packet, {esc(teams[0].get('classification'))}</p>
   {completeness}
   <h2>Standings</h2>
   {render_standings(teams)}
@@ -456,6 +493,8 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
   <p class="sub">Every league dual, flight by flight.</p>
   {render_scorecards(duals)}
 </div>
+</main>
+{footer(ROOT_FROM_PACKET)}
 </body>
 </html>"""
 
@@ -494,22 +533,29 @@ def main(argv=None):
             built.append((league, GENDERS[gender_id], f"{slug}.html"))
 
     index_rows = "".join(
-        f"<tr><td>{esc(l)}</td><td>{esc(g)}</td>"
-        f"<td><a href='{esc(href)}'>Open</a></td></tr>"
+        f"<tr><td><a href='{esc(href)}'>{esc(l)}</a></td><td>{esc(g)}</td></tr>"
         for l, g, href in built)
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{args.year} Seeding Packets — Oregon HS Tennis</title>
-<style>{STYLE}</style></head>
-<body><div class="page">
+<title>{args.year} seeding packets - Oregon High School Tennis Rankings</title>
+<link rel="stylesheet" href="{ROOT_FROM_PACKET}css/site.css"></head>
+<body>
+{masthead(ROOT_FROM_PACKET)}
+<main class="wrap page-data">
+<div class="page-head">
 <h1>{args.year} seeding packets</h1>
-<p class="sub">One printable packet per league: standings, head to head, each
+<p class="t-lede">One printable packet per league: standings, head to head, each
 team's ladder and flight records, and every dual as a scorecard.</p>
-<table><thead><tr><th>League</th><th>Gender</th><th></th></tr></thead>
+</div>
+<div class="panel"><div class="scroll">
+<table class="table"><thead><tr><th>League</th><th>Gender</th></tr></thead>
 <tbody>{index_rows}</tbody></table>
-</div></body></html>""")
+</div></div>
+</main>
+{footer(ROOT_FROM_PACKET)}
+</body></html>""")
 
     print(f"seeding packets: wrote {len(built)} league pages to {out_dir}")
     return 0

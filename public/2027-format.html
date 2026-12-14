@@ -1,145 +1,175 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2027 Mixed Doubles — Standby List Tool</title>
+<title>2027 mixed doubles standby list - Oregon High School Tennis Rankings</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="stylesheet" href="css/site.css">
 <style>
-  :root{--bg:#fafafa;--panel:#fff;--border:#d0d0d0;--text:#222;--muted:#777;--accent:#2a6dbf;--hot:#e74c3c;--good:#2e7d32;--warm:#f39c12;}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:16px;}
-  h1{margin:0 0 6px;font-size:20px;} h2{margin:16px 0 8px;font-size:15px;}
-  .subtitle{color:var(--muted);font-size:13px;margin-bottom:14px;max-width:900px;}
-  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:10px 12px;background:var(--panel);border:1px solid var(--border);border-radius:6px;margin-bottom:12px;}
-  .controls label{font-size:13px;} .controls select,.controls input,.controls button{padding:4px 8px;font-size:13px;}
-  .controls input[type=number]{width:60px;}
-  .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;} @media(max-width:1000px){.grid{grid-template-columns:1fr;}}
-  .panel{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:10px 14px;margin-bottom:12px;}
-  table{width:100%;border-collapse:collapse;font-size:12.5px;} th,td{padding:4px 6px;text-align:left;border-bottom:1px solid #eee;}
-  th{background:#f5f5f5;font-weight:600;} td.n{text-align:right;font-variant-numeric:tabular-nums;}
-  .pill{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;}
-  .pill.auto{background:#e6f5e6;color:#143;} .pill.prov{background:#d9eaff;color:#024;} .pill.alt{background:#eee;color:#666;} .pill.tbd{background:#ffe08a;color:#000;}
-  .note{font-size:12px;color:var(--muted);margin-top:6px;} .warn{color:var(--hot);font-weight:600;font-size:12px;} .ok{color:var(--good);font-size:12px;}
-  .bracket{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.5;}
-  .bracket .champ{color:var(--good);font-weight:700;} .bracket .rnd{color:var(--muted);border-top:1px dashed #ccc;margin-top:6px;padding-top:3px;}
-  .gap{background:#fff8e1;border:1px solid #ffe08a;border-radius:5px;padding:8px 10px;font-size:12px;margin-top:8px;}
-  code{background:#f0f0f0;padding:1px 4px;border-radius:3px;}
-  .explain{background:#eef4fb;border:1px solid #cfe0f5;border-radius:6px;padding:10px 14px;font-size:12.5px;line-height:1.55;margin-bottom:12px;max-width:1100px;}
-  .explain strong{color:var(--accent);}
-  .standby-panel{border-width:2px;border-color:var(--accent);}
-  .sub{font-size:11px;color:var(--muted);font-weight:400;}
-  .rost{font-style:italic;color:#9a4a00;font-size:11px;}
-  .plus{color:var(--muted);margin:0 3px;}
-  /* header stat blocks */
-  .sbHeader{display:flex;gap:10px;margin:6px 0 14px;flex-wrap:wrap;}
-  .stat{background:#f5f7fa;border:1px solid var(--border);border-radius:6px;padding:8px 18px;min-width:92px;text-align:center;}
-  .stat-n{font-size:30px;font-weight:800;line-height:1;}
-  .stat-l{font-size:10.5px;color:var(--muted);margin-top:5px;text-transform:uppercase;letter-spacing:.04em;}
-  .ok-stat{background:#eaf6ea;border-color:#bfe3bf;} .ok-stat .stat-n{color:var(--good);}
-  .warn-stat{background:#fff6e0;border-color:#f0d690;} .warn-stat .stat-n{color:#b07b00;}
-  .out-stat .stat-n{color:#999;}
-  /* standby table (airport board) */
-  .sbtbl{width:100%;border-collapse:collapse;}
-  .sbtbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:5px 8px;border-bottom:2px solid var(--border);}
-  .sbtbl td{padding:8px;border-bottom:1px solid #eee;vertical-align:middle;font-size:13px;}
-  .c-rank{width:62px;text-align:center;}
-  .rank-big{font-size:27px;font-weight:800;color:var(--text);}
-  .rank-in{font-size:26px;font-weight:800;color:var(--good);}
-  .rank-alt{font-size:13px;font-weight:700;color:#789;text-transform:uppercase;letter-spacing:.03em;}
-  .rank-out{font-size:17px;font-weight:600;color:#bbb;text-decoration:line-through;}
-  .cell-pair{font-size:14px;font-weight:600;line-height:1.35;} .cell-pair b{font-weight:700;}
-  .c-src{font-size:12px;color:#444;line-height:1.7;}
-  .evchip{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;}
-  .ev-gs{background:#2e7d32;} .ev-bs{background:#2a6dbf;} .ev-gd{background:#f39c12;} .ev-bd{background:#7e57c2;}
-  .c-act{font-size:13px;max-width:340px;}
-  .act-pending{color:#9a6b00;font-weight:600;} .act-met{color:var(--good);font-weight:700;}
-  .act-alt{color:#567;font-weight:600;} .act-out{color:var(--hot);text-decoration:line-through;font-weight:600;}
-  .pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;}
-  .pill.t1{background:#fde0e0;color:#902;} .pill.t2{background:#e3e8ef;color:#345;}
-  .st-activated{background:#d7f0d7;color:#185018;} .st-pending{background:#fff0c2;color:#7a5a00;}
-  .st-alternate{background:#e7ecf5;color:#456;} .st-dropped{background:#f0f0f0;color:#999;}
-  .sec td{font-weight:800;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:2px solid var(--border);}
-  .sec-act td{background:#eaf6ea;color:#185018;} .sec-pend td{background:#fff6e0;color:#8a6200;}
-  .sec-alt td{background:#eef1f6;color:#456;} .sec-out td{background:#f4f4f4;color:#999;}
-  .sec-n{opacity:.6;}
-  .r-activated{background:#f6fcf6;} .r-out{opacity:.5;} .r-out .cell-pair{text-decoration:line-through;}
-  .chips{display:block;margin-top:5px;}
-  .qtoggle{display:inline-block;cursor:pointer;border:1px solid #ccc;border-radius:8px;padding:0 7px;font-size:11px;margin-right:5px;user-select:none;}
-  .qtoggle.res-lost{background:#fde0e0;border-color:#e7b3b3;color:#902;} .qtoggle.res-won{background:#e6f0ff;border-color:#bcd3f0;color:#024;} .qtoggle.res-wait{background:#f3f3f3;color:#888;}
-  .mline{padding:1px 0;} .mgap{height:7px;}
+  /* Page-only pieces. Shared type, color and components are in css/site.css. */
+  .explain h2 { font-size: var(--step-1); }
+  .explain { margin: var(--s-5) 0; }
+  .controls .check { flex-direction: row; align-items: center; gap: var(--s-2); font-weight: 400; min-height: 40px; }
+  .controls input[type="number"] { width: 5rem; }
+  .status { margin: 0 0 var(--s-4); }
+  .status .warn { color: #8a1c27; }
+
+  .two-up { display: grid; gap: 0 var(--s-4); }
+  @media (min-width: 64rem) { .two-up { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+
+  .panel-head .push { margin-right: auto; }
+  .sub { font-size: var(--step--1); color: var(--muted); font-weight: 400; }
+  .rost { font-style: italic; color: var(--muted); font-size: var(--step--1); }
+  .plus { color: var(--muted); margin: 0 3px; }
+
+  /* Standby table */
+  .sbtbl td { vertical-align: middle; }
+  .sbtbl .c-rank { width: 3.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .rank-big { font-size: var(--step-1); font-weight: 700; }
+  .rank-in { font-weight: 700; color: var(--green-dark); }
+  .rank-alt { font-weight: 600; color: var(--muted); }
+  .rank-out { color: var(--muted); text-decoration: line-through; }
+  .cell-pair { font-weight: 600; }
+  .c-src { line-height: 1.7; white-space: nowrap; }
+  .c-act { min-width: 14rem; max-width: 22rem; }
+  .act-pending { color: #7a5300; font-weight: 600; }
+  .act-met { color: var(--green-dark); font-weight: 600; }
+  .act-alt { color: var(--ink-2); font-weight: 600; }
+  .act-out { color: #8a1c27; text-decoration: line-through; }
+  .tag.t1 { background: #f8d7da; color: #8a1c27; }
+  .tag.t2, .tag.alt { background: var(--line-soft); color: var(--ink-2); }
+  .tag.auto { background: var(--green-wash); color: var(--green-dark); }
+  .sec td { font-weight: 600; background: var(--paper); border-bottom: 1px solid var(--line); }
+  .table tbody tr.sec:hover td { background: var(--paper); }
+  .sec-n { color: var(--muted); font-weight: 400; margin-left: var(--s-1); }
+  .r-out { color: var(--muted); }
+  .r-out .cell-pair { text-decoration: line-through; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-top: var(--s-1); }
+  .qtoggle { font: inherit; font-size: var(--step--1); cursor: pointer; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; background: var(--card); color: var(--ink-2); transition: background-color .15s, border-color .15s; }
+  .qtoggle:hover { border-color: var(--muted); }
+  .qtoggle.res-lost { background: #fdf0f1; border-color: #f1aeb5; color: #8a1c27; }
+  .qtoggle.res-won { background: var(--green-wash); border-color: #a3cfbb; color: var(--green-dark); }
+  .qtoggle.res-wait { color: var(--muted); }
+
+  /* Mixed bracket lines */
+  .bracket { font-size: var(--step--1); line-height: 1.5; }
+  .mline { padding: 2px 0; }
+  .mgap { height: var(--s-2); }
+
+  /* Dual finals */
+  .dual { margin-bottom: var(--s-5); }
+  .dual-head { margin: 0 0 var(--s-2); }
+  .dual-head h3 { margin: 0; }
+  .dualCell { text-align: center; cursor: pointer; white-space: nowrap; }
+  .dualCell:hover { background: var(--green-wash); }
+  .dead td { color: var(--muted); }
+  .clinch { margin: var(--s-2) 0 0; font-size: var(--step--1); }
+
+  /* Schedule */
+  .sched h3 { font-size: var(--step-0); margin: var(--s-4) 0 var(--s-1); }
+  .sched ul { margin: 0; padding: 0; list-style: none; }
+  .sched li { margin-bottom: var(--s-1); }
+  .sched .tm { display: inline-block; min-width: 5.5rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  @media print {
+    .masthead, .site-foot, .controls, .no-print { display: none; }
+  }
 </style>
 </head>
 <body>
 
-<h1>2027 OSAA Mixed Doubles — Standby List Tool</h1>
-<div class="subtitle">
-  In the proposed 2027 format a <strong>16-line mixed doubles</strong> bracket replaces consolation in each
-  classification. Pairs are <strong>same-school</strong> and only <strong>one partner must be a state qualifier</strong>;
-  the other can be a rostered teammate who played the regular season and districts but didn't qualify
-  (<em>+roster</em>). This tool demonstrates the part that's new to OSAA: the <strong>public standby list</strong> that
-  fills the provisional slots when qualifiers lose their first match. All student names are fictional; schools and
-  special districts are real.
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="rankings.html">Full rankings</a>
+      <a href="weekly-rankings.html">Weekly rankings</a>
+      <a href="lineups.html?tab=check">Lineup validator</a>
+      <a href="methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page-tool">
+
+<div class="page-head">
+  <h1>2027 mixed doubles standby list</h1>
+  <p class="t-lede">In the proposed 2027 format, a 16-line mixed doubles bracket replaces consolation in each classification.</p>
+  <p>Pairs come from the same school, and only one partner must be a state qualifier. The other can be a rostered teammate who played the regular season and districts but didn’t qualify (+roster). This tool shows the part that’s new to the OSAA: the public standby list that fills the provisional slots when qualifiers lose their first match. Student names are fictional; schools and special districts are real.</p>
 </div>
 
 <div class="controls">
-  <label>Classification:
+  <label>Classification
     <select id="clsSel"><option>6A</option><option>5A</option><option>4A</option></select>
   </label>
-  <label>Draw seed: <input type="number" id="seed" value="1"></label>
-  <label><input type="checkbox" id="upsetChk"> Allow upsets (random R1)</label>
-  <button id="genBtn">Generate standby list</button>
-  <button id="stepBtn">Step R1 &rarr;</button>
-  <button id="simBtn">Simulate R1 (all)</button>
-  <button id="resetBtn">Reset R1</button>
-  <span id="status" class="note"></span>
+  <label>Draw seed <input type="number" id="seed" value="1"></label>
+  <label class="check"><input type="checkbox" id="upsetChk"> Allow upsets (random R1)</label>
+  <button class="btn primary" id="genBtn">Generate standby list</button>
+  <button class="btn" id="stepBtn">Step R1</button>
+  <button class="btn" id="simBtn">Simulate all of R1</button>
+  <button class="btn" id="resetBtn">Reset R1</button>
 </div>
+<p id="status" class="status t-small" role="status"></p>
 
-<div class="explain">
-  <strong>How mixed doubles fills.</strong> The bracket is set with the known main draw first &mdash;
-  <strong>10&ndash;14 <span class="pill auto">automatic</span> district bids</strong> submitted the Saturday after
-  districts. The remaining <strong>2&ndash;8 provisional slots fill continuously off this standby list as Round&nbsp;1
-  plays out</strong>, exactly like a consolation bracket fills as losers become known. The list publishes ranked by
-  <span class="pill t1">Tier&nbsp;1</span> (pigtail/R32 losers) ahead of <span class="pill t2">Tier&nbsp;2</span>
-  (R16 losers), then weaker district finish first. When a qualifier <em>loses</em> R1 its pair becomes eligible and, if
-  a slot is open, clears straight into the bracket; when a qualifier <em>wins</em>, its pair drops out (still alive in
-  singles/doubles). Once the slots are full, later-eligible pairs wait as alternates. If the pool runs dry, unfilled
-  bracket lines simply play as byes. Use <strong>Step&nbsp;R1</strong> to watch results post one at a time.
-</div>
+<section class="prose explain" aria-labelledby="explain-title">
+  <h2 id="explain-title">How mixed doubles fills</h2>
+  <p>The bracket starts with the known main draw: 10&ndash;14 <span class="tag auto">automatic</span> district bids, submitted the Saturday after districts. The remaining 2&ndash;8 provisional slots fill from this standby list as Round 1 plays out, the way a consolation bracket fills as losers become known.</p>
+  <p>The list ranks <span class="tag t1">Tier 1</span> (pigtail and R32 losers) ahead of <span class="tag t2">Tier 2</span> (R16 losers), then weaker district finish first. When a qualifier <em>loses</em> R1, its pair becomes eligible and, if a slot is open, clears straight into the bracket. When a qualifier <em>wins</em>, its pair drops out (it’s still alive in singles or doubles). Once the slots are full, later-eligible pairs wait as alternates. If the pool runs dry, unfilled lines play as byes. Use <strong>Step R1</strong> to watch results post one at a time.</p>
+</section>
 
-<div class="panel standby-panel">
-  <h2>Provisional standby list <span class="sub">— the gate board schools watch during Friday R1</span></h2>
-  <div id="sbHeader" class="sbHeader"></div>
-  <div id="standby"></div>
-</div>
-
-<div class="grid">
-  <div class="panel">
-    <h2>Automatic entries <span class="sub">(district bids — illustrative)</span></h2>
-    <div class="note">Mixed district bids aren't regulated by OSAA and have no published data, so these are a plausible
-      spread (up to 2 same-school pairs per district that fields both genders). Fictional names; real schools/districts.</div>
-    <table id="autoTable"><thead><tr><th>#</th><th>Pair</th><th>School</th><th>SD</th></tr></thead><tbody></tbody></table>
+<section class="panel">
+  <div class="panel-head"><h2>Provisional standby list</h2></div>
+  <div class="panel-body">
+    <p class="note">Schools watch this list during Friday’s first round.</p>
+    <div id="sbHeader"></div>
+    <div id="standby" class="scroll"></div>
   </div>
-  <div class="panel">
-    <h2 id="brHdr">Mixed doubles bracket</h2>
-    <div class="note" id="brNote"></div>
-    <div class="bracket" id="bracket"></div>
+</section>
+
+<div class="two-up">
+  <section class="panel">
+    <div class="panel-head"><h2>Automatic entries</h2><span class="sub">District bids, illustrative</span></div>
+    <div class="panel-body">
+      <p class="note">The OSAA doesn’t regulate mixed district bids and there’s no published data, so these are a plausible spread: up to two same-school pairs per district that fields both genders. Names are fictional; schools and districts are real.</p>
+      <div class="scroll">
+        <table id="autoTable" class="table"><thead><tr><th class="num">No.</th><th>Pair</th><th>School</th><th>District</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2 id="brHdr">Mixed doubles bracket</h2></div>
+    <div class="panel-body">
+      <p class="note" id="brNote"></p>
+      <div class="bracket" id="bracket"></div>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head"><h2>Dual team finals (new in 2027)</h2></div>
+  <div class="panel-body">
+    <p class="note">Each classification’s dual tournament ends with a boys final and a girls final at the state site: an eight-match dual (four singles, four doubles), played to clinch. The first school to five wins takes the title; the remaining matches are dead rubbers. Played <span id="dualDay"></span>. Finalists are illustrative because no dual-bracket data exists: pick any two schools, then click winners or simulate. Click a result cell to cycle through no result, A and B.</p>
+    <div id="duals"></div>
   </div>
-</div>
+</section>
 
-<div class="panel">
-  <h2>Dual team finals (2027 new event)</h2>
-  <div class="note">Each class's dual tournament ends with a Boys final and a Girls final at the state site — an
-    8-match dual (4 singles + 4 doubles), <strong>play-to-clinch: first school to 5 wins</strong> takes the title;
-    remaining matches are dead rubbers. Played <span id="dualDay"></span>. Finalists are illustrative (no dual-bracket
-    data exists) — pick any two schools, click winners, or Simulate. Click a result cell to cycle —/A/B.</div>
-  <div id="duals"></div>
-</div>
+<section class="panel" id="schedPanel">
+  <div class="panel-head"><h2 class="push">Schedule and info sheet</h2><button class="btn sm no-print" id="printBtn">Print</button></div>
+  <div class="panel-body">
+    <p class="note">Mixed doubles takes over the former consolation slots; the dual finals come before individual play begins. Times are from the proposal brief.</p>
+    <div id="schedule" class="sched"></div>
+  </div>
+</section>
 
-<div class="panel" id="schedPanel">
-  <h2>Schedule / info sheet <button id="printBtn" style="font-size:12px;margin-left:8px">Print</button></h2>
-  <div class="note">Drop-in running order: mixed doubles occupies the former consolation slots; the dual finals sit on
-    the pre-individual day. Times per the proposal brief.</div>
-  <div id="schedule"></div>
-</div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="changelog.html">Changelog</a>
+  </div>
+</footer>
 
 <script>
 const FIELDS = {
@@ -961,15 +991,15 @@ function placeMixed(pairs){
 }
 
 // ---- display helpers ----
-const EV={ gs:{label:'Girls Singles',c:'gs'}, bs:{label:'Boys Singles',c:'bs'}, gd:{label:'Girls Doubles',c:'gd'}, bd:{label:'Boys Doubles',c:'bd'} };
+const EV={ gs:{label:'Girls singles',c:'gs'}, bs:{label:'Boys singles',c:'bs'}, gd:{label:'Girls doubles',c:'gd'}, bd:{label:'Boys doubles',c:'bd'} };
 function eventKey(s){ return s.gender + (s.kind==='doubles'?'d':'s'); }
-function eventChip(s){ const e=EV[eventKey(s)]; const tn = s.kind==='doubles' ? ' '+esc(s.teamName) : ''; return `<span class="evchip ev-${e.c}"></span>${e.label}${tn} <span class="sub">(${ORD(s.fin)})</span>`; }
+function eventChip(s){ const e=EV[eventKey(s)]; const tn = s.kind==='doubles' ? ' '+esc(s.teamName) : ''; return `${e.label}${tn} <span class="sub">(${ORD(s.fin)})</span>`; }
 function partnerName(s){ return s.qualifier ? `<b>${esc(s.surname)}</b>` : `<b>${esc(s.surname)}</b> <span class="rost">+roster</span>`; }
 function clauseFor(s){ return s.kind==='doubles' ? `${esc(s.teamName)} ${EV[eventKey(s)].label} team` : esc(s.surname); }
 function activationBase(p){
   if(p.quals.length===1){ const s=p.quals[0];
     return s.kind==='doubles' ? `${esc(s.teamName)} doubles team must lose R1` : `${esc(s.surname)} must lose R1`; }
-  return `${clauseFor(p.quals[0])} AND ${clauseFor(p.quals[1])} must both lose R1`;
+  return `${clauseFor(p.quals[0])} and ${clauseFor(p.quals[1])} must both lose R1`;
 }
 
 // ---- state ----
@@ -1042,13 +1072,13 @@ function renderAll(){
   const out=ST.pairings.filter(p=>p._zone==='out').length;
   const total=ST.revealOrder.length, done=ST.revealed.size;
   document.getElementById('status').innerHTML = done
-    ? `<span class="ok">${cls}: ${ST.autos.length} automatic + ${filled} cleared = ${ST.autos.length+filled}/16 — R1 ${done}/${total} results in</span>`
-    : `<span class="ok">${cls}: standby list published — ${ST.pairings.length} pairs pending. Step or Simulate R1.</span>`;
+    ? `${cls}: ${ST.autos.length} automatic + ${filled} cleared = ${ST.autos.length+filled}/16. R1: ${done}/${total} results in.`
+    : `${cls}: standby list published, ${ST.pairings.length} pairs pending. Step or simulate R1.`;
   document.getElementById('sbHeader').innerHTML =
-    `<div class="stat"><div class="stat-n">${Math.max(0,prov-filled)}</div><div class="stat-l">slots open</div></div>`+
-    `<div class="stat ok-stat"><div class="stat-n">${elig}</div><div class="stat-l">eligible so far</div></div>`+
-    `<div class="stat warn-stat"><div class="stat-n">${pend}</div><div class="stat-l">pending R1</div></div>`+
-    `<div class="stat out-stat"><div class="stat-n">${out}</div><div class="stat-l">out</div></div>`;
+    `<dl class="facts"><div><dt>Slots open</dt><dd>${Math.max(0,prov-filled)}</dd></div>`+
+    `<div><dt>Eligible so far</dt><dd>${elig}</dd></div>`+
+    `<div><dt>Pending R1</dt><dd>${pend}</dd></div>`+
+    `<div><dt>Out</dt><dd>${out}</dd></div></dl>`;
   renderStandby();
   renderAutos();
   renderBracket(pend);
@@ -1057,40 +1087,40 @@ function renderAll(){
 
 function chipRow(p){
   return '<span class="chips">'+p.quals.map(s=>{
-    if(!revealed(s)) return `<span class="qtoggle res-wait" data-key="${s.key}" data-idx="${s.idx}" title="click to reveal this R1 result">${esc(s.surname)}: ?</span>`;
+    if(!revealed(s)) return `<button type="button" class="qtoggle res-wait" data-key="${s.key}" data-idx="${s.idx}" title="Click to reveal this R1 result">${esc(s.surname)}: ?</button>`;
     const r=sideResult(s);
-    return `<span class="qtoggle res-${r}" data-key="${s.key}" data-idx="${s.idx}" title="click to flip this R1 result">${esc(s.surname)}: ${r==='lost'?'lost':'won'}</span>`;
+    return `<button type="button" class="qtoggle res-${r}" data-key="${s.key}" data-idx="${s.idx}" title="Click to flip this R1 result">${esc(s.surname)}: ${r==='lost'?'lost':'won'}</button>`;
   }).join('')+'</span>';
 }
 function activationCell(p){
   const chips = ST.revealed.size ? chipRow(p) : '';
   let main;
-  if(p._zone==='out'){ const w=p.quals.find(s=>revealed(s)&&sideResult(s)==='won'); main=`<span class="act-out">${clauseFor(w)} won R1 — OUT</span>`; }
-  else if(p._zone==='activated'){ main=`<span class="act-met">✓ cleared — ${p.quals.length>1?'both qualifiers lost R1':'qualifier lost R1'}</span>`; }
-  else if(p._zone==='alternate'){ main=`<span class="act-alt">✓ eligible (no open slot) — held as alternate</span>`; }
+  if(p._zone==='out'){ const w=p.quals.find(s=>revealed(s)&&sideResult(s)==='won'); main=`<span class="act-out">${clauseFor(w)} won R1. Out.</span>`; }
+  else if(p._zone==='activated'){ main=`<span class="act-met">Cleared: ${p.quals.length>1?'both qualifiers lost R1':'qualifier lost R1'}</span>`; }
+  else if(p._zone==='alternate'){ main=`<span class="act-alt">Eligible, no open slot. Held as an alternate.</span>`; }
   else { const partial = (p.quals.length>1 && p._met>0) ? ` <span class="sub">(${p._met} of ${p.quals.length} met)</span>` : '';
          main=`<span class="act-pending">${activationBase(p)}</span>${partial}`; }
   return main + chips;
 }
 function statusPill(z){
-  const m={activated:['CLEARED','st-activated'],pending:['PENDING','st-pending'],alternate:['ALTERNATE','st-alternate'],out:['OUT','st-dropped']};
-  const [t,c]=m[z]; return `<span class="pill ${c}">${t}</span>`;
+  const m={activated:['Cleared','ok'],pending:['Pending','warn'],alternate:['Alternate','alt'],out:['Out','alt']};
+  const [t,c]=m[z]; return `<span class="tag ${c}">${t}</span>`;
 }
 function renderStandby(){
   const cols=8;
-  const head=`<tr class="sb-head"><th class="c-rank">#</th><th>Pair</th><th>Qualifier source</th><th>SD</th><th>Activation — what has to happen</th><th>Tier</th><th class="n">Avg</th><th>Status</th></tr>`;
+  const head=`<tr class="sb-head"><th class="c-rank">#</th><th>Pair</th><th>Qualifier source</th><th>District</th><th>What has to happen</th><th>Tier</th><th class="num">Avg. finish</th><th>Status</th></tr>`;
   function rankCell(p){
-    if(p._zone==='activated') return `<span class="rank-in" title="rank #${p.rank}">✓</span>`;
+    if(p._zone==='activated') return `<span class="rank-in" title="Standby No. ${p.rank}">In</span>`;
     if(p._zone==='alternate') return `<span class="rank-alt">Alt</span>`;
     if(p._zone==='out') return `<span class="rank-out">${p.rank}</span>`;
     return `<span class="rank-big">${p.rank}</span>`;
   }
   function row(p){
-    const pair=`<div class="cell-pair">${partnerName(p.sideG)} <span class="plus">+</span> ${partnerName(p.sideB)}</div><div class="sub">${esc(p.school)} · ${p.sd}</div>`;
+    const pair=`<div class="cell-pair">${partnerName(p.sideG)} <span class="plus">+</span> ${partnerName(p.sideB)}</div><div class="sub">${esc(p.school)}, ${p.sd}</div>`;
     const src=p.quals.map(eventChip).join('<br>');
     return `<tr class="r-${p._zone}"><td class="c-rank">${rankCell(p)}</td><td>${pair}</td><td class="c-src">${src}</td>`+
-           `<td>${p.sd}</td><td class="c-act">${activationCell(p)}</td><td><span class="pill t${p.tier}">T${p.tier}</span></td>`+
-           `<td class="n">${p.avgFin.toFixed(1)}</td><td>${statusPill(p._zone)}</td></tr>`;
+           `<td>${p.sd}</td><td class="c-act">${activationCell(p)}</td><td><span class="tag t${p.tier}">T${p.tier}</span></td>`+
+           `<td class="num">${p.avgFin.toFixed(1)}</td><td>${statusPill(p._zone)}</td></tr>`;
   }
   function section(title,sc,list){ if(!list.length) return '';
     return `<tr class="sec sec-${sc}"><td colspan="${cols}">${title} <span class="sec-n">${list.length}</span></td></tr>`+list.map(row).join(''); }
@@ -1100,30 +1130,30 @@ function renderStandby(){
   const alt=ST.pairings.filter(p=>p._zone==='alternate').sort(byRank);
   const out=ST.pairings.filter(p=>p._zone==='out').sort(byRank);
   let body='';
-  body+=section('In the field — cleared into the bracket','act',act);
-  body+=section('Standby — pending R1','pend',pend);
-  body+=section('Alternates — eligible, no open slot','alt',alt);
-  body+=section('Out — qualifier won R1, still alive in singles/doubles','out',out);
+  body+=section('In the field: cleared into the bracket','act',act);
+  body+=section('Standby: pending R1','pend',pend);
+  body+=section('Alternates: eligible, no open slot','alt',alt);
+  body+=section('Out: qualifier won R1, still alive in singles or doubles','out',out);
   const wrap=document.getElementById('standby');
-  wrap.innerHTML=`<table class="sbtbl">${head}${body}</table>`;
+  wrap.innerHTML=`<table class="table sbtbl"><thead>${head}</thead><tbody>${body}</tbody></table>`;
   wrap.querySelectorAll('.qtoggle').forEach(el=>el.addEventListener('click',()=>toggleSide(el.dataset.key,+el.dataset.idx)));
 }
 function renderAutos(){
   const tb=document.querySelector('#autoTable tbody'); tb.innerHTML='';
   ST.autos.forEach((p,i)=>{ const tr=document.createElement('tr');
-    tr.innerHTML=`<td class="n">${i+1}</td><td>${esc(p.label)}</td><td>${esc(p.school)}</td><td><span class="pill auto">${p.sd}</span></td>`;
+    tr.innerHTML=`<td class="num">${i+1}</td><td>${esc(p.label)}</td><td>${esc(p.school)}</td><td><span class="tag auto">${p.sd}</span></td>`;
     tb.appendChild(tr); });
 }
 function renderBracket(pend){
   const br=document.getElementById('bracket'), note=document.getElementById('brNote');
-  if(!ST.autoSlots){ note.innerHTML=''; br.innerHTML='<p class="warn">Could not place the automatic bids under the same-district/opposite-half rule — try another draw seed.</p>'; return; }
+  if(!ST.autoSlots){ note.innerHTML=''; br.innerHTML='<p class="notice error">Couldn’t place the automatic bids under the same-district, opposite-half rule. Try another draw seed.</p>'; return; }
   const slot={...ST.autoSlots};
   ST.pairings.filter(p=>p._zone==='activated').forEach(p=>{ if(p._slot!=null && p._slot<ST.openSlots.length) slot[ST.openSlots[p._slot]]=p; });
   const filled=ST.pairings.filter(p=>p._zone==='activated').length;
   note.innerHTML=`${ST.autos.length} automatic district bids placed; ${filled}/${BIDS[ST.cls].prov} provisional slots cleared from standby. `+
-    (pend>0 ? 'Empty provisional lines are awaiting R1 results.' : 'R1 complete — any unfilled line plays as a bye.');
-  const badge=(p)=> p.source==='automatic' ? `<span class="pill auto">${p.sd}</span>` : `<span class="pill t${p.tier}">T${p.tier}</span>`;
-  const openLabel = pend>0 ? '<span class="pill tbd">awaiting standby</span>' : '<span class="pill tbd">bye</span>';
+    (pend>0 ? 'Empty provisional lines are awaiting R1 results.' : 'R1 is complete. Any unfilled line plays as a bye.');
+  const badge=(p)=> p.source==='automatic' ? `<span class="tag auto">${p.sd}</span>` : `<span class="tag t${p.tier}">T${p.tier}</span>`;
+  const openLabel = pend>0 ? '<span class="tag warn">Awaiting standby</span>' : '<span class="tag">Bye</span>';
   let html='';
   for(let s=0;s<MIXED_N;s+=2){
     const line=(i)=> slot[i] ? `${badge(slot[i])} ${esc(slot[i].label)} <span class="sub">(${esc(slot[i].school)})</span>` : openLabel;
@@ -1152,20 +1182,20 @@ function renderDuals(){
   ['Boys','Girls'].forEach(g=>{
     const d=dualState[g]; if(!sc.includes(d.a)) d.a=sc[0]; if(!sc.includes(d.b)) d.b=sc[1]||sc[0];
     const ci=clinchInfo(d.w), opt=(sel)=>sc.map(s=>`<option ${s===sel?'selected':''}>${esc(s)}</option>`).join('');
-    let h=`<h3 style="margin:8px 0 4px;font-size:13px">${g} final &nbsp;`+
-      `<select data-g="${g}" data-side="a" class="dualSel">${opt(d.a)}</select> vs `+
-      `<select data-g="${g}" data-side="b" class="dualSel">${opt(d.b)}</select> `+
-      `<button class="dualSim" data-g="${g}">Simulate</button> <button class="dualClr" data-g="${g}">Clear</button></h3>`;
-    h+=`<table><thead><tr><th>Match</th><th>${esc(d.a)}</th><th style="text-align:center">result</th><th>${esc(d.b)}</th></tr></thead><tbody>`;
+    let h=`<div class="cluster dual-head"><h3>${g} final</h3>`+
+      `<select data-g="${g}" data-side="a" class="dualSel" aria-label="${g} finalist A">${opt(d.a)}</select> vs. `+
+      `<select data-g="${g}" data-side="b" class="dualSel" aria-label="${g} finalist B">${opt(d.b)}</select> `+
+      `<button class="btn sm dualSim" data-g="${g}">Simulate</button> <button class="btn sm dualClr" data-g="${g}">Clear</button></div>`;
+    h+=`<div class="scroll"><table class="table"><thead><tr><th>Match</th><th>${esc(d.a)}</th><th class="mid">Result</th><th>${esc(d.b)}</th></tr></thead><tbody>`;
     for(let i=0;i<8;i++){
       const dead = ci.by!==null && i>ci.idx && d.w[i]===null;
       const cell = d.w[i]==='A'?'◀ win':(d.w[i]==='B'?'win ▶':'—');
-      h+=`<tr style="${dead?'opacity:.4':''}"><td>${MATCH_LABELS[i]}</td><td>${esc(d.a)}</td>`+
-         `<td style="text-align:center;cursor:pointer" class="dualCell" data-g="${g}" data-i="${i}">${cell}</td><td>${esc(d.b)}</td></tr>`;
+      h+=`<tr class="${dead?'dead':''}"><td>${MATCH_LABELS[i]}</td><td>${esc(d.a)}</td>`+
+         `<td class="dualCell" data-g="${g}" data-i="${i}">${cell}</td><td>${esc(d.b)}</td></tr>`;
     }
-    h+='</tbody></table>';
-    h+=`<div style="margin-top:4px">${ ci.by ? `<span class="ok"><strong>${esc(ci.by==='A'?d.a:d.b)} clinches</strong> at ${MATCH_LABELS[ci.idx]} (${Math.max(ci.aw,ci.bw)}–${Math.min(ci.aw,ci.bw)}); later matches are dead rubbers</span>` : `<span class="note">${ci.aw}–${ci.bw} — first to 5 clinches</span>` }</div>`;
-    const wrap=document.createElement('div'); wrap.innerHTML=h; cont.appendChild(wrap);
+    h+='</tbody></table></div>';
+    h+=`<p class="clinch">${ ci.by ? `<strong>${esc(ci.by==='A'?d.a:d.b)} clinches</strong> at ${MATCH_LABELS[ci.idx]} (${Math.max(ci.aw,ci.bw)}–${Math.min(ci.aw,ci.bw)}); later matches are dead rubbers.` : `<span class="t-muted">${ci.aw}–${ci.bw}. First to five wins clinches.</span>` }</p>`;
+    const wrap=document.createElement('div'); wrap.className='dual'; wrap.innerHTML=h; cont.appendChild(wrap);
   });
   cont.querySelectorAll('.dualSel').forEach(s=>s.addEventListener('change',e=>{ const g=e.target.dataset.g; dualState[g][e.target.dataset.side]=e.target.value; dualState[g].w=Array(8).fill(null); renderDuals(); }));
   cont.querySelectorAll('.dualSim').forEach(b=>b.addEventListener('click',e=>simulateDual(cls,e.target.dataset.g)));
@@ -1177,29 +1207,29 @@ function renderDuals(){
 // =====================================================================
 // Schedule / info sheet
 // =====================================================================
-function dualLine(g){ const d=dualState[g], ci=clinchInfo(d.w); return ci.by ? `${g}: <strong>${esc(ci.by==='A'?d.a:d.b)}</strong> def. ${esc(ci.by==='A'?d.b:d.a)} (${Math.max(ci.aw,ci.bw)}–${Math.min(ci.aw,ci.bw)})` : `${g}: ${esc(d.a)} vs ${esc(d.b)} — result TBD`; }
+function dualLine(g){ const d=dualState[g], ci=clinchInfo(d.w); return ci.by ? `${g}: <strong>${esc(ci.by==='A'?d.a:d.b)}</strong> def. ${esc(ci.by==='A'?d.b:d.a)} (${Math.max(ci.aw,ci.bw)}–${Math.min(ci.aw,ci.bw)})` : `${g}: ${esc(d.a)} vs. ${esc(d.b)}, result TBD`; }
 const SCHED={
   '6A':()=>[
-    ['Wednesday — THPRD', ['Boys &amp; Girls dual team finals — play-to-clinch (8 matches each):', '&nbsp;&nbsp;'+dualLine('Boys'), '&nbsp;&nbsp;'+dualLine('Girls')]],
-    ['Thursday', ['R32 + R16 singles/doubles — unchanged']],
-    ['Friday', ['8am — <strong>Mixed R1</strong> (former consolation R1, #81–112)','9am — Singles/doubles QF','10am — <strong>Mixed QF</strong> (former consolation QF, #129–144)','1pm — Singles/doubles SF','2pm — <strong>Mixed SF</strong> (former consolation SF, #153–160)']],
-    ['Saturday', ['9am — Singles/doubles 3rd-place matches + <strong>Mixed final</strong> (former consolation final, #161; no 3rd-place match)','12pm — Doubles championships','1pm — Singles championships']],
+    ['Wednesday at THPRD', ['Boys and girls dual team finals, played to clinch (eight matches each):', dualLine('Boys'), dualLine('Girls')]],
+    ['Thursday', ['Singles and doubles R32 and R16 (unchanged)']],
+    ['Friday', ['<span class="tm">8 a.m.</span> <strong>Mixed R1</strong> (former consolation R1, matches 81–112)','<span class="tm">9 a.m.</span> Singles and doubles QF','<span class="tm">10 a.m.</span> <strong>Mixed QF</strong> (former consolation QF, matches 129–144)','<span class="tm">1 p.m.</span> Singles and doubles SF','<span class="tm">2 p.m.</span> <strong>Mixed SF</strong> (former consolation SF, matches 153–160)']],
+    ['Saturday', ['<span class="tm">9 a.m.</span> Singles and doubles third-place matches and <strong>mixed final</strong> (former consolation final, match 161; no third-place match)','<span class="tm">Noon</span> Doubles championships','<span class="tm">1 p.m.</span> Singles championships']],
   ],
   '5A':()=>[
-    ['Thursday morning — WHRFC', ['Boys &amp; Girls dual team finals — play-to-clinch:', '&nbsp;&nbsp;'+dualLine('Boys'), '&nbsp;&nbsp;'+dualLine('Girls')]],
-    ['Friday — WHRFC', ['8am — Singles/doubles R16','11am — <strong>Mixed R1 upper half</strong> (former consolation, #33–40)','12:30pm — <strong>Mixed R1 lower half</strong> (#41–48)','1pm — Singles/doubles QF','3pm — <strong>Mixed QF</strong>']],
-    ['Saturday — THPRD', ['8am — <strong>Mixed SF</strong> (former consolation SF, #161–168) + singles/doubles SF','9am — <strong>Mixed final</strong> (former consolation final, #185; no 3rd-place match)','10am — Singles/doubles 3rd place','12pm — Doubles championships','1pm — Singles championships']],
+    ['Thursday morning at WHRFC', ['Boys and girls dual team finals, played to clinch:', dualLine('Boys'), dualLine('Girls')]],
+    ['Friday at WHRFC', ['<span class="tm">8 a.m.</span> Singles and doubles R16','<span class="tm">11 a.m.</span> <strong>Mixed R1, upper half</strong> (former consolation, matches 33–40)','<span class="tm">12:30 p.m.</span> <strong>Mixed R1, lower half</strong> (matches 41–48)','<span class="tm">1 p.m.</span> Singles and doubles QF','<span class="tm">3 p.m.</span> <strong>Mixed QF</strong>']],
+    ['Saturday at THPRD', ['<span class="tm">8 a.m.</span> <strong>Mixed SF</strong> (former consolation SF, matches 161–168) and singles and doubles SF','<span class="tm">9 a.m.</span> <strong>Mixed final</strong> (former consolation final, match 185; no third-place match)','<span class="tm">10 a.m.</span> Singles and doubles third place','<span class="tm">Noon</span> Doubles championships','<span class="tm">1 p.m.</span> Singles championships']],
   ],
   '4A':()=>[
-    ['Thursday morning — OSU', ['Boys &amp; Girls dual team finals — play-to-clinch (8am–~12pm):', '&nbsp;&nbsp;'+dualLine('Boys'), '&nbsp;&nbsp;'+dualLine('Girls')]],
-    ['Thursday afternoon — OSU', ['4pm — Singles/doubles R32 — unchanged']],
-    ['Friday — OSU', ['8am — Singles/doubles R16','11:30am — <strong>Mixed R1</strong> (former consolation R1, #49–64)','12:30pm — Singles/doubles QF','2:45pm — <strong>Mixed QF</strong> (former consolation QF, #81–96)']],
-    ['Saturday — OSU', ['8am — <strong>Mixed SF</strong> + singles/doubles SF','9:30am — <strong>Mixed final</strong> (no 3rd-place match)','10:30am — Singles/doubles 3rd place','12pm — Championship finals']],
+    ['Thursday morning at OSU', ['Boys and girls dual team finals, played to clinch (8 a.m. to about noon):', dualLine('Boys'), dualLine('Girls')]],
+    ['Thursday afternoon at OSU', ['<span class="tm">4 p.m.</span> Singles and doubles R32 (unchanged)']],
+    ['Friday at OSU', ['<span class="tm">8 a.m.</span> Singles and doubles R16','<span class="tm">11:30 a.m.</span> <strong>Mixed R1</strong> (former consolation R1, matches 49–64)','<span class="tm">12:30 p.m.</span> Singles and doubles QF','<span class="tm">2:45 p.m.</span> <strong>Mixed QF</strong> (former consolation QF, matches 81–96)']],
+    ['Saturday at OSU', ['<span class="tm">8 a.m.</span> <strong>Mixed SF</strong> and singles and doubles SF','<span class="tm">9:30 a.m.</span> <strong>Mixed final</strong> (no third-place match)','<span class="tm">10:30 a.m.</span> Singles and doubles third place','<span class="tm">Noon</span> Championship finals']],
   ],
 };
 function renderSchedule(cls){
   const blocks=SCHED[cls](); let h='';
-  blocks.forEach(([day,items])=>{ h+=`<div style="margin-top:8px"><strong>${day}</strong><ul style="margin:4px 0 0 18px">`+items.map(x=>`<li>${x}</li>`).join('')+'</ul></div>'; });
+  blocks.forEach(([day,items])=>{ h+=`<h3>${day}</h3><ul>`+items.map(x=>`<li>${x}</li>`).join('')+'</ul>'; });
   document.getElementById('schedule').innerHTML=h;
 }
 

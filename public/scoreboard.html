@@ -19,165 +19,114 @@
 <meta name="twitter:title" content="Scoreboard — Oregon Scorebook">
 <meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
-<meta name="theme-color" content="#14181f">
+<meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
-<script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
 <style>
-  /* The games are the product; the filters are tools. The page opens on a
-     day's results, with one row of date navigation above them and everything
-     else folded away. */
+  /* A day's results, with date navigation above them and the filters folded
+     away. Shared pieces come from css/site.css via css/brand.css. */
+
+  /* Date navigation leads and sticks. */
   .datebar {
-    display: flex; gap: 8px; align-items: center;
+    display: flex; gap: var(--s-2); align-items: center;
     position: sticky; top: 0; z-index: 30;
-    background: var(--paper-2); padding: 10px 0 8px;
+    background: var(--paper-2); padding: var(--s-3) 0 var(--s-2);
+    border-bottom: 1px solid var(--line);
   }
-  .daynav {
-    flex: none; width: 34px; padding: 0; height: 34px; font-size: 1.1rem; line-height: 1;
-  }
+  .daynav { flex: none; width: 36px; padding: 0; font-size: var(--step-1); line-height: 1; }
   .daystrip {
-    display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scroll-behavior: smooth; flex: 1; min-width: 0; padding-bottom: 2px;
+    display: flex; gap: var(--s-1); overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; flex: 1; min-width: 0;
   }
   .daystrip::-webkit-scrollbar { height: 0; }
-  .daystrip button {
-    white-space: nowrap; flex: none; font-weight: 600;
-    border-radius: 999px; padding: 6px 13px;
+  .daystrip button { white-space: nowrap; flex: none; font-weight: 600; }
+  .daystrip button.today { border-color: var(--green); }
+  .daystrip button.on, .filters-toggle.on, .daynav.cal[aria-expanded="true"] {
+    background: var(--green-wash); border-color: var(--green); color: var(--green-dark);
   }
-  .daystrip button.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .daystrip button.today { border-color: var(--accent); }
 
-  /* A month calendar, the way every scoreboard offers one. Paging back to
-     April through a seven-day strip is a dozen clicks; the strip is for
-     "yesterday and tomorrow", the calendar is for "the 14th". */
+  /* A month calendar for jumping to a date; only days with results are buttons. */
   .calwrap { position: relative; flex: none; }
   .daynav.cal { display: inline-flex; align-items: center; justify-content: center; }
-  .daynav.cal[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
   .calpop[hidden] { display: none; }
   .calpop {
     position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
-    width: 268px; padding: 10px;
-    background: var(--paper); border: 1px solid var(--rule);
-    border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.16);
+    width: 272px; padding: var(--s-3);
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
   }
-  .cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-  .cal-head span { flex: 1; text-align: center; font-weight: 700; font-size: 0.86rem; }
-  .cal-head button { padding: 3px 10px; font-size: 0.9rem; line-height: 1; }
+  .cal-head { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-2); }
+  .cal-head span { flex: 1; text-align: center; font-weight: 700; font-size: var(--step--1); }
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
-  .cal-grid .dow {
-    text-align: center; font-size: 0.74rem; font-weight: 700; color: var(--ink-3); padding: 2px 0 4px;
-  }
+  .cal-grid .dow { text-align: center; font-size: var(--step--1); font-weight: 600; color: var(--muted); padding: 2px 0 var(--s-1); }
   .cal-grid .day {
-    padding: 0; height: 32px; font-size: 0.82rem; font-variant-numeric: tabular-nums;
-    border: 0; border-radius: 7px; background: none; color: var(--ink-4); cursor: default;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; height: 34px; min-height: 0; font-size: var(--step--1); font-weight: 400;
+    font-variant-numeric: tabular-nums; border: 0; border-radius: 6px; background: none; color: var(--line);
   }
-  /* A day with results is the only thing worth clicking. */
-  .cal-grid .day.has { color: var(--ink); font-weight: 600; cursor: pointer; background: var(--rule-2); }
-  .cal-grid .day.has:hover { background: var(--accent-wash); color: var(--accent-2); }
-  .cal-grid .day.on { background: var(--ink); color: var(--paper); }
-  .cal-grid .day.on:hover { background: var(--ink); color: var(--paper); }
-  .cal-grid .pad { height: 32px; }
-  .cal-foot { margin-top: 8px; display: flex; }
-  .cal-foot button { flex: 1; font-size: 0.78rem; }
+  .cal-grid span.day { color: #adb5bd; }
+  .cal-grid .day.has { color: var(--ink); font-weight: 600; cursor: pointer; background: var(--line-soft); }
+  .cal-grid .day.has:hover { background: var(--green-wash); color: var(--green-dark); }
+  .cal-grid .day.on, .cal-grid .day.on:hover { background: var(--green); color: #fff; }
+  .cal-grid .pad { height: 34px; }
+  .cal-foot { margin-top: var(--s-2); display: flex; }
+  .cal-foot button { flex: 1; }
   .filters-toggle { flex: none; }
-  .filters-toggle.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 
-  /* display:flex beats the hidden attribute, so say so explicitly or the
-     drawer ships open and the filters are back on top of the games. */
+  /* The filters. `display` beats the hidden attribute, so say so. */
   .drawer[hidden] { display: none; }
-  .drawer {
-    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
-    padding: 12px 14px; margin-bottom: 12px; box-shadow: var(--shadow);
-  }
-  .drawer label { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; color: var(--ink-3); min-width: 0; }
-  .drawer select, .drawer input { min-width: 0; max-width: 100%; }
+  .drawer { margin: var(--s-3) 0 0; }
+  .drawer label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
+  .drawer .find { flex: 1 1 12rem; }
+  .drawer .find input { width: 100%; }
 
-  .activefilters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .activefilters .chip { cursor: pointer; }
+  /* What a collapsed drawer is hiding, one button per filter to clear it. */
+  .activefilters { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-3); }
+  .activefilters:empty { display: none; }
+  .activefilters button.chip { min-height: 30px; border: 1px solid #ffe08a; padding: 0 var(--s-2); font-size: var(--step--1); }
+  .activefilters button.chip:hover { background: #ffe8a3; }
 
-  .dayhead {
-    font-family: var(--display-font); font-size: 1.15rem; margin: 4px 0 12px;
-    letter-spacing: .01em;
-  }
+  .page-head { padding-top: var(--s-5); }
 
-  /* Grouping: gender, then how the dual counted. A reader scans to their
-     half of the page and then to the kind of match they care about. */
-  .grp { margin: 0 0 22px; }
-  .grp > h2 {
-    font-family: var(--display-font); font-size: 1rem; margin: 0 0 8px;
-    padding-bottom: 5px; border-bottom: 2px solid var(--ink); letter-spacing: .02em;
-  }
-  .sub-grp { margin: 0 0 14px; }
-  .sub-grp > h3 {
-    font-size: 0.95rem; color: var(--ink-2); margin: 14px 0 7px; font-weight: 700;
-  }
+  /* Girls, then boys; inside each, how the dual counted. */
+  .grp { margin: 0 0 var(--s-6); }
+  .grp > h2 { margin: 0 0 var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+  .sub-grp { margin: 0 0 var(--s-4); }
+  .sub-grp > h3 { font-size: var(--step-0); color: var(--ink-2); margin: var(--s-4) 0 var(--s-2); }
 
-  /* align-items:start so expanding one box score does not stretch every card
-     in its row to match. */
-  .slate { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 10px; align-items: start; }
-  .game {
-    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
-    box-shadow: var(--shadow); overflow: hidden;
-  }
+  /* align-items:start so one tall card does not stretch its row. */
+  .slate { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: var(--s-3); align-items: start; }
+  .game { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .game-head {
-    display: flex; align-items: center; gap: 7px; padding: 6px 11px 0;
-    font-size: 0.8rem; font-weight: 600; color: var(--ink-3);
+    display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3) 0;
+    font-size: var(--step--1); color: var(--muted);
   }
-  /* FINAL sits where a scoreboard puts it: first, small, and unmissable. */
-  .game-head .final { color: var(--ink); }
-  .game-head .tag { font-weight: 700; color: var(--accent-2); }
-  /* The record rides with the name at a smaller weight, like ESPN's (12-3). */
-  .team-row .name .rec { font-weight: 400; color: var(--ink-3); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  .game-head .final { color: var(--ink); font-weight: 700; }
   .team-row {
-    display: flex; align-items: center; gap: 9px; padding: 6px 11px;
+    display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3);
+    text-decoration: none; color: inherit; transition: background-color 150ms;
   }
-  .team-row + .team-row { border-top: 0; }
-  .team-row .name { flex: 1; font-weight: 600; font-size: 0.92rem; }
-  .team-row { text-decoration: none; color: inherit; }
-  /* Give the row a visible affordance — without one it reads as static text. */
-  .team-row:hover { background: var(--accent-wash); text-decoration: none; }
-  .team-row:hover .name { color: var(--accent-2); }
-  /* ESPN marks the winner with a caret at the row's left edge. The column is
-     always present so the two rows stay aligned. */
-  .team-row .mark { width: 9px; color: var(--ink); font-size: 0.72rem; }
-  /* The classification and league sit once at the foot of the card, not on
-     every row — metadata supports the score rather than competing with it. */
-  .team-row .name .meta { display: none; }
-  .game-meta {
-    padding: 2px 11px 0; font-size: 0.68rem; color: var(--ink-3);
-  }
-  .team-row .score { font-size: 1.45rem; font-weight: 700; font-variant-numeric: tabular-nums; min-width: 24px; text-align: right; line-height: 1.15; }
-  .team-row.won .score, .team-row.won .name { color: var(--ink); }
-  .team-row.lost .score, .team-row.lost .name { color: var(--ink-4); }
-  /* The tiebreak reads as one line under the score, the way a soccer page
-     prints PKs (4-3) — not as a figure split across the two team rows. */
-  .game-tb {
-    padding: 0 11px 2px; text-align: right;
-    font-size: 0.72rem; color: var(--ink-3); font-variant-numeric: tabular-nums;
-  }
-  .game-foot {
-    padding: 5px 11px 7px;
-    display: flex; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--ink-3);
-  }
-  .game-foot button {
-    padding: 2px 9px; font-size: 0.8rem; margin-left: auto;
-  }
-
-  .game-foot .boxlink {
-    margin-left: auto; font-size: 0.82rem; font-weight: 600;
-  }
-
-@media (max-width: 720px) {
-}
+  .team-row:hover { background: var(--green-wash); color: inherit; }
+  .team-row:hover .name { color: var(--green-dark); text-decoration: underline; }
+  /* The winner's caret; the column is always there so the rows line up. */
+  .team-row .mark { width: 0.6rem; font-size: 0.7rem; }
+  .team-row .name { flex: 1; font-weight: 600; min-width: 0; }
+  .team-row .name .rec { font-weight: 400; color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  .team-row .score { font-size: var(--step-2); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1.5rem; text-align: right; line-height: 1.2; }
+  .team-row.lost .score, .team-row.lost .name { color: var(--muted); }
+  .game-tb { padding: 0 var(--s-3); text-align: right; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .game-meta { padding: 0 var(--s-3); font-size: var(--step--1); color: var(--muted); }
+  .game-meta:empty { display: none; }
+  .game-foot { padding: var(--s-1) var(--s-3) var(--s-2); display: flex; font-size: var(--step--1); }
+  .game-foot .boxlink { margin-left: auto; font-weight: 600; }
 </style>
 </head>
 <body>
 <header class="mast"></header>
 
-<div class="wrap">
+<main class="wrap page-data">
   <!-- Date navigation is the page's primary control, so it leads and it
-       sticks. Everything else is a tool and lives behind Filters. -->
+       sticks. Everything else lives behind Filters. -->
   <div class="datebar">
     <button class="daynav" id="prev" aria-label="Previous day">&lsaquo;</button>
     <div class="daystrip" id="daystrip"></div>
@@ -191,34 +140,36 @@
       </button>
       <div class="calpop" id="calpop" hidden>
         <div class="cal-head">
-          <button id="cal-prev" aria-label="Previous month">&lsaquo;</button>
+          <button id="cal-prev" class="sm" aria-label="Previous month">&lsaquo;</button>
           <span id="cal-title"></span>
-          <button id="cal-next" aria-label="Next month">&rsaquo;</button>
+          <button id="cal-next" class="sm" aria-label="Next month">&rsaquo;</button>
         </div>
         <div class="cal-grid" id="cal-grid"></div>
-        <div class="cal-foot"><button id="cal-latest">Latest results</button></div>
+        <div class="cal-foot"><button id="cal-latest" class="sm">Latest results</button></div>
       </div>
     </div>
     <button id="filters-toggle" class="filters-toggle">Filters</button>
   </div>
 
-  <div class="drawer" id="drawer" hidden>
+  <div class="drawer controls" id="drawer" hidden>
     <label>Season <select id="year"></select></label>
     <label>Gender <select id="gender">
       <option value="">Both</option><option>Boys</option><option>Girls</option></select></label>
-    <label>Class <select id="class"><option value="">All</option></select></label>
+    <label>Classification <select id="class"><option value="">All</option></select></label>
     <label>League <select id="league"><option value="">All</option></select></label>
-    <input type="search" id="q" placeholder="Find a school…">
-    <button id="drawer-clear" class="ghost">Clear</button>
+    <label class="find">School <input type="search" id="q" placeholder="School name"></label>
+    <button id="drawer-clear">Clear</button>
   </div>
 
   <div id="active-filters" class="activefilters"></div>
 
-  <h1 class="dayhead" id="dayhead"></h1>
+  <div class="page-head">
+    <h1 id="dayhead"></h1>
+  </div>
 
   <div id="slate"></div>
   <div id="empty" class="empty" style="display:none"></div>
-</div>
+</main>
 
 <script type="module">
 import { applyBrand, leagueKey, leagueLabel } from './js/brand.js';
@@ -231,7 +182,7 @@ applyBrand('Scoreboard', {
     { href: 'teams.html', label: 'Teams' },
     { href: 'lineups.html', label: 'Lineups' },
     { href: 'coach.html', label: 'Report' },
-    { href: 'index.html', label: 'Rankings' },
+    { href: 'rankings.html', label: 'Rankings' },
   ],
 });
 
@@ -270,7 +221,7 @@ function renderActiveFilters() {
     const el = document.getElementById(id);
     const shown = el.tagName === 'SELECT' && el.selectedOptions.length
       ? el.selectedOptions[0].textContent : val(id);
-    return `<span class="chip flag" data-clear="${id}">${esc(shown)} &times;</span>`;
+    return `<button type="button" class="chip flag" data-clear="${id}" aria-label="Clear filter: ${esc(shown)}">${esc(shown)} &times;</button>`;
   });
   const el = document.getElementById('active-filters');
   el.innerHTML = on.join('');
@@ -413,7 +364,7 @@ function card(d, i) {
   // One metadata line, at the foot, in small type.
   const meta = d.conference ? leagueLabel(d.a.classification, d.a.league) : '';
   return `<div class="game" data-i="${i}">
-    <div class="game-head"><span class="final">${d.tied ? 'Final · Tie' : 'Final'}</span>${tags}</div>
+    <div class="game-head"><span class="final">Final</span>${d.tied ? '<span class="chip quiet">Tie</span>' : ''}${tags}</div>
     ${teamRow('a', d)}
     ${teamRow('b', d)}
     ${d.tiebreak ? `<div class="game-tb">${esc(TIEBREAK_LABEL[d.tiebreak.basis] || d.tiebreak.basis)} (${esc(d.tiebreak.a)}-${esc(d.tiebreak.b)})</div>` : ''}
@@ -424,13 +375,13 @@ function card(d, i) {
 
 /** Girls then Boys, and inside each: conference, non-league, postseason. */
 function group(list) {
-  const kind = (d) => (d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Non-conference'));
+  const kind = (d) => (d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Nonconference'));
   const out = [];
   for (const gender of ['Girls', 'Boys']) {
     const mine = list.filter((d) => d.gender === gender);
     if (!mine.length) continue;
     const subs = [];
-    for (const k of ['Conference', 'Non-conference', 'Postseason']) {
+    for (const k of ['Conference', 'Nonconference', 'Postseason']) {
       const got = mine.filter((d) => kind(d) === k);
       if (got.length) subs.push([k, got]);
     }

@@ -1,143 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fair Bracket Generator — OSAA Tennis</title>
+<title>Fair bracket generator - Oregon High School Tennis Rankings</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="stylesheet" href="css/site.css">
 <style>
-  :root {
-    --bg: #fafafa; --panel: #fff; --border: #d0d0d0; --text: #222; --muted: #777;
-    --accent: #2a6dbf; --hot: #e74c3c; --warm: #f39c12; --good: #2e7d32; --dim: #ecf0f1;
-  }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
-  h1 { margin: 0 0 6px 0; font-size: 20px; }
-  h2 { margin: 16px 0 8px 0; font-size: 15px; }
-  .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; max-width: 880px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 10px 12px; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 12px; }
-  .controls label { font-size: 13px; }
-  .controls select, .controls input, .controls button { padding: 4px 8px; font-size: 13px; }
-  .controls input[type=number] { width: 56px; }
-  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 12px; }
-  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 4px 6px; text-align: left; border-bottom: 1px solid #eee; }
-  th { background: #f5f5f5; font-weight: 600; }
-  td.n { text-align: right; font-variant-numeric: tabular-nums; }
-  .seedrow td { background: #fff8d6; }
-  .champrow td { background: #e6f5e6; }
-  .bracket-list { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.45; max-height: 620px; overflow-y: auto; padding: 4px; }
-  .bracket-list .bye { color: #aaa; }
-  .bracket-list .seed { color: var(--accent); font-weight: 600; }
-  .bracket-list .champ { color: var(--good); font-weight: 600; }
-  .bracket-list .qdiv { border-top: 1px dashed #ccc; margin: 5px 0; padding-top: 3px; color: var(--muted); }
-  .bracket-list .matchnum { color: #bbb; }
-  .pill { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 11px; }
-  .pill.bye { background: #ffe08a; color: #000; }
-  .pill.playin { background: #d9eaff; color: #024; }
-  .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .warn { color: var(--hot); font-size: 12px; font-weight: 600; }
-  .ok { color: var(--good); font-size: 12px; }
-  .legend { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
-  .delta-pos { color: var(--good); }
-  .delta-neg { color: var(--hot); }
-  code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
-  .cutline td { border-bottom: 2px solid var(--hot); }
+  /* Page-only pieces. Shared type, color and components are in css/site.css. */
+  .two-up { display: grid; gap: 0 var(--s-4); }
+  @media (min-width: 64rem) { .two-up { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); } }
+  .intro p { max-width: 46rem; }
+  .status { margin: 0 0 var(--s-4); }
+  .status .warn { color: #8a1c27; }
+  .controls .check { flex-direction: row; align-items: center; gap: var(--s-2); font-weight: 400; min-height: 40px; }
+  .controls input[type="number"] { width: 5rem; }
+  .controls select { max-width: 100%; }
+  .controls label { min-width: 0; max-width: 100%; }
+  .inline-group { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3); max-width: 100%; }
+
+  .table .seedrow td { background: #fff8e1; }
+  .table .champrow td { background: var(--green-wash); }
+  .table .cutline td { border-bottom: 2px solid #b02a37; }
+  .delta-pos { color: var(--green-dark); }
+  .delta-neg { color: #8a1c27; }
+
+  .legend { margin: 0 0 var(--s-3); gap: var(--s-2) var(--s-4); font-size: var(--step--1); color: var(--muted); }
+  .bracket-list { font-size: var(--step--1); line-height: 1.5; }
+  .bracket-list .pair { padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
+  .bracket-list .bye { color: var(--muted); }
+  .bracket-list .seed { color: #7a5300; font-weight: 600; }
+  .bracket-list .champ { color: var(--green-dark); font-weight: 600; }
+  .bracket-list .qdiv { margin: var(--s-3) 0 var(--s-1); padding-top: var(--s-2); border-top: 2px solid var(--line); font-weight: 600; color: var(--ink-2); }
+  .bracket-list .qdiv:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+  .bracket-list .matchnum { color: var(--muted); }
+  .rules { padding-left: 1.2em; font-size: var(--step--1); color: var(--muted); max-width: var(--measure); }
+  .rules li { margin-bottom: var(--s-1); }
 </style>
 </head>
 <body>
 
-<h1>Fair Bracket Generator — OSAA-style individual tennis</h1>
-<div class="subtitle">
-  A demonstration that the individual state draw can be seeded fairly <strong>within OSAA's existing rules</strong>.
-  Byes are allocated strictly by merit — <strong>seeds &rarr; district champions &rarr; 2nd &rarr; 3rd &rarr; 4th</strong> —
-  so unseeded 3rd/4th finishers land on play-in (pigtail) lines rather than being handed a bye over a district
-  champion or a 2nd-place finisher. Seeds 1 and 2 anchor opposite ends; seeds 3&ndash;4 (and 5&ndash;8) are
-  <strong>drawn by lot within their seed group</strong> — the OSAA "flip" that prevents manipulation — and kept in
-  place only when a separation rule forces it. It honors every separation rule (same district not in round 1; same
-  school not before the semifinals; a school's district 1&amp;2 not before the final) and works for any number of
-  districts (4&ndash;8+) and qualifiers-per-district. The team-points panel combines <strong>singles + doubles</strong>
-  (that's how OSAA scores the team race) and is illustrative only — a hypothetical chalk run, not any real tournament —
-  showing how legacy <em>round-reached</em> points (where a bye buys points) compare to a <em>per-win</em> scheme.
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="rankings.html">Full rankings</a>
+      <a href="weekly-rankings.html">Weekly rankings</a>
+      <a href="lineups.html?tab=check">Lineup validator</a>
+      <a href="methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap page-tool">
+
+<div class="page-head intro">
+  <h1>Fair bracket generator</h1>
+  <p class="t-lede">The individual state draw can be seeded fairly within the OSAA’s existing rules. This tool shows how.</p>
+  <p>Byes go strictly by merit: seeds, then district champions, then second-, third- and fourth-place finishers. Unseeded third- and fourth-place finishers land on play-in (pigtail) lines instead of getting a bye over a district champion or a second-place finisher.</p>
+  <p>Seeds 1 and 2 anchor opposite ends. Seeds 3&ndash;4 (and 5&ndash;8) are <strong>drawn by lot within their seed group</strong>, the OSAA “flip” that prevents manipulation, and are kept in place only when a separation rule forces it. The draw honors every separation rule (same district not in round 1; same school not before the semifinals; a school’s district first- and second-place finishers not before the final) and works for any number of districts (4&ndash;8 or more) and qualifiers per district.</p>
+  <p>The team points panel combines <strong>singles and doubles</strong>, the way the OSAA scores the team race. It’s illustrative only, a hypothetical chalk run rather than a real tournament, and compares legacy <em>round-reached</em> points (where a bye buys points) with a <em>per-win</em> scheme.</p>
 </div>
 
 <div class="controls">
-  <label>Field:
+  <label>Field
     <select id="presetSel">
       <optgroup label="Girls">
-        <option value="g6Ad">Girls 6A — Doubles (7 SD)</option>
-        <option value="g6As">Girls 6A — Singles (7 SD)</option>
-        <option value="g5Ad">Girls 5A — Doubles (4 SD)</option>
-        <option value="g5As">Girls 5A — Singles (4 SD)</option>
-        <option value="g4Ad">Girls 4A/3A/2A/1A — Doubles (5 SD)</option>
-        <option value="g4As">Girls 4A/3A/2A/1A — Singles (5 SD)</option>
+        <option value="g6Ad">Girls 6A doubles (7 districts)</option>
+        <option value="g6As">Girls 6A singles (7 districts)</option>
+        <option value="g5Ad">Girls 5A doubles (4 districts)</option>
+        <option value="g5As">Girls 5A singles (4 districts)</option>
+        <option value="g4Ad">Girls 4A/3A/2A/1A doubles (5 districts)</option>
+        <option value="g4As">Girls 4A/3A/2A/1A singles (5 districts)</option>
       </optgroup>
       <optgroup label="Boys">
-        <option value="b6Ad">Boys 6A — Doubles (7 SD)</option>
-        <option value="b6As">Boys 6A — Singles (7 SD)</option>
-        <option value="b5Ad">Boys 5A — Doubles (4 SD)</option>
-        <option value="b5As">Boys 5A — Singles (4 SD)</option>
-        <option value="b4Ad">Boys 4A/3A/2A/1A — Doubles (5 SD)</option>
-        <option value="b4As">Boys 4A/3A/2A/1A — Singles (5 SD)</option>
+        <option value="b6Ad">Boys 6A doubles (7 districts)</option>
+        <option value="b6As">Boys 6A singles (7 districts)</option>
+        <option value="b5Ad">Boys 5A doubles (4 districts)</option>
+        <option value="b5As">Boys 5A singles (4 districts)</option>
+        <option value="b4Ad">Boys 4A/3A/2A/1A doubles (5 districts)</option>
+        <option value="b4As">Boys 4A/3A/2A/1A singles (5 districts)</option>
       </optgroup>
-      <option value="synthetic">Synthetic…</option>
+      <option value="synthetic">Synthetic field</option>
     </select>
   </label>
-  <span id="synthControls" style="display:none">
-    <label>Districts: <input type="number" id="dInput" min="2" max="12" value="6"></label>
-    <label>Qual/district: <input type="number" id="qInput" min="2" max="6" value="4"></label>
+  <span id="synthControls" class="inline-group" style="display:none">
+    <label>Districts <input type="number" id="dInput" min="2" max="12" value="6"></label>
+    <label>Qualifiers per district <input type="number" id="qInput" min="2" max="6" value="4"></label>
   </span>
-  <label>Seeds:
+  <label>Seeds
     <select id="seedCount"><option>4</option><option>2</option><option>6</option><option>8</option><option>0</option></select>
   </label>
-  <span id="seedPickers" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></span>
-  <label>Byes:
+  <span id="seedPickers" class="inline-group"></span>
+  <label>Byes
     <select id="byeMode">
       <option value="merit">Merit (fair)</option>
-      <option value="lot">By lot (current-style)</option>
+      <option value="lot">By lot (current style)</option>
     </select>
   </label>
-  <label>Per-win podium bonus:
-    <input type="checkbox" id="podiumBonus" checked>
-  </label>
-  <label>Lot seed: <input type="number" id="lotSeed" value="1" style="width:48px"></label>
-  <button id="rebuildBtn">Rebuild</button>
-  <span id="status" class="note"></span>
+  <label class="check"><input type="checkbox" id="podiumBonus" checked> Per-win podium bonus</label>
+  <label>Lot seed <input type="number" id="lotSeed" value="1"></label>
+  <button class="btn primary" id="rebuildBtn">Rebuild</button>
+</div>
+<p id="status" class="status t-small" role="status"></p>
+
+<div class="two-up">
+  <section class="panel">
+    <div class="panel-head"><h2>Generated draw</h2></div>
+    <div class="panel-body">
+      <div class="legend cluster">
+        <span><span class="tag warn">Bye</span> top-tier entry that draws a bye</span>
+        <span><span class="tag">R1</span> bottom tier, must win round 1</span>
+        <span><span class="seed">Seed</span> and <span class="champ">district champion</span> names are highlighted</span>
+      </div>
+      <div class="bracket-list" id="bracketList"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Merit list and bye cutline</h2></div>
+    <div class="panel-body">
+      <p class="note" id="cutNote"></p>
+      <div class="scroll">
+        <table id="meritTable" class="table">
+          <thead><tr><th class="num">Rank</th><th>Entry</th><th>School</th><th>District</th><th class="num">Finish</th><th>Tier</th><th>Bye</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3 id="scoreHdr">Team points: chalk run (higher merit wins)</h3>
+      <ul class="rules">
+        <li>Round-based (legacy OSAA): 2 per main-draw win, a first-round bye worth +2 if the second-round match is won, +1 for the third-place match.</li>
+        <li>Per-win: 1 per main-draw win<span id="bonusNote">, plus a 4/3/2/1 podium bonus</span>; a bye is worth 0.</li>
+        <li>Both add the consolation bracket (capped at 2): +0.5 to reach its semifinal, +0.5 to reach the final, +1 to win it.</li>
+      </ul>
+      <p class="note" id="scoreNote"></p>
+      <div class="scroll">
+        <table id="scoreTable" class="table">
+          <thead><tr><th>School</th><th class="num">Round-based</th><th class="num">Per-win</th><th class="num">Difference</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="fairnessBox"></div>
+    </div>
+  </section>
 </div>
 
-<div class="grid">
-  <div class="panel">
-    <h2>Generated draw</h2>
-    <div class="legend">
-      <span class="pill bye">bye</span> top-tier entry that draws a bye &nbsp;
-      <span class="pill playin">play-in</span> bottom tier, must win round 1 &nbsp;
-      <span class="seed">seed</span> &nbsp; <span class="champ">district champ</span>
-    </div>
-    <div class="bracket-list" id="bracketList"></div>
-  </div>
+</main>
 
-  <div class="panel">
-    <h2>Merit list &amp; bye cutline</h2>
-    <div class="note" id="cutNote"></div>
-    <table id="meritTable">
-      <thead><tr><th>#</th><th>Entry</th><th>School</th><th>SD</th><th>Fin</th><th>Tier</th><th>Bye?</th></tr></thead>
-      <tbody></tbody>
-    </table>
-
-    <h2 id="scoreHdr">Team points — chalk run (higher merit wins)</h2>
-    <div class="note">
-      Round-based (legacy OSAA): 2 per main-draw win, a first-round bye worth +2 if the second-round match is won, +1 for the 3rd-place match.
-      Per-win: 1 per main-draw win<span id="bonusNote"> + a 4/3/2/1 podium bonus</span>; a bye is worth 0.
-      Both add the consolation bracket (capped at 2): +0.5 to reach its semifinal, +0.5 the final, +1 to win it.
-    </div>
-    <div class="note" id="scoreNote"></div>
-    <table id="scoreTable">
-      <thead><tr><th>School</th><th class="n">Round-based</th><th class="n">Per-win</th><th class="n">Δ</th></tr></thead>
-      <tbody></tbody>
-    </table>
-    <div id="fairnessBox"></div>
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="changelog.html">Changelog</a>
   </div>
-</div>
+</footer>
 
 <script>
 // =====================================================================
@@ -539,8 +555,8 @@ function meritOrder(entries, seedIdxs){
 }
 
 function tierLabel(e, seededSet, idx){
-  if(seededSet.has(idx)) return 'seed';
-  if(e.fin===1) return 'champion';
+  if(seededSet.has(idx)) return 'Seed';
+  if(e.fin===1) return 'Champion';
   return `${e.fin}${['','st','nd','rd'][e.fin]||'th'}`;
 }
 
@@ -771,11 +787,11 @@ function populateSeedPickers(){
   const cont = document.getElementById('seedPickers');
   cont.innerHTML='';
   for(let k=0;k<count;k++){
-    const lab=document.createElement('label'); lab.style.fontSize='13px';
-    lab.textContent='S'+(k+1)+':';
+    const lab=document.createElement('label');
+    lab.textContent='Seed '+(k+1)+' ';
     const sel=document.createElement('select'); sel.className='seedPick';
     entries.forEach((e,i)=>{ const o=document.createElement('option'); o.value=i;
-      o.textContent=`${e.name} (${e.sd} #${e.fin})`; sel.appendChild(o); });
+      o.textContent=`${e.name} (${e.sd}, ${e.fin}${['','st','nd','rd'][e.fin]||'th'})`; sel.appendChild(o); });
     const di = entries.findIndex(e=>e.name===defs[k]);
     sel.value = di>=0 ? di : k;
     sel.addEventListener('change', render);
@@ -820,8 +836,8 @@ function render(){
 
   const draw = buildDraw(entries, seedIdxs, byeMode);
   const statusEl = document.getElementById('status');
-  if(!draw){ statusEl.innerHTML = '<span class="warn">Could not satisfy separation rules for this input — try a different lot seed.</span>'; return; }
-  statusEl.innerHTML = `<span class="ok">${draw.M} entries · ${draw.N}-line draw · ${draw.byeCount} byes</span>`;
+  if(!draw){ statusEl.innerHTML = '<span class="warn">Couldn’t satisfy the separation rules for this input. Try a different lot seed.</span>'; return; }
+  statusEl.innerHTML = `${draw.M} entries, ${draw.N}-line draw, ${draw.byeCount} byes.`;
 
   // ---- draw list ----
   const { placement, N, topo } = draw;
@@ -836,14 +852,14 @@ function render(){
       const top = occ, topIdx = placement[s];
       const bot = (partner in placement) ? entries[placement[partner]] : null, botIdx=placement[partner];
       const fmt = (e,idx)=>{
-        if(!e) return '<span class="bye">— bye —</span>';
+        if(!e) return '<span class="bye">Bye</span>';
         let cls = seededSet.has(idx)?'seed':(e.fin===1?'champ':'');
-        const seedNo = seededSet.has(idx)? ' (' + (draw.ranked.indexOf(idx)+1) + ')' : '';
-        return `<span class="${cls}">${esc(e.name)}</span> <span class="matchnum">${esc(e.school)}·${e.sd}·${e.fin}${seedNo}</span>`;
+        const seedNo = seededSet.has(idx)? ', seed ' + (draw.ranked.indexOf(idx)+1) : '';
+        return `<span class="${cls}">${esc(e.name)}</span> <span class="matchnum">${esc(e.school)}, ${e.sd}, ${e.fin}${['','st','nd','rd'][e.fin]||'th'}${seedNo}</span>`;
       };
-      const tag = (!occ||!bot) ? '<span class="pill bye">bye</span>' : '<span class="pill playin">R1</span>';
-      html += `<div>${fmt(top,topIdx)}</div>`;
-      html += `<div>${fmt(bot,botIdx)} ${tag}</div>`;
+      const tag = (!occ||!bot) ? '<span class="tag warn">Bye</span>' : '<span class="tag">R1</span>';
+      html += `<div class="pair"><div>${fmt(top,topIdx)}</div>`;
+      html += `<div>${fmt(bot,botIdx)} ${tag}</div></div>`;
     }
   }
   document.getElementById('bracketList').innerHTML = html;
@@ -856,13 +872,13 @@ function render(){
     const tr=document.createElement('tr');
     if(seededSet.has(eIdx)) tr.className='seedrow'; else if(e.fin===1) tr.className='champrow';
     if(r===draw.byeCount-1) tr.classList.add('cutline');
-    tr.innerHTML=`<td class="n">${r+1}</td><td>${esc(e.name)}</td><td>${esc(e.school)}</td><td>${e.sd}</td>`+
-                 `<td class="n">${e.fin}</td><td>${tierLabel(e,seededSet,eIdx)}</td>`+
-                 `<td>${isBye?'<span class="pill bye">bye</span>':'<span class="pill playin">play-in</span>'}</td>`;
+    tr.innerHTML=`<td class="num">${r+1}</td><td>${esc(e.name)}</td><td>${esc(e.school)}</td><td>${e.sd}</td>`+
+                 `<td class="num">${e.fin}</td><td>${tierLabel(e,seededSet,eIdx)}</td>`+
+                 `<td>${isBye?'<span class="tag warn">Bye</span>':'<span class="tag">Play-in</span>'}</td>`;
     mtb.appendChild(tr);
   });
   document.getElementById('cutNote').innerHTML =
-    `Red line = bye cutline. Above it gets a first-round bye; below plays in. `+
+    `The red line is the bye cutline: entries above it get a first-round bye; entries below play in. `+
     `In merit mode the cut falls exactly on a tier boundary as far as the math allows.`;
 
   // ---- scoring: combine Singles + Doubles into one team race ----
@@ -877,10 +893,10 @@ function render(){
   if(sib) addSim(scoreField(sib, byeMode));
   const selectedEvent = preset.endsWith('d') ? 'Doubles' : (preset.endsWith('s') ? 'Singles' : 'this draw');
   document.getElementById('scoreHdr').textContent = sib
-    ? 'Team points — Singles + Doubles combined (chalk run)'
-    : 'Team points — chalk run (higher merit wins)';
+    ? 'Team points: singles and doubles combined (chalk run)'
+    : 'Team points: chalk run (higher merit wins)';
   document.getElementById('scoreNote').innerHTML = sib
-    ? `Combined team race for this gender/class. The <strong>${esc(selectedEvent)}</strong> draw uses the seeds you set above; the other event uses its committee-seed defaults.`
+    ? `Combined team race for this gender and classification. The <strong>${esc(selectedEvent.toLowerCase())}</strong> draw uses the seeds you set above; the other event uses its committee-seed defaults.`
     : '';
   const rows = Object.keys(totals).map(sc=>({sc, rb:totals[sc].rb, pw:totals[sc].pw}))
                       .sort((a,b)=> b.rb-a.rb || b.pw-a.pw);
@@ -889,8 +905,8 @@ function render(){
     if(r.rb===0 && r.pw===0) return;
     const d = (r.pw-r.rb);
     const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${esc(r.sc)}</td><td class="n">${r.rb}</td><td class="n">${r.pw}</td>`+
-                 `<td class="n ${d>0?'delta-pos':d<0?'delta-neg':''}">${d>0?'+':''}${d}</td>`;
+    tr.innerHTML=`<td>${esc(r.sc)}</td><td class="num">${r.rb}</td><td class="num">${r.pw}</td>`+
+                 `<td class="num ${d>0?'delta-pos':d<0?'delta-neg':''}">${d>0?'+':''}${d}</td>`;
     stb.appendChild(tr);
   });
 
@@ -900,13 +916,13 @@ function render(){
   const inversion = worstByeRank > bestPlayInRank;
   const fb=document.getElementById('fairnessBox');
   if(draw.byeCount===0){
-    fb.innerHTML = `<p class="ok">Full bracket — no byes, so nothing to allocate.</p>`;
+    fb.innerHTML = `<p class="notice ok">Full bracket: no byes, so nothing to allocate.</p>`;
   } else if(byeMode==='merit'){
-    fb.innerHTML = `<p class="ok">✓ Merit byes: every bye goes to a higher-ranked entry than every play-in entry. `+
+    fb.innerHTML = `<p class="notice ok">Merit byes: every bye goes to a higher-ranked entry than every play-in entry. `+
       `No district champion is ever forced to play in while a lower finisher rests.</p>`;
   } else {
-    fb.innerHTML = `<p class="${inversion?'warn':'note'}">${inversion?'⚠':'•'} Lot byes: a rank-${bestPlayInRank+1} entry must play in while a rank-${worstByeRank+1} entry got a bye — `+
-      `the kind of inversion that lets a 3rd/4th-place finisher out-score a champion under round-based scoring. Flip Byes to “Merit” to remove it.</p>`;
+    fb.innerHTML = `<p class="notice${inversion?' warn':''}">Lot byes: a No. ${bestPlayInRank+1} entry must play in while a No. ${worstByeRank+1} entry got a bye. `+
+      `That’s the kind of inversion that lets a third- or fourth-place finisher outscore a champion under round-based scoring. Switch Byes to “Merit” to remove it.</p>`;
   }
 }
 

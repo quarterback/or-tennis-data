@@ -22,3 +22,11 @@
   from = "/cheesybook"
   to = "/scorebook"
   status = 301
+
+# The rankings table moved from the home page to /rankings.html when the site
+# got a home page of its own. Old links with ?view= still reach the table.
+[[redirects]]
+  from = "/"
+  to = "/rankings.html?view=:view"
+  query = {view = ":view"}
+  status = 301

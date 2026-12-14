@@ -3,7 +3,7 @@
 **What this is:** the reporting and reading side of oregontennis.org, built as
 its own product. Coaches enter their dual matches; scoreboard, team pages,
 player cards and the selection board are all built from what they enter, folded
-in over the TennisReporting scrape. [Open it →](cheesybook.html)
+in over the scraped feed. [Open it →](cheesybook.html)
 
 ---
 
@@ -12,7 +12,7 @@ in over the TennisReporting scrape. [Open it →](cheesybook.html)
 Two problems, one answer.
 
 **The scrape cannot see the whole card.** Oregon plays four singles and four
-doubles, but the TennisReporting API does not reliably carry the fourth flight.
+doubles, but the source feed does not reliably carry the fourth flight.
 `test_api_endpoints.py` in this repository is the owner's own probe of that
 question — it hits the API nine ways looking for `"flight":"4"` and ends with
 "if none of these show Flight 4 data, the API may not provide it." Cheesybook is

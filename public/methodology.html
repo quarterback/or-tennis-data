@@ -1,407 +1,231 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Power Index Methodology - Oregon HS Tennis Rankings</title>
-
-    <!-- Meta Description -->
-    <meta name="description" content="How the Oregon HS Tennis Power Index works. Methodology, formulas, and frequently asked questions about the independent ranking system for Oregon high school tennis teams.">
-
-    <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://oregontennis.org/methodology.html">
-    <meta property="og:title" content="Power Index Methodology - Oregon HS Tennis Rankings">
-    <meta property="og:description" content="How the Oregon HS Tennis Power Index works. Methodology, formulas, and FAQ.">
-    <meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:url" content="https://oregontennis.org/methodology.html">
-    <meta name="twitter:title" content="Power Index Methodology - Oregon HS Tennis Rankings">
-    <meta name="twitter:description" content="How the Oregon HS Tennis Power Index works. Methodology, formulas, and FAQ.">
-    <meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/brand.css">
-    <script>/* palette: ?palette=cool|warm|cheese, remembered after */(()=>{try{const u=new URLSearchParams(location.search).get('palette');if(u)localStorage.setItem('cb_palette',u);const p=localStorage.getItem('cb_palette');if(p&&p!=='cheese')document.documentElement.setAttribute('data-palette',p);}catch(e){}})()</script>
-    <style>
-
-        .faq-section { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px; overflow: hidden; }
-        .faq-section-header { background: var(--accent); color: #fff; padding: 14px 20px; font-size: 1.15rem; font-weight: 600; }
-        .faq-item { border-bottom: 1px solid #dee2e6; padding: 20px; }
-        .faq-item:last-child { border-bottom: none; }
-        .faq-question { font-weight: 600; color: #212529; margin-bottom: 10px; font-size: 1.05rem; }
-        .faq-answer { color: #495057; line-height: 1.7; }
-        .faq-answer p { margin-bottom: 10px; }
-        .faq-answer p:last-child { margin-bottom: 0; }
-
-        .formula-box { background: #f8f9fa; border-left: 3px solid var(--accent); padding: 14px 18px; margin: 12px 0; border-radius: 0 4px 4px 0; font-family: 'Courier New', monospace; font-size: 0.95rem; }
-        .formula-box .label { font-weight: 600; color: var(--accent); }
-        .weight-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9rem; }
-        .weight-table th { background: #e9ecef; padding: 8px 12px; text-align: left; font-size: 0.8rem; text-transform: uppercase; color: #6c757d; }
-        .weight-table td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; }
-        .weight-table tr:last-child td { border-bottom: none; }
-        .weight-table .flight-name { font-weight: 500; }
-        .weight-table .weight-value { font-weight: 600; color: var(--accent); }
-
-        .intro-box { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-left: 4px solid var(--accent); }
-        .intro-box p { margin-bottom: 10px; color: #495057; line-height: 1.7; }
-        .intro-box p:last-child { margin-bottom: 0; }
-
-        .toc { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .toc h5 { font-weight: 600; color: var(--accent); margin-bottom: 12px; }
-        .toc ul { list-style: none; padding: 0; margin: 0; }
-        .toc li { padding: 6px 0; }
-        .toc a { color: #495057; text-decoration: none; font-weight: 500; }
-        .toc a:hover { color: var(--accent); }
-
-        footer { margin-top: 40px; padding: 20px; text-align: center; }
-        footer a { color: #6c757d; font-size: 12px; }
-
-        @media (max-width: 768px) {
-            .faq-section-header { font-size: 1rem; padding: 12px 15px; }
-            .faq-item { padding: 15px; }
-            .faq-question { font-size: 1rem; }
-            .faq-answer { font-size: 0.95rem; }
-            .weight-table { font-size: 0.85rem; }
-            .formula-box { font-size: 0.85rem; padding: 12px 14px; }
-        }
-
-        @media (max-width: 480px) {
-            .faq-question { font-size: 0.95rem; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How rankings work - Oregon High School Tennis Rankings</title>
+<meta name="description" content="How the Power Index ranks Oregon high school tennis teams: the formulas, the weights and answers to common questions.">
+<link rel="canonical" href="https://oregontennis.org/methodology.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://oregontennis.org/methodology.html">
+<meta property="og:title" content="How rankings work - Oregon High School Tennis Rankings">
+<meta property="og:description" content="How the Power Index ranks Oregon high school tennis teams: formulas, weights and FAQ.">
+<meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:url" content="https://oregontennis.org/methodology.html">
+<meta name="twitter:title" content="How rankings work - Oregon High School Tennis Rankings">
+<meta name="twitter:description" content="How the Power Index ranks Oregon high school tennis teams: formulas, weights and FAQ.">
+<meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  /* A formula, set apart from the prose. System font, scrolls on phones. */
+  .formula {
+    max-width: var(--measure);
+    margin: 0 0 var(--s-4);
+    padding: var(--s-3) var(--s-4);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--green);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .formula b { color: var(--green-dark); }
+  .toc ul { list-style: none; padding: 0; margin: 0 0 var(--s-6); }
+  .toc li { margin-bottom: var(--s-1); }
+  .prose h2:first-of-type { margin-top: 0; }
+</style>
 </head>
 <body>
-    <header class="mast"></header>
 
-    <div class="wrap" style="max-width: 900px">
-        <div class="pagehead">
-            <h1>Power Index methodology</h1>
-        </div>
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <nav aria-label="Main">
+      <a href="rankings.html">Full rankings</a>
+      <a href="weekly-rankings.html">Weekly rankings</a>
+      <a href="lineups.html?tab=check">Lineup validator</a>
+      <a href="methodology.html">How rankings work</a>
+    </nav>
+  </div>
+</header>
 
-        <!-- Intro -->
-        <div class="intro-box">
-            <p><strong>OregonTennis.org</strong> publishes the first and only statewide rankings and standings for Oregon high school tennis, organized by conference and district. These are independent rankings &mdash; they are not produced by or affiliated with the OSAA.</p>
-            <p>The Power Index is designed to model what a team rating system could look like if Oregon were to adopt a team playoff format, similar to the 27 other states that already have one. It measures both <em>winning</em> (through APR) and <em>flight-level play against real competition</em> (through the Flight Quality Index), because in tennis, not all wins are created equal.</p>
-        </div>
+<main class="wrap page-article">
 
-        <!-- Table of Contents -->
-        <div class="toc">
-            <h5>On This Page</h5>
-            <ul>
-                <li><a href="#overview">Overview &amp; Formula</a></li>
-                <li><a href="#apr">APR (Adjusted Power Rating)</a></li>
-                <li><a href="#fws">Flight Quality Index (FQI / oFWS)</a></li>
-                <li><a href="#ogs">Opponent-Weighted Game Share (oGS)</a></li>
-                <li><a href="#h2h">Head-to-Head Tiebreakers</a></li>
-                <li><a href="#ab-test">Alternative Models (A/B Test)</a></li>
-                <li><a href="#faq">Frequently Asked Questions</a></li>
-            </ul>
-        </div>
+  <div class="page-head">
+    <h1>How rankings work</h1>
+    <p class="t-lede">OregonTennis.org publishes the first and only statewide rankings and standings for Oregon high school tennis, organized by conference and district. They are independent and are not produced by or affiliated with the OSAA.</p>
+  </div>
 
-        <!-- Section 1: Overview -->
-        <div id="overview" class="faq-section">
-            <div class="faq-section-header">Overview &amp; Formula</div>
+  <div class="prose">
+    <p>The Power Index models what a team rating system could look like if Oregon adopted a team playoff format, as 27 other states have. It measures both <em>winning</em> (through APR) and <em>flight-level play against real competition</em> (through the Flight Quality Index), because in tennis, not all wins are equal.</p>
 
-            <div class="faq-item">
-                <div class="faq-question">What is the Power Index?</div>
-                <div class="faq-answer">
-                    <p>The Power Index is a composite rating that combines three weighted components: a team's Adjusted Power Rating (APR), its Flight Quality Index (FQI), and its opponent-weighted Game Share (oGS). Together, they capture <em>how often a team wins</em>, <em>how a team competes at the flight level against the opponents they faced</em>, and <em>how close those flights actually were in games</em>.</p>
-                    <div class="formula-box">
-                        <span class="label">Power Index</span> = (APR &times; 40%) + (FQI &times; 40%) + (oGS &times; 20%)
-                    </div>
-                    <p>APR measures team-level win/loss performance against a strength-of-schedule backdrop. FQI measures how many individual flights a team wins, weighted both by the competitive significance of the flight (#1 flights count more than #4 flights) <em>and</em> by the strength of the opponent. oGS measures the share of games (not just flights) the team won across the season, scaled by the same opponent-strength multiplier &mdash; so a 6&ndash;2 flight loss where the games went 49&ndash;30 is read as more competitive than a 6&ndash;2 flight loss where the games went 50&ndash;5.</p>
-                </div>
-            </div>
-        </div>
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        <li><a href="#overview">Overview and formula</a></li>
+        <li><a href="#apr">APR (Adjusted Power Rating)</a></li>
+        <li><a href="#fws">Flight Quality Index (FQI, oFWS)</a></li>
+        <li><a href="#ogs">Opponent-weighted Game Share (oGS)</a></li>
+        <li><a href="#h2h">Head-to-head tiebreakers</a></li>
+        <li><a href="#ab-test">Power Index models</a></li>
+        <li><a href="#faq">Frequently asked questions</a></li>
+      </ul>
+    </nav>
 
-        <!-- Section 2: APR -->
-        <div id="apr" class="faq-section">
-            <div class="faq-section-header">APR (Adjusted Power Rating)</div>
+    <h2 id="overview">Overview and formula</h2>
 
-            <div class="faq-item">
-                <div class="faq-question">What is APR?</div>
-                <div class="faq-answer">
-                    <p>APR uses the same RPI formula that the OSAA uses for sports like volleyball and basketball. It combines a team's own winning percentage with its strength of schedule.</p>
-                    <div class="formula-box">
-                        <span class="label">APR</span> = (Win% &times; 25%) + (Opp Win% &times; 50%) + (Opp's Opp Win% &times; 25%)
-                    </div>
-                    <p>The three components are:</p>
-                    <p><strong>Win Percentage (25%):</strong> The team's own dual-match winning percentage. Ties count as half a win and half a loss.</p>
-                    <p><strong>Opponent Win Percentage (50%):</strong> The average winning percentage of every team on the schedule. This is the largest component because strength of schedule matters most &mdash; beating a 14-1 team means more than beating a 1-14 team.</p>
-                    <p><strong>Opponent's Opponent Win Percentage (25%):</strong> The average winning percentage of every opponent's opponents. This smooths out schedule quirks and validates the strength-of-schedule number.</p>
-                </div>
-            </div>
+    <h3>What is the Power Index?</h3>
+    <p>The Power Index combines three weighted components: a team's Adjusted Power Rating (APR), its Flight Quality Index (FQI) and its opponent-weighted Game Share (oGS). Together they capture <em>how often a team wins</em>, <em>how it competes at the flight level against the opponents it faced</em> and <em>how close those flights were in games</em>.</p>
+    <p class="formula"><b>Power Index</b> = (APR &times; 40%) + (FQI &times; 40%) + (oGS &times; 20%)</p>
+    <p>APR measures team-level win-loss performance against strength of schedule. FQI measures how many individual flights a team wins, weighted by the competitive significance of the flight (No. 1 flights count more than No. 4 flights) <em>and</em> by the strength of the opponent. oGS measures the share of games (not just flights) the team won across the season, scaled by the same opponent-strength multiplier. A 6&ndash;2 flight loss where the games went 49&ndash;30 reads as more competitive than a 6&ndash;2 flight loss where the games went 50&ndash;5.</p>
 
-            <div class="faq-item">
-                <div class="faq-question">If it's the same as the OSAA RPI, why call it APR?</div>
-                <div class="faq-answer">
-                    <p>These rankings are independent and not produced by the OSAA. APR (Adjusted Power Rating) is just a different name for the same underlying formula. We want to be clear that while the math is identical, the output and application are our own.</p>
-                </div>
-            </div>
+    <h2 id="apr">APR (Adjusted Power Rating)</h2>
 
-            <div class="faq-item">
-                <div class="faq-question">Why is APR only half the Power Index?</div>
-                <div class="faq-answer">
-                    <p>APR tells you how often a team wins dual matches, but a dual match result in tennis is just "Win/Loss/Tie." It doesn't tell you <em>how</em> a team won or <em>against whom</em>. A team that wins 5-3 with depth across all flights looks identical in APR to a team that wins 5-3 because it stacks its top flights and forfeits the rest. A team that loses 3-5 to the #1 team in the state looks identical to a team that loses 3-5 to the weakest team in the state. The Flight Quality Index fills both gaps.</p>
-                </div>
-            </div>
-        </div>
+    <h3>What is APR?</h3>
+    <p>APR uses the same RPI formula the OSAA uses for sports like volleyball and basketball. It combines a team's own winning percentage with its strength of schedule.</p>
+    <p class="formula"><b>APR</b> = (Win% &times; 25%) + (Opp Win% &times; 50%) + (Opp's Opp Win% &times; 25%)</p>
+    <ul>
+      <li><strong>Winning percentage (25%):</strong> The team's own dual-match winning percentage. Ties count as half a win and half a loss.</li>
+      <li><strong>Opponent winning percentage (50%):</strong> The average winning percentage of every team on the schedule. This is the largest component because strength of schedule matters most: beating a 14-1 team means more than beating a 1-14 team.</li>
+      <li><strong>Opponents' opponent winning percentage (25%):</strong> The average winning percentage of every opponent's opponents. This smooths out schedule quirks and validates the strength-of-schedule number.</li>
+    </ul>
 
-        <!-- Section 3: FQI -->
-        <div id="fws" class="faq-section">
-            <div class="faq-section-header">Flight Quality Index (FQI)</div>
+    <h3>If it's the same as the OSAA RPI, why call it APR?</h3>
+    <p>These rankings are independent and not produced by the OSAA. APR is a different name for the same formula: the math is identical, but the output and its application are our own.</p>
 
-            <div class="faq-item">
-                <div class="faq-question">What is FQI?</div>
-                <div class="faq-answer">
-                    <p>The Flight Quality Index measures how well a team plays at the <em>flight level</em>, weighted both by the competitive significance of each flight and by the strength of each opponent. It's a single 0&ndash;1 number that answers the question: "across every dual match this team played, how well did they perform at flight-level given who they were playing?"</p>
-                    <p>Internally, FQI is built in two layers on top of a base Flight-Weighted Score (FWS). The first layer weights flights by position (1st flights count more than 4th flights). The second layer weights each match by the opponent's strength. The team's FQI is the opponent-weighted mean of per-match flight scores. The name <strong>oFWS</strong> (opponent-weighted Flight-Weighted Score) refers to this metric in general; <strong>FQI</strong> is the Oregon-specific label.</p>
-                </div>
-            </div>
+    <h3>Why is APR only part of the Power Index?</h3>
+    <p>A dual-match result in tennis is just a win, loss or tie. It doesn't tell you <em>how</em> a team won or <em>against whom</em>. A team that wins 5-3 with depth across all flights looks identical in APR to a team that wins 5-3 because it stacks its top flights and forfeits the rest. A team that loses 3-5 to the No. 1 team in the state looks identical to a team that loses 3-5 to the weakest team in the state. The Flight Quality Index fills both gaps.</p>
 
-            <div class="faq-item">
-                <div class="faq-question">Why weight flights by position?</div>
-                <div class="faq-answer">
-                    <p>In a dual match, teams play up to 8 flights: 4 singles and 4 doubles. But not all flights carry the same competitive weight. The #1 singles and #1 doubles positions are where teams put their best players and are contested most seriously. Lower flights (3rd and 4th positions) are often less competitive, sometimes featuring newer or developing players.</p>
-                    <p>Without flight weighting, a team could game the system by loading its 3rd and 4th flights with strong players to rack up easy wins at positions where opponents field their weakest. Weighting the flights reflects the reality of how competitive tennis lineups actually work.</p>
-                </div>
-            </div>
+    <h2 id="fws">Flight Quality Index (FQI)</h2>
 
-            <div class="faq-item">
-                <div class="faq-question">What are the flight weights?</div>
-                <div class="faq-answer">
-                    <table class="weight-table">
-                        <thead>
-                            <tr><th>Flight</th><th>Weight</th><th>Rationale</th></tr>
-                        </thead>
-                        <tbody>
-                            <tr><td class="flight-name">1st Singles</td><td class="weight-value">1.00</td><td>Full weight &mdash; top competitive position</td></tr>
-                            <tr><td class="flight-name">2nd Singles</td><td class="weight-value">0.75</td><td>High competition, strong players</td></tr>
-                            <tr><td class="flight-name">3rd Singles</td><td class="weight-value">0.25</td><td>Developing position</td></tr>
-                            <tr><td class="flight-name">4th Singles</td><td class="weight-value">0.10</td><td>Often newest varsity player</td></tr>
-                            <tr><td class="flight-name">1st Doubles</td><td class="weight-value">1.00</td><td>Full weight &mdash; top competitive position</td></tr>
-                            <tr><td class="flight-name">2nd Doubles</td><td class="weight-value">0.50</td><td>Solid competitive position</td></tr>
-                            <tr><td class="flight-name">3rd Doubles</td><td class="weight-value">0.25</td><td>Developing position</td></tr>
-                            <tr><td class="flight-name">4th Doubles</td><td class="weight-value">0.10</td><td>Often newest varsity pair</td></tr>
-                        </tbody>
-                    </table>
-                    <p>Per dual match, a team's flight-weighted performance is the sum of flight weights earned divided by the sum of flight weights contested, producing a 0&ndash;1 per-match score.</p>
-                </div>
-            </div>
+    <h3>What is FQI?</h3>
+    <p>FQI measures how well a team plays at the <em>flight level</em>, weighted by the competitive significance of each flight and by the strength of each opponent. It's a single 0&ndash;1 number that answers: across every dual match this team played, how well did it perform at the flight level given who it was playing?</p>
+    <p>FQI is built in two layers on top of a base Flight-Weighted Score (FWS). The first layer weights flights by position (No. 1 flights count more than No. 4 flights). The second weights each match by the opponent's strength. A team's FQI is the opponent-weighted mean of its per-match flight scores. <strong>oFWS</strong> (opponent-weighted Flight-Weighted Score) is the general name for this metric; <strong>FQI</strong> is the Oregon-specific label.</p>
 
-            <div class="faq-item">
-                <div class="faq-question">Why weight by opponent?</div>
-                <div class="faq-answer">
-                    <p>An 8&ndash;0 sweep of the weakest team in the state and an 8&ndash;0 sweep of the #1 team in the state are not equivalent achievements, but an opponent-blind metric counts them as the same. Similarly, a competitive 3&ndash;5 flight loss against a state power is a different result than a 3&ndash;5 flight loss against a bottom-quartile team. Weighting per-match flight performance by opponent strength corrects both distortions.</p>
-                    <p>Each match's flight score is multiplied by a factor based on the opponent's APR, normalized so that a median-APR opponent is neutral (multiplier 1.0), above-median opponents amplify the match's contribution (multiplier &gt; 1.0), and below-median opponents discount it (multiplier &lt; 1.0). Unknown opponents (cross-state teams, non-ranked opponents) default to neutral. This preserves credit for beating teams at your competitive level while correcting the schedule-quality blindness that a raw flight-win percentage would have.</p>
-                </div>
-            </div>
+    <h3>Why weight flights by position?</h3>
+    <p>In a dual match, teams play up to eight flights: four singles and four doubles. The No. 1 singles and No. 1 doubles positions are where teams put their best players and are contested most seriously. Lower flights (No. 3 and No. 4) are often less competitive, sometimes featuring newer or developing players.</p>
+    <p>Without flight weighting, a team could game the system by loading its No. 3 and No. 4 flights with strong players to rack up easy wins where opponents field their weakest.</p>
 
-            <div class="faq-item">
-                <div class="faq-question">What does FQI discourage? What does it reward?</div>
-                <div class="faq-answer">
-                    <p><strong>Discourages:</strong> Stacking weaker players at top flights is still penalized by flight weights (a 4th-singles win is worth 0.10 even if you put a star there). Fattening record against easy opponents is now also discounted, because below-median opponents multiply each flight-win contribution downward.</p>
-                    <p><strong>Rewards:</strong> Flight-level competitiveness against strong opponents. A team that goes 4&ndash;4 in flights against the #1 team in the state scores better on FQI than a team that goes 6&ndash;2 against a bottom-quartile team. Winning flights you're "supposed to" against peer-level opposition is still credited at roughly its baseline value. The metric does not require teams to play up &mdash; it just ensures that scheduling up is at least neutral rather than punishing.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">What is FQI+?</div>
-                <div class="faq-answer">
-                    <p><strong>FQI+</strong> is a classification-adjusted version where 100 equals the classification average. A team with FQI+ of 115 has flight quality 15% above the average for its classification; an FQI+ of 85 is 15% below. FQI+ appears as a hover tooltip on the rankings table and on team detail views. It contextualizes FQI across classifications where the overall level of competition varies.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 3.5: oGS -->
-        <div id="ogs" class="faq-section">
-            <div class="faq-section-header">Opponent-Weighted Game Share (oGS)</div>
-
-            <div class="faq-item">
-                <div class="faq-question">What is oGS?</div>
-                <div class="faq-answer">
-                    <p><strong>oGS</strong> is the opponent-weighted share of <em>games</em> (not flights) a team won across the season. It's the third component of the Power Index, alongside APR and FQI. Where FQI tracks who won which flights, oGS tracks how lopsided those flights actually were in actual games played.</p>
-                    <div class="formula-box">
-                        <span class="label">oGS</span> = arithmetic mean over all dual matches of <em>(games_won / games_played) &times; (opp APR / median APR)</em>
-                    </div>
-                    <p>The opponent multiplier is the same one FQI uses, so a competitive game-share against a strong opponent counts for more than the same game-share against a weaker opponent. The metric naturally exposes two failure modes that FQI alone can miss: undefeated teams in thin leagues whose flight wins were actually tight in games (low oGS), and teams with losing records on tough schedules whose losses were close in games (higher oGS than their record suggests).</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">How are games counted?</div>
-                <div class="faq-answer">
-                    <p>The set type matters. Best-of-3 sets and 8-game pro sets contribute their raw game totals (e.g., a 6&ndash;4, 6&ndash;2 set count contributes 12 games for the winner and 6 for the loser). When a regular set goes to a tiebreaker (7&ndash;6), the tiebreaker counts as a single deciding game, not its raw point total. <strong>Match tiebreakers</strong> (the 10-point super-tiebreaker that replaces a third set) are treated as one game to the winner and zero to the loser &mdash; a 10&ndash;7 super-TB is a single decision, not 17 games.</p>
-                    <p>Flights without set-level data fall back to a binary outcome (one game to the winner) so coverage stays high without distorting the metric.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">Why combine games with flights instead of replacing flight-based metrics?</div>
-                <div class="faq-answer">
-                    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That mission is unchanged. oGS is additive &mdash; it answers a different question (<em>how dominant were those flight wins?</em>) and is intentionally weighted lower (20% vs. FQI's 40%) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 4: H2H -->
-        <div id="h2h" class="faq-section">
-            <div class="faq-section-header">Head-to-Head Tiebreakers</div>
-
-            <div class="faq-item">
-                <div class="faq-question">How do head-to-head results factor in?</div>
-                <div class="faq-answer">
-                    <p>After Power Index scores are calculated, head-to-head results are used as a tiebreaker in two phases:</p>
-                    <p><strong>Phase 1 &mdash; In-League:</strong> Teams in the same league/conference that are close in their league standings (within 2 league rank positions) are compared. If Team A beat Team B head-to-head, Team A is moved above Team B in the overall ranking. This ensures that league rivals who played each other are ranked in an order consistent with their on-court results.</p>
-                    <p><strong>Phase 2 &mdash; Statewide:</strong> Adjacent teams in the overall ranking whose Power Index scores are within 2% of each other are compared. If the lower-ranked team beat the higher-ranked team, they swap positions. For split series (1-1), the team with the higher FQI is used as a secondary tiebreaker.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">Why is there a threshold for head-to-head swaps?</div>
-                <div class="faq-answer">
-                    <p>Without a threshold, a single upset result could override large differences in overall performance. The league rank threshold (within 2 positions) prevents a last-place team with a single fluke win from leapfrogging through the standings. The 2% PI threshold for statewide comparisons ensures H2H only breaks ties between teams that are genuinely close in overall rating.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 4.5: A/B Test -->
-        <div id="ab-test" class="faq-section">
-            <div class="faq-section-header">Power Index models (primary, experimental, legacy)</div>
-
-            <div class="faq-item">
-                <div class="faq-question">Why are there multiple Power Indexes?</div>
-                <div class="faq-answer">
-                    <p>Starting <strong>April 26, 2026</strong>, the primary Power Index on this site is <strong>TOSS</strong>. The earlier RPI-based formula &mdash; the one used from season start through the April 4/11/18 weekly snapshots &mdash; is retained as <strong>Legacy</strong> for reference. A third model, <strong>QWS</strong>, continues as an experimental comparison variant while we evaluate it for a possible 2027 adoption.</p>
-                    <p>The reason for the switch: the original formula over-rewarded dominant flight scores against weak-league opponents, because its FWS component had no opponent-strength awareness. 8-0 against a cellar team counted the same as 8-0 against the top of the state, which let teams in thin leagues climb above teams who were demonstrably stronger on stronger schedules. Both TOSS and QWS address this; we ran them in parallel on live data for one week and chose TOSS as the primary for the rest of 2026. Full writeup: <a href="aar-power-index-ab-test.html">AAR &rarr;</a></p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">TOSS &mdash; primary (APR + FQI + oGS)</div>
-                <div class="faq-answer">
-                    <p>APR is unchanged (the OSAA-style RPI above). FQI is the opponent-APR-weighted Flight Quality Index. oGS is the opponent-APR-weighted Game Share. Each opponent multiplier is the opponent's APR relative to the median APR, applied uncapped to both FQI and oGS contributions per match.</p>
-                    <div class="formula-box">
-                        <span class="label">m<sub>i</sub></span> = opp_APR<sub>i</sub> / median_APR<br>
-                        <span class="label">FQI</span> = &sum;(match_FWS<sub>i</sub> &times; m<sub>i</sub>) / N<br>
-                        <span class="label">oGS</span> = &sum;(match_game_share<sub>i</sub> &times; m<sub>i</sub>) / N<br>
-                        <span class="label">Power Index</span> = (APR &times; 40%) + (FQI &times; 40%) + (oGS &times; 20%)
-                    </div>
-                    <p>This is the formula driving the main rankings table, class ranks, head-to-head tiebreakers, league standings, and the playoff simulator for 2026+. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus the same-values <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code>, <code>rank_toss</code>.</p>
-                    <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above field median. Folding in oGS &mdash; which natively distinguishes a 6&ndash;2 flight win that came in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance &mdash; pulls those teams into a more honest band without any class-aware logic.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">QWS &mdash; experimental (quality-weighted APR)</div>
-                <div class="faq-answer">
-                    <p>Replaces RPI-based APR with an ITA college-tennis style quality-weighted wins model. Each win earns points equal to the opponent's Power Index &times; 100; each loss costs a flat 50 points. The formula is iterated (seeded with Win% in iteration 0, then using the previous iteration's Power Index) until the change in values drops below 0.01 or five iterations have run. FWS is unchanged.</p>
-                    <div class="formula-box">
-                        <span class="label">APR<sub>QWS</sub></span> = (&sum; quality_points &minus; &sum; loss_penalty) / total_matches<br>
-                        &nbsp;&nbsp;where quality_points per win = opp_PI &times; 100, loss_penalty per loss = 50<br>
-                        <span class="label">Normalized APR<sub>QWS</sub></span> = clamp((raw + 50) / 150, 0, 1)<br>
-                        <span class="label">Power Index<sub>QWS</sub></span> = (APR<sub>QWS</sub> &times; 50%) + (Normalized FWS &times; 50%)
-                    </div>
-                    <p>Available via the Model selector above the rankings table. Not used for any downstream computation (H2H, playoff sim, etc.) during 2026. JSON fields: <code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">Legacy &mdash; the pre-2026-04-26 RPI formula</div>
-                <div class="faq-answer">
-                    <p>The formula that drove weekly snapshots through April 18, 2026:</p>
-                    <div class="formula-box">
-                        <span class="label">Power Index<sub>Legacy</sub></span> = (APR &times; 50%) + (Raw FWS &times; 50%)<br>
-                        <span class="label">APR</span> = (Win% &times; 25%) + (Opp Win% &times; 50%) + (Opp's Opp Win% &times; 25%)
-                    </div>
-                    <p>Retained for transparency so you can see how rankings shift under the new primary. JSON fields: <code>power_index_legacy</code>, <code>rank_legacy</code>, <code>class_rank_legacy</code>. The three weekly snapshots published on Saturdays April 4/11/18 use this formula and are preserved unchanged on disk.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">How do I compare the models?</div>
-                <div class="faq-answer">
-                    <p>Use the Model selector above the main rankings table (TOSS &middot; QWS &middot; Legacy). The table's State Rank, Class Rank, and Power Index columns re-bind to the selected model; other views (playoff simulator, H2H tooltips, league standings) continue to use the primary TOSS model regardless.</p>
-                    <p>For programmatic comparison, every 2026+ team in <a href="data/processed_rankings.json">processed_rankings.json</a> now carries all three PI values and all three ranks. Historical seasons (2021&ndash;2025) are unchanged.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Section 5: FAQ -->
-        <div id="faq" class="faq-section">
-            <div class="faq-section-header">Frequently Asked Questions</div>
-
-            <div class="faq-item">
-                <div class="faq-question">Are these official OSAA rankings?</div>
-                <div class="faq-answer">
-                    <p>No. These are independent rankings published by OregonTennis.org. They are not produced by, endorsed by, or affiliated with the OSAA. The APR component uses the same RPI formula the OSAA uses for other sports, but the Power Index as a whole and its application to tennis are entirely our own work.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">Why create independent tennis rankings?</div>
-                <div class="faq-answer">
-                    <p>Oregon has never had a statewide list of team rankings and standings for high school tennis by conference or district. Every other major team sport has power rankings or RPI used for playoff seeding. Tennis has been the outlier. These rankings are modeled to show what a team rating system could look like if tennis adopted a team playoff, and to give coaches, players, and fans a way to see where their team stands statewide.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">Why not just use RPI like other OSAA sports?</div>
-                <div class="faq-answer">
-                    <p>RPI alone works well for sports where the final score reflects team quality &mdash; basketball, volleyball, soccer. In tennis, the dual match result is a simple win/loss/tie that hides what happened underneath. A team can win a dual match 5-3 while losing badly at the competitive top of the lineup and sweeping the bottom. RPI treats that the same as a dominant 8-0 win. The Flight Quality Index addresses this by looking at the individual flight results, weighting them by competitive significance, and then scaling each match by opponent strength so schedule quality is properly represented.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">Where does the data come from?</div>
-                <div class="faq-answer">
-                    <p>All match data comes from publicly available OSAA results. Dual match outcomes, individual flight scores, and state tournament results are all sourced from OSAA records for each season.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">How are ties handled?</div>
-                <div class="faq-answer">
-                    <p>Dual match ties (e.g., 4-4) count as half a win and half a loss for both teams in the APR calculation. This is consistent with standard RPI handling across all sports.</p>
-                </div>
-            </div>
-
-            <div class="faq-item">
-                <div class="faq-question">What years are covered?</div>
-                <div class="faq-answer">
-                    <p>The rankings currently cover 2021 through 2025. Each season is calculated independently using that year's match data.</p>
-                </div>
-            </div>
-        </div>
-
+    <h3>What are the flight weights?</h3>
+    <div class="scroll">
+      <table class="table">
+        <thead>
+          <tr><th>Flight</th><th class="num">Weight</th><th>Rationale</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>No. 1 singles</td><td class="num">1.00</td><td>Full weight, top competitive position</td></tr>
+          <tr><td>No. 2 singles</td><td class="num">0.75</td><td>High competition, strong players</td></tr>
+          <tr><td>No. 3 singles</td><td class="num">0.25</td><td>Developing position</td></tr>
+          <tr><td>No. 4 singles</td><td class="num">0.10</td><td>Often newest varsity player</td></tr>
+          <tr><td>No. 1 doubles</td><td class="num">1.00</td><td>Full weight, top competitive position</td></tr>
+          <tr><td>No. 2 doubles</td><td class="num">0.50</td><td>Solid competitive position</td></tr>
+          <tr><td>No. 3 doubles</td><td class="num">0.25</td><td>Developing position</td></tr>
+          <tr><td>No. 4 doubles</td><td class="num">0.10</td><td>Often newest varsity pair</td></tr>
+        </tbody>
+      </table>
     </div>
+    <p>Per dual match, a team's flight-weighted performance is the sum of flight weights earned divided by the sum of flight weights contested, a 0&ndash;1 per-match score.</p>
 
-    <footer>
-        <a href="index.html">&larr; Back to Rankings</a>
-        &middot;
-        <a href="changelog.html">Changelog</a>
-    </footer>
+    <h3>Why weight by opponent?</h3>
+    <p>An 8&ndash;0 sweep of the weakest team in the state and an 8&ndash;0 sweep of the No. 1 team are not equivalent, but an opponent-blind metric counts them the same. Likewise, a 3&ndash;5 flight loss against a state power is a different result than a 3&ndash;5 flight loss against a bottom-quartile team. Weighting per-match flight performance by opponent strength corrects both distortions.</p>
+    <p>Each match's flight score is multiplied by a factor based on the opponent's APR, normalized so that a median-APR opponent is neutral (multiplier 1.0), above-median opponents amplify the match's contribution (multiplier &gt; 1.0) and below-median opponents discount it (multiplier &lt; 1.0). Unknown opponents (out-of-state teams, unranked opponents) default to neutral. This keeps credit for beating teams at your level while correcting the schedule-quality blindness of a raw flight-win percentage.</p>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script type="module">
-import { applyBrand } from './js/brand.js';
-applyBrand('Power Index methodology', {
-  current: 'Rankings',
-  links: [
-    { href: 'scorebook.html', label: 'Home' },
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'lineups.html', label: 'Lineups' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'index.html', label: 'Rankings' },
-  ],
-});
-</script>
+    <h3>What does FQI discourage, and what does it reward?</h3>
+    <p><strong>Discourages:</strong> Stacking weaker players at top flights is still penalized by flight weights (a No. 4 singles win is worth 0.10 even if you put a star there). Padding a record against easy opponents is also discounted, because below-median opponents multiply each flight-win contribution downward.</p>
+    <p><strong>Rewards:</strong> Flight-level competitiveness against strong opponents. A team that goes 4&ndash;4 in flights against the No. 1 team in the state scores better on FQI than a team that goes 6&ndash;2 against a bottom-quartile team. Winning flights you're "supposed to" against peer-level opposition is still credited at roughly its baseline value. The metric does not require teams to play up; it ensures that scheduling up is at least neutral rather than punishing.</p>
+
+    <h3>What is FQI+?</h3>
+    <p><strong>FQI+</strong> is a classification-adjusted version where 100 equals the classification average. A team with an FQI+ of 115 has flight quality 15% above the average for its classification; an FQI+ of 85 is 15% below. FQI+ appears as a hover tooltip on the rankings table and on team detail views. It puts FQI in context across classifications where the overall level of competition varies.</p>
+
+    <h2 id="ogs">Opponent-weighted Game Share (oGS)</h2>
+
+    <h3>What is oGS?</h3>
+    <p><strong>oGS</strong> is the opponent-weighted share of <em>games</em> (not flights) a team won across the season, the third component of the Power Index. Where FQI tracks who won which flights, oGS tracks how lopsided those flights were in games played.</p>
+    <p class="formula"><b>oGS</b> = arithmetic mean over all dual matches of <em>(games_won / games_played) &times; (opp APR / median APR)</em></p>
+    <p>The opponent multiplier is the same one FQI uses, so a competitive game share against a strong opponent counts for more than the same game share against a weaker one. The metric exposes two failure modes FQI alone can miss: undefeated teams in thin leagues whose flight wins were tight in games (low oGS), and teams with losing records on tough schedules whose losses were close in games (higher oGS than their record suggests).</p>
+
+    <h3>How are games counted?</h3>
+    <p>The set type matters. Best-of-three sets and 8-game pro sets contribute their raw game totals (a 6&ndash;4, 6&ndash;2 result contributes 12 games for the winner and 6 for the loser). When a regular set goes to a tiebreaker (7&ndash;6), the tiebreaker counts as a single deciding game, not its raw point total. <strong>Match tiebreakers</strong> (the 10-point super tiebreaker that replaces a third set) count as one game to the winner and zero to the loser: a 10&ndash;7 super tiebreaker is a single decision, not 17 games.</p>
+    <p>Flights without set-level data fall back to a binary outcome (one game to the winner), so coverage stays high without distorting the metric.</p>
+
+    <h3>Why combine games with flights instead of replacing flight-based metrics?</h3>
+    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (20% vs. FQI's 40%) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
+
+    <h2 id="h2h">Head-to-head tiebreakers</h2>
+
+    <h3>How do head-to-head results factor in?</h3>
+    <p>After Power Index scores are calculated, head-to-head results break ties in two phases:</p>
+    <ol>
+      <li><strong>In league:</strong> Teams in the same league or conference that are close in their league standings (within two league rank positions) are compared. If Team A beat Team B head-to-head, Team A moves above Team B in the overall ranking, so league rivals who played each other are ranked in an order consistent with their results.</li>
+      <li><strong>Statewide:</strong> Adjacent teams in the overall ranking whose Power Index scores are within 2% of each other are compared. If the lower-ranked team beat the higher-ranked team, they swap positions. For split series (1-1), the team with the higher FQI is ranked higher.</li>
+    </ol>
+
+    <h3>Why is there a threshold for head-to-head swaps?</h3>
+    <p>Without a threshold, a single upset could override large differences in overall performance. The league rank threshold (within two positions) keeps a last-place team with one fluke win from leapfrogging through the standings. The 2% Power Index threshold for statewide comparisons ensures head-to-head only breaks ties between teams that are close in overall rating.</p>
+
+    <h2 id="ab-test">Power Index models (primary, experimental, legacy)</h2>
+
+    <h3>Why are there multiple Power Indexes?</h3>
+    <p>Starting <strong>April 26, 2026</strong>, the primary Power Index on this site is <strong>TOSS</strong>. The earlier RPI-based formula, used from the start of the season through the April 4, 11 and 18 weekly snapshots, is kept as <strong>Legacy</strong> for reference. A third model, <strong>QWS</strong>, continues as an experimental comparison while we evaluate it for possible adoption in 2027.</p>
+    <p>The original formula over-rewarded dominant flight scores against weak-league opponents, because its FWS component had no sense of opponent strength. An 8-0 win against a cellar team counted the same as 8-0 against the top of the state, which let teams in thin leagues climb above teams that were demonstrably stronger on stronger schedules. Both TOSS and QWS address this; we ran them in parallel on live data for one week and chose TOSS as the primary for the rest of 2026. <a href="aar-power-index-ab-test.html">Read the after-action review</a>.</p>
+
+    <h3>TOSS: primary (APR + FQI + oGS)</h3>
+    <p>APR is unchanged (the OSAA-style RPI above). FQI is the opponent-APR-weighted Flight Quality Index. oGS is the opponent-APR-weighted Game Share. Each opponent multiplier is the opponent's APR relative to the median APR, applied uncapped to both FQI and oGS contributions per match.</p>
+    <p class="formula"><b>m<sub>i</sub></b> = opp_APR<sub>i</sub> / median_APR<br>
+      <b>FQI</b> = &sum;(match_FWS<sub>i</sub> &times; m<sub>i</sub>) / N<br>
+      <b>oGS</b> = &sum;(match_game_share<sub>i</sub> &times; m<sub>i</sub>) / N<br>
+      <b>Power Index</b> = (APR &times; 40%) + (FQI &times; 40%) + (oGS &times; 20%)</p>
+    <p>This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
+    <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above the field median. Adding oGS, which distinguishes a 6&ndash;2 flight win in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance, pulls those teams into a more honest band without any class-aware logic.</p>
+
+    <h3>QWS: experimental (quality-weighted APR)</h3>
+    <p>Replaces RPI-based APR with a quality-weighted wins model in the style of ITA college tennis. Each win earns points equal to the opponent's Power Index &times; 100; each loss costs a flat 50 points. The formula is iterated (seeded with Win% in iteration 0, then using the previous iteration's Power Index) until the change in values drops below 0.01 or five iterations have run. FWS is unchanged.</p>
+    <p class="formula"><b>APR<sub>QWS</sub></b> = (&sum; quality_points &minus; &sum; loss_penalty) / total_matches<br>
+      &nbsp;&nbsp;where quality_points per win = opp_PI &times; 100, loss_penalty per loss = 50<br>
+      <b>Normalized APR<sub>QWS</sub></b> = clamp((raw + 50) / 150, 0, 1)<br>
+      <b>Power Index<sub>QWS</sub></b> = (APR<sub>QWS</sub> &times; 50%) + (Normalized FWS &times; 50%)</p>
+    <p>Available from the model selector above the rankings table. Not used for any downstream computation (head-to-head, playoff simulator and so on) during 2026. JSON fields: <code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>.</p>
+
+    <h3>Legacy: the RPI formula before April 26, 2026</h3>
+    <p>The formula that drove weekly snapshots through April 18, 2026:</p>
+    <p class="formula"><b>Power Index<sub>Legacy</sub></b> = (APR &times; 50%) + (Raw FWS &times; 50%)<br>
+      <b>APR</b> = (Win% &times; 25%) + (Opp Win% &times; 50%) + (Opp's Opp Win% &times; 25%)</p>
+    <p>Kept for transparency, so you can see how rankings shift under the new primary. JSON fields: <code>power_index_legacy</code>, <code>rank_legacy</code>, <code>class_rank_legacy</code>. The three weekly snapshots published on Saturdays, April 4, 11 and 18, use this formula and are preserved unchanged.</p>
+
+    <h3>How do I compare the models?</h3>
+    <p>Use the model selector above the main rankings table (TOSS, QWS or Legacy). The table's state rank, class rank and Power Index columns switch to the selected model; other views (playoff simulator, head-to-head tooltips, league standings) keep using the primary TOSS model.</p>
+    <p>For programmatic comparison, every team from 2026 on in <a href="data/processed_rankings.json">processed_rankings.json</a> carries all three Power Index values and all three ranks. Historical seasons (2021&ndash;2025) are unchanged.</p>
+
+    <h2 id="faq">Frequently asked questions</h2>
+
+    <h3>Are these official OSAA rankings?</h3>
+    <p>No. These are independent rankings published by OregonTennis.org. They are not produced by, endorsed by or affiliated with the OSAA. The APR component uses the same RPI formula the OSAA uses for other sports, but the Power Index as a whole and its application to tennis are our own work.</p>
+
+    <h3>Why create independent tennis rankings?</h3>
+    <p>Oregon has never had a statewide list of team rankings and standings for high school tennis by conference or district. Every other major team sport has power rankings or an RPI used for playoff seeding; tennis has been the outlier. These rankings show what a team rating system could look like if tennis adopted a team playoff, and they give coaches, players and fans a way to see where their team stands statewide.</p>
+
+    <h3>Why not just use RPI like other OSAA sports?</h3>
+    <p>RPI alone works well for sports where the final score reflects team quality: basketball, volleyball, soccer. In tennis, the dual-match result is a simple win, loss or tie that hides what happened underneath. A team can win a dual match 5-3 while losing badly at the top of the lineup and sweeping the bottom. RPI treats that the same as a dominant 8-0 win. The Flight Quality Index looks at the individual flight results, weights them by competitive significance and then scales each match by opponent strength so schedule quality counts.</p>
+
+    <h3>Where does the data come from?</h3>
+    <p>All match data comes from publicly available OSAA results. Dual-match outcomes, individual flight scores and state tournament results are all sourced from OSAA records for each season.</p>
+
+    <h3>How are ties handled?</h3>
+    <p>Dual-match ties (4-4, for example) count as half a win and half a loss for both teams in the APR calculation, consistent with standard RPI handling in all sports.</p>
+
+    <h3>What years are covered?</h3>
+    <p>The rankings currently cover 2021 through 2025. Each season is calculated independently from that year's match data.</p>
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cluster">
+    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <a href="changelog.html">Changelog</a>
+  </div>
+</footer>
+
 </body>
 </html>
