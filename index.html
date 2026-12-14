@@ -49,7 +49,6 @@
     .class-tabs { display: none; }
   }
   .boards-head h2 { margin: 0; }
-  .boards-note { margin-top: var(--s-4); }
   .section.grid { row-gap: var(--s-6); }
 </style>
 </head>
@@ -76,14 +75,13 @@
   <section class="section grid align-end intro">
     <div class="lg-7">
       <h1>Oregon high school tennis rankings</h1>
-      <p class="t-lede" id="lede">This site ranks every varsity boys and girls tennis team in Oregon. Rankings come from the duals each team has played and update as results come in.</p>
-      <p class="t-muted">The OSAA doesn’t rank tennis, so these rankings aren’t official. <a href="methodology.html">How the rankings work</a></p>
+      <p class="t-lede" id="lede">Every varsity team in Oregon, ranked from its duals.</p>
+      <p class="t-muted">Unofficial. The OSAA doesn’t rank tennis. <a href="methodology.html">How it works</a></p>
     </div>
     <div class="lg-5">
       <div class="field">
         <label for="find">Find a school</label>
-        <input id="find" type="search" autocomplete="off" placeholder="School or city" aria-describedby="find-help">
-        <p id="find-help" class="hint t-small t-muted">Each team page has its schedule, results and rank.</p>
+        <input id="find" type="search" autocomplete="off" placeholder="School or city">
         <ul class="matches" id="matches"></ul>
         <p class="sr-only" aria-live="polite" id="match-count"></p>
       </div>
@@ -105,28 +103,14 @@
       <button type="button" data-cls="4A/3A/2A/1A" aria-pressed="false">4A/3A/2A/1A</button>
     </div>
     <div class="grid" id="boards"></div>
-    <p class="boards-note t-small t-muted">Teams are ranked by Power Index, which weighs a team’s record by the strength of its schedule and the lines and games it won. In tennis, 4A, 3A, 2A and 1A schools compete in one classification.</p>
   </section>
 
-  <section class="section grid" aria-labelledby="tools-title">
-    <div class="lg-7">
-      <h2 id="tools-title">Also on this site</h2>
-      <ul class="linklist">
-        <li><a href="weekly-rankings.html">Weekly rankings</a><p>The rankings as they stood each week of the season.</p></li>
-        <li><a href="lineups.html?tab=check">Lineup validator</a><p>Check a playoff lineup against your ladder before you turn it in.</p></li>
-      </ul>
-    </div>
-    <div class="lg-5">
-      <h2>Score reporting</h2>
-      <p>Coaches will be able to report dual results on this site, so the rankings update the same day.</p>
-    </div>
-  </section>
 
 </main>
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push">Not affiliated with the OSAA.</span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -153,8 +137,8 @@ function seasonStatus() {
   // calendar has moved past the newest season, its rankings are final.
   const over = now.getFullYear() > year || now.getMonth() >= 5;
   document.getElementById('status-text').innerHTML = over
-    ? `<strong>The ${year} season is over.</strong> These are the final rankings. The ${year + 1} season starts in March.`
-    : `<strong>The ${year} season is underway.</strong> Rankings update as dual results come in.`;
+    ? `The ${year + 1} season starts in March.`
+    : `The ${year} season is underway.`;
   document.getElementById('boards-title').textContent = over ? `Final ${year} rankings` : `${year} rankings`;
 }
 
@@ -216,7 +200,7 @@ async function boot() {
   year = data.year;
   season = data.teams;
   document.getElementById('lede').textContent =
-    `This site ranks all ${season.length} varsity boys and girls tennis teams in Oregon. Rankings come from the duals each team has played and update as results come in.`;
+    `All ${season.length} varsity teams in Oregon, ranked from their duals.`;
   seasonStatus();
   renderBoards();
 }
