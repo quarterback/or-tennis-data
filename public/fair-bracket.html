@@ -25,7 +25,6 @@
   .delta-pos { color: var(--green-dark); }
   .delta-neg { color: #8a1c27; }
 
-  .legend { margin: 0 0 var(--s-3); gap: var(--s-2) var(--s-4); font-size: var(--step--1); color: var(--muted); }
   .bracket-list { font-size: var(--step--1); line-height: 1.5; }
   .bracket-list .pair { padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
   .bracket-list .bye { color: var(--muted); }
@@ -56,10 +55,8 @@
 
 <div class="page-head intro">
   <h1>Fair bracket generator</h1>
-  <p class="t-lede">The individual state draw can be seeded fairly within the OSAA’s existing rules. This tool shows how.</p>
-  <p>Byes go strictly by merit: seeds, then district champions, then second-, third- and fourth-place finishers. Unseeded third- and fourth-place finishers land on play-in (pigtail) lines instead of getting a bye over a district champion or a second-place finisher.</p>
-  <p>Seeds 1 and 2 anchor opposite ends. Seeds 3&ndash;4 (and 5&ndash;8) are <strong>drawn by lot within their seed group</strong>, the OSAA “flip” that prevents manipulation, and are kept in place only when a separation rule forces it. The draw honors every separation rule (same district not in round 1; same school not before the semifinals; a school’s district first- and second-place finishers not before the final) and works for any number of districts (4&ndash;8 or more) and qualifiers per district.</p>
-  <p>The team points panel combines <strong>singles and doubles</strong>, the way the OSAA scores the team race. It’s illustrative only, a hypothetical chalk run rather than a real tournament, and compares legacy <em>round-reached</em> points (where a bye buys points) with a <em>per-win</em> scheme.</p>
+  <p class="t-lede">Byes by merit, within the OSAA’s existing rules.</p>
+  <p>Byes go to seeds, then district champions, then second-, third- and fourth-place finishers. Seeds 3&ndash;4 and 5&ndash;8 are drawn by lot within their group. Every separation rule holds: same district not in round 1, same school not before the semifinals, a school’s district first and second not before the final.</p>
 </div>
 
 <div class="controls">
@@ -108,11 +105,6 @@
   <section class="panel">
     <div class="panel-head"><h2>Generated draw</h2></div>
     <div class="panel-body">
-      <div class="legend cluster">
-        <span><span class="tag warn">Bye</span> top-tier entry that draws a bye</span>
-        <span><span class="tag">R1</span> bottom tier, must win round 1</span>
-        <span><span class="seed">Seed</span> and <span class="champ">district champion</span> names are highlighted</span>
-      </div>
       <div class="bracket-list" id="bracketList"></div>
     </div>
   </section>
@@ -150,7 +142,7 @@
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -878,8 +870,7 @@ function render(){
     mtb.appendChild(tr);
   });
   document.getElementById('cutNote').innerHTML =
-    `The red line is the bye cutline: entries above it get a first-round bye; entries below play in. `+
-    `In merit mode the cut falls exactly on a tier boundary as far as the math allows.`;
+    `Red line: bye cutline.`;
 
   // ---- scoring: combine Singles + Doubles into one team race ----
   const sim = simulate(draw, entries);
@@ -896,7 +887,7 @@ function render(){
     ? 'Team points: singles and doubles combined (chalk run)'
     : 'Team points: chalk run (higher merit wins)';
   document.getElementById('scoreNote').innerHTML = sib
-    ? `Combined team race for this gender and classification. The <strong>${esc(selectedEvent.toLowerCase())}</strong> draw uses the seeds you set above; the other event uses its committee-seed defaults.`
+    ? `The other event uses its committee seeds.`
     : '';
   const rows = Object.keys(totals).map(sc=>({sc, rb:totals[sc].rb, pw:totals[sc].pw}))
                       .sort((a,b)=> b.rb-a.rb || b.pw-a.pw);

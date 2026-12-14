@@ -612,8 +612,17 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
                         f'{sys_cells}<td>{t["league"]}</td></tr>')
         return '\n'.join(rows)
 
-    sys_headers = ''.join(f'<th class="num" title="{s} rank">{s}</th>' for s in systems)
-    extra_headers = '<th class="num" title="Wins over teams in the top 25 overall or top 10 in their classification when the match was played">Quality wins</th>'
+    # Short headers; each system's definition is in an <abbr title>.
+    sys_defs = {
+        'Elo': 'Elo rank: game-by-game rating updates, weighted by flight margin',
+        'Colley': 'Colley rank: wins and losses only, adjusted for opponents, no margins',
+        'Massey': 'Massey rank: least squares on flight margins, capped at ±6',
+        'PageRank': 'PageRank rank: authority in the win-loss graph',
+        'Win-Score': "Win-Score rank: each win earns the opponent's winning percentage",
+    }
+    sys_headers = ''.join(f'<th class="num"><abbr title="{sys_defs.get(s, s + " rank")}">{s}</abbr></th>' for s in systems)
+    extra_headers = ('<th class="num"><abbr title="Wins over opponents ranked in the top 25 overall or the top 10 in '
+                     'their classification when the match was played. A win counts once.">Quality wins</abbr></th>')
     boys_rows = team_rows(boys)
     girls_rows = team_rows(girls)
 
@@ -650,10 +659,10 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 <div class="scroll">
 <table class="table sortable" id="{g}-table">
 <thead><tr>
-    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num" title="Power Index">PI</th>
-    <th class="num" title="Average rank across all systems (lower is better)">Composite</th>
-    <th class="num" title="Median rank across systems">Median</th>
-    <th class="num" title="Standard deviation: how much the systems disagree">Spread</th>
+    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num"><abbr title="Power Index = 50% APR + 50% FQI, from the full rankings">PI</abbr></th>
+    <th class="num"><abbr title="Average rank across the five systems (lower is better)">Composite</abbr></th>
+    <th class="num"><abbr title="Median rank across the systems">Median</abbr></th>
+    <th class="num"><abbr title="Standard deviation of the systems' ranks: low means they agree">Spread</abbr></th>
     {extra_headers}
     {sys_headers}
     <th>League</th>
@@ -694,9 +703,6 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
   .sortable td:nth-child(2), .sortable td:last-child {{ white-space: normal; }}
   .sortable td:nth-child(2) {{ min-width: 13rem; }}
   .sortable td:last-child {{ min-width: 9rem; }}
-  .systems {{ margin: 0 0 var(--s-4); }}
-  .systems dt {{ font-weight: 600; }}
-  .systems dd {{ margin: 0 0 var(--s-2); }}
 </style>
 </head>
 <body>
@@ -718,7 +724,6 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 <div class="page-head">
     <h1>Weekly rankings</h1>
     <p class="t-lede">Week {week_num}, {week_label}</p>
-    <p class="t-muted">{len(boys)} boys teams and {len(girls)} girls teams with at least {min_matches_word} dual matches.</p>
 </div>
 
 {week_nav}
@@ -732,26 +737,13 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 
 {gender_section('girls', 'Girls', girls_rows, girls_narrative, False)}
 
-<section class="section">
-<h2>How the weekly rankings work</h2>
-<p>Five computer ranking systems each put the teams in their own order. <strong>Composite</strong> is a team's average rank across the systems. <strong>Spread</strong> measures how much they disagree: low spread means they agree, high spread means the team is hard to place.</p>
-<dl class="systems">
-    <dt>Elo</dt><dd>Game-by-game rating updates, weighted by flight margin.</dd>
-    <dt>Colley</dt><dd>Wins and losses only, adjusted for opponents. No margins.</dd>
-    <dt>Massey</dt><dd>Least squares on flight margins, capped at &plusmn;6.</dd>
-    <dt>PageRank</dt><dd>Authority in the win-loss graph.</dd>
-    <dt>Win-Score</dt><dd>Each win earns the opponent's winning percentage.</dd>
-</dl>
-<p><strong>Quality wins</strong> are wins over opponents ranked in the top 25 overall <em>or</em> the top 10 in their own classification when the match was played, not now. A win counts once even if the opponent met both tests.</p>
-<p><strong>PI</strong> (Power Index) is 50% APR and 50% FQI, from the <a href="{prefix}rankings.html">full rankings</a>. It's shown for reference.</p>
-<p class="note">Generated {datetime.now().strftime('%Y-%m-%d %H:%M')}</p>
-</section>
+<p class="note">Composite = average rank across five systems. Minimum {min_matches_word} dual matches. <a href="{prefix}methodology.html#weekly">How it works</a></p>
 
 </main>
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="{prefix}changelog.html">Changelog</a>
   </div>
 </footer>

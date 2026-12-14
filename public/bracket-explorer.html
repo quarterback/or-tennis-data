@@ -56,7 +56,7 @@
 
 <div class="page-head">
   <h1>Bracket permutation explorer</h1>
-  <p class="t-lede">Where do schools with more than one qualifier land under OSAA and USTA bracket rules? This samples valid brackets for 4A/3A/2A/1A girls in 2026.</p>
+  <p class="t-lede">4A/3A/2A/1A girls, 2026</p>
 </div>
 
 <div class="controls">
@@ -87,7 +87,6 @@
   <section class="panel">
     <div class="panel-head"><h2>Quarter heatmap</h2></div>
     <div class="panel-body">
-      <p class="note">Share of valid sampled brackets in which each qualifier lands in each quarter, Q1 to Q4. Seeds (S1 to S4) and district champions (DC) are marked.</p>
       <div class="scroll">
         <table id="heatTable" class="table">
           <thead><tr><th>Qualifier</th><th>School</th><th>District</th><th>Tag</th><th class="q">Q1</th><th class="q">Q2</th><th class="q">Q3</th><th class="q">Q4</th></tr></thead>
@@ -102,7 +101,6 @@
   <section class="panel">
     <div class="panel-head"><h2>Sample bracket</h2></div>
     <div class="panel-body">
-      <p class="note" id="sampleNote">One valid bracket, drawn at random. Reshuffle for another.</p>
       <div class="bracket-list" id="bracketList"></div>
     </div>
   </section>
@@ -111,10 +109,9 @@
 <section class="panel">
   <div class="panel-head"><h2>Most likely quarterfinal matchups</h2></div>
   <div class="panel-body">
-    <p class="note">Pairs of qualifiers that land in the same quarter, by share of sampled brackets. Top 12 shown.</p>
     <div class="scroll">
       <table id="pairTable" class="table">
-        <thead><tr><th>Qualifier A</th><th>Qualifier B</th><th class="q">Brackets</th></tr></thead>
+        <thead><tr><th>Qualifier A</th><th>Qualifier B</th><th class="q">Share</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -125,7 +122,7 @@
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -528,7 +525,7 @@ function renderHeatmap(entries, seedIds, qCount, total) {
 
     let tag = '';
     if (isSeed) tag = `<span class="tag warn">S${seedIdx+1}</span>`;
-    else if (isDC) tag = '<span class="tag ok">DC</span>';
+    else if (isDC) tag = '<abbr class="tag ok" title="District champion">DC</abbr>';
 
     tr.innerHTML = `
       <td>${e.name}</td>
@@ -563,7 +560,6 @@ function renderCounts(entries, seedIds) {
     <li>Tier C, extra-DC line placement: <span class="num">${tierC}</span> way${tierC===1?'':'s'}</li>
     <li>A×B×C structural skeletons: <span class="num">${tierA*tierB*tierC}</span></li>
     </ul>
-    <p class="note">Tier D (placing the remaining ${entries.length - 4 - unseededDCs.length} teams under the same-district eighth and same-school quarter rules) is approximated by the Monte Carlo sampling above.</p>
   `;
 }
 

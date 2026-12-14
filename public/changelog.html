@@ -39,7 +39,7 @@
 <p><strong>Why:</strong> Pages had three different looks: Bootstrap on the rankings pages, the brown and gold Scorebook palette, and one-off styles on the tools.</p>
 <p><strong>Impact:</strong> Copy across the site follows AP style: sentence-case headings, &quot;No. 3&quot; for ranks, no serial comma. Repeated and filler text is cut, with no facts removed. Two match card bugs are fixed: the tiebreak line showed &quot;undefined,&quot; and a girls team page could open the boys card from the same day. Three seeding packets print one page longer because their head-to-head grid now prints at full size instead of shrunk to fit.</p>
 <h3>Added: A home page</h3>
-<p><strong>What:</strong> oregontennis.org now opens on a home page instead of the full rankings table. It says what the site is and that the rankings aren&#x27;t official, shows whether the season is on or over, has a school finder, and lists the top five teams in each classification for girls and boys, each expandable to the full list. The full table moved to <code>rankings.html</code>.</p>
+<p><strong>What:</strong> oregontennis.org now opens on a home page instead of the full rankings table. It shows whether the season is on or over, has a school finder, and lists the top five teams in each classification for girls and boys, each expandable to the full list. The full table moved to <code>rankings.html</code>.</p>
 <p><strong>Why:</strong> The table assumed every visitor already knew the site. A first-time visitor got 11 columns of terms with no explanation.</p>
 <p><strong>Impact:</strong> The home page reads <code>data/home.json</code>, about 40 KB, which <code>generate_site.py</code> writes alongside the 4.5 MB <code>processed_rankings.json</code>. Links that said &quot;Rankings&quot; across the site now go to <code>rankings.html</code>, and old links with <code>?view=</code> redirect there. The playoff simulator tab is hidden for now. The home page uses <code>css/site.css</code>, the site&#x27;s own stylesheet with a type scale and a responsive grid, and no framework.</p>
 <h2>2026-12-10</h2>
@@ -174,7 +174,7 @@
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>

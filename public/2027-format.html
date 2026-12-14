@@ -96,7 +96,7 @@
 <div class="page-head">
   <h1>2027 mixed doubles standby list</h1>
   <p class="t-lede">In the proposed 2027 format, a 16-line mixed doubles bracket replaces consolation in each classification.</p>
-  <p>Pairs come from the same school, and only one partner must be a state qualifier. The other can be a rostered teammate who played the regular season and districts but didn’t qualify (+roster). This tool shows the part that’s new to the OSAA: the public standby list that fills the provisional slots when qualifiers lose their first match. Student names are fictional; schools and special districts are real.</p>
+  <p>Pairs come from one school, and only one partner must be a state qualifier; the other can be a rostered teammate who didn’t qualify (+roster). Student names are fictional; schools and districts are real.</p>
 </div>
 
 <div class="controls">
@@ -115,13 +115,12 @@
 <section class="prose explain" aria-labelledby="explain-title">
   <h2 id="explain-title">How mixed doubles fills</h2>
   <p>The bracket starts with the known main draw: 10&ndash;14 <span class="tag auto">automatic</span> district bids, submitted the Saturday after districts. The remaining 2&ndash;8 provisional slots fill from this standby list as Round 1 plays out, the way a consolation bracket fills as losers become known.</p>
-  <p>The list ranks <span class="tag t1">Tier 1</span> (pigtail and R32 losers) ahead of <span class="tag t2">Tier 2</span> (R16 losers), then weaker district finish first. When a qualifier <em>loses</em> R1, its pair becomes eligible and, if a slot is open, clears straight into the bracket. When a qualifier <em>wins</em>, its pair drops out (it’s still alive in singles or doubles). Once the slots are full, later-eligible pairs wait as alternates. If the pool runs dry, unfilled lines play as byes. Use <strong>Step R1</strong> to watch results post one at a time.</p>
+  <p>The list ranks <span class="tag t1">Tier 1</span> (pigtail and R32 losers) ahead of <span class="tag t2">Tier 2</span> (R16 losers), then weaker district finish first. When a qualifier <em>loses</em> R1, its pair becomes eligible and, if a slot is open, clears straight into the bracket. When a qualifier <em>wins</em>, its pair drops out (it’s still alive in singles or doubles). Once the slots are full, later-eligible pairs wait as alternates. If the pool runs dry, unfilled lines play as byes.</p>
 </section>
 
 <section class="panel">
   <div class="panel-head"><h2>Provisional standby list</h2></div>
   <div class="panel-body">
-    <p class="note">Schools watch this list during Friday’s first round.</p>
     <div id="sbHeader"></div>
     <div id="standby" class="scroll"></div>
   </div>
@@ -129,9 +128,9 @@
 
 <div class="two-up">
   <section class="panel">
-    <div class="panel-head"><h2>Automatic entries</h2><span class="sub">District bids, illustrative</span></div>
+    <div class="panel-head"><h2>Automatic entries</h2></div>
     <div class="panel-body">
-      <p class="note">The OSAA doesn’t regulate mixed district bids and there’s no published data, so these are a plausible spread: up to two same-school pairs per district that fields both genders. Names are fictional; schools and districts are real.</p>
+      <p class="note">Illustrative: the OSAA publishes no mixed district bids.</p>
       <div class="scroll">
         <table id="autoTable" class="table"><thead><tr><th class="num">No.</th><th>Pair</th><th>School</th><th>District</th></tr></thead><tbody></tbody></table>
       </div>
@@ -149,7 +148,7 @@
 <section class="panel">
   <div class="panel-head"><h2>Dual team finals (new in 2027)</h2></div>
   <div class="panel-body">
-    <p class="note">Each classification’s dual tournament ends with a boys final and a girls final at the state site: an eight-match dual (four singles, four doubles), played to clinch. The first school to five wins takes the title; the remaining matches are dead rubbers. Played <span id="dualDay"></span>. Finalists are illustrative because no dual-bracket data exists: pick any two schools, then click winners or simulate. Click a result cell to cycle through no result, A and B.</p>
+    <p class="note">Eight matches, first school to five wins. Played <span id="dualDay"></span>. Finalists are illustrative; click a result to cycle A, B or none.</p>
     <div id="duals"></div>
   </div>
 </section>
@@ -157,7 +156,7 @@
 <section class="panel" id="schedPanel">
   <div class="panel-head"><h2 class="push">Schedule and info sheet</h2><button class="btn sm no-print" id="printBtn">Print</button></div>
   <div class="panel-body">
-    <p class="note">Mixed doubles takes over the former consolation slots; the dual finals come before individual play begins. Times are from the proposal brief.</p>
+    <p class="note">Times are from the proposal brief.</p>
     <div id="schedule" class="sched"></div>
   </div>
 </section>
@@ -166,7 +165,7 @@
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -1150,8 +1149,7 @@ function renderBracket(pend){
   const slot={...ST.autoSlots};
   ST.pairings.filter(p=>p._zone==='activated').forEach(p=>{ if(p._slot!=null && p._slot<ST.openSlots.length) slot[ST.openSlots[p._slot]]=p; });
   const filled=ST.pairings.filter(p=>p._zone==='activated').length;
-  note.innerHTML=`${ST.autos.length} automatic district bids placed; ${filled}/${BIDS[ST.cls].prov} provisional slots cleared from standby. `+
-    (pend>0 ? 'Empty provisional lines are awaiting R1 results.' : 'R1 is complete. Any unfilled line plays as a bye.');
+  note.innerHTML=(pend>0 ? 'Open lines await R1 results.' : 'Unfilled lines play as byes.');
   const badge=(p)=> p.source==='automatic' ? `<span class="tag auto">${p.sd}</span>` : `<span class="tag t${p.tier}">T${p.tier}</span>`;
   const openLabel = pend>0 ? '<span class="tag warn">Awaiting standby</span>' : '<span class="tag">Bye</span>';
   let html='';

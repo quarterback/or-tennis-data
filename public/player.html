@@ -71,7 +71,7 @@
     <dl class="facts" id="plines"></dl>
 
     <div class="panel">
-      <div class="panel-head"><h2>Record at each position</h2></div>
+      <div class="panel-head"><h2>Positions</h2></div>
       <div class="panel-body"><div class="poschips" id="pchips"></div></div>
     </div>
 
@@ -127,7 +127,7 @@ const pid = params.get('p');
 const year = params.get('y') || '2026';
 
 async function boot() {
-  if (!teamKey || !pid) return fail('No player asked for.');
+  if (!teamKey || !pid) return fail('No player chosen.');
 
   let team;
   try {
@@ -136,11 +136,11 @@ async function boot() {
       return r.json();
     });
   } catch {
-    return fail('That team has no published lineup data for this season.');
+    return fail('No lineup data for this team.');
   }
 
   const p = (team.ladder || []).find((x) => String(x.pid) === String(pid));
-  if (!p) return fail('That player is not on this team’s published roster.');
+  if (!p) return fail('Player not found on this roster.');
 
   document.getElementById('loading').style.display = 'none';
   document.getElementById('player').style.display = '';
@@ -151,7 +151,7 @@ function fail(message) {
   document.getElementById('loading').style.display = 'none';
   const el = document.getElementById('missing');
   el.style.display = '';
-  el.innerHTML = `${esc(message)} <a href="lineups.html">Back to Lineups</a>`;
+  el.textContent = message;
 }
 
 function render(team, p) {
@@ -202,7 +202,7 @@ function render(team, p) {
       <td class="opp">${esc(m.opp || '')}</td>
       <td class="t-small t-muted">${m.post ? '<span class="tag">Postseason</span> ' : ''}${esc(m.meet || '')}</td>
     </tr>`).join('')
-    || '<tr><td colspan="6" class="empty">No matches recorded.</td></tr>';
+    || '<tr><td colspan="6" class="empty">No matches.</td></tr>';
 }
 
 boot();

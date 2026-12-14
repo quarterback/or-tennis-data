@@ -29,9 +29,6 @@
   .sortable td:nth-child(2), .sortable td:last-child { white-space: normal; }
   .sortable td:nth-child(2) { min-width: 13rem; }
   .sortable td:last-child { min-width: 9rem; }
-  .systems { margin: 0 0 var(--s-4); }
-  .systems dt { font-weight: 600; }
-  .systems dd { margin: 0 0 var(--s-2); }
 </style>
 </head>
 <body>
@@ -53,7 +50,6 @@
 <div class="page-head">
     <h1>Weekly rankings</h1>
     <p class="t-lede">Week 5, May 3, 2026</p>
-    <p class="t-muted">121 boys teams and 128 girls teams with at least three dual matches.</p>
 </div>
 
 <nav class="weeks" aria-label="Weeks"><a href="week-1.html">Week 1</a><a href="week-2.html">Week 2</a><a href="week-3.html">Week 3</a><a href="week-4.html">Week 4</a><span aria-current="page">Week 5</span><a href="week-6.html">Week 6</a></nav>
@@ -74,12 +70,12 @@
 <div class="scroll">
 <table class="table sortable" id="boys-table">
 <thead><tr>
-    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num" title="Power Index">PI</th>
-    <th class="num" title="Average rank across all systems (lower is better)">Composite</th>
-    <th class="num" title="Median rank across systems">Median</th>
-    <th class="num" title="Standard deviation: how much the systems disagree">Spread</th>
-    <th class="num" title="Wins over teams in the top 25 overall or top 10 in their classification when the match was played">Quality wins</th>
-    <th class="num" title="Elo rank">Elo</th><th class="num" title="Colley rank">Colley</th><th class="num" title="Massey rank">Massey</th><th class="num" title="PageRank rank">PageRank</th><th class="num" title="Win-Score rank">Win-Score</th>
+    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num"><abbr title="Power Index = 50% APR + 50% FQI, from the full rankings">PI</abbr></th>
+    <th class="num"><abbr title="Average rank across the five systems (lower is better)">Composite</abbr></th>
+    <th class="num"><abbr title="Median rank across the systems">Median</abbr></th>
+    <th class="num"><abbr title="Standard deviation of the systems' ranks: low means they agree">Spread</abbr></th>
+    <th class="num"><abbr title="Wins over opponents ranked in the top 25 overall or the top 10 in their classification when the match was played. A win counts once.">Quality wins</abbr></th>
+    <th class="num"><abbr title="Elo rank: game-by-game rating updates, weighted by flight margin">Elo</abbr></th><th class="num"><abbr title="Colley rank: wins and losses only, adjusted for opponents, no margins">Colley</abbr></th><th class="num"><abbr title="Massey rank: least squares on flight margins, capped at ±6">Massey</abbr></th><th class="num"><abbr title="PageRank rank: authority in the win-loss graph">PageRank</abbr></th><th class="num"><abbr title="Win-Score rank: each win earns the opponent's winning percentage">Win-Score</abbr></th>
     <th>League</th>
 </tr></thead>
 <tbody><tr><td class="num rk">1</td><td><span class="school-name">Grant</span> <span class="tag">6A</span></td><td class="num">15-0-0</td><td class="num">0.7268</td><td class="num">1.4</td><td class="num">1</td><td class="num">0.8</td><td class="num">10</td><td class="num">1</td><td class="num">1</td><td class="num">3</td><td class="num">1</td><td class="num">1</td><td>6A-1 PIL</td></tr>
@@ -218,12 +214,12 @@
 <div class="scroll">
 <table class="table sortable" id="girls-table">
 <thead><tr>
-    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num" title="Power Index">PI</th>
-    <th class="num" title="Average rank across all systems (lower is better)">Composite</th>
-    <th class="num" title="Median rank across systems">Median</th>
-    <th class="num" title="Standard deviation: how much the systems disagree">Spread</th>
-    <th class="num" title="Wins over teams in the top 25 overall or top 10 in their classification when the match was played">Quality wins</th>
-    <th class="num" title="Elo rank">Elo</th><th class="num" title="Colley rank">Colley</th><th class="num" title="Massey rank">Massey</th><th class="num" title="PageRank rank">PageRank</th><th class="num" title="Win-Score rank">Win-Score</th>
+    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num"><abbr title="Power Index = 50% APR + 50% FQI, from the full rankings">PI</abbr></th>
+    <th class="num"><abbr title="Average rank across the five systems (lower is better)">Composite</abbr></th>
+    <th class="num"><abbr title="Median rank across the systems">Median</abbr></th>
+    <th class="num"><abbr title="Standard deviation of the systems' ranks: low means they agree">Spread</abbr></th>
+    <th class="num"><abbr title="Wins over opponents ranked in the top 25 overall or the top 10 in their classification when the match was played. A win counts once.">Quality wins</abbr></th>
+    <th class="num"><abbr title="Elo rank: game-by-game rating updates, weighted by flight margin">Elo</abbr></th><th class="num"><abbr title="Colley rank: wins and losses only, adjusted for opponents, no margins">Colley</abbr></th><th class="num"><abbr title="Massey rank: least squares on flight margins, capped at ±6">Massey</abbr></th><th class="num"><abbr title="PageRank rank: authority in the win-loss graph">PageRank</abbr></th><th class="num"><abbr title="Win-Score rank: each win earns the opponent's winning percentage">Win-Score</abbr></th>
     <th>League</th>
 </tr></thead>
 <tbody><tr><td class="num rk">1</td><td><span class="school-name">Jesuit</span> <span class="tag">6A</span></td><td class="num">14-0-0</td><td class="num">0.7163</td><td class="num">1.0</td><td class="num">1</td><td class="num">0.0</td><td class="num">6</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">1</td><td>6A-2 Metro</td></tr>
@@ -358,26 +354,13 @@
 </div>
 </section>
 
-<section class="section">
-<h2>How the weekly rankings work</h2>
-<p>Five computer ranking systems each put the teams in their own order. <strong>Composite</strong> is a team's average rank across the systems. <strong>Spread</strong> measures how much they disagree: low spread means they agree, high spread means the team is hard to place.</p>
-<dl class="systems">
-    <dt>Elo</dt><dd>Game-by-game rating updates, weighted by flight margin.</dd>
-    <dt>Colley</dt><dd>Wins and losses only, adjusted for opponents. No margins.</dd>
-    <dt>Massey</dt><dd>Least squares on flight margins, capped at &plusmn;6.</dd>
-    <dt>PageRank</dt><dd>Authority in the win-loss graph.</dd>
-    <dt>Win-Score</dt><dd>Each win earns the opponent's winning percentage.</dd>
-</dl>
-<p><strong>Quality wins</strong> are wins over opponents ranked in the top 25 overall <em>or</em> the top 10 in their own classification when the match was played, not now. A win counts once even if the opponent met both tests.</p>
-<p><strong>PI</strong> (Power Index) is 50% APR and 50% FQI, from the <a href="../rankings.html">full rankings</a>. It's shown for reference.</p>
-<p class="note">Generated 2026-12-14 15:56</p>
-</section>
+<p class="note">Composite = average rank across five systems. Minimum three dual matches. <a href="../methodology.html#weekly">How it works</a></p>
 
 </main>
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="../changelog.html">Changelog</a>
   </div>
 </footer>

@@ -34,7 +34,6 @@
 <main class="wrap page-tool">
   <div class="pagehead">
     <h1>State team tournament chair tools</h1>
-    <p class="sub">Confirm the automatic qualifiers, set the teams in the at-large packet, record the at-large picks and finalize the field.</p>
   </div>
 
   <div id="notice"></div>
@@ -127,10 +126,10 @@ function showSignIn() {
     <section class="panel">
       <div class="panel-head"><h2>Sign in</h2></div>
       <div class="panel-body">
-        <p>Enter the email address the OSAA gave for you as chair. We'll email you a sign-in link. There's no password.</p>
+        <p>Use the email address the OSAA gave for you as chair. We'll email you a sign-in link.</p>
         <label for="signin-email" class="t-strong">Email address</label>
         <div class="row" style="margin-top:var(--s-1)">
-          <input type="email" id="signin-email" placeholder="name@example.org" autocomplete="email" class="grow">
+          <input type="email" id="signin-email" autocomplete="email" class="grow">
           <button class="primary" id="signin-go">Send sign-in link</button>
         </div>
         <p class="small t-muted" style="margin:var(--s-3) 0 0">The link opens the coach page. Choose Open chair tools from there. If no link arrives, ask an oregontennis.org administrator to add you as chair.</p>
@@ -222,7 +221,6 @@ function qualifiersStep() {
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <p class="foot" style="padding-top:var(--s-3)">Each league starts with the champion its standings point to. Confirm it, or pick the team that actually won the league.</p>
   </section>`;
 }
 
@@ -288,7 +286,7 @@ function finalStep() {
       <span class="count">${cap(num(teams.length))} of ${num(data.fieldSize)} spots filled</span></div>
     <div class="panel-body">
       ${final ? `<p><span class="done">The field is final</span> as of ${apDate(final.at)}. The picks are public, and the bracketing packet is open.</p>`
-        : '<p>Finalizing publishes the at-large picks and opens the bracketing packet. You can reopen selection if something changes.</p>'}
+        : '<p>Finalizing publishes the at-large picks and opens the bracketing packet. You can reopen selection later.</p>'}
       <ol>${teams.map((t) => `<li>${esc(t.name)} <span class="muted">${t.autoBid ? 'automatic bid' : 'at large'}</span></li>`).join('')}</ol>
     </div>
     <ul class="problems" id="final-problems"></ul>
@@ -395,8 +393,7 @@ async function renderChairs() {
     mount.innerHTML = `<p class="status err">${esc(e.message)}</p>`; return;
   }
   mount.innerHTML = `<section class="panel">
-    <div class="panel-head"><h2>Committee chairs for ${esc(year)}</h2>
-      <span class="count">Only administrators see this section</span></div>
+    <div class="panel-head"><h2>Committee chairs for ${esc(year)}</h2></div>
     <div class="panel-body flush">
       <table>
         <thead><tr><th>Class</th><th>Name</th><th>Email</th><th></th></tr></thead>
@@ -412,7 +409,7 @@ async function renderChairs() {
       <button class="primary" id="chair-add">Add chair</button>
       <span id="chair-status" class="status"></span>
     </div>
-    <p class="foot">A chair can act for boys and girls in their class. They sign in with this email address.</p>
+    <p class="foot">Chairs act for boys and girls in their class and sign in with this email.</p>
   </section>`;
   $('chair-add').onclick = async () => {
     const email = $('chair-email').value.trim();
@@ -435,9 +432,8 @@ async function renderChairs() {
 }
 
 function showDemo() {
-  notice(`<p><strong>This is a demo.</strong> Sign-in is off, and you can act as chair for any class. Your choices are saved only in this browser, and the packets on this device show them.</p>
-    <p>Try it: confirm each league’s champion, check the teams in the at-large packet, pick the at-large teams and finalize the field. Then open the bracketing packet.</p>
-    <p><button class="ghost tiny" id="demo-reset">Clear demo choices</button></p>`);
+  notice(`<div class="row"><span class="grow"><strong>This is a demo.</strong> Sign-in is off, and you can act as chair for any class. Choices are saved only in this browser, and its packets show them.</span>
+    <button class="ghost tiny" id="demo-reset">Clear demo choices</button></div>`);
   $('demo-reset').onclick = () => { resetCommitteeDemo(); location.reload(); };
 }
 

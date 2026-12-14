@@ -2117,7 +2117,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <main class="wrap page-data">
     <header class="page-head">
         <h1>Full rankings</h1>
-        <p class="t-lede">Select a team to see its win percentage at each flight.</p>
     </header>
 
     <!-- Shown only with ?view=analysis or the league analysis link. -->
@@ -2196,24 +2195,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             </thead>
             <tbody></tbody>
         </table>
-        <p class="note">
-            <strong>Power Index</strong> (TOSS model) = 50% APR + 50% FQI.
-            <strong>FQI</strong> (Flight Quality Index) = per-match flight performance scaled by opponent strength, averaged across dual matches. Hover over an FQI value for FQI+ (100 = classification average).
-            <a href="methodology.html">How rankings work</a>
-        </p>
-        {("<div class='notice ok t-small'>"
-          "<p><strong>Since " + _ap_date(TOSS_PRIMARY_DATE) + ",</strong> "
-          "the primary Power Index is TOSS. APR is unchanged, and the flight component is FQI (each match's flight performance scaled by the opponent's APR, unclamped, median-normalized). "
-          "The previous RPI-based formula is kept as Legacy, and QWS (ITA-style quality-weighted wins) continues as the experimental comparison model. Use the Model selector above to switch views.</p>"
-          "<p class='cluster'><a href='methodology.html#ab-test'>How the models compare</a>"
-          "<a href='aar-power-index-ab-test.html'>Full after-action report</a></p>"
-          "</div>") if toss_primary_live else
-         ("<div class='notice t-small'>"
-          "<p><strong>A/B test since " + _ap_date(ADJUSTED_FWS_EFFECTIVE_DATE) + ":</strong> "
-          "two alternative Power Index models are computed alongside the Current model for comparison. "
-          "The table uses the Current model until " + _ap_date(TOSS_PRIMARY_DATE) + ", when TOSS becomes the primary model.</p>"
-          "<p><a href='methodology.html#ab-test'>Compare the models</a></p>"
-          "</div>") if alt_models_live else ""}
+        <p class="note">Power Index = 65% APR + 25% FQI + 10% oGS. <a href="methodology.html">How it works</a></p>
     </section>
 
     <!-- Playoff Simulator Tab -->
@@ -2367,7 +2349,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
@@ -4306,7 +4288,7 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon High School
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>

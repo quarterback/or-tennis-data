@@ -55,12 +55,9 @@
 
   <div class="page-head">
     <h1>How rankings work</h1>
-    <p class="t-lede">OregonTennis.org publishes the first and only statewide rankings and standings for Oregon high school tennis, organized by conference and district. They are independent and are not produced by or affiliated with the OSAA.</p>
   </div>
 
   <div class="prose">
-    <p>The Power Index models what a team rating system could look like if Oregon adopted a team playoff format, as 27 other states have. It measures both <em>winning</em> (through APR) and <em>flight-level play against real competition</em> (through the Flight Quality Index), because in tennis, not all wins are equal.</p>
-
     <nav class="toc" aria-label="On this page">
       <ul>
         <li><a href="#overview">Overview and formula</a></li>
@@ -77,7 +74,7 @@
 
     <h3>What is the Power Index?</h3>
     <p>The Power Index combines three weighted components: a team's Adjusted Power Rating (APR), its Flight Quality Index (FQI) and its opponent-weighted Game Share (oGS). Together they capture <em>how often a team wins</em>, <em>how it competes at the flight level against the opponents it faced</em> and <em>how close those flights were in games</em>.</p>
-    <p class="formula"><b>Power Index</b> = (APR &times; 40%) + (FQI &times; 40%) + (oGS &times; 20%)</p>
+    <p class="formula"><b>Power Index</b> = (APR &times; 65%) + (FQI &times; 25%) + (oGS &times; 10%)</p>
     <p>APR measures team-level win-loss performance against strength of schedule. FQI measures how many individual flights a team wins, weighted by the competitive significance of the flight (No. 1 flights count more than No. 4 flights) <em>and</em> by the strength of the opponent. oGS measures the share of games (not just flights) the team won across the season, scaled by the same opponent-strength multiplier. A 6&ndash;2 flight loss where the games went 49&ndash;30 reads as more competitive than a 6&ndash;2 flight loss where the games went 50&ndash;5.</p>
 
     <h2 id="apr">APR (Adjusted Power Rating)</h2>
@@ -92,7 +89,7 @@
     </ul>
 
     <h3>If it's the same as the OSAA RPI, why call it APR?</h3>
-    <p>These rankings are independent and not produced by the OSAA. APR is a different name for the same formula: the math is identical, but the output and its application are our own.</p>
+    <p>APR is a different name for the same formula: the math is identical, but the output and its application are our own.</p>
 
     <h3>Why is APR only part of the Power Index?</h3>
     <p>A dual-match result in tennis is just a win, loss or tie. It doesn't tell you <em>how</em> a team won or <em>against whom</em>. A team that wins 5-3 with depth across all flights looks identical in APR to a team that wins 5-3 because it stacks its top flights and forfeits the rest. A team that loses 3-5 to the No. 1 team in the state looks identical to a team that loses 3-5 to the weakest team in the state. The Flight Quality Index fills both gaps.</p>
@@ -150,7 +147,7 @@
     <p>Flights without set-level data fall back to a binary outcome (one game to the winner), so coverage stays high without distorting the metric.</p>
 
     <h3>Why combine games with flights instead of replacing flight-based metrics?</h3>
-    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (20% vs. FQI's 40%) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
+    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (10% vs. FQI's 25%) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
 
     <h2 id="h2h">Head-to-head tiebreakers</h2>
 
@@ -175,7 +172,7 @@
     <p class="formula"><b>m<sub>i</sub></b> = opp_APR<sub>i</sub> / median_APR<br>
       <b>FQI</b> = &sum;(match_FWS<sub>i</sub> &times; m<sub>i</sub>) / N<br>
       <b>oGS</b> = &sum;(match_game_share<sub>i</sub> &times; m<sub>i</sub>) / N<br>
-      <b>Power Index</b> = (APR &times; 40%) + (FQI &times; 40%) + (oGS &times; 20%)</p>
+      <b>Power Index</b> = (APR &times; 65%) + (FQI &times; 25%) + (oGS &times; 10%)</p>
     <p>This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
     <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above the field median. Adding oGS, which distinguishes a 6&ndash;2 flight win in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance, pulls those teams into a more honest band without any class-aware logic.</p>
 
@@ -197,13 +194,21 @@
     <p>Use the model selector above the main rankings table (TOSS, QWS or Legacy). The table's state rank, class rank and Power Index columns switch to the selected model; other views (playoff simulator, head-to-head tooltips, league standings) keep using the primary TOSS model.</p>
     <p>For programmatic comparison, every team from 2026 on in <a href="data/processed_rankings.json">processed_rankings.json</a> carries all three Power Index values and all three ranks. Historical seasons (2021&ndash;2025) are unchanged.</p>
 
+    <h2 id="weekly">Weekly rankings</h2>
+    <p>Five computer ranking systems each put the teams in their own order. Composite is a team's average rank across the systems. Spread measures how much they disagree. Teams need at least three dual matches.</p>
+    <dl class="facts">
+      <dt>Elo</dt><dd>Game-by-game rating updates, weighted by flight margin.</dd>
+      <dt>Colley</dt><dd>Wins and losses only, adjusted for opponents. No margins.</dd>
+      <dt>Massey</dt><dd>Least squares on flight margins, capped at &plusmn;6.</dd>
+      <dt>PageRank</dt><dd>Authority in the win-loss graph.</dd>
+      <dt>Win-Score</dt><dd>Each win earns the opponent's winning percentage.</dd>
+    </dl>
+    <p>Quality wins are wins over opponents ranked in the top 25 overall or the top 10 in their own classification when the match was played.</p>
+
     <h2 id="faq">Frequently asked questions</h2>
 
-    <h3>Are these official OSAA rankings?</h3>
-    <p>No. These are independent rankings published by OregonTennis.org. They are not produced by, endorsed by or affiliated with the OSAA. The APR component uses the same RPI formula the OSAA uses for other sports, but the Power Index as a whole and its application to tennis are our own work.</p>
-
-    <h3>Why create independent tennis rankings?</h3>
-    <p>Oregon has never had a statewide list of team rankings and standings for high school tennis by conference or district. Every other major team sport has power rankings or an RPI used for playoff seeding; tennis has been the outlier. These rankings show what a team rating system could look like if tennis adopted a team playoff, and they give coaches, players and fans a way to see where their team stands statewide.</p>
+    <h3>Why create these rankings?</h3>
+    <p>Oregon has never had a statewide list of team rankings and standings for high school tennis by conference or district. Every other major team sport has power rankings or an RPI used for playoff seeding; tennis has been the outlier. These rankings show what a team rating system could look like if Oregon tennis adopted a team playoff, as 27 other states have, and they give coaches, players and fans a way to see where their team stands statewide.</p>
 
     <h3>Why not just use RPI like other OSAA sports?</h3>
     <p>RPI alone works well for sports where the final score reflects team quality: basketball, volleyball, soccer. In tennis, the dual-match result is a simple win, loss or tie that hides what happened underneath. A team can win a dual match 5-3 while losing badly at the top of the lineup and sweeping the bottom. RPI treats that the same as a dominant 8-0 win. The Flight Quality Index looks at the individual flight results, weights them by competitive significance and then scales each match by opponent strength so schedule quality counts.</p>
@@ -215,14 +220,14 @@
     <p>Dual-match ties (4-4, for example) count as half a win and half a loss for both teams in the APR calculation, consistent with standard RPI handling in all sports.</p>
 
     <h3>What years are covered?</h3>
-    <p>The rankings currently cover 2021 through 2025. Each season is calculated independently from that year's match data.</p>
+    <p>The rankings currently cover 2021 through 2026. Each season is calculated independently from that year's match data.</p>
   </div>
 
 </main>
 
 <footer class="site-foot">
   <div class="wrap cluster">
-    <span class="push">oregontennis.org is independent and isn’t affiliated with the OSAA.</span>
+    <span class="push"></span>
     <a href="changelog.html">Changelog</a>
   </div>
 </footer>
