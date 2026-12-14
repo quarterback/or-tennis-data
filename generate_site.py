@@ -2190,12 +2190,12 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <body>
     <nav class="navbar navbar-dark">
         <div class="container-fluid">
-            <span class="navbar-brand">Oregon HS Tennis Rankings</span>
+            <a class="navbar-brand" href="/">Oregon HS Tennis Rankings</a>
             <ul class="nav nav-tabs border-0">
                 <li class="nav-item">
                     <a class="nav-link active" href="#" data-tab="rankings">Rankings</a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" hidden>
                     <a class="nav-link" href="#" data-tab="playoffs">Playoff Simulator</a>
                 </li>
                 <li class="nav-item" id="analysisNavItem" style="display:none;">
@@ -4370,7 +4370,7 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon HS Tennis')
 <body>
 {chr(10).join(body_parts)}
 <footer>
-  <a href="index.html">&larr; Back to Rankings</a>
+  <a href="rankings.html">&larr; Back to Rankings</a>
   &middot;
   <a href="changelog.html">Changelog</a>
   &middot;
@@ -4419,7 +4419,9 @@ def main():
     data_dir = repo_root / 'data'
     master_school_list = repo_root / 'master_school_list.csv'
     state_results_file = repo_root / 'state_tournament_results.csv'
-    output_file = repo_root / 'index.html'
+    # The rankings table. The site's home page is the static index.html at the
+    # repository root, which reads public/data/home.json.
+    output_file = repo_root / 'public' / 'rankings.html'
     json_output = repo_root / 'public' / 'data' / 'processed_rankings.json'
 
     json_output.parent.mkdir(parents=True, exist_ok=True)

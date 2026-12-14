@@ -64,7 +64,7 @@
 
   /* Grid */
   --gutter: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
-  --radius: 12px;
+  --radius: 8px;
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
@@ -162,14 +162,11 @@ p { margin: 0 0 var(--s-4); max-width: var(--measure); }
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: var(--s-5); height: 100%;
 }
-a.card { display: block; color: var(--ink); text-decoration: none; }
-a.card:hover, a.card:focus-visible { border-color: var(--green); }
-a.card h3 { color: var(--green-dark); margin-bottom: var(--s-1); }
-a.card p { margin: 0; color: #495057; }
 
-.callout { background: var(--green-wash); border-radius: var(--radius); padding: var(--s-5); }
-.callout h2 { font-size: var(--step-1); margin-bottom: var(--s-1); }
-.callout p { margin: 0; }
+.linklist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.linklist li { border-bottom: 1px solid var(--line); padding-block: var(--s-3); }
+.linklist a { font-weight: 600; }
+.linklist p { margin: var(--s-1) 0 0; color: var(--muted); }
 
 .field label { display: block; font-weight: 600; margin-bottom: var(--s-2); }
 .field input {

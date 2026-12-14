@@ -305,7 +305,7 @@ export function renderChrome({ title, subtitle }) {
       { href: 'teams.html', label: 'Teams' },
       { href: 'lineups.html', label: 'Lineups' },
       { href: 'coach.html', label: 'Report' },
-      { href: 'index.html', label: 'Rankings' },
+      { href: 'rankings.html', label: 'Rankings' },
     ],
   });
   const head = document.querySelector('.pagehead');

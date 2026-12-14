@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-14
+
+### Added: A home page
+
+**What:** oregontennis.org now opens on a home page instead of the full
+rankings table. It says what the site is and that the rankings aren't
+official, shows whether the season is on or over, has a school finder, and
+lists the top five teams in each classification for girls and boys, each
+expandable to the full list. The full table moved to `rankings.html`.
+
+**Why:** The table assumed every visitor already knew the site. A first-time
+visitor got 11 columns of terms with no explanation.
+
+**Impact:** The home page reads `data/home.json`, about 40 KB, which
+`generate_site.py` writes alongside the 4.5 MB `processed_rankings.json`.
+Links that said "Rankings" across the site now go to `rankings.html`, and old
+links with `?view=` redirect there. The playoff simulator tab is hidden for
+now. The home page uses `css/site.css`, the site's own stylesheet with a type
+scale and a responsive grid, and no framework.
+
 ## 2026-12-10
 
 ### Added: Chair tools for the state team tournament

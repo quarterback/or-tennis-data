@@ -24,6 +24,11 @@
 </head>
 <body>
 <h1>Changelog</h1>
+<h2>2026-12-14</h2>
+<h3>Added: A home page</h3>
+<p><strong>What:</strong> oregontennis.org now opens on a home page instead of the full rankings table. It says what the site is and that the rankings aren&#x27;t official, shows whether the season is on or over, has a school finder, and lists the top five teams in each classification for girls and boys, each expandable to the full list. The full table moved to <code>rankings.html</code>.</p>
+<p><strong>Why:</strong> The table assumed every visitor already knew the site. A first-time visitor got 11 columns of terms with no explanation.</p>
+<p><strong>Impact:</strong> The home page reads <code>data/home.json</code>, about 40 KB, which <code>generate_site.py</code> writes alongside the 4.5 MB <code>processed_rankings.json</code>. Links that said &quot;Rankings&quot; across the site now go to <code>rankings.html</code>, and old links with <code>?view=</code> redirect there. The playoff simulator tab is hidden for now. The home page uses <code>css/site.css</code>, the site&#x27;s own stylesheet with a type scale and a responsive grid, and no framework.</p>
 <h2>2026-12-10</h2>
 <h3>Added: Chair tools for the state team tournament</h3>
 <p><strong>What:</strong> <code>committee-chair.html</code>, where the chair the OSAA appoints for each classification works through four steps, for boys and girls:</p>
@@ -152,7 +157,7 @@
 <h3>Changed: Default table sort order</h3>
 <p>Rankings table now defaults to sorting by <strong>Rank</strong> (ascending) instead of Power Index (descending). This ensures the display order reflects H2H tiebreaker adjustments. A &quot;Rank&quot; button was added to the sort toggle alongside Power Index and APR.</p>
 <footer>
-  <a href="index.html">&larr; Back to Rankings</a>
+  <a href="rankings.html">&larr; Back to Rankings</a>
   &middot;
   <a href="changelog.html">Changelog</a>
   &middot;
