@@ -65,10 +65,11 @@
     white-space: nowrap; font-size: var(--step--1); line-height: var(--lh-snug); text-align: left;
     box-shadow: 0 2px 8px rgba(0,0,0,.08);
   }
-  .h2h-tooltip:hover .h2h-content { display: block; }
+  .h2h-tooltip:hover .h2h-content, .h2h-tooltip:focus-within .h2h-content { display: block; }
   .h2h-content .h2h-dates { color: #ced4da; }
   .h2h-content .h2h-why { color: #a3cfbb; }
   .h2h-boost { margin-left: var(--s-1); cursor: help; }
+  .h2h-why-boost { margin-bottom: var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid rgba(255,255,255,.2); white-space: normal; width: min(18rem, 70vw); }
 
   /* Row expansion: win percentage at each flight */
   tr.flight-detail-row > td { background: var(--paper); padding: var(--s-3) var(--s-4); }
@@ -573,21 +574,29 @@
                                 return line;
                             }).join('<br>');
 
-                            // Mark a rank moved by head-to-head, with the reason on hover
+                            // 🪢 marks a rank moved by a head-to-head win. The tooltip
+                            // (and the line inside the head-to-head popup, for phones)
+                            // says why, in the terms methodology.html uses.
                             let boostBadge = '';
+                            let boostLine = '';
                             if (row.h2h_boosted) {
-                                const reasonText = row.h2h_boost_reason === 'Statewide' ? 'PI proximity' :
-                                                  row.h2h_boost_reason === 'League' ? 'league position' :
-                                                  row.h2h_boost_reason === 'Both' ? 'PI + league' : 'head-to-head';
-                                boostBadge = `<span class="tag h2h-boost" title="Rank boosted: ${reasonText}">Boosted</span>`;
+                                const why = row.h2h_boost_reason === 'Statewide'
+                                    ? 'Moved up for beating the team ranked just above it, whose Power Index was within 2%.'
+                                    : row.h2h_boost_reason === 'League'
+                                    ? 'Moved up for beating a league rival within two spots of it in the league standings.'
+                                    : row.h2h_boost_reason === 'Both'
+                                    ? 'Moved up for head-to-head wins over a nearby league rival and over the team ranked just above it statewide.'
+                                    : 'Moved up for a head-to-head win.';
+                                boostBadge = `<span class="h2h-boost" role="img" aria-label="${why}" title="${why}">🪢</span>`;
+                                boostLine = `<div class="h2h-why-boost">🪢 ${why}</div>`;
                             }
 
                             // Format record with ties if present
                             const tieDisplay = ties > 0 ? `-${ties}` : '';
 
-                            return `<div class="h2h-tooltip">
+                            return `<div class="h2h-tooltip" tabindex="0">
                                 <span class="${cls}">${wins}-${losses}${tieDisplay}</span>${boostBadge}
-                                <div class="h2h-content">${tooltipLines}</div>
+                                <div class="h2h-content">${boostLine}${tooltipLines}</div>
                             </div>`;
                         }
                     },
@@ -880,7 +889,7 @@
                     let h2hTitle = '';
                     if (team.h2h_boosted && (team.h2h_boost_reason === 'League' || team.h2h_boost_reason === 'Both')) {
                         h2hIndicator = ' 🪢';
-                        h2hTitle = 'H2H tiebreaker applied (League Position)';
+                        h2hTitle = 'Moved up for beating a league rival within two spots of it in the league standings.';
                     }
 
                     // Find league H2H matchups with adjacent teams
