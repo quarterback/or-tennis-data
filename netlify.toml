@@ -30,3 +30,5 @@
   to = "/rankings.html?view=:view"
   query = {view = ":view"}
   status = 301
+  # index.html exists at "/", so Netlify only applies this rule when forced.
+  force = true
