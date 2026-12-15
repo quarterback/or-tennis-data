@@ -2,6 +2,31 @@
 
 ## 2026-12-15
 
+### Changed: Head-to-head and playoff rules for 2027
+
+**What:** From the 2027 season, a team is ranked just above a team it beat
+when the two are in the same classification, it won the season series
+outright, its winning percentage is at least as good, and their Power
+Indexes are within 0.05. A split series changes nothing, and results that
+run in a circle move nobody. This replaces the league and statewide
+tiebreakers. Playoff duals are left out of the rankings until the
+championship is over, then one final ranking counts them.
+
+**Why:** The old tiebreakers favored league wins, left nonleague winners
+behind teams they beat, and could lift a team with a losing record far up
+the table on one result.
+
+**Impact:** Rankings for 2021 through 2026 are unchanged. Run on 2026 as a
+test, the new rule moves 15 boys teams and nine girls teams up, against 29
+and 24 under the old rules. To publish a year's final ranking, add the year
+to `POSTSEASON_FINAL_RELEASED` in `generate_site.py`. The rule is described
+under "Changes for 2027" on the methodology page.
+
+### Changed: Class label sits beside the school name
+
+**What:** The rankings table no longer has a Class column. The colored class
+label follows the school name.
+
 ### Changed: The rankings table is the home page again
 
 **What:** oregontennis.org opens on the rankings table, as it did before

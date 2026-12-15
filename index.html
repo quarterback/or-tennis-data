@@ -565,6 +565,8 @@
                                     ? 'Moved up for beating the team ranked just above it, whose Power Index was within 2%.'
                                     : row.h2h_boost_reason === 'League'
                                     ? 'Moved up for beating a league rival within two spots of it in the league standings.'
+                                    : row.h2h_boost_reason === 'Class'
+                                    ? 'Moved up for beating a team in its classification with a similar Power Index and no better record.'
                                     : row.h2h_boost_reason === 'Both'
                                     ? 'Moved up for head-to-head wins over a nearby league rival and over the team ranked just above it statewide.'
                                     : 'Moved up for a head-to-head win.';
