@@ -47,8 +47,8 @@ describe("the committee's four examples", () => {
     assert.equal(R.exampleLineups(ladder(11)).length, 0);
     assert.equal(R.exampleLineups(L15, ['1', '2', '3', '4']).length, 0);
   });
-  it('the ladder-built lineup is valid at every size from 8 to 15', () => {
-    for (let n = 8; n <= 15; n++) {
+  it('the ladder-built lineup is valid at every size from 6 to 15', () => {
+    for (let n = 6; n <= 15; n++) {
       const res = run(R.defaultLineup(ladder(n)), ladder(n));
       assert.equal(res.valid, true, `${n} players: ${failed(res)}`);
     }
@@ -106,11 +106,21 @@ describe('ladder, absences and short lineups', () => {
     assert.ok(failed(run({ ...base, D4: ['11', 'x'] })).includes('eligible'));
     assert.ok(failed(run({ ...base, D4: ['11', '9'] })).includes('eligible'));
   });
-  it('an absence moves everyone below up one', () => {
+  it('an absence moves nobody up: ladder numbers stay as they are', () => {
     const l = R.defaultLineup(L15, ['1']);
-    assert.equal(l.S1, '2');
+    assert.deepEqual(l.D1, ['2', '3']);
     assert.equal(run(l, L15, ['1']).valid, true);
-    assert.equal(R.combined(L15, ['10', '12'], ['3']), 20);
+    assert.equal(R.combined(L15, ['10', '12'], ['3']), 22);
+    assert.equal(R.effectiveRanks(L15, ['3']).get('4'), 4);
+  });
+  it('with someone absent the other rules still apply', () => {
+    // #2 is out. #7 can't play No. 1 doubles: still outside the top six.
+    const l = { S1: '1', S2: '3', S3: '4', S4: '5', D1: ['6', '7'], D2: ['8', '9'], D3: ['10', '11'], D4: ['12', '13'] };
+    assert.ok(failed(run(l, L15, ['2'])).includes('d1pool'));
+    assert.equal(run(R.defaultLineup(L15, ['2']), L15, ['2']).valid, true);
+  });
+  it('an absent player in the lineup is ineligible', () => {
+    assert.ok(failed(run({ ...base, S2: '2' }, ladder(12).concat('13'), ['2'])).includes('eligible'));
   });
   it('maps players available to defaulted flights', () => {
     assert.deepEqual(R.defaultedFlights(12), []);
@@ -118,14 +128,22 @@ describe('ladder, absences and short lineups', () => {
     assert.deepEqual(R.defaultedFlights(10), ['D4']);
     assert.deepEqual(R.defaultedFlights(9), ['S4', 'D4']);
     assert.deepEqual(R.defaultedFlights(8), ['S3', 'S4', 'D4']);
-    assert.equal(R.defaultedFlights(7), null);
+    assert.deepEqual(R.defaultedFlights(7), ['S4', 'D3', 'D4']);
+    assert.deepEqual(R.defaultedFlights(6), ['D2', 'D3', 'D4']);
+    assert.equal(R.defaultedFlights(5), null);
   });
   it('11 players: filling No. 4 singles instead of defaulting it breaks the short-lineup rule', () => {
     const l = { S1: '1', S2: '2', S3: '3', S4: '4', D1: ['5', '6'], D2: ['7', '8'], D3: ['9', '10'], D4: ['11', null] };
     assert.ok(failed(run(l, ladder(11))).includes('defaults'));
   });
-  it('fewer than 8 available cannot field a lineup', () => {
-    assert.equal(run(R.defaultLineup(ladder(7)), ladder(7)).valid, false);
+  it('6 and 7 players still field five flights', () => {
+    for (const n of [6, 7]) {
+      const l = R.defaultLineup(ladder(n));
+      assert.equal(R.FLIGHTS.filter((f) => l[f]).length, 5);
+    }
+  });
+  it('5 or fewer available cannot field a lineup', () => {
+    assert.equal(run(R.defaultLineup(ladder(5)), ladder(5)).valid, false);
   });
 });
 

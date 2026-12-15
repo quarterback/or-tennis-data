@@ -17,11 +17,14 @@
 //      ladder positions; lower is stronger. No doubles team may have a lower
 //      combined number than the team above it. Equal numbers are allowed.
 // Carried over from the draft:
-//   Absences: an absent player is removed and everyone below moves up one;
-//     the rules then apply to the shifted ladder.
+//   Absences: an absent player can't be in the lineup. Nobody moves up: every
+//     other player keeps their ladder number, the coach fills the spot with
+//     whoever they want, and the rules above still apply.
 //   Short lineups: 11 players default No. 4 singles, 10 default No. 4
 //     doubles, 9 default No. 4 singles and No. 4 doubles, 8 default No. 3 and
-//     No. 4 singles and No. 4 doubles.
+//     No. 4 singles and No. 4 doubles. 7 play three singles and two doubles;
+//     6 play four singles and one doubles. That is five flights, enough to
+//     win. 5 or fewer cannot field a lineup.
 //   Ladder: only players listed on the ladder are eligible.
 //
 // The versions discussed before (the written draft, its variants and the
@@ -37,6 +40,7 @@ export const FLIGHT_NAME = {
 };
 export const FULL_LINEUP = 12;
 export const D1_POOL = 6;
+export const MIN_PLAYERS = 6;
 
 // Short names for each check, used where a rule is named rather than explained.
 export const CHECK_NAME = {
@@ -61,15 +65,17 @@ export function defaultedFlights(available) {
   if (available === 10) return ['D4'];
   if (available === 9) return ['S4', 'D4'];
   if (available === 8) return ['S3', 'S4', 'D4'];
-  return null; // below 8: no lineup is defined
+  if (available === 7) return ['S4', 'D3', 'D4'];
+  if (available === 6) return ['D2', 'D3', 'D4'];
+  return null; // 5 or fewer: no lineup is defined
 }
 
-// Absences: the ladder the rules apply to on the day. Returns pid -> rank (1-based).
+// The available players and their ladder numbers. Returns pid -> rank
+// (1-based). An absent player is left out; nobody else's number changes.
 export function effectiveRanks(ladder, absent = []) {
   const out = new Map();
   const gone = new Set(absent);
-  let r = 0;
-  for (const pid of ladder) if (!gone.has(pid)) out.set(pid, ++r);
+  ladder.forEach((pid, i) => { if (!gone.has(pid)) out.set(pid, i + 1); });
   return out;
 }
 
@@ -78,18 +84,26 @@ export function effectiveRanks(ladder, absent = []) {
 export function defaultLineup(ladder, absent = []) {
   const order = [...effectiveRanks(ladder, absent).keys()];
   const off = new Set(defaultedFlights(order.length) || []);
-  const lineup = {};
-  let i = 0;
-  for (const f of SINGLES) lineup[f] = off.has(f) ? null : (order[i++] ?? null);
-  for (const f of DOUBLES) {
-    if (off.has(f)) { lineup[f] = null; continue; }
-    lineup[f] = [order[i++] ?? null, order[i++] ?? null];
-  }
-  return lineup;
+  const build = (doublesFirst) => {
+    const lineup = {};
+    let i = 0;
+    // With absences near the top, singles-first can push No. 1 doubles outside
+    // the top six. Seating No. 1 doubles first keeps it inside.
+    const d1 = doublesFirst && !off.has('D1') ? [order[i++] ?? null, order[i++] ?? null] : null;
+    for (const f of SINGLES) lineup[f] = off.has(f) ? null : (order[i++] ?? null);
+    for (const f of DOUBLES) {
+      if (off.has(f)) { lineup[f] = null; continue; }
+      lineup[f] = f === 'D1' && d1 ? d1 : [order[i++] ?? null, order[i++] ?? null];
+    }
+    return lineup;
+  };
+  const first = build(false);
+  if (!absent.length || validateLineup(ladder, first, absent).valid) return first;
+  return build(true);
 }
 
 // The committee's four example lineups, written against a 12-player ladder.
-// Each lists ladder positions (1-based, on the day): No. 1-4 singles, then the
+// Each lists ladder positions (1-based): No. 1-4 singles, then the
 // four doubles pairs. They show coaches more than one legal way to split the
 // top of a ladder between singles and doubles.
 export const COMMITTEE_EXAMPLES = [
@@ -118,7 +132,8 @@ export function exampleLineups(ladder, absent = []) {
     SINGLES.forEach((f, i) => { lineup[f] = pick(e.singles[i]); });
     DOUBLES.forEach((f, i) => { lineup[f] = e.doubles[i].map(pick); });
     return { id: e.id, name: e.name, note: e.note, lineup };
-  });
+  // With someone absent an example can fall outside the rules; leave it out.
+  }).filter((e) => !absent.length || validateLineup(ladder, e.lineup, absent).valid);
 }
 
 function pidsAt(lineup, f) {
@@ -145,7 +160,7 @@ export function validateLineup(ladder, lineup, absent = [], ctx = {}) {
   const rk = (pid) => ranks.get(pid);
   const tag = (pid) => (rk(pid) ? `#${rk(pid)}` : '?');
   const nm = (pid) => (ctx.names && ctx.names[pid]) || '';
-  // "#3 Jane Doe" — the ladder number on the day and the name, for fix text.
+  // "#3 Jane Doe" — the ladder number and the name, for fix text.
   const who = (pid) => [tag(pid), nm(pid)].filter(Boolean).join(' ');
   const where = new Map(); // pid -> flight, for "now at No. 3 singles"
   for (const f of FLIGHTS) for (const pid of pidsAt(lineup, f)) if (!where.has(pid)) where.set(pid, f);
@@ -154,8 +169,8 @@ export function validateLineup(ladder, lineup, absent = [], ctx = {}) {
 
   if (defaulted === null) {
     add('size', 'Short lineups', false,
-      `Only ${available} players are available. A lineup needs at least 8.`, false,
-      'Add players to the ladder or clear an absence so at least 8 are available.');
+      `Only ${available} players are available. A lineup needs at least ${MIN_PLAYERS}.`, false,
+      `Add players to the ladder or clear an absence so at least ${MIN_PLAYERS} are available.`);
     return { valid: false, available, defaulted: [], checks };
   }
   const off = new Set(defaulted);
@@ -207,13 +222,15 @@ export function validateLineup(ladder, lineup, absent = [], ctx = {}) {
     false, cap([...new Set(fixes)].join('; ')) + '.');
 
   // Rule 1: ladder #1 at No. 1 singles or No. 1 doubles.
-  const top = [...ranks.keys()][0];
+  const top = ladder[0];
+  const topOut = gone.has(top);
   const topAt = seen.get(top);
   add('top', 'Rule 1', topAt === 'S1' || topAt === 'D1',
-    topAt === 'S1' || topAt === 'D1'
+    topOut ? "Doesn't apply: ladder #1 is absent."
+      : topAt === 'S1' || topAt === 'D1'
       ? `Ladder #1 plays ${FLIGHT_NAME[topAt]}.`
       : 'Ladder #1 must play No. 1 singles or No. 1 doubles.',
-    false, `Move ${who(top)}${now(top)} to No. 1 singles or into No. 1 doubles.`);
+    topOut, `Move ${who(top)}${now(top)} to No. 1 singles or into No. 1 doubles.`);
 
   // Rule 2: No. 1 doubles from the top six.
   const d1 = pidsAt(lineup, 'D1');
@@ -272,7 +289,7 @@ export function validateLineup(ladder, lineup, absent = [], ctx = {}) {
   return { valid: checks.every((c) => c.ok), available, defaulted, checks };
 }
 
-// Combined ladder number of a doubles pair on the day, or null.
+// Combined ladder number of a doubles pair, or null.
 export function combined(ladder, pair, absent = []) {
   const ranks = effectiveRanks(ladder, absent);
   if (!pair || pair.length !== 2 || !pair.every((p) => ranks.has(p))) return null;

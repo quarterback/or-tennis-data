@@ -1,5 +1,35 @@
 # Changelog
 
+## 2026-12-15
+
+### Added: Team playoff lineup submission
+
+**What:** A coach whose team is in the state team playoffs submits one lineup
+for the whole playoffs on the lineup validator: No. 1-4 singles and No. 1-4
+doubles. Only a lineup that passes every rule is saved. The OSAA sets one
+deadline. Until then a coach can change the lineup; after it only an
+administrator can. `playoff-lineups.html` lists every team, shows who hasn't
+submitted, prints one school per page, and lets an administrator set the
+deadline and correct coach emails.
+
+**Why:** The OSAA asked to collect playoff lineups through the validator and
+lock them when the championships start.
+
+**Impact:** Coaches get an email when their team's field is finalized, the
+day before the deadline and on the deadline day. Coach emails are the ones
+used for score reporting. Three new tables: `playoff_lineup`,
+`playoff_email` and `playoff_deadline`.
+
+### Changed: Lineup rules for short teams and absences
+
+**What:** A team with seven players plays three singles and two doubles; a
+team with six plays four singles and one doubles. Five or fewer can't field a
+lineup. An absent player no longer moves everyone below up a spot: players
+keep their ladder numbers and the other rules still apply.
+
+**Why:** The validator refused lineups below eight players and renumbered the
+ladder around absences. Neither matched the rules.
+
 ## 2026-12-14
 
 ### Changed: Every page uses the site's own stylesheet

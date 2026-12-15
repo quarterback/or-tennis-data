@@ -33,6 +33,14 @@
   <h1>Changelog</h1>
 </header>
 <article class="prose">
+<h2>2026-12-15</h2>
+<h3>Added: Team playoff lineup submission</h3>
+<p><strong>What:</strong> A coach whose team is in the state team playoffs submits one lineup for the whole playoffs on the lineup validator: No. 1-4 singles and No. 1-4 doubles. Only a lineup that passes every rule is saved. The OSAA sets one deadline. Until then a coach can change the lineup; after it only an administrator can. <code>playoff-lineups.html</code> lists every team, shows who hasn&#x27;t submitted, prints one school per page, and lets an administrator set the deadline and correct coach emails.</p>
+<p><strong>Why:</strong> The OSAA asked to collect playoff lineups through the validator and lock them when the championships start.</p>
+<p><strong>Impact:</strong> Coaches get an email when their team&#x27;s field is finalized, the day before the deadline and on the deadline day. Coach emails are the ones used for score reporting. Three new tables: <code>playoff_lineup</code>, <code>playoff_email</code> and <code>playoff_deadline</code>.</p>
+<h3>Changed: Lineup rules for short teams and absences</h3>
+<p><strong>What:</strong> A team with seven players plays three singles and two doubles; a team with six plays four singles and one doubles. Five or fewer can&#x27;t field a lineup. An absent player no longer moves everyone below up a spot: players keep their ladder numbers and the other rules still apply.</p>
+<p><strong>Why:</strong> The validator refused lineups below eight players and renumbered the ladder around absences. Neither matched the rules.</p>
 <h2>2026-12-14</h2>
 <h3>Changed: Every page uses the site&#x27;s own stylesheet</h3>
 <p><strong>What:</strong> All pages now share <code>css/site.css</code>: one font, one type scale, a responsive grid, and page types for reading pages, big tables, team and player profiles, tools and print packets. Bootstrap is gone. The Scorebook pages keep the name Oregon Scorebook but use the same green look through <code>css/brand.css</code>, which now loads <code>site.css</code>. The site name in the header is now Oregon High School Tennis Rankings.</p>

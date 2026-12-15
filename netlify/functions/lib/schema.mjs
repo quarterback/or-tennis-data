@@ -10,7 +10,7 @@ import { SCHEMA_SQL } from './schema-sql.mjs';
 
 // The last table the schema creates. Add a new table to the end of
 // db/schema.sql and name it here, so existing databases pick it up.
-const NEWEST_TABLE = 'committee_field';
+const NEWEST_TABLE = 'playoff_deadline';
 
 /** The schema as single statements, without comments or BEGIN and COMMIT. */
 export function schemaStatements(sql = SCHEMA_SQL) {

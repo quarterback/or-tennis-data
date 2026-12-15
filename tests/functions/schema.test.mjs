@@ -26,6 +26,6 @@ describe('embedded schema', () => {
 
   it('ends with the table the check looks for', () => {
     const tables = schemaStatements().filter((s) => s.startsWith('CREATE TABLE'));
-    assert.match(tables.at(-1), /^CREATE TABLE IF NOT EXISTS committee_field /);
+    assert.match(tables.at(-1), /^CREATE TABLE IF NOT EXISTS playoff_deadline /);
   });
 });

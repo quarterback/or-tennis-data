@@ -1,6 +1,6 @@
 // Passwordless sign-in for coaches.
 //
-//   POST /api/auth/request  {email}   -> 204 (always)
+//   POST /api/auth/request  {email, next?} -> 204 (always); next = page to land on
 //   GET  /api/auth/callback?token=    -> 302 to /coach.html, session cookie set
 //   GET  /api/auth/me                 -> {coach, teams, chairs}
 //   POST /api/auth/logout             -> 204
@@ -68,6 +68,16 @@ async function sendMagicLink(email, link) {
   }
 }
 
+/**
+ * Where to land after sign-in: a page on this site, or the coach home.
+ * Anything that isn't a plain local path is dropped, so a link can't be made
+ * to bounce a coach to another site.
+ */
+export function safeNext(next) {
+  const s = String(next || '');
+  return /^\/[A-Za-z0-9._~\-\/?&=%]*$/.test(s) && !s.startsWith('//') ? s : '/coach.html';
+}
+
 function adminEmails() {
   return (process.env.ADMIN_EMAILS || '')
     .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
@@ -110,7 +120,9 @@ async function handleRequest(req) {
             ${req.headers.get('x-nf-client-connection-ip')})
   `;
 
-  await sendMagicLink(coach.email, `${siteOrigin(req)}/api/auth/callback?token=${token}`);
+  const next = safeNext(body.next);
+  const tail = next === '/coach.html' ? '' : `&next=${encodeURIComponent(next)}`;
+  await sendMagicLink(coach.email, `${siteOrigin(req)}/api/auth/callback?token=${token}${tail}`);
   return ok;
 }
 
@@ -153,7 +165,10 @@ async function handleCallback(req) {
 
   return new Response(null, {
     status: 302,
-    headers: { location: `${siteOrigin(req)}/coach.html`, 'set-cookie': sessionCookie(session) },
+    headers: {
+      location: `${siteOrigin(req)}${safeNext(new URL(req.url).searchParams.get('next'))}`,
+      'set-cookie': sessionCookie(session),
+    },
   });
 }
 
