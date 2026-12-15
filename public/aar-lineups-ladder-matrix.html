@@ -20,10 +20,9 @@
   <div class="wrap">
     <a class="brand" href="/">Oregon High School Tennis Rankings</a>
     <nav aria-label="Main">
-      <a href="rankings.html">Full rankings</a>
+      <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="lineups.html?tab=check">Lineup validator</a>
-      <a href="methodology.html">How rankings work</a>
+      <a href="methodology.html">Methodology</a>
     </nav>
   </div>
 </header>
@@ -33,7 +32,7 @@
   <h1>Bringing the Ladder and Position Matrix to oregontennis.org</h1>
 </header>
 <article class="prose">
-<p><strong>What this is:</strong> a coach-facing <strong>Lineups</strong> section that, for any one team, shows its <strong>ladder (&quot;letter order&quot;)</strong> — the rank order of players with the court(s) each played and their <strong>win-loss record at every court</strong> — plus a season <strong>position matrix</strong> showing where each rostered player appeared, court by court. It reads from the real match results already scraped into the site and is deliberately kept off the public navigation while OSAA reviews it. <a href="lineups.html">Open the tool →</a></p>
+<p><strong>What this is:</strong> a coach-facing <strong>Lineups</strong> section that, for any one team, shows its <strong>ladder (&quot;letter order&quot;)</strong> — the rank order of players with the court(s) each played and their <strong>win-loss record at every court</strong> — plus a season <strong>position matrix</strong> showing where each rostered player appeared, court by court. It reads from the real match results already scraped into the site and is deliberately kept off the public navigation while OSAA reviews it.</p>
 <p><strong>Date:</strong> 2026-07-16 (built and shipped to branch) <strong>Branch:</strong> <code>claude/tournament-lineup-challenges-6a54ts</code> <strong>Author:</strong> Engineering, iteratively scoped with the site owner. <strong>Access:</strong> unlisted preview — reachable by direct URL, not linked from the main nav.</p>
 <h2>Why this exists</h2>
 <p>The proposed state-tournament format leans on three things a coach or administrator needs to *see*, not just trust:</p>
@@ -57,7 +56,6 @@
 <ul><li><strong>Static page.</strong> <code>public/lineups.html</code> is self-contained (site CSS conventions, dependency-free vanilla JS), like the existing SD1 pages.</li><li><strong>Derived data.</strong> Per-team JSON under <code>public/data/lineups/&lt;year&gt;/</code>, plus an index for the pickers. Scoped to <strong>2026 only</strong> for the demo.</li><li><strong>Persistence.</strong> <code>netlify/functions/lineups.mjs</code> stores the submitted ladder in Netlify Blobs, mirroring the <code>scores.mjs</code>/<code>draws.mjs</code> functions and their <code>/api/&lt;name&gt;/*</code> routing. Writes are gated by a <strong>per-team access code</strong> (claim-on-first-submit, with an optional <code>LINEUPS_ADMIN_TOKEN</code> override); everyone can view without a code.</li></ul>
 <h2>What it does and doesn&#x27;t claim</h2>
 <p>It does not rank teams, predict winners, or judge that any lineup was improper. It is a transparency tool: it takes the results already in the system and lets an authorized viewer see one team&#x27;s verified (or, failing that, data-derived) ladder and the court-by-court record behind it. When this graduates from an OSAA preview to coaches submitting binding ladders, the honest next step is real per-coach accounts — the per-team submit codes already in the backend are the write-side of that.</p>
-<p><a href="lineups.html">Open the tool →</a></p>
 </article>
 </main>
 

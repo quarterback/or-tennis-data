@@ -354,4 +354,45 @@ CREATE TABLE IF NOT EXISTS committee_field (
     PRIMARY KEY (year, classification, gender_id)
 );
 
+-- ---------------------------------------------------------------------------
+-- Team playoff lineups.
+--
+-- Each team in the state team tournament submits one lineup for the whole
+-- playoffs: its ladder and who plays No. 1-4 singles and No. 1-4 doubles. A
+-- coach can change it until the deadline the OSAA sets. After the deadline
+-- only an administrator can. Keyed by school rather than team_season, because
+-- the committee tables that name the playoff teams are keyed the same way.
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS playoff_lineup (
+    year          INTEGER  NOT NULL,
+    school_id     BIGINT   NOT NULL,
+    gender_id     SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),
+    ladder        JSONB    NOT NULL,          -- [{id, name}], top of the ladder first
+    lineup        JSONB    NOT NULL,          -- {S1: id, ..., D1: [id, id], ...}; null = defaulted
+    submitted_by  BIGINT   REFERENCES coach(id),
+    submitted_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, school_id, gender_id)
+);
+
+-- Which email each coach has been sent, so nobody gets the same one twice.
+CREATE TABLE IF NOT EXISTS playoff_email (
+    year          INTEGER  NOT NULL,
+    school_id     BIGINT   NOT NULL,
+    gender_id     SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),
+    kind          TEXT     NOT NULL CHECK (kind IN ('request', 'day_before', 'deadline_day')),
+    email         TEXT     NOT NULL,
+    sent_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (year, school_id, gender_id, kind, email)
+);
+
+-- One deadline for every classification. Lineups lock when it passes.
+CREATE TABLE IF NOT EXISTS playoff_deadline (
+    year          INTEGER PRIMARY KEY,
+    deadline      TIMESTAMPTZ NOT NULL,
+    set_by        BIGINT   REFERENCES coach(id),
+    set_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
 COMMIT;

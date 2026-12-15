@@ -1,6 +1,6 @@
 # The Playoff Lineup Validator
 
-**What this is:** a tool that checks a team tennis lineup against the OSAA lineup rules for the 2027 Team Tennis State Championships. A coach picks a school and gender, the roster and ladder load from the season's match data, the coach fills in eight flights, and the tool says whether the lineup is valid. When it is not, it says what to change, by name. [Open the validator →](lineups.html?tab=check)
+**What this is:** a tool that checks a team tennis lineup against the OSAA lineup rules for the 2027 Team Tennis State Championships. A coach picks a school and gender, the roster and ladder load from the season's match data, the coach fills in eight flights, and the tool says whether the lineup is valid. When it is not, it says what to change, by name. 
 
 **Date:** 2026-11 to 2026-12
 **Where:** the Lineups page, third tab ("Lineup ✅"). Linked from the rankings site's tab bar as "Playoff Lineup Validator".
@@ -21,8 +21,8 @@ These are the rules the committee settled on in December 2026.
 
 Three rules carry over from the earlier draft:
 
-- **Absences:** an absent player is removed and everyone below moves up one. The rules apply to the shifted ladder.
-- **Short lineups:** 11 players default No. 4 singles; 10 default No. 4 doubles; 9 default No. 4 singles and No. 4 doubles; 8 default No. 3 and No. 4 singles and No. 4 doubles.
+- **Absences:** an absent player can't be in the lineup. Nobody moves up: the coach fills the spot with whoever they want, and the other rules still apply.
+- **Short lineups:** 11 players default No. 4 singles; 10 default No. 4 doubles; 9 default No. 4 singles and No. 4 doubles; 8 default No. 3 and No. 4 singles and No. 4 doubles; 7 play three singles and two doubles; 6 play four singles and one doubles. 5 or fewer can't field a lineup.
 - **Ladder:** only players on the ladder are eligible, and each plays one flight.
 
 These rules allow more than one lineup. A coach may play the top four at No. 1-4 singles and #5 and #6 at No. 1 doubles, or play #1 and #2 at No. 1 doubles and #3-#6 in singles. The committee's four example lineups show this, and all four are built into the tool.

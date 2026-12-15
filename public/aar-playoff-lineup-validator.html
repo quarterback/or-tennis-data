@@ -20,10 +20,9 @@
   <div class="wrap">
     <a class="brand" href="/">Oregon High School Tennis Rankings</a>
     <nav aria-label="Main">
-      <a href="rankings.html">Full rankings</a>
+      <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="lineups.html?tab=check">Lineup validator</a>
-      <a href="methodology.html">How rankings work</a>
+      <a href="methodology.html">Methodology</a>
     </nav>
   </div>
 </header>
@@ -33,7 +32,7 @@
   <h1>The Playoff Lineup Validator</h1>
 </header>
 <article class="prose">
-<p><strong>What this is:</strong> a tool that checks a team tennis lineup against the OSAA lineup rules for the 2027 Team Tennis State Championships. A coach picks a school and gender, the roster and ladder load from the season&#x27;s match data, the coach fills in eight flights, and the tool says whether the lineup is valid. When it is not, it says what to change, by name. <a href="lineups.html?tab=check">Open the validator →</a></p>
+<p><strong>What this is:</strong> a tool that checks a team tennis lineup against the OSAA lineup rules for the 2027 Team Tennis State Championships. A coach picks a school and gender, the roster and ladder load from the season&#x27;s match data, the coach fills in eight flights, and the tool says whether the lineup is valid. When it is not, it says what to change, by name.</p>
 <p><strong>Date:</strong> 2026-11 to 2026-12 <strong>Where:</strong> the Lineups page, third tab (&quot;Lineup ✅&quot;). Linked from the rankings site&#x27;s tab bar as &quot;Playoff Lineup Validator&quot;. <strong>Code:</strong> <code>public/js/lineup-rules.js</code> (the rules), <code>public/lineups.html</code> (the page), <code>tests/functions/lineup-rules.test.mjs</code> and <code>tests/functions/ladder-order.test.mjs</code>.</p>
 <h2>Why it exists</h2>
 <p>The state championship adds a rule about lineups: each team submits a ladder, a ranked list of its players, and its lineup has to follow the ladder so a coach cannot stack a strong player at a low flight to steal a point. A rule like that is only fair if every coach can check a lineup the same way before submitting it. The site already had each team&#x27;s roster and a season-derived ladder (see the <a href="aar-lineups-ladder-matrix.html">Lineups AAR</a>), so the checker could sit on top of data coaches never have to type in.</p>
@@ -41,7 +40,7 @@
 <p>These are the rules the committee settled on in December 2026.</p>
 <p>1. Ladder #1 plays No. 1 singles or No. 1 doubles. 2. No. 1 doubles is any two of ladder #1-#6. 3. No. 1 singles ranks higher on the ladder than No. 2 singles. No. 3 singles ranks higher than No. 4 singles. 4. No doubles team may have a lower combined number than the team above it. A team&#x27;s combined number is the sum of its two players&#x27; ladder positions; lower is stronger. Teams with the same number may play in either order.</p>
 <p>Three rules carry over from the earlier draft:</p>
-<ul><li><strong>Absences:</strong> an absent player is removed and everyone below moves up one. The rules apply to the shifted ladder.</li><li><strong>Short lineups:</strong> 11 players default No. 4 singles; 10 default No. 4 doubles; 9 default No. 4 singles and No. 4 doubles; 8 default No. 3 and No. 4 singles and No. 4 doubles.</li><li><strong>Ladder:</strong> only players on the ladder are eligible, and each plays one flight.</li></ul>
+<ul><li><strong>Absences:</strong> an absent player can&#x27;t be in the lineup. Nobody moves up: the coach fills the spot with whoever they want, and the other rules still apply.</li><li><strong>Short lineups:</strong> 11 players default No. 4 singles; 10 default No. 4 doubles; 9 default No. 4 singles and No. 4 doubles; 8 default No. 3 and No. 4 singles and No. 4 doubles; 7 play three singles and two doubles; 6 play four singles and one doubles. 5 or fewer can&#x27;t field a lineup.</li><li><strong>Ladder:</strong> only players on the ladder are eligible, and each plays one flight.</li></ul>
 <p>These rules allow more than one lineup. A coach may play the top four at No. 1-4 singles and #5 and #6 at No. 1 doubles, or play #1 and #2 at No. 1 doubles and #3-#6 in singles. The committee&#x27;s four example lineups show this, and all four are built into the tool.</p>
 <h2>How the rule got here</h2>
 <p>The tool was built while the rule was still being written, so it changed with the rule. This is the order it happened in.</p>

@@ -1,6 +1,6 @@
 # Bringing the Ladder and Position Matrix to oregontennis.org
 
-**What this is:** a coach-facing **Lineups** section that, for any one team, shows its **ladder ("letter order")** — the rank order of players with the court(s) each played and their **win-loss record at every court** — plus a season **position matrix** showing where each rostered player appeared, court by court. It reads from the real match results already scraped into the site and is deliberately kept off the public navigation while OSAA reviews it. [Open the tool →](lineups.html)
+**What this is:** a coach-facing **Lineups** section that, for any one team, shows its **ladder ("letter order")** — the rank order of players with the court(s) each played and their **win-loss record at every court** — plus a season **position matrix** showing where each rostered player appeared, court by court. It reads from the real match results already scraped into the site and is deliberately kept off the public navigation while OSAA reviews it. 
 
 **Date:** 2026-07-16 (built and shipped to branch)
 **Branch:** `claude/tournament-lineup-challenges-6a54ts`
@@ -57,5 +57,3 @@ Nothing here is new plumbing — it reuses what the SD1 tournament tools already
 ## What it does and doesn't claim
 
 It does not rank teams, predict winners, or judge that any lineup was improper. It is a transparency tool: it takes the results already in the system and lets an authorized viewer see one team's verified (or, failing that, data-derived) ladder and the court-by-court record behind it. When this graduates from an OSAA preview to coaches submitting binding ladders, the honest next step is real per-coach accounts — the per-team submit codes already in the backend are the write-side of that.
-
-[Open the tool →](lineups.html)

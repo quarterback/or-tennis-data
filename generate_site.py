@@ -1997,22 +1997,22 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Full rankings - Oregon High School Tennis Rankings</title>
+<title>Oregon High School Tennis Rankings</title>
 <meta name="description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon, with records, head-to-head results, APR and flight results.">
-<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://oregontennis.org/rankings.html">
-<meta property="og:title" content="Full rankings - Oregon High School Tennis Rankings">
+<meta property="og:url" content="https://oregontennis.org/">
+<meta property="og:title" content="Oregon High School Tennis Rankings">
 <meta property="og:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
 <meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:url" content="https://oregontennis.org/rankings.html">
-<meta name="twitter:title" content="Full rankings - Oregon High School Tennis Rankings">
+<meta name="twitter:url" content="https://oregontennis.org/">
+<meta name="twitter:title" content="Oregon High School Tennis Rankings">
 <meta name="twitter:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
 <meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="/css/site.css">
 <style>
-  /* Full rankings page only (written by generate_site.py). Tokens, type,
+  /* Rankings page only (written by generate_site.py). Tokens, type,
      tables, tabs, controls and notices are in css/site.css. jQuery
      DataTables 1.13 core runs without its own stylesheet; the few pieces
      it draws (sort arrows, page size, paging, row count) are styled here. */
@@ -2021,31 +2021,40 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .tab-content.active {{ display: block; }}
   .tabs {{ margin-bottom: var(--s-2); }}
 
-  /* Filters */
-  .controls select {{ min-width: 6rem; }}
-  .controls select, .controls input {{ height: 2.5rem; }}
-  #searchBox {{ width: 11rem; }}
-  #minMatchesFilter {{ width: 6rem; }}
-  .ctl-group {{ display: flex; flex-direction: column; gap: var(--s-1); }}
-  .ctl-label {{ font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }}
+  /* Filters: one compact bar, label beside each control */
+  .controls {{ align-items: center; gap: var(--s-2) var(--s-4); margin: var(--s-3) 0; }}
+  .controls > label, .ctl-group {{ flex-direction: row; align-items: center; gap: var(--s-2); color: var(--muted); }}
+  .controls select, .controls input {{ height: 2rem; min-height: 0; padding-block: 0; font-size: var(--step--1); }}
+  .controls select {{ min-width: 4.5rem; }}
+  #searchBox {{ width: 9rem; }}
+  #minMatchesFilter {{ width: 4.5rem; }}
+  .ctl-group {{ display: flex; }}
+  .ctl-label {{ font-size: var(--step--1); font-weight: 600; color: var(--muted); }}
   .sort-toggle {{ display: flex; gap: var(--s-1); }}
-  .sort-toggle .btn {{ min-height: 40px; }}
-  .sort-toggle .btn.active {{ background: var(--green-wash); border-color: var(--green); color: var(--green-dark); }}
+  .sort-toggle .btn {{ min-height: 2rem; padding-block: 0; font-size: var(--step--1); }}
+  .sort-toggle .btn.active {{ background: var(--green); border-color: var(--green); color: #fff; }}
   @media (max-width: 39.99rem) {{
-    .controls > label {{ flex: 1 1 9rem; }}
+    .controls > label {{ flex: 1 1 9rem; flex-direction: column; align-items: stretch; gap: var(--s-1); }}
     .controls > .ctl-group {{ flex: 1 1 100%; }}
     .controls select, #searchBox, #minMatchesFilter {{ width: 100%; }}
   }}
 
   /* Table cells */
   #rankingsTable tbody tr {{ cursor: pointer; }}
+  #rankingsTable tbody tr.odd td {{ background: var(--paper); }}
+  #rankingsTable tbody tr:hover td {{ background: var(--green-wash); }}
   #rankingsTable tbody tr.shown td {{ background: var(--green-wash); }}
   .table abbr {{ text-decoration: none; cursor: help; }}
-  .school-name {{ font-weight: 600; }}
+  #rankingsTable {{ font-size: 0.875rem; }}
+  #rankingsTable th, #rankingsTable td {{ padding: 6px var(--s-2); vertical-align: middle; }}
+  .school-name {{ font-weight: 600; white-space: nowrap; }}
   .rank-1, .rank-2, .rank-3 {{ font-weight: 700; }}
+  .rank-1 {{ color: var(--gold); }}
+  .rank-2 {{ color: var(--silver); }}
+  .rank-3 {{ color: var(--bronze); }}
   .rank-nr {{ color: var(--muted); font-weight: 600; }}
-  .power-index {{ font-weight: 600; }}
-  .apr-high {{ color: var(--green-dark); font-weight: 600; }}
+  .power-index {{ font-weight: 600; color: var(--blue); }}
+  .apr-high {{ color: var(--green); font-weight: 600; }}
   .apr-mid {{ color: var(--ink-2); }}
   .apr-low {{ color: #b02a37; }}
   .league-name {{ color: var(--muted); white-space: nowrap; }}
@@ -2080,7 +2089,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
   /* DataTables pieces */
   .dt-top, .dt-bottom {{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin: var(--s-3) 0; font-size: var(--step--1); color: var(--ink-2); }}
-  .dataTables_length select {{ margin: 0 var(--s-1); }}
+  .dataTables_length select {{ margin: 0 var(--s-1); height: 2rem; min-height: 0; padding-block: 0; font-size: var(--step--1); width: auto; }}
+  .dt-top {{ margin: var(--s-2) 0; }}
   .dataTables_processing {{ display: none !important; }}
   .table th.sorting, .table th.sorting_asc, .table th.sorting_desc {{ cursor: pointer; }}
   .table th.sorting_asc::after {{ content: " \\2191"; color: var(--green); }}
@@ -2106,18 +2116,15 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   <div class="wrap">
     <a class="brand" href="/">Oregon High School Tennis Rankings</a>
     <nav aria-label="Main">
-      <a href="rankings.html">Full rankings</a>
+      <a href="/" aria-current="page">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="lineups.html?tab=check">Lineup validator</a>
-      <a href="methodology.html">How rankings work</a>
+      <a href="methodology.html">Methodology</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap page-data">
-    <header class="page-head">
-        <h1>Full rankings</h1>
-    </header>
+    <h1 class="sr-only">Oregon high school tennis rankings</h1>
 
     <!-- Shown only with ?view=analysis or the league analysis link. -->
     <div class="tabs" id="pageTabs" hidden>
@@ -2461,7 +2468,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                         data: 'classification',
                         render: (d, t) => {{
                             if (t !== 'display' || !d) return d || '-';
-                            return `<span class="tag">${{d}}</span>`;
+                            return `<span class="tag class-${{d.slice(0, 2).toLowerCase()}}">${{d}}</span>`;
                         }}
                     }},
                     {{
@@ -4271,10 +4278,9 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon High School
   <div class="wrap">
     <a class="brand" href="/">Oregon High School Tennis Rankings</a>
     <nav aria-label="Main">
-      <a href="rankings.html">Full rankings</a>
+      <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="lineups.html?tab=check">Lineup validator</a>
-      <a href="methodology.html">How rankings work</a>
+      <a href="methodology.html">Methodology</a>
     </nav>
   </div>
 </header>
@@ -4309,25 +4315,6 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
-def write_home_summary(rankings, out_path):
-    """Write the small file the home page reads: the newest season only.
-
-    processed_rankings.json carries every season and every column (about
-    4.5 MB). The home page needs the newest season's ranks, records and
-    leagues, which is a few dozen KB, so phones load it quickly.
-    """
-    years = [int(t['year']) for t in rankings if t.get('year')]
-    if not years:
-        return
-    year = max(years)
-    keep = ('school_id', 'school_name', 'city', 'gender', 'classification',
-            'class_rank', 'league', 'record')
-    teams = [{k: t.get(k) for k in keep} for t in rankings if int(t.get('year') or 0) == year]
-    teams.sort(key=lambda t: (t['gender'], t['classification'] or '', t['class_rank'] or 9999, t['school_name']))
-    with open(out_path, 'w') as f:
-        json.dump({'year': year, 'teams': teams}, f, separators=(',', ':'))
-
-
 def main():
     script_dir = Path(__file__).parent
     repo_root = script_dir
@@ -4335,9 +4322,9 @@ def main():
     data_dir = repo_root / 'data'
     master_school_list = repo_root / 'master_school_list.csv'
     state_results_file = repo_root / 'state_tournament_results.csv'
-    # The rankings table. The site's home page is the static index.html at the
-    # repository root, which reads public/data/home.json.
-    output_file = repo_root / 'public' / 'rankings.html'
+    # The rankings table is the site's home page: index.html at the repository
+    # root, which the Vite build publishes at "/".
+    output_file = repo_root / 'index.html'
     json_output = repo_root / 'public' / 'data' / 'processed_rankings.json'
 
     json_output.parent.mkdir(parents=True, exist_ok=True)
@@ -4353,7 +4340,6 @@ def main():
     with open(json_output, 'w') as f:
         json.dump(rankings, f, indent=2)
     print(f"JSON saved to {json_output}")
-    write_home_summary(rankings, json_output.parent / 'home.json')
     print("Home page summary saved")
 
     print("Generating HTML dashboard...")

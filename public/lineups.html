@@ -298,6 +298,13 @@
 <div class="tab-pane" id="pane-check">
   <div id="check-empty" class="empty">Choose a team.</div>
   <div id="check-content" style="display:none">
+    <div class="panel" id="playoff-panel" hidden>
+      <div class="panel-head">
+        <h2>Team playoff lineup</h2>
+        <span class="t-muted t-small" id="po-deadline" style="margin-left:auto"></span>
+      </div>
+      <div class="panel-body" id="po-body"></div>
+    </div>
     <div class="panel">
       <div class="panel-head"><h2>The lineup rules</h2></div>
       <div class="panel-body">
@@ -343,7 +350,7 @@
         <span class="t-muted t-small" id="avail-summary" style="margin-left:auto"></span>
       </div>
       <div class="panel-body">
-        <p class="t-small t-muted" style="margin:0 0 var(--s-3)">Check anyone absent. Players below move up one spot.</p>
+        <p class="t-small t-muted" style="margin:0 0 var(--s-3)">Check anyone absent. Everyone else keeps their ladder number.</p>
         <div class="avail" id="avail-list"></div>
       </div>
     </div>
@@ -482,6 +489,7 @@ async function selectTeam(key) {
   await rulesReady;
   await ladderReady;
   resetCheck();
+  await loadPlayoff();
   render();
 }
 
@@ -855,6 +863,143 @@ function renderCheck() {
     if (cb.checked) absent.add(cb.dataset.pid); else absent.delete(cb.dataset.pid);
     renderCheck();
   });
+  renderPlayoff(res);
+}
+
+// ---------- team playoff lineup ----------
+// One lineup per playoff team for the whole playoffs, saved through
+// /api/playoff-lineups. The panel shows only for a team in the playoffs.
+const PO_API = '/api/playoff-lineups';
+let poStatus = null;   // { year, deadline, locked, teams: [key] }
+let poMine = undefined; // undefined = not asked; null = signed out; else /mine
+let poMsg = null;      // { text, kind } after a save or a sign-in request
+
+function fmtWhen(iso) {
+  try {
+    const d = new Date(iso);
+    const day = d.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', month: 'long', day: 'numeric' });
+    const time = d.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })
+      .replace(':00', '').replace('AM', 'a.m.').replace('PM', 'p.m.');
+    return `${day}, at ${time}`;
+  } catch { return iso; }
+}
+
+function poTeam() {
+  if (!poMine || !detail) return null;
+  return poMine.teams.find(t => `${t.genderId}${t.schoolId}` === String(detail.key)) || null;
+}
+
+async function loadPlayoff() {
+  poMsg = null;
+  if (!detail) return;
+  const y = document.getElementById('sel-year').value;
+  try {
+    if (!poStatus || String(poStatus.year) !== String(y)) {
+      const r = await fetch(`${PO_API}/status?year=${y}`);
+      poStatus = r.ok ? await r.json() : null;
+      poMine = undefined;
+    }
+    if (poStatus && poStatus.teams.includes(String(detail.key)) && poMine === undefined) {
+      const r = await fetch(`${PO_API}/mine?year=${y}`, { credentials: 'same-origin' });
+      poMine = r.ok ? await r.json() : null;
+    }
+  } catch { poStatus = null; }
+  // Start from what the team has submitted, when every player is still listed.
+  const sub = poTeam() && poTeam().lineup;
+  if (sub) {
+    const ids = sub.ladder.map(p => String(p.id));
+    if (ids.every(id => derivedOrder.includes(id))) {
+      workingOrder = ids.concat(derivedOrder.filter(pid => !ids.includes(pid)));
+      lineup = JSON.parse(JSON.stringify(sub.lineup));
+      RULES.FLIGHTS.forEach(f => { if (lineup[f] === undefined) lineup[f] = null; });
+    }
+  }
+}
+
+function renderPlayoff(res) {
+  const panel = document.getElementById('playoff-panel');
+  const inPlayoffs = !!(poStatus && detail && poStatus.teams.includes(String(detail.key)));
+  panel.hidden = !inPlayoffs;
+  // Once lineups lock, a coach sees their lineup and nothing to edit.
+  const frozen = inPlayoffs && !!poTeam() && !poMine.canEdit;
+  [...document.getElementById('check-content').children].forEach(el => { if (el !== panel) el.hidden = frozen; });
+  if (!inPlayoffs) return;
+  const body = document.getElementById('po-body');
+  const locked = poStatus.locked;
+  document.getElementById('po-deadline').textContent = poStatus.deadline
+    ? `${locked ? 'Locked' : 'Due'} ${fmtWhen(poStatus.deadline)}` : '';
+  const msg = poMsg ? `<p class="status ${poMsg.kind}" style="margin:var(--s-2) 0 0">${escapeHtml(poMsg.text)}</p>` : '';
+
+  if (!poMine) {
+    if (locked) { body.innerHTML = '<p style="margin:0">Lineups are locked.</p>'; return; }
+    body.innerHTML = `<label for="po-email" class="t-small" style="font-weight:600">Coach email</label>
+      <div class="submit-bar" style="margin:var(--s-1) 0 0">
+        <input type="email" id="po-email" autocomplete="email" style="flex:1 1 14rem">
+        <button class="primary" id="po-signin">Send sign-in link</button>
+      </div>${msg}`;
+    document.getElementById('po-signin').onclick = async () => {
+      const email = document.getElementById('po-email').value.trim();
+      if (!email.includes('@')) { poMsg = { text: 'Enter a valid email address.', kind: 'err' }; return renderPlayoff(res); }
+      try {
+        await fetch('/api/auth/request', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email, next: `/lineups.html?tab=check&team=${detail.key}` }) });
+        poMsg = { text: 'If that address is registered, a sign-in link is on its way.', kind: 'ok' };
+      } catch { poMsg = { text: 'Couldn’t reach the server. Try again.', kind: 'err' }; }
+      renderPlayoff(res);
+    };
+    return;
+  }
+
+  const team = poTeam();
+  if (!team) { body.innerHTML = '<p style="margin:0">You aren’t listed as a coach for this team.</p>'; return; }
+  const sub = team.lineup;
+  const state = sub ? `Submitted ${fmtWhen(sub.updatedAt)}` : 'Not submitted.';
+
+  if (!poMine.canEdit) {
+    const names = new Map((sub ? sub.ladder : []).map(p => [String(p.id), p.name]));
+    const rows = sub ? RULES.FLIGHTS.map(f => {
+      const v = sub.lineup[f];
+      const who = v ? (Array.isArray(v) ? v : [v]).filter(Boolean).map(id => escapeHtml(names.get(String(id)) || '')).join(' / ') : 'Default';
+      return `<tr><td class="fl">${RULES.FLIGHT_NAME[f]}</td><td>${who}</td></tr>`;
+    }).join('') : '';
+    body.innerHTML = `<p style="margin:0 0 var(--s-2)">Lineups are locked. ${escapeHtml(state)}</p>` +
+      (sub ? `<div class="table-wrap"><table class="table lu-table"><tbody>${rows}</tbody></table></div>` : '');
+    return;
+  }
+
+  const why = absent.size ? 'Clear the absences below to submit.' : !res.valid ? 'Fix the lineup below to submit.' : '';
+  body.innerHTML = `<div class="submit-bar" style="margin:0">
+      <span>${escapeHtml(state)}</span>
+      <button class="primary push-left" id="po-submit"${why ? ' disabled' : ''}>${sub ? 'Save changes' : 'Submit lineup'}</button>
+    </div>${why ? `<p class="t-small t-muted" style="margin:var(--s-2) 0 0">${why}</p>` : ''}${msg}`;
+  document.getElementById('po-submit').onclick = submitPlayoff;
+}
+
+async function submitPlayoff() {
+  const team = poTeam();
+  if (!team) return;
+  const y = document.getElementById('sel-year').value;
+  const ctx = nameCtx();
+  try {
+    const r = await fetch(`${PO_API}/team`, {
+      method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        year: Number(y), schoolId: team.schoolId, gender: team.genderId === 1 ? 'boys' : 'girls',
+        ladder: workingOrder.map(pid => ({ id: pid, name: ctx.names[pid] || '' })), lineup,
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      poMsg = { text: (j.problems && j.problems[0] && j.problems[0].text) || j.error || `Error ${r.status}`, kind: 'err' };
+    } else {
+      poMine = undefined;
+      const keep = { order: workingOrder.slice(), lineup: JSON.parse(JSON.stringify(lineup)) };
+      await loadPlayoff();
+      workingOrder = keep.order; lineup = keep.lineup; absent = new Set();
+      poMsg = { text: 'Saved.', kind: 'ok' };
+    }
+  } catch { poMsg = { text: 'Couldn’t reach the server. Try again.', kind: 'err' }; }
+  renderCheck();
 }
 
 // ---------- submit ----------

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Team playoff lineups — Oregon Scorebook</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#198754">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/coach.css">
+<style>
+  .bar { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: end; padding: var(--s-3) var(--s-4); }
+  .bar label { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .bar .end { margin-left: auto; }
+  .bar input { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: 6px; }
+  td.coaches div { display: flex; gap: var(--s-2); align-items: center; }
+  td.coaches form { display: flex; gap: var(--s-2); margin-top: var(--s-1); }
+  td.coaches input { font-size: var(--step--1); padding: var(--s-1) var(--s-2); min-width: 0; flex: 1 1 10rem; }
+  .x { border: 0; background: none; color: var(--loss); cursor: pointer; padding: 0 var(--s-1); font-size: var(--step-0); }
+  .missing { color: var(--loss); font-weight: 600; }
+  .sheets { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); margin-top: var(--s-4); }
+  .sheet { border: 1px solid var(--line); border-radius: 8px; padding: var(--s-4); background: var(--surface, #fff); }
+  .sheet h2 { margin: 0; font-size: var(--step-1); }
+  .sheet .meta { margin: var(--s-1) 0 var(--s-3); color: var(--ink-3); font-size: var(--step--1); }
+  .sheet table { width: 100%; border-collapse: collapse; }
+  .sheet td { padding: var(--s-1) 0; border-top: 1px solid var(--rule-2, #e5e5e5); vertical-align: top; }
+  .sheet td:first-child { width: 8.5rem; font-weight: 600; }
+  @media print {
+    .mast, .pagehead, .controls, #admin, #list, #signin, #notice { display: none !important; }
+    .sheets { display: block; margin: 0; }
+    .sheet { border: 0; padding: 0; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+    .sheet h2 { font-size: 20pt; }
+    .sheet td { padding: 6pt 0; font-size: 13pt; }
+  }
+</style>
+</head>
+<body>
+<header class="mast"></header>
+
+<main class="wrap page-tool">
+  <div class="pagehead"><h1>Team playoff lineups</h1></div>
+
+  <div id="notice"></div>
+  <div id="signin" style="display:none"></div>
+
+  <div id="app" style="display:none">
+    <div class="controls">
+      <label>Season <select id="year"></select></label>
+      <label>Gender <select id="gender"><option value="">All</option><option value="1">Boys</option><option value="2">Girls</option></select></label>
+      <label>Class <select id="class"><option value="">All</option><option>6A</option><option>5A</option><option>4A/3A/2A/1A</option></select></label>
+      <label>Show <select id="show"><option value="">All teams</option><option value="in">Submitted</option><option value="out">Not submitted</option></select></label>
+      <button id="print">Print</button>
+      <span id="status" class="status"></span>
+    </div>
+
+    <div class="panel" id="admin">
+      <div class="bar">
+        <label>Deadline <input type="datetime-local" id="deadline"></label>
+        <button class="primary" id="save-deadline">Save deadline</button>
+        <span id="lock-state" class="t-small t-muted"></span>
+        <button class="end" id="send">Send emails now</button>
+      </div>
+    </div>
+
+    <div class="panel" id="list">
+      <div class="panel-head"><h2 id="count"></h2></div>
+      <div class="panel-body flush">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>School</th><th>Class</th><th>Coach emails</th><th>Lineup</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheets" id="sheets"></div>
+  </div>
+</main>
+
+<script type="module">
+// The OSAA's view of team playoff lineups: who has submitted, every lineup,
+// the deadline, and the coach emails the requests go to. Administrators only.
+// Everything reads and writes through /api/playoff-lineups.
+
+import { applyBrand } from './js/brand.js';
+import { api, escapeHtml as esc, setStatus } from './js/coach-common.js';
+import { FLIGHTS, FLIGHT_NAME } from './js/lineup-rules.js';
+
+applyBrand('Playoff lineups', {
+  links: [
+    { href: 'scorebook.html', label: 'Home' },
+    { href: 'committee.html', label: 'Selection' },
+    { href: 'lineups.html', label: 'Lineups' },
+    { href: 'rankings.html', label: 'Rankings' },
+  ],
+});
+
+const $ = (id) => document.getElementById(id);
+const BASE = '/api/playoff-lineups';
+let data = null;
+
+const genderWord = (id) => (id === 1 ? 'boys' : 'girls');
+
+function when(iso) {
+  const d = new Date(iso);
+  const day = d.toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric' });
+  const time = d.toLocaleTimeString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' })
+    .replace(':00', '').replace('AM', 'a.m.').replace('PM', 'p.m.');
+  return `${day}, ${time}`;
+}
+
+// A Date as the value a datetime-local input takes, in this browser's time.
+function localInput(iso) {
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function shown() {
+  const g = $('gender').value, c = $('class').value, s = $('show').value;
+  return data.teams.filter((t) => (!g || String(t.genderId) === g) && (!c || t.classification === c)
+    && (!s || (s === 'in') === Boolean(t.lineup)));
+}
+
+function sheet(t) {
+  const names = new Map(t.lineup.ladder.map((p) => [String(p.id), p.name]));
+  const rows = FLIGHTS.map((f) => {
+    const v = t.lineup.lineup[f];
+    const who = v ? (Array.isArray(v) ? v : [v]).filter(Boolean).map((id) => esc(names.get(String(id)) || '')).join(' / ') : 'Default';
+    return `<tr><td>${FLIGHT_NAME[f]}</td><td>${who}</td></tr>`;
+  }).join('');
+  return `<section class="sheet">
+    <h2>${esc(t.schoolName)} ${genderWord(t.genderId)}</h2>
+    <p class="meta">${esc(t.classification)}${t.league ? `, ${esc(t.league)}` : ''}. Submitted ${when(t.lineup.updatedAt)}</p>
+    <table><tbody>${rows}</tbody></table>
+  </section>`;
+}
+
+function render() {
+  const teams = shown();
+  const done = teams.filter((t) => t.lineup).length;
+  $('count').textContent = `${done} of ${teams.length} submitted`;
+  $('lock-state').textContent = !data.deadline ? 'No deadline set.' : data.locked ? 'Locked.' : '';
+  if (data.deadline && document.activeElement !== $('deadline')) $('deadline').value = localInput(data.deadline);
+
+  $('rows').innerHTML = teams.map((t) => {
+    const key = `${t.genderId}:${t.schoolId}`;
+    const coaches = t.coaches.map((c) =>
+      `<div><span>${esc(c.email)}</span><button class="x" data-remove="${key}:${c.id}" aria-label="Remove ${esc(c.email)}">×</button></div>`).join('');
+    return `<tr>
+      <td><b>${esc(t.schoolName)}</b> ${genderWord(t.genderId)}</td>
+      <td>${esc(t.classification)}</td>
+      <td class="coaches">${coaches || '<span class="missing">No coach email</span>'}
+        <form data-add="${key}"><input type="email" required aria-label="Add a coach email for ${esc(t.schoolName)}"><button>Add</button></form></td>
+      <td>${t.lineup ? when(t.lineup.updatedAt) : '<span class="missing">Not submitted</span>'}</td>
+      <td><a href="lineups.html?tab=check&team=${t.genderId}${t.schoolId}">${t.lineup ? 'Edit' : 'Enter'}</a></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="t-muted">No playoff teams yet.</td></tr>';
+
+  $('sheets').innerHTML = teams.filter((t) => t.lineup).map(sheet).join('');
+
+  const team = (key) => { const [g, s] = key.split(':'); return { year: data.year, schoolId: Number(s), gender: genderWord(Number(g)) }; };
+  document.querySelectorAll('form[data-add]').forEach((f) => f.onsubmit = (e) => {
+    e.preventDefault();
+    act(() => api(`${BASE}/coaches`, { method: 'POST',
+      body: JSON.stringify({ ...team(f.dataset.add), email: f.querySelector('input').value.trim() }) }), 'Added.');
+  });
+  document.querySelectorAll('button[data-remove]').forEach((b) => b.onclick = () => {
+    const [g, s, coachId] = b.dataset.remove.split(':');
+    const t = team(`${g}:${s}`);
+    act(() => api(`${BASE}/coaches?year=${t.year}&schoolId=${t.schoolId}&gender=${t.gender}&coachId=${coachId}`,
+      { method: 'DELETE' }), 'Removed.');
+  });
+}
+
+async function load() {
+  data = await api(`${BASE}/all?year=${$('year').value}`);
+  render();
+}
+
+async function act(fn, done) {
+  try {
+    const out = await fn();
+    await load();
+    setStatus($('status'), typeof done === 'function' ? done(out) : done);
+  } catch (e) {
+    setStatus($('status'), e.message, 'err');
+  }
+}
+
+function signIn() {
+  const el = $('signin');
+  el.style.display = '';
+  el.innerHTML = `<section class="panel"><div class="panel-body">
+    <label for="email" class="t-strong">Email address</label>
+    <div class="row" style="margin-top:var(--s-1)">
+      <input type="email" id="email" autocomplete="email" class="grow">
+      <button class="primary" id="go">Send sign-in link</button>
+    </div>
+    <div id="signin-status" class="status" style="margin-top:var(--s-2)"></div>
+  </div></section>`;
+  $('go').onclick = async () => {
+    const email = $('email').value.trim();
+    if (!email.includes('@')) return setStatus($('signin-status'), 'Enter a valid email address.', 'err');
+    try {
+      await api('/api/auth/request', { method: 'POST', body: JSON.stringify({ email, next: '/playoff-lineups.html' }) });
+      $('signin-status').textContent = 'If that address is registered, a sign-in link is on its way.';
+      $('signin-status').className = 'status ok';
+    } catch (e) { setStatus($('signin-status'), e.message, 'err'); }
+  };
+}
+
+async function boot() {
+  let me;
+  try { me = await api('/api/auth/me'); } catch {
+    $('notice').innerHTML = '<div class="notice">The server is unavailable right now.</div>';
+    return;
+  }
+  if (!me.coach) return signIn();
+  if (!me.coach.isAdmin) {
+    $('notice').innerHTML = '<div class="notice">This page is for OSAA administrators.</div>';
+    return;
+  }
+  const now = new Date().getFullYear();
+  $('year').innerHTML = [now + 1, now, now - 1].map((y) => `<option${y === now ? ' selected' : ''}>${y}</option>`).join('');
+  $('app').style.display = '';
+  ['gender', 'class', 'show'].forEach((id) => { $(id).onchange = render; });
+  $('year').onchange = () => act(async () => {}, '');
+  $('print').onclick = () => window.print();
+  $('save-deadline').onclick = () => {
+    const v = $('deadline').value;
+    if (!v) return setStatus($('status'), 'Choose a date and time.', 'err');
+    act(() => api(`${BASE}/deadline`, { method: 'PUT',
+      body: JSON.stringify({ year: Number($('year').value), deadline: new Date(v).toISOString() }) }), 'Deadline saved.');
+  };
+  $('send').onclick = () => act(
+    () => api(`${BASE}/send`, { method: 'POST', body: JSON.stringify({ year: Number($('year').value) }) }),
+    (r) => `${r.sent} sent${r.failed ? `, ${r.failed} failed` : ''}${r.noCoach.length ? `. No coach email: ${r.noCoach.join(', ')}` : '.'}`,
+  );
+  try { await load(); } catch (e) { setStatus($('status'), e.message, 'err'); }
+}
+
+boot();
+</script>
+</body>
+</html>

@@ -23,12 +23,9 @@
   to = "/scorebook"
   status = 301
 
-# The rankings table moved from the home page to /rankings.html when the site
-# got a home page of its own. Old links with ?view= still reach the table.
+# The rankings table is the home page. /rankings.html was its address for a
+# few days in December 2026; links to it still work.
 [[redirects]]
-  from = "/"
-  to = "/rankings.html?view=:view"
-  query = {view = ":view"}
+  from = "/rankings.html"
+  to = "/"
   status = 301
-  # index.html exists at "/", so Netlify only applies this rule when forced.
-  force = true
