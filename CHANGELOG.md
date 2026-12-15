@@ -2,6 +2,21 @@
 
 ## 2026-12-15
 
+### Changed: The rankings table is the home page again
+
+**What:** oregontennis.org opens on the rankings table, as it did before
+Dec. 14. The separate home page is gone and `rankings.html` redirects to
+the home page. The table is tighter, classification labels are colored
+(6A blue, 5A purple, 4A/3A/2A/1A green), the top three ranks are gold, grey
+and bronze, Power Index is blue, APR and FQI are green, rows are striped, and
+the filters sit in one compact bar. The page background is white. Weekly
+rankings has boxed week buttons, centered Boys and Girls buttons and the
+weekly report in a card. No page links to the lineup pages for now; they
+still open by direct link.
+
+**Why:** The home page put the rankings a click away, and the restyle took
+out the color and density that made the table easy to scan.
+
 ### Added: Team playoff lineup submission
 
 **What:** A coach whose team is in the state team playoffs submits one lineup

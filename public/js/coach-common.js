@@ -302,7 +302,6 @@ export function renderChrome({ title, subtitle }) {
       { href: 'scorebook.html', label: 'Home' },
       { href: 'scoreboard.html', label: 'Scoreboard' },
       { href: 'teams.html', label: 'Teams' },
-      { href: 'lineups.html', label: 'Lineups' },
       { href: 'coach.html', label: 'Report' },
       { href: 'rankings.html', label: 'Rankings' },
     ],

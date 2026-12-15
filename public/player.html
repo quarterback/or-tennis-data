@@ -100,7 +100,6 @@ applyBrand('Player', {
     { href: 'scorebook.html', label: 'Home' },
     { href: 'scoreboard.html', label: 'Scoreboard' },
     { href: 'teams.html', label: 'Teams' },
-    { href: 'lineups.html', label: 'Lineups' },
     { href: 'coach.html', label: 'Report' },
     { href: 'rankings.html', label: 'Rankings' },
   ],
@@ -165,8 +164,6 @@ function render(team, p) {
     team.league,
   ].filter(Boolean);
   document.getElementById('psub').textContent = bits.join(', ');
-  document.getElementById('plinks').innerHTML =
-    `<a href="lineups.html?team=${encodeURIComponent(teamKey)}">Team ladder</a>`;
 
   const [w, l] = p.rec || [0, 0];
   const played = w + l;

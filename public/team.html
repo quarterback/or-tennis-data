@@ -118,7 +118,6 @@
       <div class="panel">
         <div class="panel-head"><h2>Ladder</h2>
           <span class="tag ok" id="laddermark" hidden></span>
-          <a class="t-small" id="editladder" style="margin-left:auto" href="lineups.html">Edit the ladder</a>
         </div>
         <div class="panel-body flush scroll">
           <table class="table">
@@ -163,7 +162,6 @@ applyBrand('Team', {
     { href: 'scorebook.html', label: 'Home' },
     { href: 'scoreboard.html', label: 'Scoreboard' },
     { href: 'teams.html', label: 'Teams' },
-    { href: 'lineups.html', label: 'Lineups' },
     { href: 'coach.html', label: 'Report' },
     { href: 'rankings.html', label: 'Rankings' },
   ],
@@ -352,7 +350,6 @@ async function storedLadder(key) {
 
 async function loadLineups(schoolId, genderWord) {
   const key = `${String(genderWord).toLowerCase() === 'boys' ? 1 : 2}${schoolId}`;
-  document.getElementById('editladder').href = `lineups.html?team=${encodeURIComponent(key)}`;
 
   let ladder;
   try {

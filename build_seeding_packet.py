@@ -185,10 +185,9 @@ def masthead(root: str) -> str:
   <div class="wrap">
     <a class="brand" href="/">Oregon High School Tennis Rankings</a>
     <nav aria-label="Main">
-      <a href="{root}rankings.html">Full rankings</a>
+      <a href="/">Rankings</a>
       <a href="{root}weekly-rankings.html">Weekly rankings</a>
-      <a href="{root}lineups.html?tab=check">Lineup validator</a>
-      <a href="{root}methodology.html">How rankings work</a>
+      <a href="{root}methodology.html">Methodology</a>
     </nav>
   </div>
 </header>"""

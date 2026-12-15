@@ -1,6 +1,6 @@
 # The Playoff Lineup Validator
 
-**What this is:** a tool that checks a team tennis lineup against the OSAA lineup rules for the 2027 Team Tennis State Championships. A coach picks a school and gender, the roster and ladder load from the season's match data, the coach fills in eight flights, and the tool says whether the lineup is valid. When it is not, it says what to change, by name. [Open the validator →](lineups.html?tab=check)
+**What this is:** a tool that checks a team tennis lineup against the OSAA lineup rules for the 2027 Team Tennis State Championships. A coach picks a school and gender, the roster and ladder load from the season's match data, the coach fills in eight flights, and the tool says whether the lineup is valid. When it is not, it says what to change, by name. 
 
 **Date:** 2026-11 to 2026-12
 **Where:** the Lineups page, third tab ("Lineup ✅"). Linked from the rankings site's tab bar as "Playoff Lineup Validator".
