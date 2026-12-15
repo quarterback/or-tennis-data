@@ -2,6 +2,43 @@
 
 ## 2026-12-15
 
+### Changed: Head-to-head and playoff rules
+
+**What:** A team is ranked just above a team it beat when the two are in the
+same classification, it won the season series outright, its winning
+percentage is at least as good, and their Power Indexes are within 0.05. A
+split series changes nothing, and results that run in a circle move nobody.
+This is a 2027 rule that replaces the league and statewide tiebreakers. It
+has been applied retroactively to the 2026 rankings. From 2027, playoff duals are left out of
+the rankings until the championship is over, then one final ranking counts
+them.
+
+**Why:** The old tiebreakers favored league wins, left nonleague winners
+behind teams they beat, and could lift a team with a losing record far up
+the table on one result.
+
+**Impact:** The 2026 rankings change: 80 boys teams and 93
+girls teams have a new rank. Rankings for 2021 through 2025 are unchanged.
+Pages built from the 2026 rankings (team pages, seeding and committee
+packets) are rebuilt. To publish a year's final ranking, add the year to
+`POSTSEASON_FINAL_RELEASED` in `generate_site.py`. The rule is described
+under "Changes for 2027" on the methodology page.
+
+### Fixed: The rankings table ignored head-to-head
+
+**Problem:** With TOSS as the primary model, the State rank and Class rank
+columns on the rankings table showed a plain Power Index sort. A team moved
+up by head-to-head got the 🪢 mark but kept its old number. Team pages and
+the seeding and committee packets already used the head-to-head rank.
+
+**Fix:** The table shows the published rank, head-to-head included, for the
+primary model. The other models still show a plain Power Index sort.
+
+### Changed: Class label sits beside the school name
+
+**What:** The rankings table no longer has a Class column. The colored class
+label follows the school name.
+
 ### Changed: The rankings table is the home page again
 
 **What:** oregontennis.org opens on the rankings table, as it did before

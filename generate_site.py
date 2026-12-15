@@ -79,6 +79,20 @@ LEAGUE_DEPTH_TOP_N = 4  # Top-N APR average used as league depth
 H2H_THRESHOLD = 0.02  # Teams within 2% PI difference eligible for H2H swap
 H2H_LEAGUE_RANK_THRESHOLD = 2  # Teams within 2 league rank spots eligible for league-based H2H
 
+# From 2026 the three head-to-head passes above are replaced by one rule that
+# works within a classification; see apply_class_h2h(). It was adopted in
+# December 2026 and applied back to the 2026 season. Seasons through 2025
+# keep the order they were published with.
+H2H_CLASS_RULE_START_YEAR = 2026
+H2H_CLASS_PI_BAND = 0.05  # how close two teams' Power Indexes must be
+
+# Postseason duals (the state team playoffs) are left out of the rankings
+# from 2027, so the regular-season ranking stays fixed once the playoffs
+# start. After the championship, add the year here to publish one final
+# ranking that counts them.
+POSTSEASON_FREEZE_START_YEAR = 2027
+POSTSEASON_FINAL_RELEASED = set()
+
 # --- Alternative-model A/B test (TOSS + QWS) ---
 # On/after ADJUSTED_FWS_EFFECTIVE_DATE, build_rankings() computes two additional
 # Power Index variants alongside the baseline for live comparison. On/after
@@ -638,6 +652,107 @@ def get_head_to_head(school1_meets, school1_id, school2_id):
     return wins, losses, ties
 
 
+def apply_class_h2h(ranked, school_info, meets_for,
+                    band=H2H_CLASS_PI_BAND):
+    """Head-to-head ordering within a classification (2026 on).
+
+    A team is placed just above a team it beat when all four hold:
+      1. they are in the same classification;
+      2. it won the season series outright (a split changes nothing);
+      3. its winning percentage is at least as good as the other team's;
+      4. their Power Indexes are within `band` of each other.
+    When results run in a circle (A beat B, B beat C, C beat A) none of those
+    teams move for it: Power Index decides.
+
+    ranked: [(school_id, stats)] in Power Index order, best first.
+    meets_for: school_id -> that school's meets.
+    Returns (new_ranked, swaps); swaps are (winner, loser, wins, losses,
+    'Class', date) for each pair whose order the rule changed.
+    """
+    pos = {sid: i for i, (sid, _) in enumerate(ranked)}
+    stats_of = dict(ranked)
+    by_class = defaultdict(list)
+    for sid, _ in ranked:
+        c = school_info.get(sid, {}).get('classification', '')
+        if c:
+            by_class[c].append(sid)
+
+    above = defaultdict(set)   # loser -> teams that must sit above it
+    below = defaultdict(set)   # winner -> teams it must sit above
+    detail = {}
+    for ids in by_class.values():
+        for i, a in enumerate(ids):
+            a_meets = meets_for(a)
+            for b in ids[i + 1:]:
+                if abs(stats_of[a]['power_index'] - stats_of[b]['power_index']) > band:
+                    continue
+                d = get_head_to_head_detailed(a_meets, a, b)
+                if d['wins'] == d['losses']:
+                    continue
+                w, l = (a, b) if d['wins'] > d['losses'] else (b, a)
+                if stats_of[w].get('wp', 0) < stats_of[l].get('wp', 0):
+                    continue
+                above[l].add(w)
+                below[w].add(l)
+                won = [m for m in d['matches'] if m['result'] == ('win' if w == a else 'loss')]
+                detail[(w, l)] = (max(d['wins'], d['losses']), min(d['wins'], d['losses']),
+                                  won[-1]['date'] if won else None)
+
+    # Circles: drop every pairing inside a group of teams that can each reach
+    # the others through wins (a strongly connected component).
+    order_seen, seen = [], set()
+    def walk(n, graph, out):
+        stack = [(n, iter(sorted(graph[n], key=pos.get)))]
+        seen.add(n)
+        while stack:
+            node, it = stack[-1]
+            nxt = next((m for m in it if m not in seen), None)
+            if nxt is None:
+                stack.pop()
+                out.append(node)
+            else:
+                seen.add(nxt)
+                stack.append((nxt, iter(sorted(graph[nxt], key=pos.get))))
+    for sid, _ in ranked:
+        if sid not in seen:
+            walk(sid, below, order_seen)
+    seen = set()
+    group = {}
+    for sid in reversed(order_seen):
+        if sid not in seen:
+            members = []
+            walk(sid, above, members)
+            for m in members:
+                group[m] = sid
+    for (w, l) in list(detail):
+        if group[w] == group[l]:
+            above[l].discard(w)
+            below[w].discard(l)
+            del detail[(w, l)]
+
+    # Place teams in Power Index order, but seat every team that must sit
+    # above a team first. With the circles gone this always finishes.
+    placed, out = set(), []
+    def seat(sid):
+        stack = [sid]
+        while stack:
+            node = stack[-1]
+            waiting = [w for w in sorted(above[node], key=pos.get) if w not in placed]
+            if waiting:
+                stack.append(waiting[0])
+                continue
+            stack.pop()
+            if node not in placed:
+                placed.add(node)
+                out.append((node, stats_of[node]))
+    for sid, _ in ranked:
+        seat(sid)
+
+    swaps = [(w, l, wins, losses, 'Class', date)
+             for (w, l), (wins, losses, date) in detail.items() if pos[w] > pos[l]]
+    return out, swaps
+
+
 def get_head_to_head_detailed(school1_meets, school1_id, school2_id):
     """
     Get detailed head-to-head record between two schools.
@@ -978,6 +1093,8 @@ def build_rankings(data_dir, master_school_list):
                 data = json.load(f)
 
             data['meets'] = dedupe_meets(data.get('meets', []))
+            if int(year) >= POSTSEASON_FREEZE_START_YEAR and int(year) not in POSTSEASON_FINAL_RELEASED:
+                data['meets'] = [m for m in data['meets'] if not m.get('postSeason')]
             raw_data_cache[year][gender][school_id] = data
             results, opponents = process_school_data(data, school_id)
             wins, losses, ties = get_dual_match_record(data.get('meets', []), school_id)
@@ -1384,234 +1501,241 @@ def build_rankings(data_dir, master_school_list):
                     stack.extend(beat_graph.get(current, []))
                 return False
 
-            # PHASE 1: In-League H2H enforcement
-            # For same-league teams, if Team A beat Team B H2H, Team A should rank above Team B
-            # Only applies when teams are close in league standings (within threshold)
-            # This prevents a last-place team with a fluke win from vaulting up
-            for league, teams in league_groups.items():
-                if len(teams) < 2:
-                    continue
-
-                # Build league rank lookup for this league
-                league_rank_lookup = {}
-                for league_rank, (school_id, state_rank, stats) in enumerate(teams, 1):
-                    league_rank_lookup[school_id] = league_rank
-
-                # Get all H2H results within this league
-                league_h2h = {}  # {(winner_id, loser_id): (wins, losses)}
-                for school_id, state_rank, stats in teams:
-                    if school_id not in raw_data_cache[year][gender]:
-                        continue
-                    school_meets = raw_data_cache[year][gender][school_id].get('meets', [])
-
-                    for other_id, other_rank, other_stats in teams:
-                        if school_id == other_id:
-                            continue
-                        if other_id not in raw_data_cache[year][gender]:
-                            continue
-
-                        h2h_detail = get_head_to_head_detailed(school_meets, school_id, other_id)
-                        if h2h_detail['wins'] > 0 or h2h_detail['losses'] > 0:
-                            league_h2h[(school_id, other_id)] = (h2h_detail['wins'], h2h_detail['losses'])
-
-                # Find pairs where lower-ranked team beat higher-ranked team H2H
-                # Only apply if teams are within threshold league rank spots
-                for (winner_id, loser_id), (wins, losses) in league_h2h.items():
-                    if wins <= losses:  # Not a clear winner
+            if int(year) >= H2H_CLASS_RULE_START_YEAR:
+                # 2026 on: one rule, within a classification. See apply_class_h2h().
+                ranked, h2h_swaps = apply_class_h2h(
+                    ranked, school_info,
+                    lambda sid: raw_data_cache[year][gender].get(sid, {}).get('meets', []),
+                )
+            else:
+                # PHASE 1: In-League H2H enforcement
+                # For same-league teams, if Team A beat Team B H2H, Team A should rank above Team B
+                # Only applies when teams are close in league standings (within threshold)
+                # This prevents a last-place team with a fluke win from vaulting up
+                for league, teams in league_groups.items():
+                    if len(teams) < 2:
                         continue
 
-                    # Check league rank proximity - don't let a 9th place team vault over 1st
-                    winner_league_rank = league_rank_lookup.get(winner_id, 0)
-                    loser_league_rank = league_rank_lookup.get(loser_id, 0)
-                    if abs(winner_league_rank - loser_league_rank) > H2H_LEAGUE_RANK_THRESHOLD:
-                        continue  # Too far apart in league standings
+                    # Build league rank lookup for this league
+                    league_rank_lookup = {}
+                    for league_rank, (school_id, state_rank, stats) in enumerate(teams, 1):
+                        league_rank_lookup[school_id] = league_rank
 
-                    # Find positions of both teams in overall ranking
-                    winner_pos = None
-                    loser_pos = None
-                    for i, (sid, _) in enumerate(ranked):
-                        if sid == winner_id:
-                            winner_pos = i
-                        if sid == loser_id:
-                            loser_pos = i
-
-                    # If winner is ranked lower than loser, bubble them up
-                    if winner_pos is not None and loser_pos is not None and winner_pos > loser_pos:
-                        if not would_create_circle(winner_id, loser_id, h2h_swaps):
-                            # Bubble winner up to just above loser
-                            current_pos = winner_pos
-                            while current_pos > loser_pos:
-                                ranked[current_pos], ranked[current_pos - 1] = ranked[current_pos - 1], ranked[current_pos]
-                                current_pos -= 1
-
-                            if (winner_id, loser_id) not in swapped_pairs:
-                                h2h_swaps.append((winner_id, loser_id, wins, losses, 'League', None))
-                                swapped_pairs.add((winner_id, loser_id))
-
-            # PHASE 2: Standard adjacent-pair swap for statewide PI threshold
-            i = 0
-            while i < len(ranked) - 1:
-                school1_id, stats1 = ranked[i]
-                school2_id, stats2 = ranked[i + 1]
-
-                info1 = school_info.get(school1_id, {})
-                info2 = school_info.get(school2_id, {})
-                league1 = info1.get('league', '')
-                league2 = info2.get('league', '')
-
-                pi_diff = abs(stats1['power_index'] - stats2['power_index'])
-
-                # Condition A: Statewide PI Gap (within 2%)
-                condition_a = pi_diff < H2H_THRESHOLD
-
-                # Condition B: League Context (same league, within 2 league rank spots)
-                condition_b = False
-                if league1 and league1 == league2:
-                    lr1 = school_league_rank.get(school1_id, 0)
-                    lr2 = school_league_rank.get(school2_id, 0)
-                    if abs(lr1 - lr2) <= H2H_LEAGUE_RANK_THRESHOLD:
-                        condition_b = True
-
-                if condition_a or condition_b:
-                    # Check H2H - does lower-ranked team (school2) beat higher-ranked (school1)?
-                    if school1_id in raw_data_cache[year][gender] and school2_id in raw_data_cache[year][gender]:
-                        school2_meets = raw_data_cache[year][gender][school2_id].get('meets', [])
-                        h2h_detail = get_head_to_head_detailed(school2_meets, school2_id, school1_id)
-                        h2h_wins = h2h_detail['wins']
-                        h2h_losses = h2h_detail['losses']
-
-                        # Determine if swap should occur
-                        should_swap = False
-                        swap_date = None
-
-                        if h2h_wins > h2h_losses:
-                            # Clear winner - swap
-                            should_swap = True
-                            # Get the most recent win date
-                            win_matches = [m for m in h2h_detail['matches'] if m['result'] == 'win']
-                            if win_matches:
-                                swap_date = win_matches[-1]['date']
-                        elif h2h_wins == h2h_losses and h2h_wins > 0:
-                            # Split series (1-1, 2-2, etc.) - use FWS as tiebreaker
-                            total_fws_school2 = sum(m['fws1'] for m in h2h_detail['matches'])
-                            total_fws_school1 = sum(m['fws2'] for m in h2h_detail['matches'])
-                            if total_fws_school2 > total_fws_school1:
-                                should_swap = True
-                                swap_date = h2h_detail['matches'][-1]['date'] if h2h_detail['matches'] else None
-                            # If FWS also tied or school1 has higher FWS, no swap (default to PI)
-
-                        if should_swap:
-                            # Determine reason
-                            if condition_a and condition_b:
-                                reason = 'Both'
-                            elif condition_a:
-                                reason = 'Statewide'
-                            else:
-                                reason = 'League'
-
-                            # Check for circular swap before applying
-                            if not would_create_circle(school2_id, school1_id, h2h_swaps):
-                                # Swap: school2 beat school1 H2H
-                                ranked[i], ranked[i + 1] = ranked[i + 1], ranked[i]
-                                h2h_swaps.append((school2_id, school1_id, h2h_wins, h2h_losses, reason, swap_date))
-                                swapped_pairs.add((school2_id, school1_id))
-                i += 1
-
-            # PHASE 3: Classification-level H2H enforcement
-            # Similar to Phase 1 (league) but for classification groupings.
-            # This catches H2H boosts for same-classification teams that aren't
-            # adjacent in overall state rankings (because teams from other
-            # classifications are interspersed between them).
-            class_groups_h2h = defaultdict(list)
-            for i, (school_id, stats) in enumerate(ranked):
-                info = school_info.get(school_id, {})
-                classification = info.get('classification', '')
-                if classification:
-                    class_groups_h2h[classification].append((school_id, i, stats))
-
-            for classification, teams in class_groups_h2h.items():
-                if len(teams) < 2:
-                    continue
-
-                # Build class rank lookup for this classification
-                class_rank_lookup = {}
-                for cr, (school_id, state_pos, stats) in enumerate(teams, 1):
-                    class_rank_lookup[school_id] = cr
-
-                # Check H2H for teams within class rank or PI proximity
-                for school_id, state_pos, stats in teams:
-                    if school_id not in raw_data_cache[year][gender]:
-                        continue
-                    school_meets = raw_data_cache[year][gender][school_id].get('meets', [])
-
-                    for other_id, other_pos, other_stats in teams:
-                        if school_id == other_id:
+                    # Get all H2H results within this league
+                    league_h2h = {}  # {(winner_id, loser_id): (wins, losses)}
+                    for school_id, state_rank, stats in teams:
+                        if school_id not in raw_data_cache[year][gender]:
                             continue
-                        if other_id not in raw_data_cache[year][gender]:
+                        school_meets = raw_data_cache[year][gender][school_id].get('meets', [])
+
+                        for other_id, other_rank, other_stats in teams:
+                            if school_id == other_id:
+                                continue
+                            if other_id not in raw_data_cache[year][gender]:
+                                continue
+
+                            h2h_detail = get_head_to_head_detailed(school_meets, school_id, other_id)
+                            if h2h_detail['wins'] > 0 or h2h_detail['losses'] > 0:
+                                league_h2h[(school_id, other_id)] = (h2h_detail['wins'], h2h_detail['losses'])
+
+                    # Find pairs where lower-ranked team beat higher-ranked team H2H
+                    # Only apply if teams are within threshold league rank spots
+                    for (winner_id, loser_id), (wins, losses) in league_h2h.items():
+                        if wins <= losses:  # Not a clear winner
                             continue
 
-                        # Skip if already swapped by Phase 1 or 2
-                        if (school_id, other_id) in swapped_pairs:
-                            continue
+                        # Check league rank proximity - don't let a 9th place team vault over 1st
+                        winner_league_rank = league_rank_lookup.get(winner_id, 0)
+                        loser_league_rank = league_rank_lookup.get(loser_id, 0)
+                        if abs(winner_league_rank - loser_league_rank) > H2H_LEAGUE_RANK_THRESHOLD:
+                            continue  # Too far apart in league standings
 
-                        winner_cr = class_rank_lookup.get(school_id, 0)
-                        loser_cr = class_rank_lookup.get(other_id, 0)
-
-                        # Only consider if this school is ranked lower (worse)
-                        # than the other school in classification
-                        if winner_cr <= loser_cr:
-                            continue
-
-                        # Check proximity: class rank threshold OR PI threshold
-                        pi_diff = abs(stats['power_index'] - other_stats['power_index'])
-                        within_class_threshold = abs(winner_cr - loser_cr) <= H2H_LEAGUE_RANK_THRESHOLD
-                        within_pi_threshold = pi_diff < H2H_THRESHOLD
-
-                        if not (within_class_threshold or within_pi_threshold):
-                            continue
-
-                        h2h_detail = get_head_to_head_detailed(school_meets, school_id, other_id)
-                        h2h_wins = h2h_detail['wins']
-                        h2h_losses = h2h_detail['losses']
-
-                        should_swap = False
-                        swap_date = None
-
-                        if h2h_wins > h2h_losses:
-                            should_swap = True
-                            win_matches = [m for m in h2h_detail['matches'] if m['result'] == 'win']
-                            if win_matches:
-                                swap_date = win_matches[-1]['date']
-                        elif h2h_wins == h2h_losses and h2h_wins > 0:
-                            # Split series - use FWS tiebreaker
-                            total_fws_school = sum(m['fws1'] for m in h2h_detail['matches'])
-                            total_fws_other = sum(m['fws2'] for m in h2h_detail['matches'])
-                            if total_fws_school > total_fws_other:
-                                should_swap = True
-                                swap_date = h2h_detail['matches'][-1]['date'] if h2h_detail['matches'] else None
-
-                        if not should_swap:
-                            continue
-
-                        # Find current positions in overall ranking
+                        # Find positions of both teams in overall ranking
                         winner_pos = None
                         loser_pos = None
-                        for idx, (sid, _) in enumerate(ranked):
-                            if sid == school_id:
-                                winner_pos = idx
-                            if sid == other_id:
-                                loser_pos = idx
+                        for i, (sid, _) in enumerate(ranked):
+                            if sid == winner_id:
+                                winner_pos = i
+                            if sid == loser_id:
+                                loser_pos = i
 
+                        # If winner is ranked lower than loser, bubble them up
                         if winner_pos is not None and loser_pos is not None and winner_pos > loser_pos:
-                            if not would_create_circle(school_id, other_id, h2h_swaps):
+                            if not would_create_circle(winner_id, loser_id, h2h_swaps):
                                 # Bubble winner up to just above loser
                                 current_pos = winner_pos
                                 while current_pos > loser_pos:
                                     ranked[current_pos], ranked[current_pos - 1] = ranked[current_pos - 1], ranked[current_pos]
                                     current_pos -= 1
 
-                                h2h_swaps.append((school_id, other_id, h2h_wins, h2h_losses, 'Statewide', swap_date))
-                                swapped_pairs.add((school_id, other_id))
+                                if (winner_id, loser_id) not in swapped_pairs:
+                                    h2h_swaps.append((winner_id, loser_id, wins, losses, 'League', None))
+                                    swapped_pairs.add((winner_id, loser_id))
+
+                # PHASE 2: Standard adjacent-pair swap for statewide PI threshold
+                i = 0
+                while i < len(ranked) - 1:
+                    school1_id, stats1 = ranked[i]
+                    school2_id, stats2 = ranked[i + 1]
+
+                    info1 = school_info.get(school1_id, {})
+                    info2 = school_info.get(school2_id, {})
+                    league1 = info1.get('league', '')
+                    league2 = info2.get('league', '')
+
+                    pi_diff = abs(stats1['power_index'] - stats2['power_index'])
+
+                    # Condition A: Statewide PI Gap (within 2%)
+                    condition_a = pi_diff < H2H_THRESHOLD
+
+                    # Condition B: League Context (same league, within 2 league rank spots)
+                    condition_b = False
+                    if league1 and league1 == league2:
+                        lr1 = school_league_rank.get(school1_id, 0)
+                        lr2 = school_league_rank.get(school2_id, 0)
+                        if abs(lr1 - lr2) <= H2H_LEAGUE_RANK_THRESHOLD:
+                            condition_b = True
+
+                    if condition_a or condition_b:
+                        # Check H2H - does lower-ranked team (school2) beat higher-ranked (school1)?
+                        if school1_id in raw_data_cache[year][gender] and school2_id in raw_data_cache[year][gender]:
+                            school2_meets = raw_data_cache[year][gender][school2_id].get('meets', [])
+                            h2h_detail = get_head_to_head_detailed(school2_meets, school2_id, school1_id)
+                            h2h_wins = h2h_detail['wins']
+                            h2h_losses = h2h_detail['losses']
+
+                            # Determine if swap should occur
+                            should_swap = False
+                            swap_date = None
+
+                            if h2h_wins > h2h_losses:
+                                # Clear winner - swap
+                                should_swap = True
+                                # Get the most recent win date
+                                win_matches = [m for m in h2h_detail['matches'] if m['result'] == 'win']
+                                if win_matches:
+                                    swap_date = win_matches[-1]['date']
+                            elif h2h_wins == h2h_losses and h2h_wins > 0:
+                                # Split series (1-1, 2-2, etc.) - use FWS as tiebreaker
+                                total_fws_school2 = sum(m['fws1'] for m in h2h_detail['matches'])
+                                total_fws_school1 = sum(m['fws2'] for m in h2h_detail['matches'])
+                                if total_fws_school2 > total_fws_school1:
+                                    should_swap = True
+                                    swap_date = h2h_detail['matches'][-1]['date'] if h2h_detail['matches'] else None
+                                # If FWS also tied or school1 has higher FWS, no swap (default to PI)
+
+                            if should_swap:
+                                # Determine reason
+                                if condition_a and condition_b:
+                                    reason = 'Both'
+                                elif condition_a:
+                                    reason = 'Statewide'
+                                else:
+                                    reason = 'League'
+
+                                # Check for circular swap before applying
+                                if not would_create_circle(school2_id, school1_id, h2h_swaps):
+                                    # Swap: school2 beat school1 H2H
+                                    ranked[i], ranked[i + 1] = ranked[i + 1], ranked[i]
+                                    h2h_swaps.append((school2_id, school1_id, h2h_wins, h2h_losses, reason, swap_date))
+                                    swapped_pairs.add((school2_id, school1_id))
+                    i += 1
+
+                # PHASE 3: Classification-level H2H enforcement
+                # Similar to Phase 1 (league) but for classification groupings.
+                # This catches H2H boosts for same-classification teams that aren't
+                # adjacent in overall state rankings (because teams from other
+                # classifications are interspersed between them).
+                class_groups_h2h = defaultdict(list)
+                for i, (school_id, stats) in enumerate(ranked):
+                    info = school_info.get(school_id, {})
+                    classification = info.get('classification', '')
+                    if classification:
+                        class_groups_h2h[classification].append((school_id, i, stats))
+
+                for classification, teams in class_groups_h2h.items():
+                    if len(teams) < 2:
+                        continue
+
+                    # Build class rank lookup for this classification
+                    class_rank_lookup = {}
+                    for cr, (school_id, state_pos, stats) in enumerate(teams, 1):
+                        class_rank_lookup[school_id] = cr
+
+                    # Check H2H for teams within class rank or PI proximity
+                    for school_id, state_pos, stats in teams:
+                        if school_id not in raw_data_cache[year][gender]:
+                            continue
+                        school_meets = raw_data_cache[year][gender][school_id].get('meets', [])
+
+                        for other_id, other_pos, other_stats in teams:
+                            if school_id == other_id:
+                                continue
+                            if other_id not in raw_data_cache[year][gender]:
+                                continue
+
+                            # Skip if already swapped by Phase 1 or 2
+                            if (school_id, other_id) in swapped_pairs:
+                                continue
+
+                            winner_cr = class_rank_lookup.get(school_id, 0)
+                            loser_cr = class_rank_lookup.get(other_id, 0)
+
+                            # Only consider if this school is ranked lower (worse)
+                            # than the other school in classification
+                            if winner_cr <= loser_cr:
+                                continue
+
+                            # Check proximity: class rank threshold OR PI threshold
+                            pi_diff = abs(stats['power_index'] - other_stats['power_index'])
+                            within_class_threshold = abs(winner_cr - loser_cr) <= H2H_LEAGUE_RANK_THRESHOLD
+                            within_pi_threshold = pi_diff < H2H_THRESHOLD
+
+                            if not (within_class_threshold or within_pi_threshold):
+                                continue
+
+                            h2h_detail = get_head_to_head_detailed(school_meets, school_id, other_id)
+                            h2h_wins = h2h_detail['wins']
+                            h2h_losses = h2h_detail['losses']
+
+                            should_swap = False
+                            swap_date = None
+
+                            if h2h_wins > h2h_losses:
+                                should_swap = True
+                                win_matches = [m for m in h2h_detail['matches'] if m['result'] == 'win']
+                                if win_matches:
+                                    swap_date = win_matches[-1]['date']
+                            elif h2h_wins == h2h_losses and h2h_wins > 0:
+                                # Split series - use FWS tiebreaker
+                                total_fws_school = sum(m['fws1'] for m in h2h_detail['matches'])
+                                total_fws_other = sum(m['fws2'] for m in h2h_detail['matches'])
+                                if total_fws_school > total_fws_other:
+                                    should_swap = True
+                                    swap_date = h2h_detail['matches'][-1]['date'] if h2h_detail['matches'] else None
+
+                            if not should_swap:
+                                continue
+
+                            # Find current positions in overall ranking
+                            winner_pos = None
+                            loser_pos = None
+                            for idx, (sid, _) in enumerate(ranked):
+                                if sid == school_id:
+                                    winner_pos = idx
+                                if sid == other_id:
+                                    loser_pos = idx
+
+                            if winner_pos is not None and loser_pos is not None and winner_pos > loser_pos:
+                                if not would_create_circle(school_id, other_id, h2h_swaps):
+                                    # Bubble winner up to just above loser
+                                    current_pos = winner_pos
+                                    while current_pos > loser_pos:
+                                        ranked[current_pos], ranked[current_pos - 1] = ranked[current_pos - 1], ranked[current_pos]
+                                        current_pos -= 1
+
+                                    h2h_swaps.append((school_id, other_id, h2h_wins, h2h_losses, 'Statewide', swap_date))
+                                    swapped_pairs.add((school_id, other_id))
 
             if h2h_swaps:
                 print(f"  H2H swaps in {year} {gender}: {len(h2h_swaps)}")
@@ -2189,7 +2313,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 <tr>
                     <th>State rank</th>
                     <th>School</th>
-                    <th>Class</th>
                     <th>Class rank</th>
                     <th>League</th>
                     <th>Record</th>
@@ -2439,6 +2562,10 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 return TOSS_IS_PRIMARY ? (m === 'toss') : (m === 'current');
             }}
             function modelVal(row, fieldMap, fallback) {{
+                // The primary model's rank is the published one, which includes
+                // head-to-head. The rank_<model> fields are plain Power Index
+                // sorts, for comparing models.
+                if (isPrimaryModel(currentModel) && (fieldMap === MODEL_RANK_FIELD || fieldMap === MODEL_CLASS_RANK_FIELD)) return row[fallback];
                 const f = fieldMap[currentModel];
                 const v = row[f];
                 return (v !== undefined && v !== null) ? v : row[fallback];
@@ -2463,12 +2590,14 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             return `<span class="${{cls}}">${{r}}</span>`;
                         }}
                     }},
-                    {{ data: 'school_name', render: d => `<span class="school-name">${{d}}</span>` }},
                     {{
-                        data: 'classification',
-                        render: (d, t) => {{
-                            if (t !== 'display' || !d) return d || '-';
-                            return `<span class="tag class-${{d.slice(0, 2).toLowerCase()}}">${{d}}</span>`;
+                        // The class label sits beside the school name, not in its own column.
+                        data: 'school_name',
+                        render: (d, t, row) => {{
+                            if (t !== 'display') return d;
+                            const c = row.classification;
+                            const tag = c ? ` <span class="tag class-${{c.slice(0, 2).toLowerCase()}}">${{c}}</span>` : '';
+                            return `<span class="school-name">${{d}}</span>${{tag}}`;
                         }}
                     }},
                     {{
@@ -2523,6 +2652,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                                     ? 'Moved up for beating the team ranked just above it, whose Power Index was within 2%.'
                                     : row.h2h_boost_reason === 'League'
                                     ? 'Moved up for beating a league rival within two spots of it in the league standings.'
+                                    : row.h2h_boost_reason === 'Class'
+                                    ? 'Moved up for beating a team in its classification with a similar Power Index and no better record.'
                                     : row.h2h_boost_reason === 'Both'
                                     ? 'Moved up for head-to-head wins over a nearby league rival and over the team ranked just above it statewide.'
                                     : 'Moved up for a head-to-head win.';
@@ -2574,9 +2705,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     }}
                 ],
                 columnDefs: [
-                    {{ targets: [8, 9, 10], className: 'num' }},
-                    {{ targets: [0, 3, 5, 7], className: 't-num' }},
-                    {{ targets: [6], className: 'h2h' }}
+                    {{ targets: [7, 8, 9], className: 'num' }},
+                    {{ targets: [0, 2, 4, 6], className: 't-num' }},
+                    {{ targets: [5], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
                 pageLength: 50,
@@ -2611,13 +2742,13 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#sortPowerIndex').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortAPR').removeClass('active');
-                table.order([[8, 'desc']]).draw();  // Power Index is column 8
+                table.order([[7, 'desc']]).draw();  // Power Index is column 7
             }});
 
             $('#sortAPR').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
-                table.order([[9, 'desc']]).draw();  // APR is column 9
+                table.order([[8, 'desc']]).draw();  // APR is column 8
             }});
 
             // A/B model selector — re-renders rank/class-rank/PI columns

@@ -33,6 +33,15 @@
 </header>
 <article class="prose">
 <h2>2026-12-15</h2>
+<h3>Changed: Head-to-head and playoff rules</h3>
+<p><strong>What:</strong> A team is ranked just above a team it beat when the two are in the same classification, it won the season series outright, its winning percentage is at least as good, and their Power Indexes are within 0.05. A split series changes nothing, and results that run in a circle move nobody. This is a 2027 rule that replaces the league and statewide tiebreakers. It has been applied retroactively to the 2026 rankings. From 2027, playoff duals are left out of the rankings until the championship is over, then one final ranking counts them.</p>
+<p><strong>Why:</strong> The old tiebreakers favored league wins, left nonleague winners behind teams they beat, and could lift a team with a losing record far up the table on one result.</p>
+<p><strong>Impact:</strong> The 2026 rankings change: 80 boys teams and 93 girls teams have a new rank. Rankings for 2021 through 2025 are unchanged. Pages built from the 2026 rankings (team pages, seeding and committee packets) are rebuilt. To publish a year&#x27;s final ranking, add the year to <code>POSTSEASON_FINAL_RELEASED</code> in <code>generate_site.py</code>. The rule is described under &quot;Changes for 2027&quot; on the methodology page.</p>
+<h3>Fixed: The rankings table ignored head-to-head</h3>
+<p><strong>Problem:</strong> With TOSS as the primary model, the State rank and Class rank columns on the rankings table showed a plain Power Index sort. A team moved up by head-to-head got the 🪢 mark but kept its old number. Team pages and the seeding and committee packets already used the head-to-head rank.</p>
+<p><strong>Fix:</strong> The table shows the published rank, head-to-head included, for the primary model. The other models still show a plain Power Index sort.</p>
+<h3>Changed: Class label sits beside the school name</h3>
+<p><strong>What:</strong> The rankings table no longer has a Class column. The colored class label follows the school name.</p>
 <h3>Changed: The rankings table is the home page again</h3>
 <p><strong>What:</strong> oregontennis.org opens on the rankings table, as it did before Dec. 14. The separate home page is gone and <code>rankings.html</code> redirects to the home page. The table is tighter, classification labels are colored (6A blue, 5A purple, 4A/3A/2A/1A green), the top three ranks are gold, grey and bronze, Power Index is blue, APR and FQI are green, rows are striped, and the filters sit in one compact bar. The page background is white. Weekly rankings has boxed week buttons, centered Boys and Girls buttons and the weekly report in a card. No page links to the lineup pages for now; they still open by direct link.</p>
 <p><strong>Why:</strong> The home page put the rankings a click away, and the restyle took out the color and density that made the table easy to scan.</p>
