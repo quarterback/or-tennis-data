@@ -2189,7 +2189,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 <tr>
                     <th>State rank</th>
                     <th>School</th>
-                    <th>Class</th>
                     <th>Class rank</th>
                     <th>League</th>
                     <th>Record</th>
@@ -2463,12 +2462,14 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             return `<span class="${{cls}}">${{r}}</span>`;
                         }}
                     }},
-                    {{ data: 'school_name', render: d => `<span class="school-name">${{d}}</span>` }},
                     {{
-                        data: 'classification',
-                        render: (d, t) => {{
-                            if (t !== 'display' || !d) return d || '-';
-                            return `<span class="tag class-${{d.slice(0, 2).toLowerCase()}}">${{d}}</span>`;
+                        // The class label sits beside the school name, not in its own column.
+                        data: 'school_name',
+                        render: (d, t, row) => {{
+                            if (t !== 'display') return d;
+                            const c = row.classification;
+                            const tag = c ? ` <span class="tag class-${{c.slice(0, 2).toLowerCase()}}">${{c}}</span>` : '';
+                            return `<span class="school-name">${{d}}</span>${{tag}}`;
                         }}
                     }},
                     {{
@@ -2574,9 +2575,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     }}
                 ],
                 columnDefs: [
-                    {{ targets: [8, 9, 10], className: 'num' }},
-                    {{ targets: [0, 3, 5, 7], className: 't-num' }},
-                    {{ targets: [6], className: 'h2h' }}
+                    {{ targets: [7, 8, 9], className: 'num' }},
+                    {{ targets: [0, 2, 4, 6], className: 't-num' }},
+                    {{ targets: [5], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
                 pageLength: 50,
@@ -2611,13 +2612,13 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#sortPowerIndex').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortAPR').removeClass('active');
-                table.order([[8, 'desc']]).draw();  // Power Index is column 8
+                table.order([[7, 'desc']]).draw();  // Power Index is column 7
             }});
 
             $('#sortAPR').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
-                table.order([[9, 'desc']]).draw();  // APR is column 9
+                table.order([[8, 'desc']]).draw();  // APR is column 8
             }});
 
             // A/B model selector — re-renders rank/class-rank/PI columns
