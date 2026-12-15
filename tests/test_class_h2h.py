@@ -1,4 +1,4 @@
-"""The 2027 head-to-head rule: apply_class_h2h().
+"""The head-to-head rule for 2026 on: apply_class_h2h().
 
 A team sits just above a team it beat when they share a classification, it won
 the series outright, its record is at least as good, and their Power Indexes

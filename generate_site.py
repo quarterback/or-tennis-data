@@ -79,10 +79,11 @@ LEAGUE_DEPTH_TOP_N = 4  # Top-N APR average used as league depth
 H2H_THRESHOLD = 0.02  # Teams within 2% PI difference eligible for H2H swap
 H2H_LEAGUE_RANK_THRESHOLD = 2  # Teams within 2 league rank spots eligible for league-based H2H
 
-# From 2027 the three head-to-head passes above are replaced by one rule that
-# works within a classification; see apply_class_h2h(). Seasons through 2026
+# From 2026 the three head-to-head passes above are replaced by one rule that
+# works within a classification; see apply_class_h2h(). It was adopted in
+# December 2026 and applied back to the 2026 season. Seasons through 2025
 # keep the order they were published with.
-H2H_CLASS_RULE_START_YEAR = 2027
+H2H_CLASS_RULE_START_YEAR = 2026
 H2H_CLASS_PI_BAND = 0.05  # how close two teams' Power Indexes must be
 
 # Postseason duals (the state team playoffs) are left out of the rankings
@@ -653,7 +654,7 @@ def get_head_to_head(school1_meets, school1_id, school2_id):
 
 def apply_class_h2h(ranked, school_info, meets_for,
                     band=H2H_CLASS_PI_BAND):
-    """Head-to-head ordering within a classification (2027 on).
+    """Head-to-head ordering within a classification (2026 on).
 
     A team is placed just above a team it beat when all four hold:
       1. they are in the same classification;
@@ -1501,7 +1502,7 @@ def build_rankings(data_dir, master_school_list):
                 return False
 
             if int(year) >= H2H_CLASS_RULE_START_YEAR:
-                # 2027 on: one rule, within a classification. See apply_class_h2h().
+                # 2026 on: one rule, within a classification. See apply_class_h2h().
                 ranked, h2h_swaps = apply_class_h2h(
                     ranked, school_info,
                     lambda sid: raw_data_cache[year][gender].get(sid, {}).get('meets', []),
@@ -2561,6 +2562,10 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 return TOSS_IS_PRIMARY ? (m === 'toss') : (m === 'current');
             }}
             function modelVal(row, fieldMap, fallback) {{
+                // The primary model's rank is the published one, which includes
+                // head-to-head. The rank_<model> fields are plain Power Index
+                // sorts, for comparing models.
+                if (isPrimaryModel(currentModel) && (fieldMap === MODEL_RANK_FIELD || fieldMap === MODEL_CLASS_RANK_FIELD)) return row[fallback];
                 const f = fieldMap[currentModel];
                 const v = row[f];
                 return (v !== undefined && v !== null) ? v : row[fallback];
