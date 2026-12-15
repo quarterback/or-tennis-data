@@ -8,8 +8,8 @@
 same classification, it won the season series outright, its winning
 percentage is at least as good, and their Power Indexes are within 0.05. A
 split series changes nothing, and results that run in a circle move nobody.
-This replaces the league and statewide tiebreakers, and it applies to the
-2026 rankings as well as 2027 on. From 2027, playoff duals are left out of
+This is a 2027 rule that replaces the league and statewide tiebreakers. It
+has been applied retroactively to the 2026 rankings. From 2027, playoff duals are left out of
 the rankings until the championship is over, then one final ranking counts
 them.
 
