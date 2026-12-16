@@ -32,6 +32,13 @@
   <h1>Changelog</h1>
 </header>
 <article class="prose">
+<h2>2026-12-16</h2>
+<h3>Added: OSAA numbers, for reference</h3>
+<p><strong>What:</strong> The rankings table ends with three columns from the OSAA&#x27;s method, grouped under &quot;OSAA rank&quot; and set apart from this site&#x27;s own numbers. Average is the average of a team&#x27;s RPI rank and Colley rank within its classification; lower is better. RPI and Colley are the two ratings behind it; higher is better. All three sort. Point at a number, or tab to it, to see the team&#x27;s rank on that measure. Every season from 2021 has them.</p>
+<p>This site&#x27;s columns come first and still set the order: Power rank, School, Class rank, Power Index, APR and FQI. &quot;State rank&quot; is now &quot;Power rank,&quot; so it isn&#x27;t taken for an OSAA ranking.</p>
+<p>Every column heading except School has a short explanation that opens on hover, keyboard focus or tap. On a phone it sits along the bottom of the screen.</p>
+<p><strong>Why:</strong> The OSAA&#x27;s method is likely to be the primary measure for the team playoffs. It is shown for comparison. The site ranks by the Power Index.</p>
+<p><strong>Impact:</strong> Each team in <code>processed_rankings.json</code> gains <code>osaa_rank</code>, <code>osaa_rpi</code>, <code>osaa_rpi_rank</code>, <code>osaa_colley</code> and <code>osaa_colley_rank</code>. The method is the one already used in the committee packets. It is described under &quot;OSAA numbers&quot; on the methodology page.</p>
 <h2>2026-12-15</h2>
 <h3>Changed: Head-to-head and playoff rules</h3>
 <p><strong>What:</strong> A team is ranked just above a team it beat when the two are in the same classification, it won the season series outright, its winning percentage is at least as good, and their Power Indexes are within 0.05. A split series changes nothing, and results that run in a circle move nobody. This is a 2027 rule that replaces the league and statewide tiebreakers. It has been applied retroactively to the 2026 rankings. From 2027, playoff duals are left out of the rankings until the championship is over, then one final ranking counts them.</p>

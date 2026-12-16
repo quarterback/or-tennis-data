@@ -2169,6 +2169,10 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   #rankingsTable tbody tr:hover td {{ background: var(--green-wash); }}
   #rankingsTable tbody tr.shown td {{ background: var(--green-wash); }}
   .table abbr {{ text-decoration: none; cursor: help; }}
+  .table th .tip {{ border-bottom: 0; }}
+  /* Two-word headings wrap, so spelled-out labels don't widen the table. */
+  #rankingsTable thead th {{ white-space: normal; line-height: var(--lh-tight); vertical-align: bottom; }}
+  #rankingsTable thead th.osaa-group, #rankingsTable thead th.osaa-col {{ white-space: nowrap; }}
   #rankingsTable {{ font-size: 0.875rem; }}
   #rankingsTable th, #rankingsTable td {{ padding: 6px var(--s-2); vertical-align: middle; }}
   .school-name {{ font-weight: 600; white-space: nowrap; }}
@@ -2177,6 +2181,12 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .rank-2 {{ color: var(--silver); }}
   .rank-3 {{ color: var(--bronze); }}
   .rank-nr {{ color: var(--muted); font-weight: 600; }}
+  .osaa-rank {{ cursor: help; border-radius: 4px; }}
+  /* The OSAA's numbers are reference only: set apart at the end and muted. */
+  #rankingsTable .osaa-col {{ color: var(--muted); }}
+  #rankingsTable th.osaa-group, #rankingsTable th.osaa-col:first-child, #rankingsTable td.osaa-col:nth-child(11) {{ border-left: 1px solid var(--line); }}
+  #rankingsTable th.osaa-group {{ color: var(--muted); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: 0; cursor: default; }}
+  #rankingsTable th.osaa-col {{ font-weight: 600; padding-top: 2px; }}
   .power-index {{ font-weight: 600; color: var(--blue); }}
   .apr-high {{ color: var(--green); font-weight: 600; }}
   .apr-mid {{ color: var(--ink-2); }}
@@ -2311,16 +2321,22 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         <table id="rankingsTable" class="table">
             <thead>
                 <tr>
-                    <th>State rank</th>
-                    <th>School</th>
-                    <th>Class rank</th>
-                    <th>League</th>
-                    <th>Record</th>
-                    <th>Head-to-head</th>
-                    <th>League record</th>
-                    <th>Power Index</th>
-                    <th><abbr title="Adjusted Power Rating">APR</abbr></th>
-                    <th><abbr title="Flight Quality Index">FQI</abbr></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands among all teams on this site. Teams are ordered by Power Index, then adjusted for head-to-head results.">Power rank</span></th>
+                    <th rowspan="2">School</th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands in its classification on this site.">Class rank</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
+                    <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="How the OSAA's method rates each team. These numbers don't change this site's ranks.">OSAA rank</span></th>
+                </tr>
+                <tr>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="The average of a team's RPI rank and Colley rank in its classification. Lower is better.">Average</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="Rating Percentage Index. It combines a team's winning percentage (35%) and its opponents' (65%). Higher is better.">RPI</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="A rating from wins and losses, adjusted for how strong the opponents are. Higher is better.">Colley</span></th>
                 </tr>
             </thead>
             <tbody></tbody>
@@ -2484,6 +2500,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   </div>
 </footer>
 
+    <script src="/js/tip.js" defer></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 
@@ -2573,6 +2590,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
             table = $('#rankingsTable').DataTable({{
                 data: rankings,
+                autoWidth: false,  // let the columns size to their content
                 columns: [
                     {{
                         data: 'rank',
@@ -2612,6 +2630,39 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             else if (r === 2) rankCls = 'rank-2';
                             else if (r === 3) rankCls = 'rank-3';
                             return `<span class="${{rankCls}}">${{r}}</span>`;
+                        }}
+                    }},
+                    {{
+                        data: 'power_index',
+                        render: (d, t, row) => {{
+                            const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
+                            if (t !== 'display') return v;
+                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${{MODEL_LABEL[currentModel]}}</span>`;
+                            return `<span class="power-index">${{v.toFixed(4)}}</span>${{tag}}`;
+                        }}
+                    }},
+                    {{
+                        data: 'apr',
+                        render: (d, t) => {{
+                            if (t !== 'display') return d;
+                            let cls = 'apr-mid';
+                            if (d >= 0.55) cls = 'apr-high';
+                            else if (d < 0.40) cls = 'apr-low';
+                            return `<span class="${{cls}}">${{d.toFixed(4)}}</span>`;
+                        }}
+                    }},
+                    {{
+                        // FQI (opponent-weighted flight quality) for 2026+ entries;
+                        // falls back to raw fws_pct/100 for historical seasons.
+                        data: (row) => row.fqi != null ? row.fqi : (row.fws_pct != null ? row.fws_pct / 100 : 0),
+                        render: (d, t, row) => {{
+                            if (t !== 'display') return d;
+                            const fqiPlus = row.fqi_plus || row.fws_plus || 100;
+                            let cls = '';
+                            if (fqiPlus >= 115) cls = 'apr-high';
+                            else if (fqiPlus < 85) cls = 'apr-low';
+                            const tooltip = `FQI+ ${{fqiPlus}} (100 = classification average)`;
+                            return `<abbr class="${{cls}}" title="${{tooltip}}" style="cursor:help; text-decoration:none;">${{d.toFixed(4)}}</abbr>`;
                         }}
                     }},
                     {{ data: 'league', render: (d) => d ? `<span class="league-name">${{d}}</span>` : '-' }},
@@ -2671,43 +2722,45 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     }},
                     {{ data: 'league_record' }},
                     {{
-                        data: 'power_index',
+                        // The OSAA's number: the average of the team's RPI rank and Colley
+                        // rank within its classification. Lower is better. Equal averages
+                        // go to the better Colley rank, as the OSAA breaks them.
+                        data: 'osaa_rank',
                         render: (d, t, row) => {{
-                            const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
-                            if (t !== 'display') return v;
-                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${{MODEL_LABEL[currentModel]}}</span>`;
-                            return `<span class="power-index">${{v.toFixed(4)}}</span>${{tag}}`;
+                            const avg = d == null ? null : (row.osaa_rpi_rank + row.osaa_colley_rank) / 2;
+                            if (t === 'sort' || t === 'type') return avg == null ? 99999 : avg + row.osaa_colley_rank / 10000;
+                            if (t !== 'display') return avg;
+                            if (avg == null) return '<span class="rank-nr">-</span>';
+                            const why = `No. ${{d}} in ${{row.classification}} by the OSAA method: RPI rank ${{row.osaa_rpi_rank}}, Colley rank ${{row.osaa_colley_rank}}`;
+                            return `<span class="osaa-rank" tabindex="0" title="${{why}}">${{avg.toFixed(1)}}</span>`;
                         }}
                     }},
                     {{
-                        data: 'apr',
-                        render: (d, t) => {{
+                        data: 'osaa_rpi',
+                        orderSequence: ['desc', 'asc'],
+                        render: (d, t, row) => {{
+                            if (t === 'sort' || t === 'type') return d == null ? -1 : d;
                             if (t !== 'display') return d;
-                            let cls = 'apr-mid';
-                            if (d >= 0.55) cls = 'apr-high';
-                            else if (d < 0.40) cls = 'apr-low';
-                            return `<span class="${{cls}}">${{d.toFixed(4)}}</span>`;
+                            if (d == null) return '<span class="rank-nr">-</span>';
+                            return `<span class="osaa-rank" tabindex="0" title="No. ${{row.osaa_rpi_rank}} in ${{row.classification}}">${{(d * 1000).toFixed(1)}}</span>`;
                         }}
                     }},
                     {{
-                        // FQI (opponent-weighted flight quality) for 2026+ entries;
-                        // falls back to raw fws_pct/100 for historical seasons.
-                        data: (row) => row.fqi != null ? row.fqi : (row.fws_pct != null ? row.fws_pct / 100 : 0),
+                        data: 'osaa_colley',
+                        orderSequence: ['desc', 'asc'],
                         render: (d, t, row) => {{
+                            if (t === 'sort' || t === 'type') return d == null ? -1 : d;
                             if (t !== 'display') return d;
-                            const fqiPlus = row.fqi_plus || row.fws_plus || 100;
-                            let cls = '';
-                            if (fqiPlus >= 115) cls = 'apr-high';
-                            else if (fqiPlus < 85) cls = 'apr-low';
-                            const tooltip = `FQI+ ${{fqiPlus}} (100 = classification average)`;
-                            return `<abbr class="${{cls}}" title="${{tooltip}}" style="cursor:help; text-decoration:none;">${{d.toFixed(4)}}</abbr>`;
+                            if (d == null) return '<span class="rank-nr">-</span>';
+                            return `<span class="osaa-rank" tabindex="0" title="No. ${{row.osaa_colley_rank}} in ${{row.classification}}">${{(d * 1000).toFixed(1)}}</span>`;
                         }}
                     }}
                 ],
                 columnDefs: [
-                    {{ targets: [7, 8, 9], className: 'num' }},
-                    {{ targets: [0, 2, 4, 6], className: 't-num' }},
-                    {{ targets: [5], className: 'h2h' }}
+                    {{ targets: [3, 4, 5], className: 'num' }},
+                    {{ targets: [10, 11, 12], className: 'num osaa-col' }},
+                    {{ targets: [0, 2, 7, 9], className: 't-num' }},
+                    {{ targets: [8], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
                 pageLength: 50,
@@ -2742,13 +2795,13 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#sortPowerIndex').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortAPR').removeClass('active');
-                table.order([[7, 'desc']]).draw();  // Power Index is column 7
+                table.order([[3, 'desc']]).draw();  // Power Index is column 3
             }});
 
             $('#sortAPR').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
-                table.order([[8, 'desc']]).draw();  // APR is column 8
+                table.order([[4, 'desc']]).draw();  // APR is column 4
             }});
 
             // A/B model selector — re-renders rank/class-rank/PI columns
@@ -4446,6 +4499,37 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
+def attach_osaa_ranks(rankings):
+    """Add the OSAA's own ranking to every row, for comparison.
+
+    The method is osaa_ranking() in build_committee_data.py: RPI (0.35 WWP +
+    0.65 OWP) and Colley, each ranked within the classification, then averaged.
+    Adds osaa_rank, osaa_rpi, osaa_rpi_rank, osaa_colley and osaa_colley_rank;
+    they are None for a team the method doesn't rank.
+    """
+    # Imported here: both modules import this one.
+    from build_committee_data import osaa_ranking
+    from season_duals import load_year
+
+    by_year = defaultdict(list)
+    for row in rankings:
+        by_year[int(row['year'])].append(row)
+    for year, rows in by_year.items():
+        duals = load_year(year)
+        for gender in ('Boys', 'Girls'):
+            osaa = osaa_ranking(rows, duals, gender)
+            for row in rows:
+                if row['gender'] != gender:
+                    continue
+                o = osaa.get(row['school_id']) or {}
+                row['osaa_rank'] = o.get('rank')
+                row['osaa_rpi'] = o.get('rpi')
+                row['osaa_rpi_rank'] = o.get('rpiRank')
+                row['osaa_colley'] = o.get('colley')
+                row['osaa_colley_rank'] = o.get('colleyRank')
+    return rankings
+
+
 def main():
     script_dir = Path(__file__).parent
     repo_root = script_dir
@@ -4462,6 +4546,7 @@ def main():
 
     print("Building rankings...")
     rankings, school_data, raw_data_cache, school_info = build_rankings(data_dir, master_school_list)
+    attach_osaa_ranks(rankings)
 
     print("Loading state tournament results...")
     state_results = load_state_tournament_results(state_results_file)

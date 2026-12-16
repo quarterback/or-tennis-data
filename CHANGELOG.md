@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-16
+
+### Added: OSAA numbers, for reference
+
+**What:** The rankings table ends with three columns from the OSAA's
+method, grouped under "OSAA rank" and set apart from this site's own
+numbers. Average is the average of a team's RPI rank and Colley rank within
+its classification; lower is better. RPI and Colley are the two ratings
+behind it; higher is better. All three sort. Point at a number, or tab to
+it, to see the team's rank on that measure. Every season from 2021 has them.
+
+This site's columns come first and still set the order: Power rank, School,
+Class rank, Power Index, APR and FQI. "State rank" is now "Power rank," so
+it isn't taken for an OSAA ranking.
+
+Every column heading except School has a short explanation that opens on
+hover, keyboard focus or tap. On a phone it sits along the bottom of the
+screen.
+
+**Why:** The OSAA's method is likely to be the primary measure for the team
+playoffs. It is shown for comparison. The site ranks by the Power Index.
+
+**Impact:** Each team in `processed_rankings.json` gains `osaa_rank`,
+`osaa_rpi`, `osaa_rpi_rank`, `osaa_colley` and `osaa_colley_rank`. The
+method is the one already used in the committee packets. It is described
+under "OSAA numbers" on the methodology page.
+
 ## 2026-12-15
 
 ### Changed: Head-to-head and playoff rules

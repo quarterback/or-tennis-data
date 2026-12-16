@@ -287,6 +287,33 @@ select:focus, input:focus, textarea:focus { border-color: var(--green); outline:
 
 .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: var(--step--1); font-weight: 600; line-height: 1.6; white-space: nowrap; background: var(--line-soft); color: var(--ink-2); }
 .tag.ok { background: var(--green-wash); color: var(--green-dark); }
+/* A short explanation that opens above its label on hover, keyboard focus or tap.
+   <span class="tip" tabindex="0" data-tip="...">Label</span> */
+.tip { position: relative; cursor: help; border-bottom: 1px dotted currentColor; }
+.tip::after {
+  content: attr(data-tip); position: absolute; z-index: 20; bottom: calc(100% + 6px); left: 0;
+  width: max-content; max-width: 16rem; padding: var(--s-2) var(--s-3); border-radius: 6px;
+  background: var(--ink); color: #fff; font-size: var(--step--1); font-weight: 400;
+  line-height: var(--lh-snug); text-align: left; white-space: normal;
+  opacity: 0; visibility: hidden; transition: opacity 0.12s; pointer-events: none;
+}
+.tip:hover::after, .tip:focus::after { opacity: 1; visibility: visible; }
+.tip.end::after { left: auto; right: 0; }
+/* On a phone the explanation sits along the bottom of the screen, so it
+   can't run off either edge of a table that scrolls sideways. */
+@media (max-width: 39.99rem) {
+  .tip::after, .tip.end::after { position: fixed; top: auto; bottom: var(--s-4); left: var(--s-4); right: var(--s-4); width: auto; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tip::after { transition: none; } }
+/* With js/tip.js loaded, one box is placed against the window instead, so a
+   scrolling table can't clip it. */
+.tip-js .tip::after { display: none; }
+.tip-box {
+  position: fixed; z-index: 50; max-width: 16rem; padding: var(--s-2) var(--s-3); border-radius: 6px;
+  background: var(--ink); color: #fff; font-size: var(--step--1); line-height: var(--lh-snug); pointer-events: none;
+}
+.tip-box.bar { left: var(--s-4); right: var(--s-4); bottom: var(--s-4); max-width: none; }
+
 /* Classification labels keep one color each across the site. */
 .tag.class-6a { background: var(--blue); color: #fff; }
 .tag.class-5a { background: var(--purple); color: #fff; }
