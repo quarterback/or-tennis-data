@@ -2,24 +2,25 @@
 
 ## 2026-12-16
 
-### Added: OSAA, RPI and Colley rank columns
+### Added: OSAA, RPI and Colley columns
 
-**What:** The rankings table shows three ranks from the OSAA's method beside
-this site's class rank, as the OSAA's own rankings pages do: OSAA rank, RPI
-rank and Colley rank, all within the classification. OSAA rank is the
-average of the other two. Point at an RPI or Colley rank, or tab to it, to
-see the rating behind it. Every season from 2021 has them. To make room,
-"State rank" and "Class rank" are now headed "State" and "Class," and
-"Head-to-head" is "H2H."
+**What:** The rankings table shows three numbers from the OSAA's method
+beside this site's ranks. OSAA is the average of a team's RPI rank and
+Colley rank within its classification, shown as a number such as 3.5; lower
+is better. RPI and Colley are the two ratings behind it, in the OSAA's
+format; higher is better. All three sort. Point at a number, or tab to it,
+to see the team's rank on that measure. Every season from 2021 has them.
+To make room, "State rank" and "Class rank" are now headed "State" and
+"Class," and "Head-to-head" is "H2H."
 
 **Why:** The OSAA's method is likely to be the primary measure for the team
-playoffs. Seeing it next to the Power Index class rank shows where the two
-agree and where they don't.
+playoffs. Showing its numbers, not just the final position, makes near-ties
+and gaps visible next to the Power Index.
 
 **Impact:** Each team in `processed_rankings.json` gains `osaa_rank`,
 `osaa_rpi`, `osaa_rpi_rank`, `osaa_colley` and `osaa_colley_rank`. The
 method is the one already used in the committee packets. It is described
-under "OSAA rank" on the methodology page.
+under "OSAA numbers" on the methodology page.
 
 ## 2026-12-15
 
