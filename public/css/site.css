@@ -62,6 +62,15 @@
  *   .empty       what an empty table or list says
  */
 
+/* ── Fonts ────────────────────────────────────────────────────────────────
+   Public Sans (SIL Open Font License, fonts/public-sans/OFL.txt) for all
+   headings and body text. */
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/public-sans/PublicSans-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/public-sans/PublicSans-Italic.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/public-sans/PublicSans-SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/public-sans/PublicSans-Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Public Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fonts/public-sans/PublicSans-ExtraBold.woff2') format('woff2'); }
+
 :root {
   /* Color */
   --green: #198754;
@@ -81,7 +90,7 @@
   --bronze: #b5651d;
 
   /* Type */
-  --font: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --ring: rgba(25, 135, 84, 0.5);
   --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);

@@ -47,6 +47,8 @@
 </header>
 <article class="prose">
 <h2>2026-12-16</h2>
+<h3>Changed: Public Sans for all text</h3>
+<p><strong>What:</strong> Headings and body text on every page use Public Sans, served from <code>fonts/public-sans/</code>, in place of each device&#x27;s system font. The type scale in <code>css/site.css</code> is unchanged.</p>
 <h3>Fixed: Link previews and page descriptions</h3>
 <p><strong>Problem:</strong> The home page&#x27;s link preview pointed at an image that was never published, so shared links showed no picture. Most other site pages had no description or preview tags at all.</p>
 <p><strong>Fix:</strong> Every page has a description and a link preview card. Site pages use a new card image, <code>og-card.png</code>, with the OPI mark and the site name; the Oregon Scorebook pages keep their own card. The tags come from <code>site_meta.py</code>, which the page generators share.</p>

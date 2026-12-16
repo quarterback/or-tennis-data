@@ -2,6 +2,12 @@
 
 ## 2026-12-16
 
+### Changed: Public Sans for all text
+
+**What:** Headings and body text on every page use Public Sans, served from
+`fonts/public-sans/`, in place of each device's system font. The type scale
+in `css/site.css` is unchanged.
+
 ### Fixed: Link previews and page descriptions
 
 **Problem:** The home page's link preview pointed at an image that was never
