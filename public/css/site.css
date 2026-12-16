@@ -62,6 +62,27 @@
  *   .empty       what an empty table or list says
  */
 
+/*
+Font: 		Margo and Marcel
+Style: 		Medium
+URL: 		https://youworkforthem.com/font/T29612/margo-and-marcel
+Foundry: 	Komet & Flicker
+Foundry: 	https://youworkforthem.com/designer/2072/komet-amp-flicker
+Copyright:	Copyright © 2025 by Komet & Flicker.
+Version: 	17
+Created:	July 06, 2025
+License: 	https://www.youworkforthem.com/font-license 
+License: 	The WebFont(s) listed in this document must follow the YouWorkForThem
+			WebFont license rules. All other parties are strictly restricted 
+			from using the WebFonts(s) listed without a purchased license. 
+			All details above must always remain unaltered and visible in your CSS.
+*/
+@font-face {
+  font-family: 'Margo and Marcel'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/margo-and-marcel/margo-and-marcel-medium.woff2') format('woff2'),
+       url('../fonts/margo-and-marcel/margo-and-marcel-medium.woff') format('woff');
+}
+
 /* ── Fonts ────────────────────────────────────────────────────────────────
    Public Sans (SIL Open Font License, fonts/public-sans/OFL.txt) for all
    headings and body text. */
@@ -194,16 +215,20 @@ p { margin: 0 0 var(--s-4); max-width: var(--measure); }
 .masthead .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding-block: var(--s-3); }
 .masthead .brand { color: #fff; font-weight: 600; font-size: var(--step-1); line-height: var(--lh-snug); text-decoration: none; margin-right: auto; }
 .masthead .brand:hover { color: #fff; }
-/* Wordmark: an OPI mark in tennis-ball yellow beside the full name. The mark
-   is drawn here, so every page that uses .masthead .brand gets it. The empty
-   alt text after the slash keeps screen readers from reading "OPI" twice. */
-.masthead .brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 700; letter-spacing: -0.01em; }
-.masthead .brand::before {
-  content: "OPI" / "";
-  display: inline-block; padding: 1px 7px; border-radius: 6px;
-  background: #e2f046; color: var(--green-dark);
-  font-size: 0.9em; font-weight: 800; letter-spacing: 0.02em; line-height: 1.35;
+/* Wordmark: a tennis ball (Phosphor Icons, MIT, icons/PHOSPHOR-LICENSE.txt)
+   beside the site name in Margo and Marcel. Drawn here, so every page that
+   uses .masthead .brand gets it without markup changes. */
+.masthead .brand {
+  display: inline-flex; align-items: center; gap: 0.45em;
+  font-family: 'Margo and Marcel', var(--font); font-weight: 500;
+  font-size: var(--step-1); letter-spacing: 0.04em; line-height: 1.1;
 }
+.masthead .brand::before {
+  content: ""; flex: none; width: 1.35em; height: 1.35em; background: #e2f046;
+  -webkit-mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
+          mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
+}
+@media (max-width: 39.99rem) { .masthead .brand { font-size: 1rem; letter-spacing: 0.03em; } }
 .masthead nav { display: flex; gap: 2px; }
 .masthead nav a {
   color: rgba(255, 255, 255, 0.88); text-decoration: none; white-space: nowrap;

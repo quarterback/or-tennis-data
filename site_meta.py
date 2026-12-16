@@ -10,7 +10,7 @@ from html import escape
 SITE = 'https://oregontennis.org'
 SITE_NAME = 'Oregon Tennis Power Index'
 CARD = f'{SITE}/og-card.png'
-CARD_ALT = 'Oregon Tennis Power Index (OPI): Oregon high school tennis rankings'
+CARD_ALT = 'Oregon Tennis Power Index: Oregon high school tennis rankings'
 
 
 def social_tags(title, description, path):
@@ -23,6 +23,8 @@ def social_tags(title, description, path):
     d = escape(description, quote=True)
     url = escape(SITE + path, quote=True)
     return '\n'.join([
+        '<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+        '<link rel="apple-touch-icon" href="/icons/site-touch-icon.png">',
         f'<meta name="description" content="{d}">',
         '<meta property="og:type" content="website">',
         f'<meta property="og:site_name" content="{SITE_NAME}">',

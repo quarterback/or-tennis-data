@@ -25,8 +25,10 @@ Oregon Scorebook pages keep their own card. The tags come from
 header, browser tabs, packets and the sign-in and reminder emails. The home
 page's browser title and link preview say what the page is: Oregon High
 School Tennis Rankings & Match Log. The address is still oregontennis.org. The Oregon Scorebook pages
-keep their name. OPI is the short name: the header shows it as a
-yellow mark beside the full name, and the methodology page spells it out.
+keep their name. OPI is the short name; the methodology page spells it
+out. The header wordmark is a tennis ball beside the name set in Margo and
+Marcel, and the same ball, on the site green, is the browser-tab and
+home-screen icon. The ball comes from Phosphor Icons (MIT license).
 
 **Why:** "Oregon High School Tennis Rankings" read like a name for the OSAA's
 rankings. The new name matches the Power Index the site is built on.
