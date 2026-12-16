@@ -16,6 +16,10 @@ Class rank, Power Index, APR and FQI. "State rank" is now "Power rank," so
 it isn't taken for an OSAA ranking. "Head-to-head" is "H2H" and "League
 record" is "Lg. rec." to make room.
 
+Every column heading except School has a short explanation that opens on
+hover, keyboard focus or tap. On a phone it sits along the bottom of the
+screen.
+
 **Why:** The OSAA's method is likely to be the primary measure for the team
 playoffs. It is shown for comparison. The site ranks by the Power Index.
 

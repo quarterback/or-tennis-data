@@ -2169,6 +2169,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   #rankingsTable tbody tr:hover td {{ background: var(--green-wash); }}
   #rankingsTable tbody tr.shown td {{ background: var(--green-wash); }}
   .table abbr {{ text-decoration: none; cursor: help; }}
+  .table th .tip {{ border-bottom: 0; }}
   #rankingsTable {{ font-size: 0.875rem; }}
   #rankingsTable th, #rankingsTable td {{ padding: 6px var(--s-2); vertical-align: middle; }}
   .school-name {{ font-weight: 600; white-space: nowrap; }}
@@ -2317,22 +2318,22 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         <table id="rankingsTable" class="table">
             <thead>
                 <tr>
-                    <th rowspan="2"><abbr title="This site's rank among all teams, by Power Index with head-to-head">Power rank</abbr></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rank among all teams: Power Index order, with head-to-head applied.">Power rank</span></th>
                     <th rowspan="2">School</th>
-                    <th rowspan="2"><abbr title="This site's rank within the classification">Class rank</abbr></th>
-                    <th rowspan="2">Power Index</th>
-                    <th rowspan="2"><abbr title="Adjusted Power Rating">APR</abbr></th>
-                    <th rowspan="2"><abbr title="Flight Quality Index">FQI</abbr></th>
-                    <th rowspan="2">League</th>
-                    <th rowspan="2">Record</th>
-                    <th rowspan="2"><abbr title="Head-to-head record against nearby teams">H2H</abbr></th>
-                    <th rowspan="2">Lg. rec.</th>
-                    <th colspan="3" class="osaa-group">OSAA, for reference</th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rank within the classification.">Class rank</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="65% APR + 25% FQI + 10% oGS. Higher is better.">Power Index</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating: 25% winning percentage, 50% opponents' winning percentage, 25% their opponents' winning percentage.">APR</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index: results at each flight, weighted by the opponent's strength.">FQI</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="League or special district.">League</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Dual match wins, losses and ties.">Record</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against nearby teams. 🪢 marks a team moved up for a head-to-head win.">H2H</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record in league duals.">Lg. rec.</span></th>
+                    <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="Numbers from the OSAA's ranking method. They don't affect this site's ranks.">OSAA, for reference</span></th>
                 </tr>
                 <tr>
-                    <th class="osaa-col"><abbr title="The average of RPI rank and Colley rank within the classification. Lower is better">Avg.</abbr></th>
-                    <th class="osaa-col"><abbr title="RPI rating: 35% weighted winning percentage + 65% opponents' winning percentage. Higher is better">RPI</abbr></th>
-                    <th class="osaa-col"><abbr title="Colley rating: wins and losses, adjusted for opponents. Higher is better">Colley</abbr></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="The average of RPI rank and Colley rank within the classification. Lower is better.">Avg.</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="RPI rating: 35% weighted winning percentage + 65% opponents' winning percentage. Higher is better.">RPI</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="Colley rating: wins and losses, adjusted for opponents. Higher is better.">Colley</span></th>
                 </tr>
             </thead>
             <tbody></tbody>
