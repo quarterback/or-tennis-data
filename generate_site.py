@@ -2123,7 +2123,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oregon High School Tennis Rankings &amp; Match Log</title>
-{social_tags('Oregon High School Tennis Rankings & Match Log', "Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon, with records, head-to-head results and the OSAA's numbers for comparison.", '/')}
+{social_tags('Oregon High School Tennis Rankings & Match Log', 'A power rating index for OSAA varsity boys & girls high school tennis in Oregon.', '/')}
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="/css/site.css">
 <style>
