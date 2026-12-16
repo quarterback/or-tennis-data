@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-17
+
+### Added: A password in front of the committee tools and lineup validator
+
+**What:** `/tools` lists the committee packets, chair tools, selection board
+and team playoff lineup validator. Those pages, and the playoff lineup admin
+page, now ask for a password first. A sharing link, any of those pages with
+`?key=PASSWORD`, lets someone in without typing it. Once in, a visitor stays
+in for 90 days. The rankings, weekly rankings and the rest of the site stay
+public.
+
+**Why:** The tools work, but they aren't for the public yet. The password
+keeps people from wandering in while still letting the site's owner share
+them.
+
+**Impact:** The password is the `TOOLS_PASSWORD` environment variable in
+Netlify. Until it is set, the pages stay open. Changing it signs everyone
+out. The gate is a Netlify edge function,
+`netlify/edge-functions/tools-gate.js`. It keeps casual visitors out; it is
+not account security, and the data files the pages read stay public.
+
 ## 2026-12-16
 
 ### Changed: Public Sans for all text
