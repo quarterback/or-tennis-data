@@ -52,6 +52,9 @@
   #rankingsTable tbody tr.shown td { background: var(--green-wash); }
   .table abbr { text-decoration: none; cursor: help; }
   .table th .tip { border-bottom: 0; }
+  /* Two-word headings wrap, so spelled-out labels don't widen the table. */
+  #rankingsTable thead th { white-space: normal; line-height: var(--lh-tight); vertical-align: bottom; }
+  #rankingsTable thead th.osaa-group, #rankingsTable thead th.osaa-col { white-space: nowrap; }
   #rankingsTable { font-size: 0.875rem; }
   #rankingsTable th, #rankingsTable td { padding: 6px var(--s-2); vertical-align: middle; }
   .school-name { font-weight: 600; white-space: nowrap; }
@@ -213,22 +216,22 @@
         <table id="rankingsTable" class="table">
             <thead>
                 <tr>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rank among all teams: Power Index order, with head-to-head applied.">Power rank</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands among all teams on this site. Teams are ordered by Power Index, then adjusted for head-to-head results.">Power rank</span></th>
                     <th rowspan="2">School</th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rank within the classification.">Class rank</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="65% APR + 25% FQI + 10% oGS. Higher is better.">Power Index</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating: 25% winning percentage, 50% opponents' winning percentage, 25% their opponents' winning percentage.">APR</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index: results at each flight, weighted by the opponent's strength.">FQI</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="League or special district.">League</span></th>
-                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Dual match wins, losses and ties.">Record</span></th>
-                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against nearby teams. 🪢 marks a team moved up for a head-to-head win.">H2H</span></th>
-                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record in league duals.">Lg. rec.</span></th>
-                    <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="Numbers from the OSAA's ranking method. They don't affect this site's ranks.">OSAA, for reference</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands in its classification on this site.">Class rank</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
+                    <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="How the OSAA's method rates each team. These numbers don't change this site's ranks.">OSAA rank</span></th>
                 </tr>
                 <tr>
-                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="The average of RPI rank and Colley rank within the classification. Lower is better.">Avg.</span></th>
-                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="RPI rating: 35% weighted winning percentage + 65% opponents' winning percentage. Higher is better.">RPI</span></th>
-                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="Colley rating: wins and losses, adjusted for opponents. Higher is better.">Colley</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="The average of a team's RPI rank and Colley rank in its classification. Lower is better.">Average</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="Rating Percentage Index. It combines a team's winning percentage (35%) and its opponents' (65%). Higher is better.">RPI</span></th>
+                    <th class="osaa-col"><span class="tip end" tabindex="0" data-tip="A rating from wins and losses, adjusted for how strong the opponents are. Higher is better.">Colley</span></th>
                 </tr>
             </thead>
             <tbody></tbody>

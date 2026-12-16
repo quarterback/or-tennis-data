@@ -5,16 +5,15 @@
 ### Added: OSAA numbers, for reference
 
 **What:** The rankings table ends with three columns from the OSAA's
-method, grouped under "OSAA, for reference" and set apart from this site's
-own numbers. Avg. is the average of a team's RPI rank and Colley rank within
+method, grouped under "OSAA rank" and set apart from this site's own
+numbers. Average is the average of a team's RPI rank and Colley rank within
 its classification; lower is better. RPI and Colley are the two ratings
 behind it; higher is better. All three sort. Point at a number, or tab to
 it, to see the team's rank on that measure. Every season from 2021 has them.
 
 This site's columns come first and still set the order: Power rank, School,
 Class rank, Power Index, APR and FQI. "State rank" is now "Power rank," so
-it isn't taken for an OSAA ranking. "Head-to-head" is "H2H" and "League
-record" is "Lg. rec." to make room.
+it isn't taken for an OSAA ranking.
 
 Every column heading except School has a short explanation that opens on
 hover, keyboard focus or tap. On a phone it sits along the bottom of the
