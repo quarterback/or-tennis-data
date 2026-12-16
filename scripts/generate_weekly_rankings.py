@@ -732,6 +732,7 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
       <a href="/">Rankings</a>
       <a href="{prefix}weekly-rankings.html" aria-current="page">Weekly rankings</a>
       <a href="{prefix}methodology.html">Methodology</a>
+      <a href="/tools">Tools</a>
     </nav>
   </div>
 </header>

@@ -190,6 +190,7 @@ def masthead(root: str) -> str:
       <a href="/">Rankings</a>
       <a href="{root}weekly-rankings.html">Weekly rankings</a>
       <a href="{root}methodology.html">Methodology</a>
+      <a href="/tools">Tools</a>
     </nav>
   </div>
 </header>"""

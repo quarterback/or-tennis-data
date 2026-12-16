@@ -39,6 +39,7 @@
       <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/tools">Tools</a>
     </nav>
   </div>
 </header>
@@ -50,7 +51,7 @@
 <article class="prose">
 <h2>2026-12-17</h2>
 <h3>Added: A password in front of the committee tools and lineup validator</h3>
-<p><strong>What:</strong> <code>/tools</code> lists the committee packets, chair tools, selection board and team playoff lineup validator. Those pages, and the playoff lineup admin page, now ask for a password first. A sharing link, any of those pages with <code>?key=PASSWORD</code>, lets someone in without typing it. Once in, a visitor stays in for 90 days. The rankings, weekly rankings and the rest of the site stay public.</p>
+<p><strong>What:</strong> <code>/tools</code>, linked as Tools in the header on every site page, lists the committee packets, chair tools, selection board and team playoff lineup validator. Those pages, and the playoff lineup admin page, now ask for a password first. A sharing link, any of those pages with <code>?key=PASSWORD</code>, lets someone in without typing it. Once in, a visitor stays in for 90 days. The rankings, weekly rankings and the rest of the site stay public.</p>
 <p><strong>Why:</strong> The tools work, but they aren&#x27;t for the public yet. The password keeps people from wandering in while still letting the site&#x27;s owner share them.</p>
 <p><strong>Impact:</strong> The password is the <code>TOOLS_PASSWORD</code> environment variable in Netlify. Until it is set, the pages stay open. Changing it signs everyone out. The gate is a Netlify edge function, <code>netlify/edge-functions/tools-gate.js</code>. It keeps casual visitors out; it is not account security, and the data files the pages read stay public.</p>
 <h2>2026-12-16</h2>

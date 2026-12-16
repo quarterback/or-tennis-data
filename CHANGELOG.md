@@ -4,8 +4,9 @@
 
 ### Added: A password in front of the committee tools and lineup validator
 
-**What:** `/tools` lists the committee packets, chair tools, selection board
-and team playoff lineup validator. Those pages, and the playoff lineup admin
+**What:** `/tools`, linked as Tools in the header on every site page, lists
+the committee packets, chair tools, selection board and team playoff lineup
+validator. Those pages, and the playoff lineup admin
 page, now ask for a password first. A sharing link, any of those pages with
 `?key=PASSWORD`, lets someone in without typing it. Once in, a visitor stays
 in for 90 days. The rankings, weekly rankings and the rest of the site stay
