@@ -21,6 +21,8 @@ from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from site_meta import social_tags
 from computer_rankings import run_all, ratings_to_ranks, composite_ranks
 
 MIN_MATCHES = 3
@@ -680,7 +682,8 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weekly rankings, Week {week_num} - Oregon High School Tennis Rankings</title>
+<title>Weekly rankings, Week {week_num} - Oregon Tennis Power Index</title>
+{social_tags(f'Oregon high school tennis weekly rankings, Week {week_num}', f'Week {week_num} rankings for Oregon high school boys and girls tennis, {week_label}: five computer ranking systems and their average.', '/weekly-rankings.html' if is_latest else f'/weekly/week-{week_num}.html')}
 <link rel="icon" type="image/x-icon" href="{prefix}favicon.ico">
 <link rel="stylesheet" href="{prefix}css/site.css">
 <style>
@@ -724,7 +727,7 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 
 <header class="masthead">
   <div class="wrap">
-    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <a class="brand" href="/">Oregon Tennis Power Index</a>
     <nav aria-label="Main">
       <a href="/">Rankings</a>
       <a href="{prefix}weekly-rankings.html" aria-current="page">Weekly rankings</a>

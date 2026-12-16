@@ -44,7 +44,7 @@ async function sendMagicLink(email, link) {
     console.log(`[auth] magic link for ${email}: ${link}`);
     return;
   }
-  const from = process.env.AUTH_FROM_EMAIL || 'Oregon HS Tennis <no-reply@oregontennis.org>';
+  const from = process.env.AUTH_FROM_EMAIL || 'Oregon Tennis Power Index <no-reply@oregontennis.org>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },

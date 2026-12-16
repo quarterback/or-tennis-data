@@ -2,6 +2,37 @@
 
 ## 2026-12-16
 
+### Changed: Public Sans for all text
+
+**What:** Headings and body text on every page use Public Sans, served from
+`fonts/public-sans/`, in place of each device's system font. The type scale
+in `css/site.css` is unchanged.
+
+### Fixed: Link previews and page descriptions
+
+**Problem:** The home page's link preview pointed at an image that was never
+published, so shared links showed no picture. Most other site pages had no
+description or preview tags at all.
+
+**Fix:** Every page has a description and a link preview card. Site pages use
+a new card image, `og-card.png`, with the OPI mark and the site name; the
+Oregon Scorebook pages keep their own card. The tags come from
+`site_meta.py`, which the page generators share.
+
+### Changed: The site is named Oregon Tennis Power Index
+
+**What:** The site's name is now Oregon Tennis Power Index, in the page
+header, browser tabs, packets and the sign-in and reminder emails. The home
+page's browser title and link preview say what the page is: Oregon High
+School Tennis Rankings & Match Log. The address is still oregontennis.org. The Oregon Scorebook pages
+keep their name. OPI is the short name; the methodology page spells it
+out. The header wordmark is a tennis ball beside the name set in Margo and
+Marcel, and the same ball, on the site green, is the browser-tab and
+home-screen icon. The ball comes from Phosphor Icons (MIT license).
+
+**Why:** "Oregon High School Tennis Rankings" read like a name for the OSAA's
+rankings. The new name matches the Power Index the site is built on.
+
 ### Added: OSAA numbers, for reference
 
 **What:** The rankings table ends with three columns from the OSAA's

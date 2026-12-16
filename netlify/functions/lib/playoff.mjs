@@ -256,7 +256,7 @@ async function sendEmail(to, { subject, text }) {
     console.log(`[playoff] no mail configured; would send "${subject}" to ${to}`);
     return false;
   }
-  const from = process.env.AUTH_FROM_EMAIL || 'Oregon HS Tennis <no-reply@oregontennis.org>';
+  const from = process.env.AUTH_FROM_EMAIL || 'Oregon Tennis Power Index <no-reply@oregontennis.org>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
