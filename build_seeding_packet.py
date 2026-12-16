@@ -32,6 +32,8 @@ import re
 import sys
 from collections import defaultdict
 
+from site_meta import social_tags
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, "data")
 RANKINGS = os.path.join(ROOT, "public", "data", "processed_rankings.json")
@@ -458,6 +460,7 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(league)} {GENDERS[gender_id].lower()} seeding packet, {year} - Oregon Tennis Power Index</title>
+{social_tags(f'{league} {GENDERS[gender_id].lower()} seeding packet, {year}', f'The {year} {league} {GENDERS[gender_id].lower()} tennis seeding packet: standings, head-to-head results and rankings for each team.', f'/seeding/{year}/{slugify(league, GENDERS[gender_id])}.html')}
 <link rel="stylesheet" href="{ROOT_FROM_PACKET}css/site.css">
 <style>{STYLE}</style>
 </head>
@@ -538,6 +541,7 @@ def main(argv=None):
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{args.year} seeding packets - Oregon Tennis Power Index</title>
+{social_tags(f'{args.year} Oregon high school tennis seeding packets', f'League seeding packets for Oregon high school boys and girls tennis, {args.year}.', f'/seeding/{args.year}/')}
 <link rel="stylesheet" href="{ROOT_FROM_PACKET}css/site.css"></head>
 <body>
 {masthead(ROOT_FROM_PACKET)}

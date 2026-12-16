@@ -2,6 +2,17 @@
 
 ## 2026-12-16
 
+### Fixed: Link previews and page descriptions
+
+**Problem:** The home page's link preview pointed at an image that was never
+published, so shared links showed no picture. Most other site pages had no
+description or preview tags at all.
+
+**Fix:** Every page has a description and a link preview card. Site pages use
+a new card image, `og-card.png`, with the OPI mark and the site name; the
+Oregon Scorebook pages keep their own card. The tags come from
+`site_meta.py`, which the page generators share.
+
 ### Changed: The site is named Oregon Tennis Power Index
 
 **What:** The site's name is now Oregon Tennis Power Index, in the page

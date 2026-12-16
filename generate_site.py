@@ -18,6 +18,7 @@ import time
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
+from site_meta import social_tags
 from geopy.geocoders import Nominatim
 from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 
@@ -2122,18 +2123,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oregon High School Tennis Rankings &amp; Match Log</title>
-<meta name="description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon, with records, head-to-head results, APR and flight results.">
+{social_tags('Oregon High School Tennis Rankings & Match Log', "Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon, with records, head-to-head results and the OSAA's numbers for comparison.", '/')}
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://oregontennis.org/">
-<meta property="og:title" content="Oregon High School Tennis Rankings &amp; Match Log">
-<meta property="og:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
-<meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:url" content="https://oregontennis.org/">
-<meta name="twitter:title" content="Oregon High School Tennis Rankings &amp; Match Log">
-<meta name="twitter:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
-<meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
 <link rel="stylesheet" href="/css/site.css">
 <style>
   /* Rankings page only (written by generate_site.py). Tokens, type,
@@ -4325,7 +4316,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
     return html
 
 
-def render_md_page(md_path, out_path, page_title='Changelog - Oregon Tennis Power Index'):
+def render_md_page(md_path, out_path, page_title='Changelog - Oregon Tennis Power Index',
+                   description='Changes to the Oregon Tennis Power Index and its rankings, newest first.'):
     """Render a markdown file to a simple styled HTML page.
 
     Supports headings (h1/h2/h3), paragraphs, lists, fenced code blocks,
@@ -4446,6 +4438,7 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon Tennis Powe
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(page_title, quote=False)}</title>
+{social_tags(page_title.rsplit(' - ', 1)[0], description, '/' + out_path.name)}
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="css/site.css">
 <style>
@@ -4578,7 +4571,8 @@ def main():
         aar_html = repo_root / 'public' / (aar_md.stem.lower() + '.html')
         with open(aar_md) as f:
             first_h1 = next((l[2:].strip() for l in f if l.startswith('# ')), aar_md.stem)
-        render_md_page(aar_md, aar_html, page_title=f'{first_h1} - Oregon Tennis Power Index')
+        render_md_page(aar_md, aar_html, page_title=f'{first_h1} - Oregon Tennis Power Index',
+                       description=f'{first_h1}: a review of a change to the Oregon Tennis Power Index.')
         print(f"AAR saved to {aar_html}")
 
     # Build the derived data for the Lineups section (ladder + position matrix).

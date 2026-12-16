@@ -4,6 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog - Oregon Tennis Power Index</title>
+<meta name="description" content="Changes to the Oregon Tennis Power Index and its rankings, newest first.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Oregon Tennis Power Index">
+<meta property="og:url" content="https://oregontennis.org/changelog.html">
+<meta property="og:title" content="Changelog">
+<meta property="og:description" content="Changes to the Oregon Tennis Power Index and its rankings, newest first.">
+<meta property="og:image" content="https://oregontennis.org/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Oregon Tennis Power Index (OPI): Oregon high school tennis rankings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Changelog">
+<meta name="twitter:description" content="Changes to the Oregon Tennis Power Index and its rankings, newest first.">
+<meta name="twitter:image" content="https://oregontennis.org/og-card.png">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="stylesheet" href="css/site.css">
 <style>
@@ -33,6 +47,9 @@
 </header>
 <article class="prose">
 <h2>2026-12-16</h2>
+<h3>Fixed: Link previews and page descriptions</h3>
+<p><strong>Problem:</strong> The home page&#x27;s link preview pointed at an image that was never published, so shared links showed no picture. Most other site pages had no description or preview tags at all.</p>
+<p><strong>Fix:</strong> Every page has a description and a link preview card. Site pages use a new card image, <code>og-card.png</code>, with the OPI mark and the site name; the Oregon Scorebook pages keep their own card. The tags come from <code>site_meta.py</code>, which the page generators share.</p>
 <h3>Changed: The site is named Oregon Tennis Power Index</h3>
 <p><strong>What:</strong> The site&#x27;s name is now Oregon Tennis Power Index, in the page header, browser tabs, packets and the sign-in and reminder emails. The home page&#x27;s browser title and link preview say what the page is: Oregon High School Tennis Rankings &amp; Match Log. The address is still oregontennis.org. The Oregon Scorebook pages keep their name. OPI is the short name: the header shows it as a yellow mark beside the full name, and the methodology page spells it out.</p>
 <p><strong>Why:</strong> &quot;Oregon High School Tennis Rankings&quot; read like a name for the OSAA&#x27;s rankings. The new name matches the Power Index the site is built on.</p>
