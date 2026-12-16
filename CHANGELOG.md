@@ -2,30 +2,32 @@
 
 ## 2026-12-16
 
-### Changed: Losses to stronger teams count less; league-depth adjustment removed
+### Changed for 2027: Losses to stronger teams count less; league-depth adjustment removed
 
-**What:** From the 2026 season, a dual lost to a team with a higher
-first-pass APR counts as 0.55 of a loss in the winning percentages APR uses
-(the team's own and its opponents'). Wins and ties count in full, and the
-displayed record is unchanged. The league-depth adjustment to opponents'
-winning percentage, added in 2026, is removed from the same season on.
-Seasons through 2025 keep the formula they were published with.
+**What:** From the 2027 season, each loss is discounted by how strong the
+opponent was. A loss to the top-rated team counts as 0.45 of a loss, a loss
+to the lowest-rated team counts in full, and every other loss falls in
+between in proportion to the opponent's place in the first-pass APR order.
+This applies to the winning percentages APR uses (the team's own and its
+opponents'). Wins and ties count in full, and the displayed record is
+unchanged. It is the same rule as the college sim's. The league-depth
+adjustment to opponents' winning percentage is not used from 2027 on.
+The 2026 and earlier rankings are unchanged.
 
 **Why:** A loss counted the same whether it came against the No. 1 team or
 the last-place one, so teams in deep leagues that lost only to better teams
 fell far below teams they would likely beat. Sunset and Mountainside boys
-were 28th and 29th after losing only to top-12 teams. The league-depth
-adjustment lowered a team's strength of schedule because of the league its
-opponents play in, and RPI already accounts for schedule through opponents'
-records.
+were 28th and 29th in 2026 after losing only to top-12 teams. Because the
+discount depends on who beat you, a team in a strong league, which loses to
+stronger teams, gets more of its losses forgiven than a team in a weaker one.
+The league-depth adjustment lowered a team's strength of schedule because of
+the league its opponents play in, and RPI already accounts for schedule
+through opponents' records.
 
-**Effect on 2026:** Sunset boys move from 28th to 23rd and Mountainside boys
-from 29th to 24th. Removing the league-depth adjustment alone would have
-dropped them to 37th and 38th. The ranking picks the winner of 92.0% of
-boys' duals (was 92.8%) and 91.8% of girls' duals (was 91.2%). APR values
-for 2026 run higher than earlier seasons, because opponents' winning
-percentages now carry the same rule, so compare APR within a season.
-
+**Preview on 2026 data (not published):** Sunset boys would move from 28th
+to 21st and Mountainside boys from 29th to 22nd. The higher-ranked team
+would have won 92.6% of boys' duals (92.8% as published) and 91.6% of
+girls' duals (91.2% as published).
 
 ### Changed: Public Sans for all text
 

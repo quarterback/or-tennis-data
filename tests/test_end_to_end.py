@@ -194,11 +194,12 @@ def test_the_seeding_packet_renders_the_reported_season(season, monkeypatch, tmp
 
 
 def test_a_loss_to_a_stronger_team_counts_as_part_of_a_loss(season):
-    """Loss forgiveness: only losses to higher-rated opponents are discounted.
+    """Loss forgiveness scales with the opponent's standing.
 
-    Bravo loses once to Alpha (rated above it) and once to Delta (rated below
-    it). Only the Alpha loss is forgiven, so the win percentage RPI uses is
-    2 / (2 + LOSS_FORGIVE_WEIGHT + 1), while the displayed record stays 2-2.
+    Bravo loses once to Alpha (the top team, standing 1) and once to Delta (the
+    bottom team, standing 0). The Alpha loss counts 1 - LOSS_FORGIVE of a loss
+    and the Delta loss counts in full, so the win percentage RPI uses is
+    2 / (2 + (1 - LOSS_FORGIVE) + 1), while the displayed record stays 2-2.
     """
     write_bundle(season, [
         make_dual(800_100_001, 101, 102, f"{YEAR}-04-01", 6, 700_101_000),  # A beats B
@@ -215,8 +216,8 @@ def test_a_loss_to_a_stronger_team_counts_as_part_of_a_loss(season):
     bravo = entry_for(rankings, 102)
     assert bravo["record"] == "2-2-0"
     assert bravo["wp"] == 0.5
-    assert bravo["losses_forgiven"] == 1
-    assert bravo["wp_rpi"] == round(2 / (2 + gs.LOSS_FORGIVE_WEIGHT + 1), 4)
+    assert bravo["losses_forgiven"] == gs.LOSS_FORGIVE
+    assert bravo["wp_rpi"] == round(2 / (2 + (1 - gs.LOSS_FORGIVE) + 1), 4)
 
     # Wins are never discounted, and an unbeaten team has nothing to forgive.
     alpha = entry_for(rankings, 101)
