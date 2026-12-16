@@ -5,7 +5,7 @@
 ### Changed for 2027: Losses to stronger teams count less; league-depth adjustment removed
 
 **What:** From the 2027 season, each loss is discounted by how strong the
-opponent was. A loss to the top-rated team counts as 0.45 of a loss, a loss
+opponent was. A loss to the top-rated team counts as a quarter of a loss, a loss
 to the lowest-rated team counts in full, and every other loss falls in
 between in proportion to the opponent's place in the first-pass APR order.
 This applies to the winning percentages APR uses (the team's own and its
@@ -24,10 +24,15 @@ The league-depth adjustment lowered a team's strength of schedule because of
 the league its opponents play in, and RPI already accounts for schedule
 through opponents' records.
 
-**Preview on 2026 data (not published):** Sunset boys would move from 28th
-to 21st and Mountainside boys from 29th to 22nd. The higher-ranked team
-would have won 92.6% of boys' duals (92.8% as published) and 91.6% of
-girls' duals (91.2% as published).
+**How the strength was chosen:** For each season from 2022 to 2026, teams
+were ranked on duals played before April 15, then checked against the 3,720
+duals played after. The higher-ranked team won 82.9% of them under the old
+formula and 83.5% with a loss to the top team counted as a quarter of a
+loss. Forgiving losses to the top team entirely did no better and was less
+consistent from year to year. On 2026 data, Sunset and Mountainside boys
+would move from 28th and 29th to 18th and 19th, and no team with a .500 or
+worse record reaches the top 25. The 2026 rankings themselves are not
+changed.
 
 ### Changed: Public Sans for all text
 

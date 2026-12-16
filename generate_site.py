@@ -81,7 +81,7 @@ LEAGUE_DEPTH_TOP_N = 4  # Top-N APR average used as league depth
 # forgiveness, scaled by how strong the opponent was. Each loss counts as
 # 1 - LOSS_FORGIVE * (opponent's standing), where standing runs from 0 for the
 # lowest first-pass APR in that year and gender to 1 for the highest. A loss to
-# the top team counts 0.45 of a loss; a loss to the bottom team counts in full;
+# the top team counts 0.25 of a loss; a loss to the bottom team counts in full;
 # everything in between is proportional. Wins and ties are never discounted,
 # and nothing depends on which league a team is in. Same rule as the college
 # sim's rating.LOSS_FORGIVE.
@@ -90,7 +90,7 @@ LEAGUE_DEPTH_TOP_N = 4  # Top-N APR average used as league depth
 # Adopted in December 2026 and applied back to the 2026 season; seasons
 # through 2025 keep the formula they were published with.
 LOSS_FORGIVE_START_YEAR = 2027
-LOSS_FORGIVE = 0.55
+LOSS_FORGIVE = 0.75
 
 # H2H Tiebreaker threshold - swap if PI difference is less than this
 H2H_THRESHOLD = 0.02  # Teams within 2% PI difference eligible for H2H swap
