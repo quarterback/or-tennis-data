@@ -2756,13 +2756,13 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#sortPowerIndex').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortAPR').removeClass('active');
-                table.order([[8, 'desc']]).draw();  // Power Index is column 8
+                table.order([[7, 'desc']]).draw();  // Power Index is column 7
             }});
 
             $('#sortAPR').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
-                table.order([[9, 'desc']]).draw();  // APR is column 9
+                table.order([[8, 'desc']]).draw();  // APR is column 8
             }});
 
             // A/B model selector — re-renders rank/class-rank/PI columns
