@@ -2177,6 +2177,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .rank-2 {{ color: var(--silver); }}
   .rank-3 {{ color: var(--bronze); }}
   .rank-nr {{ color: var(--muted); font-weight: 600; }}
+  .osaa-rank {{ cursor: help; border-radius: 4px; }}
   .power-index {{ font-weight: 600; color: var(--blue); }}
   .apr-high {{ color: var(--green); font-weight: 600; }}
   .apr-mid {{ color: var(--ink-2); }}
@@ -2314,10 +2315,11 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <th>State rank</th>
                     <th>School</th>
                     <th>Class rank</th>
+                    <th><abbr title="The OSAA's ranking method: RPI rank and Colley rank, averaged within the classification">OSAA rank</abbr></th>
                     <th>League</th>
                     <th>Record</th>
-                    <th>Head-to-head</th>
-                    <th>League record</th>
+                    <th><abbr title="Head-to-head record against nearby teams">H2H</abbr></th>
+                    <th>League rec.</th>
                     <th>Power Index</th>
                     <th><abbr title="Adjusted Power Rating">APR</abbr></th>
                     <th><abbr title="Flight Quality Index">FQI</abbr></th>
@@ -2573,6 +2575,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
             table = $('#rankingsTable').DataTable({{
                 data: rankings,
+                autoWidth: false,  // let the columns size to their content
                 columns: [
                     {{
                         data: 'rank',
@@ -2612,6 +2615,17 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             else if (r === 2) rankCls = 'rank-2';
                             else if (r === 3) rankCls = 'rank-3';
                             return `<span class="${{rankCls}}">${{r}}</span>`;
+                        }}
+                    }},
+                    {{
+                        // The OSAA's method, beside this site's class rank for comparison.
+                        data: 'osaa_rank',
+                        render: (d, t, row) => {{
+                            if (t === 'sort' || t === 'type') return d == null ? 99999 : d;
+                            if (t !== 'display') return d;
+                            if (d == null) return '<span class="rank-nr">-</span>';
+                            const why = `RPI ${{row.osaa_rpi.toFixed(4)}} (No. ${{row.osaa_rpi_rank}} in class), Colley ${{row.osaa_colley.toFixed(4)}} (No. ${{row.osaa_colley_rank}} in class)`;
+                            return `<span class="osaa-rank" tabindex="0" title="${{why}}">${{d}}</span>`;
                         }}
                     }},
                     {{ data: 'league', render: (d) => d ? `<span class="league-name">${{d}}</span>` : '-' }},
@@ -2705,9 +2719,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     }}
                 ],
                 columnDefs: [
-                    {{ targets: [7, 8, 9], className: 'num' }},
-                    {{ targets: [0, 2, 4, 6], className: 't-num' }},
-                    {{ targets: [5], className: 'h2h' }}
+                    {{ targets: [8, 9, 10], className: 'num' }},
+                    {{ targets: [0, 2, 3, 5, 7], className: 't-num' }},
+                    {{ targets: [6], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
                 pageLength: 50,
@@ -2742,13 +2756,13 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#sortPowerIndex').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortAPR').removeClass('active');
-                table.order([[7, 'desc']]).draw();  // Power Index is column 7
+                table.order([[8, 'desc']]).draw();  // Power Index is column 8
             }});
 
             $('#sortAPR').on('click', function() {{
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
-                table.order([[8, 'desc']]).draw();  // APR is column 8
+                table.order([[9, 'desc']]).draw();  // APR is column 9
             }});
 
             // A/B model selector — re-renders rank/class-rank/PI columns
@@ -4446,6 +4460,37 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
+def attach_osaa_ranks(rankings):
+    """Add the OSAA's own ranking to every row, for comparison.
+
+    The method is osaa_ranking() in build_committee_data.py: RPI (0.35 WWP +
+    0.65 OWP) and Colley, each ranked within the classification, then averaged.
+    Adds osaa_rank, osaa_rpi, osaa_rpi_rank, osaa_colley and osaa_colley_rank;
+    they are None for a team the method doesn't rank.
+    """
+    # Imported here: both modules import this one.
+    from build_committee_data import osaa_ranking
+    from season_duals import load_year
+
+    by_year = defaultdict(list)
+    for row in rankings:
+        by_year[int(row['year'])].append(row)
+    for year, rows in by_year.items():
+        duals = load_year(year)
+        for gender in ('Boys', 'Girls'):
+            osaa = osaa_ranking(rows, duals, gender)
+            for row in rows:
+                if row['gender'] != gender:
+                    continue
+                o = osaa.get(row['school_id']) or {}
+                row['osaa_rank'] = o.get('rank')
+                row['osaa_rpi'] = o.get('rpi')
+                row['osaa_rpi_rank'] = o.get('rpiRank')
+                row['osaa_colley'] = o.get('colley')
+                row['osaa_colley_rank'] = o.get('colleyRank')
+    return rankings
+
+
 def main():
     script_dir = Path(__file__).parent
     repo_root = script_dir
@@ -4462,6 +4507,7 @@ def main():
 
     print("Building rankings...")
     rankings, school_data, raw_data_cache, school_info = build_rankings(data_dir, master_school_list)
+    attach_osaa_ranks(rankings)
 
     print("Loading state tournament results...")
     state_results = load_state_tournament_results(state_results_file)
