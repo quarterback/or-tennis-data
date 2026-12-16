@@ -60,7 +60,11 @@
   .rank-3 { color: var(--bronze); }
   .rank-nr { color: var(--muted); font-weight: 600; }
   .osaa-rank { cursor: help; border-radius: 4px; }
-  .osaa-main { font-weight: 700; }
+  /* The OSAA's numbers are reference only: set apart at the end and muted. */
+  #rankingsTable .osaa-col { color: var(--muted); }
+  #rankingsTable th.osaa-group, #rankingsTable th.osaa-col:first-child, #rankingsTable td.osaa-col:nth-child(11) { border-left: 1px solid var(--line); }
+  #rankingsTable th.osaa-group { color: var(--muted); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: 0; cursor: default; }
+  #rankingsTable th.osaa-col { font-weight: 600; padding-top: 2px; }
   .power-index { font-weight: 600; color: var(--blue); }
   .apr-high { color: var(--green); font-weight: 600; }
   .apr-mid { color: var(--ink-2); }
@@ -208,19 +212,22 @@
         <table id="rankingsTable" class="table">
             <thead>
                 <tr>
-                    <th>State</th>
-                    <th>School</th>
-                    <th>Class</th>
-                    <th><abbr title="The OSAA's number: the average of RPI rank and Colley rank within the classification. Lower is better">OSAA</abbr></th>
-                    <th><abbr title="RPI rating: 35% weighted winning percentage + 65% opponents' winning percentage. Higher is better">RPI</abbr></th>
-                    <th><abbr title="Colley rating: wins and losses, adjusted for opponents. Higher is better">Colley</abbr></th>
-                    <th>League</th>
-                    <th>Record</th>
-                    <th><abbr title="Head-to-head record against nearby teams">H2H</abbr></th>
-                    <th>League rec.</th>
-                    <th>Power Index</th>
-                    <th><abbr title="Adjusted Power Rating">APR</abbr></th>
-                    <th><abbr title="Flight Quality Index">FQI</abbr></th>
+                    <th rowspan="2"><abbr title="This site's rank among all teams, by Power Index with head-to-head">Power rank</abbr></th>
+                    <th rowspan="2">School</th>
+                    <th rowspan="2"><abbr title="This site's rank within the classification">Class rank</abbr></th>
+                    <th rowspan="2">Power Index</th>
+                    <th rowspan="2"><abbr title="Adjusted Power Rating">APR</abbr></th>
+                    <th rowspan="2"><abbr title="Flight Quality Index">FQI</abbr></th>
+                    <th rowspan="2">League</th>
+                    <th rowspan="2">Record</th>
+                    <th rowspan="2"><abbr title="Head-to-head record against nearby teams">H2H</abbr></th>
+                    <th rowspan="2">Lg. rec.</th>
+                    <th colspan="3" class="osaa-group">OSAA, for reference</th>
+                </tr>
+                <tr>
+                    <th class="osaa-col"><abbr title="The average of RPI rank and Colley rank within the classification. Lower is better">Avg.</abbr></th>
+                    <th class="osaa-col"><abbr title="RPI rating: 35% weighted winning percentage + 65% opponents' winning percentage. Higher is better">RPI</abbr></th>
+                    <th class="osaa-col"><abbr title="Colley rating: wins and losses, adjusted for opponents. Higher is better">Colley</abbr></th>
                 </tr>
             </thead>
             <tbody></tbody>
@@ -538,37 +545,36 @@
                         }
                     },
                     {
-                        // The OSAA's number: the average of the team's RPI rank and Colley
-                        // rank within its classification. Lower is better. Equal averages
-                        // go to the better Colley rank, as the OSAA breaks them.
-                        data: 'osaa_rank',
+                        data: 'power_index',
                         render: (d, t, row) => {
-                            const avg = d == null ? null : (row.osaa_rpi_rank + row.osaa_colley_rank) / 2;
-                            if (t === 'sort' || t === 'type') return avg == null ? 99999 : avg + row.osaa_colley_rank / 10000;
-                            if (t !== 'display') return avg;
-                            if (avg == null) return '<span class="rank-nr">-</span>';
-                            const why = `No. ${d} in ${row.classification} by the OSAA method: RPI rank ${row.osaa_rpi_rank}, Colley rank ${row.osaa_colley_rank}`;
-                            return `<span class="osaa-rank osaa-main" tabindex="0" title="${why}">${avg.toFixed(1)}</span>`;
+                            const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
+                            if (t !== 'display') return v;
+                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${MODEL_LABEL[currentModel]}</span>`;
+                            return `<span class="power-index">${v.toFixed(4)}</span>${tag}`;
                         }
                     },
                     {
-                        data: 'osaa_rpi',
-                        orderSequence: ['desc', 'asc'],
-                        render: (d, t, row) => {
-                            if (t === 'sort' || t === 'type') return d == null ? -1 : d;
+                        data: 'apr',
+                        render: (d, t) => {
                             if (t !== 'display') return d;
-                            if (d == null) return '<span class="rank-nr">-</span>';
-                            return `<span class="osaa-rank" tabindex="0" title="No. ${row.osaa_rpi_rank} in ${row.classification}">${(d * 1000).toFixed(1)}</span>`;
+                            let cls = 'apr-mid';
+                            if (d >= 0.55) cls = 'apr-high';
+                            else if (d < 0.40) cls = 'apr-low';
+                            return `<span class="${cls}">${d.toFixed(4)}</span>`;
                         }
                     },
                     {
-                        data: 'osaa_colley',
-                        orderSequence: ['desc', 'asc'],
+                        // FQI (opponent-weighted flight quality) for 2026+ entries;
+                        // falls back to raw fws_pct/100 for historical seasons.
+                        data: (row) => row.fqi != null ? row.fqi : (row.fws_pct != null ? row.fws_pct / 100 : 0),
                         render: (d, t, row) => {
-                            if (t === 'sort' || t === 'type') return d == null ? -1 : d;
                             if (t !== 'display') return d;
-                            if (d == null) return '<span class="rank-nr">-</span>';
-                            return `<span class="osaa-rank" tabindex="0" title="No. ${row.osaa_colley_rank} in ${row.classification}">${(d * 1000).toFixed(1)}</span>`;
+                            const fqiPlus = row.fqi_plus || row.fws_plus || 100;
+                            let cls = '';
+                            if (fqiPlus >= 115) cls = 'apr-high';
+                            else if (fqiPlus < 85) cls = 'apr-low';
+                            const tooltip = `FQI+ ${fqiPlus} (100 = classification average)`;
+                            return `<abbr class="${cls}" title="${tooltip}" style="cursor:help; text-decoration:none;">${d.toFixed(4)}</abbr>`;
                         }
                     },
                     { data: 'league', render: (d) => d ? `<span class="league-name">${d}</span>` : '-' },
@@ -628,41 +634,43 @@
                     },
                     { data: 'league_record' },
                     {
-                        data: 'power_index',
+                        // The OSAA's number: the average of the team's RPI rank and Colley
+                        // rank within its classification. Lower is better. Equal averages
+                        // go to the better Colley rank, as the OSAA breaks them.
+                        data: 'osaa_rank',
                         render: (d, t, row) => {
-                            const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
-                            if (t !== 'display') return v;
-                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${MODEL_LABEL[currentModel]}</span>`;
-                            return `<span class="power-index">${v.toFixed(4)}</span>${tag}`;
+                            const avg = d == null ? null : (row.osaa_rpi_rank + row.osaa_colley_rank) / 2;
+                            if (t === 'sort' || t === 'type') return avg == null ? 99999 : avg + row.osaa_colley_rank / 10000;
+                            if (t !== 'display') return avg;
+                            if (avg == null) return '<span class="rank-nr">-</span>';
+                            const why = `No. ${d} in ${row.classification} by the OSAA method: RPI rank ${row.osaa_rpi_rank}, Colley rank ${row.osaa_colley_rank}`;
+                            return `<span class="osaa-rank" tabindex="0" title="${why}">${avg.toFixed(1)}</span>`;
                         }
                     },
                     {
-                        data: 'apr',
-                        render: (d, t) => {
+                        data: 'osaa_rpi',
+                        orderSequence: ['desc', 'asc'],
+                        render: (d, t, row) => {
+                            if (t === 'sort' || t === 'type') return d == null ? -1 : d;
                             if (t !== 'display') return d;
-                            let cls = 'apr-mid';
-                            if (d >= 0.55) cls = 'apr-high';
-                            else if (d < 0.40) cls = 'apr-low';
-                            return `<span class="${cls}">${d.toFixed(4)}</span>`;
+                            if (d == null) return '<span class="rank-nr">-</span>';
+                            return `<span class="osaa-rank" tabindex="0" title="No. ${row.osaa_rpi_rank} in ${row.classification}">${(d * 1000).toFixed(1)}</span>`;
                         }
                     },
                     {
-                        // FQI (opponent-weighted flight quality) for 2026+ entries;
-                        // falls back to raw fws_pct/100 for historical seasons.
-                        data: (row) => row.fqi != null ? row.fqi : (row.fws_pct != null ? row.fws_pct / 100 : 0),
+                        data: 'osaa_colley',
+                        orderSequence: ['desc', 'asc'],
                         render: (d, t, row) => {
+                            if (t === 'sort' || t === 'type') return d == null ? -1 : d;
                             if (t !== 'display') return d;
-                            const fqiPlus = row.fqi_plus || row.fws_plus || 100;
-                            let cls = '';
-                            if (fqiPlus >= 115) cls = 'apr-high';
-                            else if (fqiPlus < 85) cls = 'apr-low';
-                            const tooltip = `FQI+ ${fqiPlus} (100 = classification average)`;
-                            return `<abbr class="${cls}" title="${tooltip}" style="cursor:help; text-decoration:none;">${d.toFixed(4)}</abbr>`;
+                            if (d == null) return '<span class="rank-nr">-</span>';
+                            return `<span class="osaa-rank" tabindex="0" title="No. ${row.osaa_colley_rank} in ${row.classification}">${(d * 1000).toFixed(1)}</span>`;
                         }
                     }
                 ],
                 columnDefs: [
-                    { targets: [3, 4, 5, 10, 11, 12], className: 'num' },
+                    { targets: [3, 4, 5], className: 'num' },
+                    { targets: [10, 11, 12], className: 'num osaa-col' },
                     { targets: [0, 2, 7, 9], className: 't-num' },
                     { targets: [8], className: 'h2h' }
                 ],
@@ -699,13 +707,13 @@
             $('#sortPowerIndex').on('click', function() {
                 $(this).addClass('active');
                 $('#sortRank, #sortAPR').removeClass('active');
-                table.order([[10, 'desc']]).draw();  // Power Index is column 10
+                table.order([[3, 'desc']]).draw();  // Power Index is column 3
             });
 
             $('#sortAPR').on('click', function() {
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
-                table.order([[11, 'desc']]).draw();  // APR is column 11
+                table.order([[4, 'desc']]).draw();  // APR is column 4
             });
 
             // A/B model selector — re-renders rank/class-rank/PI columns

@@ -33,9 +33,10 @@
 </header>
 <article class="prose">
 <h2>2026-12-16</h2>
-<h3>Added: OSAA, RPI and Colley columns</h3>
-<p><strong>What:</strong> The rankings table shows three numbers from the OSAA&#x27;s method beside this site&#x27;s ranks. OSAA is the average of a team&#x27;s RPI rank and Colley rank within its classification, shown as a number such as 3.5; lower is better. RPI and Colley are the two ratings behind it, in the OSAA&#x27;s format; higher is better. All three sort. Point at a number, or tab to it, to see the team&#x27;s rank on that measure. Every season from 2021 has them. To make room, &quot;State rank&quot; and &quot;Class rank&quot; are now headed &quot;State&quot; and &quot;Class,&quot; and &quot;Head-to-head&quot; is &quot;H2H.&quot;</p>
-<p><strong>Why:</strong> The OSAA&#x27;s method is likely to be the primary measure for the team playoffs. Showing its numbers, not just the final position, makes near-ties and gaps visible next to the Power Index.</p>
+<h3>Added: OSAA numbers, for reference</h3>
+<p><strong>What:</strong> The rankings table ends with three columns from the OSAA&#x27;s method, grouped under &quot;OSAA, for reference&quot; and set apart from this site&#x27;s own numbers. Avg. is the average of a team&#x27;s RPI rank and Colley rank within its classification; lower is better. RPI and Colley are the two ratings behind it; higher is better. All three sort. Point at a number, or tab to it, to see the team&#x27;s rank on that measure. Every season from 2021 has them.</p>
+<p>This site&#x27;s columns come first and still set the order: Power rank, School, Class rank, Power Index, APR and FQI. &quot;State rank&quot; is now &quot;Power rank,&quot; so it isn&#x27;t taken for an OSAA ranking. &quot;Head-to-head&quot; is &quot;H2H&quot; and &quot;League record&quot; is &quot;Lg. rec.&quot; to make room.</p>
+<p><strong>Why:</strong> The OSAA&#x27;s method is likely to be the primary measure for the team playoffs. It is shown for comparison. The site ranks by the Power Index.</p>
 <p><strong>Impact:</strong> Each team in <code>processed_rankings.json</code> gains <code>osaa_rank</code>, <code>osaa_rpi</code>, <code>osaa_rpi_rank</code>, <code>osaa_colley</code> and <code>osaa_colley_rank</code>. The method is the one already used in the committee packets. It is described under &quot;OSAA numbers&quot; on the methodology page.</p>
 <h2>2026-12-15</h2>
 <h3>Changed: Head-to-head and playoff rules</h3>

@@ -2,20 +2,22 @@
 
 ## 2026-12-16
 
-### Added: OSAA, RPI and Colley columns
+### Added: OSAA numbers, for reference
 
-**What:** The rankings table shows three numbers from the OSAA's method
-beside this site's ranks. OSAA is the average of a team's RPI rank and
-Colley rank within its classification, shown as a number such as 3.5; lower
-is better. RPI and Colley are the two ratings behind it, in the OSAA's
-format; higher is better. All three sort. Point at a number, or tab to it,
-to see the team's rank on that measure. Every season from 2021 has them.
-To make room, "State rank" and "Class rank" are now headed "State" and
-"Class," and "Head-to-head" is "H2H."
+**What:** The rankings table ends with three columns from the OSAA's
+method, grouped under "OSAA, for reference" and set apart from this site's
+own numbers. Avg. is the average of a team's RPI rank and Colley rank within
+its classification; lower is better. RPI and Colley are the two ratings
+behind it; higher is better. All three sort. Point at a number, or tab to
+it, to see the team's rank on that measure. Every season from 2021 has them.
+
+This site's columns come first and still set the order: Power rank, School,
+Class rank, Power Index, APR and FQI. "State rank" is now "Power rank," so
+it isn't taken for an OSAA ranking. "Head-to-head" is "H2H" and "League
+record" is "Lg. rec." to make room.
 
 **Why:** The OSAA's method is likely to be the primary measure for the team
-playoffs. Showing its numbers, not just the final position, makes near-ties
-and gaps visible next to the Power Index.
+playoffs. It is shown for comparison. The site ranks by the Power Index.
 
 **Impact:** Each team in `processed_rankings.json` gains `osaa_rank`,
 `osaa_rpi`, `osaa_rpi_rank`, `osaa_colley` and `osaa_colley_rank`. The
