@@ -50,9 +50,21 @@ FWS_WEIGHT = 0.50   # Roster depth (flight performance)
 
 # TOSS Power Index weights (3-component split since 2026-04-26 oGS fold-in)
 # PI_toss = TOSS_APR_WEIGHT * APR + TOSS_FQI_WEIGHT * FQI + TOSS_OGS_WEIGHT * oGS
-TOSS_APR_WEIGHT = 0.65  # Dual match outcomes (RPI-style) — primary signal
-TOSS_FQI_WEIGHT = 0.25  # Flight Quality Index (opp-APR-weighted FWS)
-TOSS_OGS_WEIGHT = 0.10  # Opp-weighted game share (set/game-level dominance)
+TOSS_APR_WEIGHT = 0.55  # Dual match outcomes (RPI-style) — primary signal
+TOSS_FQI_WEIGHT = 0.30  # Flight Quality Index (opp-APR-weighted FWS)
+TOSS_OGS_WEIGHT = 0.15  # Opp-weighted game share (set/game-level dominance)
+# The weights above apply from TOSS_WEIGHTS_START_YEAR. The 2026 season keeps
+# the 65/25/10 weights it was published with. 55/30/15 was chosen on
+# scripts/backtest_rankings.py: rank on duals before April 15, count how often
+# the higher-ranked team won the duals after. Over 2022-2026 it called 84.7%
+# of 3,720 later duals against 84.1% for 65/25/10, better in four of five
+# seasons; moving further toward flight results gained nothing.
+TOSS_WEIGHTS_START_YEAR = 2027
+TOSS_WEIGHTS_BEFORE = (0.65, 0.25, 0.10)
+# First season the TOSS formula is computed for. Earlier seasons keep the
+# baseline Power Index they were published with. A setting so that
+# scripts/backtest_rankings.py can apply TOSS to past seasons.
+TOSS_START_YEAR = 2026
 
 # Empirical-Bayes shrinkage applied to FQI and oGS so small-sample teams
 # regress toward the league-average baseline. Implemented as K phantom
@@ -1323,7 +1335,7 @@ def build_rankings(data_dir, master_school_list):
         # Alt models are forward-only: 2026 season and beyond. Historical
         # seasons (2021-2025) keep only the baseline power_index.
         for year in school_data:
-            if int(year) < 2026:
+            if int(year) < TOSS_START_YEAR:
                 continue
             for gender in school_data[year]:
                 teams = school_data[year][gender]
@@ -1395,10 +1407,14 @@ def build_rankings(data_dir, master_school_list):
                         ogs = school.get('game_share', 0.0)
                     school['ogs'] = ogs
 
+                    if int(year) >= TOSS_WEIGHTS_START_YEAR:
+                        w_apr, w_fqi, w_ogs = TOSS_APR_WEIGHT, TOSS_FQI_WEIGHT, TOSS_OGS_WEIGHT
+                    else:
+                        w_apr, w_fqi, w_ogs = TOSS_WEIGHTS_BEFORE
                     school['power_index_toss'] = (
-                        (school['apr'] * TOSS_APR_WEIGHT) +
-                        (fqi * TOSS_FQI_WEIGHT) +
-                        (ogs * TOSS_OGS_WEIGHT)
+                        (school['apr'] * w_apr) +
+                        (fqi * w_fqi) +
+                        (ogs * w_ogs)
                     )
 
                 # --- Pass 4: QWS (iterative quality-weighted APR) ---
@@ -1945,7 +1961,7 @@ def build_rankings(data_dir, master_school_list):
                     'games_played': stats.get('games_played', 0),
                     'game_share': round(stats.get('game_share', 0.0), 4),
                 }
-                if alt_models and int(year) >= 2026 and 'power_index_toss' in stats:
+                if alt_models and int(year) >= TOSS_START_YEAR and 'power_index_toss' in stats:
                     fqi_val = round(stats.get('fqi', stats.get('adjusted_fws', stats['normalized_fws'])), 4)
                     entry.update({
                         'power_index_toss': round(stats['power_index_toss'], 4),
@@ -2018,7 +2034,7 @@ def build_rankings(data_dir, master_school_list):
                     'games_played': stats.get('games_played', 0),
                     'game_share': round(stats.get('game_share', 0.0), 4),
                 }
-                if alt_models and int(year) >= 2026 and 'power_index_toss' in stats:
+                if alt_models and int(year) >= TOSS_START_YEAR and 'power_index_toss' in stats:
                     fqi_val = round(stats.get('fqi', stats.get('adjusted_fws', stats['normalized_fws'])), 4)
                     entry.update({
                         'power_index_toss': round(stats['power_index_toss'], 4),
@@ -2236,7 +2252,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .osaa-rank {{ cursor: help; border-radius: 4px; }}
   /* The OSAA's numbers are reference only: set apart at the end and muted. */
   #rankingsTable .osaa-col {{ color: var(--muted); }}
-  #rankingsTable th.osaa-group, #rankingsTable th.osaa-col:first-child, #rankingsTable td.osaa-col:nth-child(11) {{ border-left: 1px solid var(--line); }}
+  #rankingsTable th.osaa-group, #rankingsTable th.osaa-col:first-child, #rankingsTable td.osaa-col:nth-child(12) {{ border-left: 1px solid var(--line); }}
   #rankingsTable th.osaa-group {{ color: var(--muted); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: 0; cursor: default; }}
   #rankingsTable th.osaa-col {{ font-weight: 600; padding-top: 2px; }}
   .power-index {{ font-weight: 600; color: var(--blue); }}
@@ -2383,6 +2399,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Our best guess at how strong the team is right now. Early in the season it leans on last season's rating, which counts like three duals and fades as the team plays more. It doesn't change Power rank or seeding.">Projected rank</span></th>
                     <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="How the OSAA's method rates each team. These numbers don't change this site's ranks.">OSAA rank</span></th>
                 </tr>
                 <tr>
@@ -2774,6 +2791,14 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     }},
                     {{ data: 'league_record' }},
                     {{
+                        data: 'proj_rank',
+                        render: (d, t) => {{
+                            if (t === 'sort' || t === 'type') return d == null ? 99999 : d;
+                            if (t !== 'display') return d;
+                            return d == null ? '<span class="rank-nr">NR</span>' : d;
+                        }}
+                    }},
+                    {{
                         // The OSAA's number: the average of the team's RPI rank and Colley
                         // rank within its classification. Lower is better. Equal averages
                         // go to the better Colley rank, as the OSAA breaks them.
@@ -2810,8 +2835,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 ],
                 columnDefs: [
                     {{ targets: [3, 4, 5], className: 'num' }},
-                    {{ targets: [10, 11, 12], className: 'num osaa-col' }},
-                    {{ targets: [0, 2, 7, 9], className: 't-num' }},
+                    {{ targets: [11, 12, 13], className: 'num osaa-col' }},
+                    {{ targets: [0, 2, 7, 9, 10], className: 't-num' }},
                     {{ targets: [8], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
@@ -4553,6 +4578,63 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
+# Projected rank: a separate, predictive column. It never changes Power rank,
+# Power Index or seeding. Each team's Power Index is blended with last
+# season's, which counts as PROJ_PRIOR_DUALS duals and fades as the team plays
+# more. Last season's value is carried over at PROJ_CARRY of its distance from
+# average (rosters turn over), measured in standard deviations so seasons
+# rated under different formulas compare fairly. Chosen on
+# scripts/backtest_rankings.py --projection over 2022-2026: on March 31 the
+# higher-projected team won 80.2% of later duals against 71.5% for Power
+# Index alone; on April 15, 84.8% against 84.0%; on May 1, 87.5% against 86.9%.
+PROJ_PRIOR_DUALS = 3
+PROJ_CARRY = 0.8
+
+
+def attach_projection(rankings, prior_rows=None):
+    """Add proj_index and proj_rank (statewide, ranked teams only) to every row.
+
+    prior_rows supplies last season's ratings; it defaults to rankings itself.
+    The backtest passes full-season rows so a cutoff never truncates the prior.
+    """
+    from statistics import mean, pstdev
+    prior_rows = rankings if prior_rows is None else prior_rows
+
+    def zscores(rows):
+        out = {}
+        groups = defaultdict(list)
+        for r in rows:
+            groups[(int(r['year']), r['gender'])].append(r)
+        for key, grp in groups.items():
+            vals = [r['power_index'] for r in grp]
+            m, sd = mean(vals), (pstdev(vals) or 1.0)
+            for r in grp:
+                out[key + (r['school_id'],)] = (r['power_index'] - m) / sd
+        return out
+
+    last = zscores(prior_rows)
+    groups = defaultdict(list)
+    for r in rankings:
+        groups[(int(r['year']), r['gender'])].append(r)
+    for (year, gender), grp in groups.items():
+        vals = [r['power_index'] for r in grp]
+        m, sd = mean(vals), (pstdev(vals) or 1.0)
+        for r in grp:
+            z = last.get((year - 1, gender, r['school_id']))
+            if z is None:
+                proj = r['power_index']
+            else:
+                n = (r.get('wins') or 0) + (r.get('losses') or 0) + (r.get('ties') or 0)
+                prior = m + PROJ_CARRY * z * sd
+                proj = (n * r['power_index'] + PROJ_PRIOR_DUALS * prior) / (n + PROJ_PRIOR_DUALS)
+            r['proj_index'] = round(proj, 4)
+            r['proj_rank'] = None
+        ranked = sorted((r for r in grp if r.get('rank')), key=lambda r: -r['proj_index'])
+        for i, r in enumerate(ranked, 1):
+            r['proj_rank'] = i
+    return rankings
+
+
 def attach_osaa_ranks(rankings):
     """Add the OSAA's own ranking to every row, for comparison.
 
@@ -4601,6 +4683,7 @@ def main():
     print("Building rankings...")
     rankings, school_data, raw_data_cache, school_info = build_rankings(data_dir, master_school_list)
     attach_osaa_ranks(rankings)
+    attach_projection(rankings)
 
     print("Loading state tournament results...")
     state_results = load_state_tournament_results(state_results_file)

@@ -2,6 +2,35 @@
 
 ## 2026-12-16
 
+### Added: Projected rank column
+
+**What:** The rankings table has a Projected rank column, our best guess at
+how strong each team is right now. It blends each team's Power Index with
+last season's: last season counts as much as three duals and is carried over
+at 80% of its distance from average. It doesn't change Power rank, Power
+Index, head-to-head moves or seeding.
+
+**Why:** Early-season rankings rest on two or three duals. In backtests over
+2022-2026, the team with the better Projected rank on March 31 won 81.9% of
+later duals, against 76.8% for Power rank. `scripts/backtest_rankings.py
+--projection` reproduces the numbers.
+
+### Changed for 2027: Power Index weights are 55% APR, 30% FQI, 15% oGS
+
+**What:** From the 2027 season the Power Index weights move from 65/25/10 to
+55/30/15, putting more weight on flight results and games won. 2026 keeps
+the weights it was published with.
+
+**Why:** Ranking teams on duals before April 15 and checking the 3,720 duals
+played after, 2022-2026, the higher-ranked team won 84.7% of them with the
+new weights and 84.1% with the old, better in four of five seasons.
+
+### Added: Backtest script
+
+`scripts/backtest_rankings.py` ranks teams on duals played before a cutoff
+date and reports how often the higher-ranked team won the duals after. Run
+it before and after any change to the formula.
+
 ### Changed for 2027: Losses to stronger teams count less; league-depth adjustment removed
 
 **What:** From the 2027 season, each loss is discounted by how strong the
