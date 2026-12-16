@@ -5,8 +5,9 @@
 ### Changed: The site is named Oregon Tennis Power Index
 
 **What:** The site's name is now Oregon Tennis Power Index, in the page
-header, browser tabs, link previews, packets and the sign-in and reminder
-emails. The address is still oregontennis.org. The Oregon Scorebook pages
+header, browser tabs, packets and the sign-in and reminder emails. The home
+page's browser title and link preview say what the page is: Oregon High
+School Tennis Rankings & Match Log. The address is still oregontennis.org. The Oregon Scorebook pages
 keep their name. OPI is the short name: the header shows it as a
 yellow mark beside the full name, and the methodology page spells it out.
 

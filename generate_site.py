@@ -2121,17 +2121,17 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oregon Tennis Power Index: high school tennis rankings</title>
+<title>Oregon High School Tennis Rankings &amp; Match Log</title>
 <meta name="description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon, with records, head-to-head results, APR and flight results.">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oregontennis.org/">
-<meta property="og:title" content="Oregon Tennis Power Index: high school tennis rankings">
+<meta property="og:title" content="Oregon High School Tennis Rankings &amp; Match Log">
 <meta property="og:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
 <meta property="og:image" content="https://oregontennis.org/tennis-ball-social.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:url" content="https://oregontennis.org/">
-<meta name="twitter:title" content="Oregon Tennis Power Index: high school tennis rankings">
+<meta name="twitter:title" content="Oregon High School Tennis Rankings &amp; Match Log">
 <meta name="twitter:description" content="Power Index rankings for every OSAA 6A, 5A and 4A/3A/2A/1A boys and girls tennis team in Oregon.">
 <meta name="twitter:image" content="https://oregontennis.org/tennis-ball-social.png">
 <link rel="stylesheet" href="/css/site.css">
