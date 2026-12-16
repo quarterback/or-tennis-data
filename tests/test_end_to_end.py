@@ -191,3 +191,34 @@ def test_the_seeding_packet_renders_the_reported_season(season, monkeypatch, tmp
     # Every dual came from a coach, and the packet has to say so.
     assert "2 reported by coaches, 0 imported" in page
     assert "Scorecards" in page
+
+
+def test_a_loss_to_a_stronger_team_counts_as_part_of_a_loss(season):
+    """Loss forgiveness scales with the opponent's standing.
+
+    Bravo loses once to Alpha (the top team, standing 1) and once to Delta (the
+    bottom team, standing 0). The Alpha loss counts 1 - LOSS_FORGIVE of a loss
+    and the Delta loss counts in full, so the win percentage RPI uses is
+    2 / (2 + (1 - LOSS_FORGIVE) + 1), while the displayed record stays 2-2.
+    """
+    write_bundle(season, [
+        make_dual(800_100_001, 101, 102, f"{YEAR}-04-01", 6, 700_101_000),  # A beats B
+        make_dual(800_100_002, 101, 103, f"{YEAR}-04-02", 6, 700_102_000),  # A beats C
+        make_dual(800_100_003, 101, 104, f"{YEAR}-04-03", 6, 700_103_000),  # A beats D
+        make_dual(800_100_004, 102, 103, f"{YEAR}-04-04", 5, 700_104_000),  # B beats C
+        make_dual(800_100_005, 102, 104, f"{YEAR}-04-05", 5, 700_105_000),  # B beats D
+        make_dual(800_100_006, 103, 104, f"{YEAR}-04-06", 5, 700_106_000),  # C beats D
+        make_dual(800_100_007, 104, 102, f"{YEAR}-04-07", 5, 700_107_000),  # D upsets B
+    ])
+    merge.merge_year(YEAR)
+    rankings, _, _, _ = build(season)
+
+    bravo = entry_for(rankings, 102)
+    assert bravo["record"] == "2-2-0"
+    assert bravo["wp"] == 0.5
+    assert bravo["losses_forgiven"] == gs.LOSS_FORGIVE
+    assert bravo["wp_rpi"] == round(2 / (2 + (1 - gs.LOSS_FORGIVE) + 1), 4)
+
+    # Wins are never discounted, and an unbeaten team has nothing to forgive.
+    alpha = entry_for(rankings, 101)
+    assert alpha["wp_rpi"] == 1.0 and alpha["losses_forgiven"] == 0

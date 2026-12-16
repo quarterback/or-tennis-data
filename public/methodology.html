@@ -93,6 +93,10 @@
       <li><strong>Opponents' opponent winning percentage (25%):</strong> The average winning percentage of every opponent's opponents. This smooths out schedule quirks and validates the strength-of-schedule number.</li>
     </ul>
 
+    <h3>Losses to stronger teams</h3>
+    <p>Starting with the 2027 season, a loss counts for less the stronger the team that beat you. A loss to the top-rated team in the state counts as a quarter of a loss. A loss to the lowest-rated team counts in full. Every other loss falls in between, in proportion to where the opponent ranks. This applies to the winning percentages APR uses for a team and for its opponents. Wins and ties always count in full.</p>
+    <p>Opponent strength comes from a first pass through the APR formula, before this rule applies. The rule depends only on who you played, not on what league you're in. The record shown in the table is still the plain record.</p>
+
     <h3>If it's the same as the OSAA RPI, why call it APR?</h3>
     <p>APR is a different name for the same formula: the math is identical, but the output and its application are our own.</p>
 
@@ -161,7 +165,7 @@
     <p>Colley rates teams on wins and losses alone, adjusted for opponents. It counts only contests between Oregon teams in the same classification or one classification apart. Ties in the average go to the better Colley rank. The tennis results don't record the host school, so every dual counts as a neutral site.</p>
 
     <h2 id="2027">Changes for 2027</h2>
-    <p>Two rules are new for 2027. The head-to-head rule has also been applied retroactively to the 2026 rankings. Rankings for 2021 through 2025 stay as published.</p>
+    <p>Several rules are new for 2027. Only the head-to-head rule has been applied retroactively, to the 2026 rankings. Everything else starts with the 2027 season, and rankings for 2021 through 2026 stay as published otherwise.</p>
 
     <h3>Head-to-head within a classification</h3>
     <p>A team is ranked just above a team it beat when all four of these are true:</p>
@@ -172,6 +176,19 @@
       <li>The two teams' Power Indexes are within 0.05 of each other.</li>
     </ol>
     <p>League no longer matters for this rule, so a nonleague win counts the same as a league win. When results run in a circle (A beat B, B beat C and C beat A), none of those teams move and Power Index decides. This replaces the league and statewide tiebreakers described below.</p>
+
+    <h3>Losses to stronger teams</h3>
+    <p>A loss counts for less the stronger the team that beat you, and the league-depth adjustment to opponents' winning percentage is no longer used. See <a href="#apr">APR</a>.</p>
+
+    <h3>Power Index weights</h3>
+    <p>From 2027 the Power Index puts more weight on flight results and games won:</p>
+    <p class="formula"><b>Power Index</b> = (APR &times; 55%) + (FQI &times; 30%) + (oGS &times; 15%)</p>
+    <p>APR only knows who won a dual. FQI and games won also know by how much, which says more about how the next meeting will go. We tested the weights by ranking teams on duals played before April 15 in each season from 2022 to 2026, then checking how often the higher-ranked team won the 3,720 duals played after. The higher-ranked team won 84.7% of them with the new weights and 84.1% with the old ones (65%, 25%, 10%), and the new weights did better in four of the five seasons. Moving even more weight to flight results didn't help.</p>
+
+    <h3>Projected rank</h3>
+    <p>The rankings table has a Projected rank column. It's our best guess at how strong each team is right now, not a ranking for seeding: it doesn't change Power rank, Power Index or the head-to-head rule.</p>
+    <p>In March most teams have played only two or three duals, so this season's results alone say little. Projected rank starts each team from last season's Power Index and lets this season take over as duals are played. Last season counts as much as three duals, so after nine duals it's a quarter of the blend. Because rosters turn over, a team starts only 80% as far above or below average as it finished last season. Teams with no rating last season use this season's results alone. Projected rank doesn't use the head-to-head rule, so it can differ from Power rank for teams that moved on head-to-head results.</p>
+    <p>On March 31, the team with the better Projected rank went on to win 81.9% of later duals, against 76.8% for Power rank. By April 15 the gap is smaller (85.2% against 84.7%) and by May 1 smaller still (87.7% against 87.1%), as this season's results take over.</p>
 
     <h3>Playoff matches</h3>
     <p>The regular-season ranking is fixed once the state team playoffs start: playoff duals are left out. After the championship, one final ranking is published that counts them.</p>

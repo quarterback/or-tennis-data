@@ -2,6 +2,67 @@
 
 ## 2026-12-16
 
+### Added: Projected rank column
+
+**What:** The rankings table has a Projected rank column, our best guess at
+how strong each team is right now. It blends each team's Power Index with
+last season's: last season counts as much as three duals and is carried over
+at 80% of its distance from average. It doesn't change Power rank, Power
+Index, head-to-head moves or seeding.
+
+**Why:** Early-season rankings rest on two or three duals. In backtests over
+2022-2026, the team with the better Projected rank on March 31 won 81.9% of
+later duals, against 76.8% for Power rank. `scripts/backtest_rankings.py
+--projection` reproduces the numbers.
+
+### Changed for 2027: Power Index weights are 55% APR, 30% FQI, 15% oGS
+
+**What:** From the 2027 season the Power Index weights move from 65/25/10 to
+55/30/15, putting more weight on flight results and games won. 2026 keeps
+the weights it was published with.
+
+**Why:** Ranking teams on duals before April 15 and checking the 3,720 duals
+played after, 2022-2026, the higher-ranked team won 84.7% of them with the
+new weights and 84.1% with the old, better in four of five seasons.
+
+### Added: Backtest script
+
+`scripts/backtest_rankings.py` ranks teams on duals played before a cutoff
+date and reports how often the higher-ranked team won the duals after. Run
+it before and after any change to the formula.
+
+### Changed for 2027: Losses to stronger teams count less; league-depth adjustment removed
+
+**What:** From the 2027 season, each loss is discounted by how strong the
+opponent was. A loss to the top-rated team counts as a quarter of a loss, a loss
+to the lowest-rated team counts in full, and every other loss falls in
+between in proportion to the opponent's place in the first-pass APR order.
+This applies to the winning percentages APR uses (the team's own and its
+opponents'). Wins and ties count in full, and the displayed record is
+unchanged. It is the same rule as the college sim's. The league-depth
+adjustment to opponents' winning percentage is not used from 2027 on.
+The 2026 and earlier rankings are unchanged.
+
+**Why:** A loss counted the same whether it came against the No. 1 team or
+the last-place one, so teams in deep leagues that lost only to better teams
+fell far below teams they would likely beat. Sunset and Mountainside boys
+were 28th and 29th in 2026 after losing only to top-12 teams. Because the
+discount depends on who beat you, a team in a strong league, which loses to
+stronger teams, gets more of its losses forgiven than a team in a weaker one.
+The league-depth adjustment lowered a team's strength of schedule because of
+the league its opponents play in, and RPI already accounts for schedule
+through opponents' records.
+
+**How the strength was chosen:** For each season from 2022 to 2026, teams
+were ranked on duals played before April 15, then checked against the 3,720
+duals played after. The higher-ranked team won 82.9% of them under the old
+formula and 83.5% with a loss to the top team counted as a quarter of a
+loss. Forgiving losses to the top team entirely did no better and was less
+consistent from year to year. On 2026 data, Sunset and Mountainside boys
+would move from 28th and 29th to 18th and 19th, and no team with a .500 or
+worse record reaches the top 25. The 2026 rankings themselves are not
+changed.
+
 ### Changed: Public Sans for all text
 
 **What:** Headings and body text on every page use Public Sans, served from
