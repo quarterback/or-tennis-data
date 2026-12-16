@@ -76,6 +76,17 @@ MIN_RANKED_MATCHES = 3
 # can't prop up its own strength-of-schedule by being in its own league.
 LEAGUE_DEPTH_TOP_N = 4  # Top-N APR average used as league depth
 
+# From 2026 the league-depth adjustment above is retired and replaced by loss
+# forgiveness: a dual lost to an opponent with a higher first-pass APR counts
+# as LOSS_FORGIVE_WEIGHT of a loss in the win percentage RPI uses. Wins and
+# ties are never discounted, and nothing depends on which league a team is in.
+# RPI's opponents' and opponents' opponents' win percentages already account
+# for schedule, so no second strength-of-schedule layer is applied.
+# Adopted in December 2026 and applied back to the 2026 season; seasons
+# through 2025 keep the formula they were published with.
+LOSS_FORGIVE_START_YEAR = 2026
+LOSS_FORGIVE_WEIGHT = 0.55
+
 # H2H Tiebreaker threshold - swap if PI difference is less than this
 H2H_THRESHOLD = 0.02  # Teams within 2% PI difference eligible for H2H swap
 H2H_LEAGUE_RANK_THRESHOLD = 2  # Teams within 2 league rank spots eligible for league-based H2H
@@ -1224,6 +1235,8 @@ def build_rankings(data_dir, master_school_list):
 
     # Recompute OWP with league-depth-weighted opponent strengths
     for year in school_data:
+        if int(year) >= LOSS_FORGIVE_START_YEAR:
+            continue  # handled by loss forgiveness below
         for gender in school_data[year]:
             med = median_depth.get((year, gender), 0.5) or 0.5
             for school_id, school in school_data[year][gender].items():
@@ -1241,6 +1254,38 @@ def build_rankings(data_dir, master_school_list):
                         eff_strengths.append(0.5)
                 school['owp'] = sum(eff_strengths) / len(eff_strengths) if eff_strengths else 0.5
 
+    # Pass 2 from LOSS_FORGIVE_START_YEAR: loss forgiveness. "Stronger" is read
+    # from the first-pass APR so the rule is not circular. The adjusted win
+    # percentage replaces 'wp_rpi' everywhere inside RPI (a team's own term and
+    # its opponents'), while 'wp' stays the plain record for display and
+    # tiebreakers.
+    for year in school_data:
+        if int(year) < LOSS_FORGIVE_START_YEAR:
+            continue
+        for gender in school_data[year]:
+            teams = school_data[year][gender]
+            pass1 = {sid: t['apr'] for sid, t in teams.items()}
+            for sid, t in teams.items():
+                wins = losses = ties = 0.0
+                forgiven = 0
+                for opp_id, outcome in t.get('dual_match_results', []):
+                    if outcome == 'W':
+                        wins += 1
+                    elif outcome == 'T':
+                        ties += 1
+                    elif outcome == 'L':
+                        if opp_id in pass1 and pass1[opp_id] > pass1[sid]:
+                            losses += LOSS_FORGIVE_WEIGHT
+                            forgiven += 1
+                        else:
+                            losses += 1
+                den = wins + ties + losses
+                t['wp_rpi'] = (wins + 0.5 * ties) / den if den else 0.0
+                t['losses_forgiven'] = forgiven
+            for sid, t in teams.items():
+                owps = [teams[o]['wp_rpi'] if o in teams else 0.5 for o in t['opponents']]
+                t['owp'] = sum(owps) / len(owps) if owps else 0.5
+
     # Recompute OOWP, APR, PI from pass-2 OWPs
     for year in school_data:
         for gender in school_data[year]:
@@ -1252,7 +1297,7 @@ def build_rankings(data_dir, master_school_list):
                     else:
                         opponent_owps.append(0.5)
                 school['oowp'] = sum(opponent_owps) / len(opponent_owps) if opponent_owps else 0.5
-                school['apr'] = (school['wp'] * WP_WEIGHT) + (school['owp'] * OWP_WEIGHT) + (school['oowp'] * OOWP_WEIGHT)
+                school['apr'] = (school.get('wp_rpi', school['wp']) * WP_WEIGHT) + (school['owp'] * OWP_WEIGHT) + (school['oowp'] * OOWP_WEIGHT)
                 school['power_index'] = (school['apr'] * APR_WEIGHT) + (school['normalized_fws'] * FWS_WEIGHT)
 
     # --- Alt-model A/B test: TOSS + QWS ---
@@ -1856,6 +1901,9 @@ def build_rankings(data_dir, master_school_list):
                     'league': info.get('league', ''),
                     'league_rank': school_league_rank.get(school_id, 0),  # Rank within league
                     'wp': round(stats['wp'], 4),      # Win Percentage (simple)
+                    # From LOSS_FORGIVE_START_YEAR: win % used inside RPI, with losses to
+                    # higher-rated opponents counted at LOSS_FORGIVE_WEIGHT.
+                    **({'wp_rpi': round(stats['wp_rpi'], 4), 'losses_forgiven': stats.get('losses_forgiven', 0)} if 'wp_rpi' in stats else {}),
                     'owp': round(stats['owp'], 4),    # Opponent Win Percentage
                     'oowp': round(stats['oowp'], 4),  # Opponent's Opponent Win Percentage
                     'apr': round(stats['apr'], 4),    # RPI: (WP*0.25)+(OWP*0.50)+(OOWP*0.25)
