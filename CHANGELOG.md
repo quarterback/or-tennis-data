@@ -2,6 +2,16 @@
 
 ## 2026-12-16
 
+### Changed: The site is named Oregon Tennis Power Index
+
+**What:** The site's name is now Oregon Tennis Power Index, in the page
+header, browser tabs, link previews, packets and the sign-in and reminder
+emails. The address is still oregontennis.org. The Oregon Scorebook pages
+keep their name.
+
+**Why:** "Oregon High School Tennis Rankings" read like a name for the OSAA's
+rankings. The new name matches the Power Index the site is built on.
+
 ### Added: OSAA numbers, for reference
 
 **What:** The rankings table ends with three columns from the OSAA's

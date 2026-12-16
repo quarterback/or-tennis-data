@@ -183,7 +183,7 @@ def masthead(root: str) -> str:
     """The site masthead. `root` is the path back to public/ from the page."""
     return f"""<header class="masthead">
   <div class="wrap">
-    <a class="brand" href="/">Oregon High School Tennis Rankings</a>
+    <a class="brand" href="/">Oregon Tennis Power Index</a>
     <nav aria-label="Main">
       <a href="/">Rankings</a>
       <a href="{root}weekly-rankings.html">Weekly rankings</a>
@@ -457,7 +457,7 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(league)} {GENDERS[gender_id].lower()} seeding packet, {year} - Oregon High School Tennis Rankings</title>
+<title>{esc(league)} {GENDERS[gender_id].lower()} seeding packet, {year} - Oregon Tennis Power Index</title>
 <link rel="stylesheet" href="{ROOT_FROM_PACKET}css/site.css">
 <style>{STYLE}</style>
 </head>
@@ -537,7 +537,7 @@ def main(argv=None):
         f.write(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{args.year} seeding packets - Oregon High School Tennis Rankings</title>
+<title>{args.year} seeding packets - Oregon Tennis Power Index</title>
 <link rel="stylesheet" href="{ROOT_FROM_PACKET}css/site.css"></head>
 <body>
 {masthead(ROOT_FROM_PACKET)}
