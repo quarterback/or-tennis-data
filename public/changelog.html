@@ -33,8 +33,8 @@
 </header>
 <article class="prose">
 <h2>2026-12-16</h2>
-<h3>Added: OSAA rank column</h3>
-<p><strong>What:</strong> The rankings table has an OSAA rank column beside Class rank. It is the rank the OSAA&#x27;s method gives each team within its classification: RPI (35% weighted winning percentage, 65% opponents&#x27; winning percentage) and Colley, each ranked, then averaged. Point at a number, or tab to it, to see the RPI and Colley values behind it. Every season from 2021 has it.</p>
+<h3>Added: OSAA, RPI and Colley rank columns</h3>
+<p><strong>What:</strong> The rankings table shows three ranks from the OSAA&#x27;s method beside this site&#x27;s class rank, as the OSAA&#x27;s own rankings pages do: OSAA rank, RPI rank and Colley rank, all within the classification. OSAA rank is the average of the other two. Point at an RPI or Colley rank, or tab to it, to see the rating behind it. Every season from 2021 has them. To make room, &quot;State rank&quot; and &quot;Class rank&quot; are now headed &quot;State&quot; and &quot;Class,&quot; and &quot;Head-to-head&quot; is &quot;H2H.&quot;</p>
 <p><strong>Why:</strong> The OSAA&#x27;s method is likely to be the primary measure for the team playoffs. Seeing it next to the Power Index class rank shows where the two agree and where they don&#x27;t.</p>
 <p><strong>Impact:</strong> Each team in <code>processed_rankings.json</code> gains <code>osaa_rank</code>, <code>osaa_rpi</code>, <code>osaa_rpi_rank</code>, <code>osaa_colley</code> and <code>osaa_colley_rank</code>. The method is the one already used in the committee packets. It is described under &quot;OSAA rank&quot; on the methodology page.</p>
 <h2>2026-12-15</h2>

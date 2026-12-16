@@ -2,13 +2,15 @@
 
 ## 2026-12-16
 
-### Added: OSAA rank column
+### Added: OSAA, RPI and Colley rank columns
 
-**What:** The rankings table has an OSAA rank column beside Class rank. It
-is the rank the OSAA's method gives each team within its classification:
-RPI (35% weighted winning percentage, 65% opponents' winning percentage)
-and Colley, each ranked, then averaged. Point at a number, or tab to it, to
-see the RPI and Colley values behind it. Every season from 2021 has it.
+**What:** The rankings table shows three ranks from the OSAA's method beside
+this site's class rank, as the OSAA's own rankings pages do: OSAA rank, RPI
+rank and Colley rank, all within the classification. OSAA rank is the
+average of the other two. Point at an RPI or Colley rank, or tab to it, to
+see the rating behind it. Every season from 2021 has them. To make room,
+"State rank" and "Class rank" are now headed "State" and "Class," and
+"Head-to-head" is "H2H."
 
 **Why:** The OSAA's method is likely to be the primary measure for the team
 playoffs. Seeing it next to the Power Index class rank shows where the two
