@@ -206,11 +206,11 @@
     <h3>Why is there a threshold for head-to-head swaps?</h3>
     <p>Without a threshold, a single upset could override large differences in overall performance. The league rank threshold (within two positions) keeps a last-place team with one fluke win from leapfrogging through the standings. The 2% Power Index threshold for statewide comparisons ensures head-to-head only breaks ties between teams that are close in overall rating.</p>
 
-    <h2 id="ab-test">Power Index models (primary, experimental, legacy)</h2>
+    <h2 id="ab-test">Power Index models (primary and legacy)</h2>
 
     <h3>Why are there multiple Power Indexes?</h3>
-    <p>Starting <strong>April 26, 2026</strong>, the primary Power Index on this site is <strong>TOSS</strong>. The earlier RPI-based formula, used from the start of the season through the April 4, 11 and 18 weekly snapshots, is kept as <strong>Legacy</strong> for reference. A third model, <strong>QWS</strong>, continues as an experimental comparison while we evaluate it for possible adoption in 2027.</p>
-    <p>The original formula over-rewarded dominant flight scores against weak-league opponents, because its FWS component had no sense of opponent strength. An 8-0 win against a cellar team counted the same as 8-0 against the top of the state, which let teams in thin leagues climb above teams that were demonstrably stronger on stronger schedules. Both TOSS and QWS address this; we ran them in parallel on live data for one week and chose TOSS as the primary for the rest of 2026. <a href="aar-power-index-ab-test.html">Read the after-action review</a>.</p>
+    <p>Starting <strong>April 26, 2026</strong>, the primary Power Index on this site is <strong>TOSS</strong>. The earlier RPI-based formula, used from the start of the season through the April 4, 11 and 18 weekly snapshots, is kept as <strong>Legacy</strong> for reference. A third model, QWS, ran as an experimental comparison during 2026 and was retired in December 2026: TOSS predicted results better and its rankings held up better when checked by eye.</p>
+    <p>The original formula over-rewarded dominant flight scores against weak-league opponents, because its FWS component had no sense of opponent strength. An 8-0 win against a cellar team counted the same as 8-0 against the top of the state, which let teams in thin leagues climb above teams that were demonstrably stronger on stronger schedules. Both TOSS and QWS addressed this; we ran them in parallel on live data for one week and chose TOSS as the primary for the rest of 2026. <a href="aar-power-index-ab-test.html">Read the after-action review</a>.</p>
 
     <h3>TOSS: primary (APR + FQI + oGS)</h3>
     <p>APR is unchanged (the OSAA-style RPI above). FQI is the opponent-APR-weighted Flight Quality Index. oGS is the opponent-APR-weighted Game Share. Each opponent multiplier is the opponent's APR relative to the median APR, applied uncapped to both FQI and oGS contributions per match.</p>
@@ -221,14 +221,6 @@
     <p>The 2026 season used 65% APR, 25% FQI and 10% oGS. This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
     <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above the field median. Adding oGS, which distinguishes a 6&ndash;2 flight win in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance, pulls those teams into a more honest band without any class-aware logic.</p>
 
-    <h3>QWS: experimental (quality-weighted APR)</h3>
-    <p>Replaces RPI-based APR with a quality-weighted wins model in the style of ITA college tennis. Each win earns points equal to the opponent's Power Index &times; 100; each loss costs a flat 50 points. The formula is iterated (seeded with Win% in iteration 0, then using the previous iteration's Power Index) until the change in values drops below 0.01 or five iterations have run. FWS is unchanged.</p>
-    <p class="formula"><b>APR<sub>QWS</sub></b> = (&sum; quality_points &minus; &sum; loss_penalty) / total_matches<br>
-      &nbsp;&nbsp;where quality_points per win = opp_PI &times; 100, loss_penalty per loss = 50<br>
-      <b>Normalized APR<sub>QWS</sub></b> = clamp((raw + 50) / 150, 0, 1)<br>
-      <b>Power Index<sub>QWS</sub></b> = (APR<sub>QWS</sub> &times; 50%) + (Normalized FWS &times; 50%)</p>
-    <p>Available from the model selector above the rankings table. Not used for any downstream computation (head-to-head, playoff simulator and so on) during 2026. JSON fields: <code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>.</p>
-
     <h3>Legacy: the RPI formula before April 26, 2026</h3>
     <p>The formula that drove weekly snapshots through April 18, 2026:</p>
     <p class="formula"><b>Power Index<sub>Legacy</sub></b> = (APR &times; 50%) + (Raw FWS &times; 50%)<br>
@@ -236,8 +228,8 @@
     <p>Kept for transparency, so you can see how rankings shift under the new primary. JSON fields: <code>power_index_legacy</code>, <code>rank_legacy</code>, <code>class_rank_legacy</code>. The three weekly snapshots published on Saturdays, April 4, 11 and 18, use this formula and are preserved unchanged.</p>
 
     <h3>How do I compare the models?</h3>
-    <p>Use the model selector above the main rankings table (TOSS, QWS or Legacy). The table's state rank, class rank and Power Index columns switch to the selected model; other views (playoff simulator, head-to-head tooltips, league standings) keep using the primary TOSS model.</p>
-    <p>For programmatic comparison, every team from 2026 on in <a href="data/processed_rankings.json">processed_rankings.json</a> carries all three Power Index values and all three ranks. Historical seasons (2021&ndash;2025) are unchanged.</p>
+    <p>Use the model selector above the main rankings table (TOSS or Legacy). The table's state rank, class rank and Power Index columns switch to the selected model; other views (playoff simulator, head-to-head tooltips, league standings) keep using the primary TOSS model.</p>
+    <p>For programmatic comparison, every team from 2026 on in <a href="data/processed_rankings.json">processed_rankings.json</a> carries both Power Index values and both ranks. Historical seasons (2021&ndash;2025) are unchanged.</p>
 
     <h2 id="weekly">Weekly rankings</h2>
     <p>Five computer ranking systems each put the teams in their own order. Composite is a team's average rank across the systems. Spread measures how much they disagree. Teams need at least three dual matches.</p>
