@@ -5,7 +5,7 @@
 ### Changed: Oregon Scorebook is now Matchbook
 
 **What:** The score reporting pages are now called Matchbook, with a new
-wordmark set in Funkora beside the tennis ball. The landing page moved from
+wordmark set in Heilo Champion Slant beside a new mark, a lit candle tennis ball. The landing page moved from
 `scorebook.html` to `matchbook.html`; the old addresses redirect. Page
 descriptions and link previews describe it as match recordkeeping for Oregon
 high school tennis, with a new card image, `matchbook-social.png`. Matchbook

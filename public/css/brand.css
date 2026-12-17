@@ -17,7 +17,7 @@
  * nothing else names it. */
 @font-face {
   font-family: 'Matchbook Wordmark';
-  src: url('../fonts/Funkora-Regular.otf') format('opentype');
+  src: url('../fonts/Heilo-Champion-Slant.otf') format('opentype');
   font-display: swap;
 }
 
@@ -61,15 +61,14 @@ a { color: var(--accent-2); }
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
 }
 .wordmark {
-  color: #fff; font-family: var(--brand-font); font-weight: 400; font-size: var(--step-2);
-  line-height: 1; letter-spacing: 0.01em; text-decoration: none;
+  color: #fff; font-family: var(--brand-font); font-weight: 400; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+  line-height: 1; letter-spacing: 0.02em; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.35em;
 }
-/* The tennis ball, the same mark the rankings masthead carries. */
+/* The candle ball: a lit tennis ball, Matchbook's own mark. */
 .wordmark::before {
-  content: ""; flex: none; width: 0.95em; height: 0.95em; background: #e2f046;
-  -webkit-mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
-          mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
+  content: ""; flex: none; width: 0.62em; height: 1.4em;
+  background: url('../icons/matchbook-mark.png') center / contain no-repeat;
 }
 .wordmark:hover { color: #fff; }
 .mast-tagline { color: var(--mast-dim); font-size: var(--step--1); }
