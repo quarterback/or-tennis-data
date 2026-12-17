@@ -65,11 +65,10 @@ a { color: var(--accent-2); }
   line-height: 1; letter-spacing: 0.02em; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.35em;
 }
-/* The tennis ball, the same mark the rankings masthead carries. */
+/* The candle ball: a lit tennis ball, Matchbook's own mark. */
 .wordmark::before {
-  content: ""; flex: none; width: 0.95em; height: 0.95em; background: #e2f046;
-  -webkit-mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
-          mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
+  content: ""; flex: none; width: 0.62em; height: 1.4em;
+  background: url('../icons/matchbook-mark.png') center / contain no-repeat;
 }
 .wordmark:hover { color: #fff; }
 .mast-tagline { color: var(--mast-dim); font-size: var(--step--1); }
