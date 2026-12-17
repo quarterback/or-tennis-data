@@ -71,7 +71,6 @@ a { color: var(--accent-2); }
   background: url('../icons/matchbook-mark.png') center / contain no-repeat;
 }
 .wordmark:hover { color: #fff; }
-.mast-tagline { color: var(--mast-dim); font-size: var(--step--1); }
 .mast-nav { margin-left: auto; display: flex; gap: 2px; }
 .mast-link {
   color: var(--mast-dim); text-decoration: none; white-space: nowrap;
@@ -80,7 +79,6 @@ a { color: var(--accent-2); }
 .mast-link:hover, .mast-link:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.15); }
 .mast-link.current { color: #fff; text-decoration: underline; text-underline-offset: 0.3em; }
 @media (max-width: 39.99rem) {
-  .mast-tagline { display: none; }
   .mast-nav { margin-left: 0; width: 100%; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s-3)); }
 }
 

@@ -2,6 +2,21 @@
 
 ## 2026-12-17
 
+### Changed: Match reporting is behind a password
+
+**What:** The Matchbook reporting pages (`coach`, `coach-dual`,
+`coach-inbox`, `coach-roster`) and the sign-in request ask for a password
+before anything else. The password is the `MATCHBOOK_PASSWORD` environment
+variable in Netlify, or `TOOLS_PASSWORD` if that is not set. The scoreboard,
+team, match and player pages stay public.
+
+**Why:** Matchbook reporting is limited to the leagues in the 2027 pilot.
+
+### Changed: Candle ball favicon
+
+The candle ball is now the favicon and home-screen icon across the site. The
+"High school tennis" label next to the Matchbook wordmark is gone.
+
 ### Changed: Oregon Scorebook is now Matchbook
 
 **What:** The score reporting pages are now called Matchbook, with a new

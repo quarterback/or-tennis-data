@@ -51,6 +51,11 @@
 </header>
 <article class="prose">
 <h2>2026-12-17</h2>
+<h3>Changed: Match reporting is behind a password</h3>
+<p><strong>What:</strong> The Matchbook reporting pages (<code>coach</code>, <code>coach-dual</code>, <code>coach-inbox</code>, <code>coach-roster</code>) and the sign-in request ask for a password before anything else. The password is the <code>MATCHBOOK_PASSWORD</code> environment variable in Netlify, or <code>TOOLS_PASSWORD</code> if that is not set. The scoreboard, team, match and player pages stay public.</p>
+<p><strong>Why:</strong> Matchbook reporting is limited to the leagues in the 2027 pilot.</p>
+<h3>Changed: Candle ball favicon</h3>
+<p>The candle ball is now the favicon and home-screen icon across the site. The &quot;High school tennis&quot; label next to the Matchbook wordmark is gone.</p>
 <h3>Changed: Oregon Scorebook is now Matchbook</h3>
 <p><strong>What:</strong> The score reporting pages are now called Matchbook, with a new wordmark set in Heilo Champion Slant beside a new mark, a lit candle tennis ball. The landing page moved from <code>scorebook.html</code> to <code>matchbook.html</code>; the old addresses redirect. Page descriptions and link previews describe it as match recordkeeping for Oregon high school tennis, with a new card image, <code>matchbook-social.png</code>. Matchbook is a tab in the main site navigation, ahead of Tools.</p>
 <p><strong>Why:</strong> Matchbook will be piloted with several OSAA leagues in 2027.</p>

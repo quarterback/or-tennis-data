@@ -13,9 +13,6 @@ export const BRAND = {
   // The wordmark. Rendered in --brand-font wherever `.wordmark` is used.
   name: 'Matchbook',
 
-  // Sits beside the wordmark in the masthead. One line, sentence case.
-  tagline: 'High school tennis',
-
   // Shown on printed artifacts, where a reader has no URL bar.
   host: 'oregontennis.org',
 
@@ -41,7 +38,6 @@ export function masthead({ links = [], current = '' } = {}) {
   return `
     <div class="mast-inner">
       <a class="wordmark" href="matchbook.html">${BRAND.name}</a>
-      <span class="mast-tagline">${BRAND.tagline}</span>
       <nav class="mast-nav">${nav}</nav>
     </div>`;
 }

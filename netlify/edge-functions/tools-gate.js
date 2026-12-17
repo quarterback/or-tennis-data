@@ -17,8 +17,19 @@
 const COOKIE = 'ort_tools';
 const MAX_AGE = 90 * 24 * 60 * 60;
 
-async function token(password) {
-  const data = new TextEncoder().encode(`ort-tools:${password}`);
+// The rankings-site look for the password page. Other gates pass their own.
+const SITE = {
+  title: 'Oregon Tennis Power Index',
+  stylesheet: '/css/site.css',
+  header: `<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="/">Oregon Tennis Power Index</a>
+  </div>
+</header>`,
+};
+
+async function token(password, cookie = COOKIE) {
+  const data = new TextEncoder().encode(`${cookie.replace('_', '-')}:${password}`);
   const hash = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -31,31 +42,27 @@ function cookieValue(request, name) {
   return null;
 }
 
-function setCookie(value) {
-  return `${COOKIE}=${value}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
+function setCookie(value, cookie = COOKIE) {
+  return `${cookie}=${value}; Path=/; Max-Age=${MAX_AGE}; HttpOnly; Secure; SameSite=Lax`;
 }
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-export function loginPage(wrong) {
+export function loginPage(wrong, look = SITE) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Password required - Oregon Tennis Power Index</title>
+<title>Password required - ${look.title}</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="${look.stylesheet}">
 </head>
 <body>
-<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="/">Oregon Tennis Power Index</a>
-  </div>
-</header>
+${look.header}
 <main class="wrap page-article">
   <div class="page-head"><h1>Password required</h1></div>
   <form method="post" class="panel" style="max-width:26rem">
@@ -80,14 +87,26 @@ function html(body, status) {
   });
 }
 
-// The gate itself, free of Netlify globals so it can be tested.
-export async function gate(request, { password, next }) {
+function apiDenied() {
+  return new Response(JSON.stringify({ error: 'password required' }), {
+    status: 401,
+    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+  });
+}
+
+// The gate itself, free of Netlify globals so it can be tested. `cookie` and
+// `look` let another gate (matchbook-gate.js) reuse it with its own cookie and
+// its own masthead.
+export async function gate(request, { password, next, cookie = COOKIE, look = SITE }) {
   if (!password) return next();
 
-  const expected = await token(password);
-  if (cookieValue(request, COOKIE) === expected) return next();
+  const expected = await token(password, cookie);
+  if (cookieValue(request, cookie) === expected) return next();
 
   const url = new URL(request.url);
+
+  // An API call without the cookie gets a plain refusal, never the form.
+  if (url.pathname.startsWith('/api/')) return apiDenied();
 
   // A sharing link: ?key=PASSWORD.
   if (url.searchParams.has('key')) {
@@ -96,10 +115,10 @@ export async function gate(request, { password, next }) {
     if (ok) {
       return new Response(null, {
         status: 303,
-        headers: { location: url.pathname + url.search, 'set-cookie': setCookie(expected), 'cache-control': 'no-store' },
+        headers: { location: url.pathname + url.search, 'set-cookie': setCookie(expected, cookie), 'cache-control': 'no-store' },
       });
     }
-    return html(loginPage(true), 401);
+    return html(loginPage(true, look), 401);
   }
 
   // The password form posts back to the page it is on.
@@ -113,13 +132,13 @@ export async function gate(request, { password, next }) {
     if (given === password) {
       return new Response(null, {
         status: 303,
-        headers: { location: url.pathname + url.search, 'set-cookie': setCookie(expected), 'cache-control': 'no-store' },
+        headers: { location: url.pathname + url.search, 'set-cookie': setCookie(expected, cookie), 'cache-control': 'no-store' },
       });
     }
-    return html(loginPage(true), 401);
+    return html(loginPage(true, look), 401);
   }
 
-  return html(loginPage(false), 401);
+  return html(loginPage(false, look), 401);
 }
 
 export default async (request, context) =>
