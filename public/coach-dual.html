@@ -51,38 +51,48 @@
   .where label span { white-space: nowrap; }
   .panel.when { overflow: visible; }
 
-  /* Flights */
-  .flights { margin-top: var(--s-4); }
-  .flights h2 { font-size: var(--step-1); margin: 0 0 var(--s-3); }
-  .flight {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: var(--s-3) var(--s-4) var(--s-4); margin-bottom: var(--s-3);
+  /* Flights: one lineup table per discipline. Team names head the columns
+     once instead of labelling every flight. */
+  .flights { margin-top: var(--s-5); }
+  .flights h2 { font-size: var(--step-1); margin: 0 0 var(--s-2); }
+  .howto { color: var(--ink-2); margin: var(--s-4) 0 0; }
+  .lineup { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  .lrow {
+    display: grid; gap: var(--s-2) var(--s-3); align-items: start;
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1fr) 10rem 8.5rem;
+    padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line);
   }
-  .flight-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-2); }
-  .flight-head h3 { font-size: var(--step-0); margin: 0; }
-  .flight-head .result { margin-left: auto; font-size: var(--step--1); color: var(--ink-3); }
-  .flight-head select { margin-left: auto; font-size: var(--step--1); padding: 2px var(--s-2); min-height: 36px; }
-  .side { display: grid; gap: var(--s-1); margin-top: var(--s-2); }
-  .side .who { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
-  .side .who .won { color: var(--win); }
-  .pair { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
-  .pair select, .pair input { width: 100%; }
-  .names { font-size: var(--step-0); }
-  .names .none { color: var(--ink-3); }
-  .score-row { margin-top: var(--s-3); display: grid; gap: var(--s-1); }
-  .winner { border: 0; padding: 0; margin: var(--s-3) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
-  .winner legend { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: var(--s-1); width: 100%; }
-  .winner label {
-    display: flex; align-items: center; gap: var(--s-2); flex: 1 1 9rem; min-height: 44px; cursor: pointer;
-    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2) var(--s-3); font-size: var(--step-0);
-  }
-  .winner label:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
-  .winner input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
-  .score-row label { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
-  .score-row input { width: 100%; font-variant-numeric: tabular-nums; }
-  .score-row input.bad { border-color: var(--loss); }
-  .score-text { font-size: var(--step-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lrow:first-child { border-top: 0; }
+  .lhead { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); padding-block: var(--s-2); background: var(--paper-2); border-radius: var(--radius) var(--radius) 0 0; }
+  .lrow .fl { font-weight: 700; padding-top: 10px; }
+  .team { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: start; border-radius: 6px; }
+  .team.won { background: var(--green-wash); }
+  .team .pick { display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+  .team .pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--green); }
+  .team .slots { display: grid; gap: var(--s-1); min-width: 0; }
+  .team .slots select, .team .slots input { width: 100%; }
+  .team .names { padding: 10px 0; }
+  .team .names.none { color: var(--ink-3); }
+  .team .w { color: var(--green-dark); font-weight: 700; margin-left: var(--s-1); }
+  .team.ro { grid-template-columns: minmax(0, 1fr); }
+  .team.ro.won .names { font-weight: 700; }
+  .sc input { width: 100%; font-variant-numeric: tabular-nums; }
+  .sc input.bad { border-color: var(--loss); }
+  .sc .score-text { display: block; padding-top: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .res select { width: 100%; }
+  .res .result { display: block; padding-top: 10px; color: var(--ink-3); }
   .scerr { font-size: var(--step--1); color: var(--loss); }
+  .lrow .add-player { grid-column: 1 / -1; }
+  .mlabel { display: none; }
+  /* Phones: each flight stacks, and the team name moves into the row. */
+  @media (max-width: 47.99rem) {
+    .lhead { display: none; }
+    .lrow { grid-template-columns: minmax(0, 1fr) 8.5rem; }
+    .lrow .team, .lrow .sc { grid-column: 1 / -1; }
+    .lrow .res { grid-column: 2; grid-row: 1; }
+    .mlabel { display: block; grid-column: 2; font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+    .team .pick { grid-row: 1 / span 2; }
+  }
 
   /* Adding a player right where they are needed */
   .add-player {
@@ -124,7 +134,6 @@
     <div id="banner"></div>
 
     <section class="panel when details">
-      <div class="panel-head"><h2>Match</h2></div>
       <div class="panel-body">
         <div class="grid align-end" id="details"></div>
       </div>
@@ -132,14 +141,15 @@
 
     <div id="away-note"></div>
 
-    <div class="grid flights" id="flights">
-      <section class="md-8 lg-6" aria-labelledby="h-singles">
+    <div id="flights">
+      <p class="howto" id="howto"></p>
+      <section class="flights" aria-labelledby="h-singles">
         <h2 id="h-singles">Singles</h2>
-        <div id="singles"></div>
+        <div class="lineup" id="singles"></div>
       </section>
-      <section class="md-8 lg-6" aria-labelledby="h-doubles">
+      <section class="flights" aria-labelledby="h-doubles">
         <h2 id="h-doubles">Doubles</h2>
-        <div id="doubles"></div>
+        <div class="lineup" id="doubles"></div>
       </section>
     </div>
 
@@ -357,8 +367,15 @@ function render() {
     if (!lineTouched(lines[i]) && !canAddFlights()) return;
     (f.matchType === 'Singles' ? singles : doubles).push(flightCard(f, i));
   });
-  document.getElementById('singles').innerHTML = singles.join('') || '<p class="note">No singles results.</p>';
-  document.getElementById('doubles').innerHTML = doubles.join('') || '<p class="note">No doubles results.</p>';
+  const head = `<div class="lrow lhead" aria-hidden="true"><span>Flight</span>
+    <span>${escapeHtml(sideName('home'))}</span><span>${escapeHtml(sideName('away'))}</span>
+    <span>Score</span><span>Result</span></div>`;
+  for (const [id, rows] of [['singles', singles], ['doubles', doubles]]) {
+    const el = document.getElementById(id);
+    el.innerHTML = rows.length ? head + rows.join('') : '<p class="note" style="padding:var(--s-3) var(--s-4);margin:0">None played.</p>';
+  }
+  document.getElementById('howto').textContent = canEditScores()
+    ? 'Mark the winner of each flight, and enter the score with the winner\'s games first.' : '';
 
   const root = document.getElementById('flights');
   root.querySelectorAll('.js-player').forEach((el) => { el.onchange = onPlayerPick; });
@@ -412,15 +429,12 @@ function renderDetails() {
     buildOpponentCombo();
     return;
   }
-  const status = statusFor(dual.status, ourSide);
   box.innerHTML = `
     <div class="field md-3 lg-3"><span class="label">Date</span><span class="value">${escapeHtml(fmtDate(dual.played_on, { day: true }))}</span></div>
     <div class="field md-5 lg-5"><span class="label">Teams</span>
       <span class="value">${escapeHtml(dual.venue === 'neutral'
         ? `${sideName('home')} vs. ${sideName('away')} (neutral site)`
-        : `${sideName('away')} at ${sideName('home')}`)}</span></div>
-    <div class="field md-8 lg-4"><span class="label">Status</span>
-      <span class="value"><span class="tag ${status.kind}">${escapeHtml(status.label)}</span></span></div>`;
+        : `${sideName('away')} at ${sideName('home')}`)}</span></div>`;
 }
 
 function renderBanner() {
@@ -435,10 +449,8 @@ function renderBanner() {
     edit: dual.status === 'draft'
       ? 'Draft. Submit it when you finish.'
       : `Waiting for ${away} to review. You can make changes until then.`,
-    review: `${home} reported this match. Add your players and check the scores. If you change a score,
-      ${home} approves the change before the result is final.`,
-    approve: `${away} changed a score. Approve to make the result final. For any other correction,
-      contact the site administrator.`,
+    review: `${home} reported this match. Add your players and check the scores.`,
+    approve: `${away} changed a score. For any other correction, contact the site administrator.`,
     admin: 'Editing as administrator. The result stays final.',
     view: statusFor(dual.status, ourSide).text
       + (dual.status === 'confirmed' ? ' To change it, contact the site administrator.' : ''),
@@ -449,47 +461,59 @@ function renderBanner() {
 
 function flightCard(f, i) {
   const line = lines[i];
-  const editing = canEditScores();
   const winner = decidedSide(line);
-
-  let head;
-  if (editing) {
-    const options = OUTCOMES
-      .map((o) => `<option value="${o.key}"${line.outcome === o.key ? ' selected' : ''}>${o.label}</option>`).join('');
-    head = `<select class="js-outcome" data-line="${i}" aria-label="${escapeHtml(flightName(f))} result">${options}</select>`;
-  } else {
-    const label = (OUTCOMES.find((o) => o.key === line.outcome) || {}).label;
-    head = `<span class="result">${line.outcome === 'played' ? '' : escapeHtml(label)}</span>`;
-  }
-
-  const body = `
-    ${sideBlock(i, 'home', f, winner)}
-    ${sideBlock(i, 'away', f, winner)}
-    ${scoreBlock(i)}`;
-
-  return `<article class="flight" aria-labelledby="fl-${i}">
-    <div class="flight-head"><h3 id="fl-${i}">${escapeHtml(flightName(f))}</h3>${head}</div>
-    ${body}
-  </article>`;
+  const label = `${f.matchType} No. ${f.flight}`;
+  const result = canEditScores()
+    ? `<select class="js-outcome" data-line="${i}" aria-label="${escapeHtml(label)} result">${OUTCOMES
+      .map((o) => `<option value="${o.key}"${line.outcome === o.key ? ' selected' : ''}>${o.label}</option>`).join('')}</select>`
+    : `<span class="result">${line.outcome === 'played' ? '' : escapeHtml((OUTCOMES.find((o) => o.key === line.outcome) || {}).label || '')}</span>`;
+  const open = adding && adding.i === i;
+  return `<div class="lrow" role="group" aria-label="${escapeHtml(label)}">
+    <span class="fl">No. ${f.flight}</span>
+    ${teamCell(i, 'home', f, winner)}
+    ${teamCell(i, 'away', f, winner)}
+    <div class="sc">${scoreCell(i, label)}</div>
+    <div class="res">${result}</div>
+    ${open ? addForm() : ''}
+  </div>`;
 }
 
-function sideBlock(i, side, f, winner) {
+/** One team's side of a flight: the winner mark and the players. */
+function teamCell(i, side, f, winner) {
   const line = lines[i];
+  const team = sideName(side);
   const doubles = f.matchType === 'Doubles';
-  const label = `${escapeHtml(sideName(side))}${winner === side && !canEditScores() ? ' <span class="won">· winner</span>' : ''}`;
-  if (AWARDED.has(line.outcome) && line.homeWon !== null && line.homeWon !== (side === 'home')) {
-    return `<div class="side"><span class="who">${label}</span><span class="names none">No player</span></div>`;
+  const won = winner === side;
+  const mobile = `<span class="mlabel" aria-hidden="true" style="grid-column:2">${escapeHtml(team)}</span>`;
+  const defaulted = AWARDED.has(line.outcome) && line.homeWon !== null && !won;
+
+  if (!canEditScores()) {
+    const names = line[`${side}Players`].map(nameOf).filter(Boolean).join(' / ');
+    return `<div class="team ro${won ? ' won' : ''}">${mobile}<span class="names${names ? '' : ' none'}">${
+      escapeHtml(defaulted ? 'No player' : names || 'Not entered')}${won ? '<span class="w">W</span>' : ''}</span></div>`;
   }
-  if (!canEditSide(side)) {
-    const names = line[`${side}Players`].map(nameOf).filter(Boolean);
-    return `<div class="side"><span class="who">${label}</span>
-      <span class="names${names.length ? '' : ' none'}">${escapeHtml(names.join(' / ') || 'Not entered')}</span></div>`;
+  const pick = `<label class="pick"><input type="radio" class="js-winner" name="win-${i}" data-line="${i}" value="${side}"
+    aria-label="${escapeHtml(`${team} won ${f.matchType.toLowerCase()} No. ${f.flight}`)}"${won ? ' checked' : ''}></label>`;
+  let slots;
+  if (defaulted) slots = '<span class="names none">No player</span>';
+  else if (!canEditSide(side)) {
+    const names = line[`${side}Players`].map(nameOf).filter(Boolean).join(' / ');
+    slots = `<span class="names${names ? '' : ' none'}">${escapeHtml(names || 'Not entered')}</span>`;
+  } else slots = (doubles ? [0, 1] : [0]).map((slot) => playerControl(i, side, slot, doubles)).join('');
+  return `<div class="team${won ? ' won' : ''}">${pick}${mobile}<div class="slots">${slots}</div></div>`;
+}
+
+function scoreCell(i, label) {
+  const line = lines[i];
+  if (AWARDED.has(line.outcome)) return '';
+  if (!canEditScores()) {
+    const text = resultText(line.sets, line.homeWon, line.outcome === 'played' ? null : line.outcome);
+    return `<span class="score-text">${escapeHtml(text || '—')}</span>`;
   }
-  const slots = doubles ? [0, 1] : [0];
-  const open = adding && adding.i === i && adding.side === side;
-  return `<div class="side"><span class="who" id="who-${i}-${side}">${label}</span>
-    <div class="pair">${slots.map((slot) => playerControl(i, side, slot, doubles)).join('')}</div>
-    ${open ? addForm() : ''}</div>`;
+  return `<input type="text" id="sc-${i}" class="js-score${line.scoreError ? ' bad' : ''}" data-line="${i}"
+      autocomplete="off" placeholder="6-4, 6-2" value="${escapeHtml(line.scoreText)}"
+      aria-label="${escapeHtml(label)} score, winner first" aria-describedby="sc-${i}-err">
+    <div class="scerr" id="sc-${i}-err">${escapeHtml(line.scoreError || '')}</div>`;
 }
 
 function playerControl(i, side, slot, doubles) {
@@ -497,7 +521,7 @@ function playerControl(i, side, slot, doubles) {
   const chosen = lines[i][`${side}Players`][slot];
   const aria = `${sideName(side)}, ${doubles ? `player ${slot + 1}` : 'player'}`;
   if (!roster.length) {
-    return `<input type="text" class="js-name" placeholder="${doubles ? `Player ${slot + 1} name` : 'Player name'}"
+    return `<input type="text" class="js-name" placeholder="${doubles ? `Player ${slot + 1}` : 'Player'}"
       aria-label="${escapeHtml(aria)}" data-line="${i}" data-side="${side}" data-slot="${slot}"
       value="${escapeHtml(nameOf(chosen))}">`;
   }
@@ -509,7 +533,7 @@ function playerControl(i, side, slot, doubles) {
     return `<option value="${n}"${same(p) ? ' selected' : ''}>${escapeHtml(`${p.last_name}, ${p.first_name}`.replace(/,\s*$/, '') + grade)}</option>`;
   }).join('');
   return `<select class="js-player" aria-label="${escapeHtml(aria)}" data-line="${i}" data-side="${side}" data-slot="${slot}">
-    <option value="">${doubles ? `Choose player ${slot + 1}` : 'Choose a player'}</option>${opts}
+    <option value="">${doubles ? `Player ${slot + 1}` : 'Player'}</option>${opts}
     <option value="__new">Add a player…</option></select>`;
 }
 
@@ -522,26 +546,6 @@ function addForm() {
     <div class="buttons"><button class="primary js-add-save" type="button">Add player</button>
       <button class="js-add-cancel" type="button">Cancel</button></div>
     <div class="scerr" id="np-error"></div>
-  </div>`;
-}
-
-function scoreBlock(i) {
-  const line = lines[i];
-  if (!canEditScores()) {
-    const text = resultText(line.sets, line.homeWon, line.outcome === 'played' ? null : line.outcome);
-    return `<div class="score-row"><span class="score-text">${escapeHtml(text || '—')}</span></div>`;
-  }
-  // Tennis writes a score from the winner's side, so the winner comes first.
-  const pick = (side) => `<label><input type="radio" class="js-winner" name="win-${i}" data-line="${i}" value="${side}"
-      ${line.homeWon === (side === 'home') ? ' checked' : ''}> <span>${escapeHtml(sideName(side))}</span></label>`;
-  const winner = `<fieldset class="winner"><legend>Winner</legend>${pick('home')}${pick('away')}</fieldset>`;
-  if (AWARDED.has(line.outcome)) return winner;
-  return `${winner}<div class="score-row">
-    <label for="sc-${i}">Score, winner first</label>
-    <input type="text" id="sc-${i}" class="js-score${line.scoreError ? ' bad' : ''}" data-line="${i}"
-      inputmode="text" autocomplete="off" placeholder="6-4, 6-2" value="${escapeHtml(line.scoreText)}"
-      aria-describedby="sc-${i}-err">
-    <div class="scerr" id="sc-${i}-err">${escapeHtml(line.scoreError || '')}</div>
   </div>`;
 }
 
@@ -683,7 +687,7 @@ function renderActions() {
   } else if (mode === 'review') {
     const changed = scoresChanged();
     hint = changed === true
-      ? `You changed a score. ${home} approves it next.`
+      ? 'You changed a score.'
       : 'Approving makes the result final.';
     buttons.push(['review', changed === true ? `Send to ${home}` : 'Approve', 'primary']);
   } else if (mode === 'approve') {

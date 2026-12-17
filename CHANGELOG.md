@@ -2,6 +2,15 @@
 
 ## 2026-12-17
 
+### Changed: Less repetition in Matchbook and the methodology
+
+The report screen lists each discipline's flights in one table, with the team
+names, score and result as column headings instead of on every flight. The
+Matchbook home page and the coach page drop headings and links that repeated
+the text or the menu. The methodology page states the Power Index formula
+once, defines each rating once and drops two FAQ answers covered above them.
+The 2026 formula under Earlier rules now shows the 2026 weights.
+
 ### Changed: Match reporting in Matchbook
 
 **What:** A match goes from report to final in up to three steps. There are no
