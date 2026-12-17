@@ -653,6 +653,9 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
     def gender_section(g, label, rows, narrative, active):
         narrative_html = (f'<div class="report"><h2>{label} week {week_num} report</h2><p>{narrative}</p></div>'
                           if narrative else '')
+        # Weights differ by season; generate_site is the one place they live.
+        from generate_site import power_index_formula
+        pi_title = power_index_formula(YEAR)['note'].rstrip('.') + ', from the rankings'
         return f"""<section id="{g}-tab" class="gender-tab{' active' if active else ''}" aria-label="{label}">
 {narrative_html}
 <div class="controls">
@@ -664,7 +667,7 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 <div class="scroll">
 <table class="table striped sortable" id="{g}-table">
 <thead><tr>
-    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num"><abbr title="Power Index = 65% APR + 25% FQI + 10% oGS, from the rankings">PI</abbr></th>
+    <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num"><abbr title="{pi_title}">PI</abbr></th>
     <th class="num"><abbr title="Average rank across the five systems (lower is better)">Composite</abbr></th>
     <th class="num"><abbr title="Median rank across the systems">Median</abbr></th>
     <th class="num"><abbr title="Standard deviation of the systems' ranks: low means they agree">Spread</abbr></th>

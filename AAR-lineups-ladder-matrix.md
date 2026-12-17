@@ -3,7 +3,6 @@
 **What this is:** a coach-facing **Lineups** section that, for any one team, shows its **ladder ("letter order")** — the rank order of players with the court(s) each played and their **win-loss record at every court** — plus a season **position matrix** showing where each rostered player appeared, court by court. It reads from the real match results already scraped into the site and is deliberately kept off the public navigation while OSAA reviews it. 
 
 **Date:** 2026-07-16 (built and shipped to branch)
-**Branch:** `claude/tournament-lineup-challenges-6a54ts`
 **Author:** Engineering, iteratively scoped with the site owner.
 **Access:** unlisted preview — reachable by direct URL, not linked from the main nav.
 

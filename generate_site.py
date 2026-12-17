@@ -12,7 +12,9 @@ Features:
 """
 
 import os
+import bisect
 import json
+from html import escape as html_escape
 import csv
 import time
 from collections import defaultdict
@@ -49,9 +51,48 @@ FWS_WEIGHT = 0.50   # Roster depth (flight performance)
 
 # TOSS Power Index weights (3-component split since 2026-04-26 oGS fold-in)
 # PI_toss = TOSS_APR_WEIGHT * APR + TOSS_FQI_WEIGHT * FQI + TOSS_OGS_WEIGHT * oGS
-TOSS_APR_WEIGHT = 0.65  # Dual match outcomes (RPI-style) — primary signal
-TOSS_FQI_WEIGHT = 0.25  # Flight Quality Index (opp-APR-weighted FWS)
-TOSS_OGS_WEIGHT = 0.10  # Opp-weighted game share (set/game-level dominance)
+TOSS_APR_WEIGHT = 0.55  # Dual match outcomes (RPI-style) — primary signal
+TOSS_FQI_WEIGHT = 0.30  # Flight Quality Index (opp-APR-weighted FWS)
+TOSS_OGS_WEIGHT = 0.15  # Opp-weighted game share (set/game-level dominance)
+# The weights above apply from TOSS_WEIGHTS_START_YEAR. The 2026 season keeps
+# the 65/25/10 weights it was published with. 55/30/15 was chosen on
+# scripts/backtest_rankings.py: rank on duals before April 15, count how often
+# the higher-ranked team won the duals after. Over 2022-2026 it called 84.7%
+# of 3,720 later duals against 84.1% for 65/25/10, better in four of five
+# seasons; moving further toward flight results gained nothing.
+TOSS_WEIGHTS_START_YEAR = 2027
+TOSS_WEIGHTS_BEFORE = (0.65, 0.25, 0.10)
+
+
+def toss_weights_for(year):
+    """(APR, FQI, oGS) weights for a season that uses the TOSS formula."""
+    if int(year) >= TOSS_WEIGHTS_START_YEAR:
+        return (TOSS_APR_WEIGHT, TOSS_FQI_WEIGHT, TOSS_OGS_WEIGHT)
+    return TOSS_WEIGHTS_BEFORE
+
+
+def power_index_formula(year):
+    """How a season's Power Index is built, for page text: {'note', 'tip'}.
+
+    Seasons before TOSS_START_YEAR use the baseline 50% APR + 50% flight win
+    share; later seasons use the TOSS weights in force that year.
+    """
+    if int(year) < TOSS_START_YEAR:
+        return {
+            'note': 'Power Index = 50% APR + 50% flight win share.',
+            'tip': "This site's rating. It combines schedule-adjusted record (APR, 50%) "
+                   "and the share of flights won (50%). Higher is better.",
+        }
+    a, f, o = (round(w * 100) for w in toss_weights_for(year))
+    return {
+        'note': f'Power Index = {a}% APR + {f}% FQI + {o}% oGS.',
+        'tip': f"This site's rating. It combines schedule-adjusted record (APR, {a}%), "
+               f"flight results (FQI, {f}%) and share of games won ({o}%). Higher is better.",
+    }
+# First season the TOSS formula is computed for. Earlier seasons keep the
+# baseline Power Index they were published with. A setting so that
+# scripts/backtest_rankings.py can apply TOSS to past seasons.
+TOSS_START_YEAR = 2026
 
 # Empirical-Bayes shrinkage applied to FQI and oGS so small-sample teams
 # regress toward the league-average baseline. Implemented as K phantom
@@ -76,6 +117,21 @@ MIN_RANKED_MATCHES = 3
 # can't prop up its own strength-of-schedule by being in its own league.
 LEAGUE_DEPTH_TOP_N = 4  # Top-N APR average used as league depth
 
+# From 2026 the league-depth adjustment above is retired and replaced by loss
+# forgiveness, scaled by how strong the opponent was. Each loss counts as
+# 1 - LOSS_FORGIVE * (opponent's standing), where standing runs from 0 for the
+# lowest first-pass APR in that year and gender to 1 for the highest. A loss to
+# the top team counts 0.25 of a loss; a loss to the bottom team counts in full;
+# everything in between is proportional. Wins and ties are never discounted,
+# and nothing depends on which league a team is in. Same rule as the college
+# sim's rating.LOSS_FORGIVE.
+# RPI's opponents' and opponents' opponents' win percentages already account
+# for schedule, so no second strength-of-schedule layer is applied.
+# Adopted in December 2026 and applied back to the 2026 season; seasons
+# through 2025 keep the formula they were published with.
+LOSS_FORGIVE_START_YEAR = 2027
+LOSS_FORGIVE = 0.75
+
 # H2H Tiebreaker threshold - swap if PI difference is less than this
 H2H_THRESHOLD = 0.02  # Teams within 2% PI difference eligible for H2H swap
 H2H_LEAGUE_RANK_THRESHOLD = 2  # Teams within 2 league rank spots eligible for league-based H2H
@@ -94,13 +150,15 @@ H2H_CLASS_PI_BAND = 0.05  # how close two teams' Power Indexes must be
 POSTSEASON_FREEZE_START_YEAR = 2027
 POSTSEASON_FINAL_RELEASED = set()
 
-# --- Alternative-model A/B test (TOSS + QWS) ---
-# On/after ADJUSTED_FWS_EFFECTIVE_DATE, build_rankings() computes two additional
-# Power Index variants alongside the baseline for live comparison. On/after
+# --- Alternative models (TOSS) ---
+# On/after ADJUSTED_FWS_EFFECTIVE_DATE, build_rankings() computes the TOSS
+# Power Index alongside the baseline. On/after
 # TOSS_PRIMARY_DATE, TOSS is promoted to the primary power_index used for
 # ranking, H2H tiebreakers, league ranks, and the playoff simulator — the
-# baseline RPI formula is retained as "power_index_legacy" for reference.
-# QWS remains the experimental B of the A/B test throughout.
+# baseline formula is no longer shown (the Legacy view was retired in
+# December 2026).
+# QWS, the quality-weighted experimental model, was retired in December 2026:
+# TOSS predicted results better and passed the eye test.
 # Override with env var ADJ_MODELS_ENABLED=1|0 for testing the computation;
 # override TOSS_PRIMARY=1|0 to force the primacy gate independent of date.
 ADJUSTED_FWS_EFFECTIVE_DATE = date(2026, 4, 20)
@@ -111,18 +169,9 @@ TOSS_PRIMARY_DATE = date(2026, 4, 26)
 # default to median (multiplier 1.0). See docs/oFWS-PRD.md for the portable
 # spec and design rationale for the uncapped normalization.
 
-# QWS: ITA-style quality-weighted APR. APR_qws = (sum(opp_PI * 100) for wins
-# - 50 * losses) / total_matches, iterated until opponent PI converges.
-QWS_WIN_SCALE = 100
-QWS_LOSS_PENALTY = 50
-QWS_MAX_ITER = 5
-QWS_CONVERGE_EPS = 0.01
-QWS_NORM_OFFSET = 50   # linear normalization: (x + OFFSET) / RANGE
-QWS_NORM_RANGE = 150   # raw range ~[-50, +100]
-
 
 def _adjusted_models_enabled(today=None):
-    """True when TOSS/QWS models should be computed and emitted."""
+    """True when the TOSS model should be computed and emitted."""
     override = os.environ.get('ADJ_MODELS_ENABLED')
     if override in ('0', '1'):
         return override == '1'
@@ -559,7 +608,7 @@ def get_dual_match_record(meets, school_id):
 
 
 def get_dual_match_results(meets, school_id):
-    """Return per-dual-match (opponent_id, 'W'|'L'|'T') records for QWS."""
+    """Return per-dual-match (opponent_id, 'W'|'L'|'T') records (used by loss forgiveness)."""
     records = []
     for meet in meets:
         if not is_dual_match(meet):
@@ -1111,7 +1160,7 @@ def build_rankings(data_dir, master_school_list):
                 # FWS calculation returns dict with breakdown data
                 fws_data = calculate_fws_per_match(data, school_id)
 
-                # Per-dual (opp_id, W|L|T) records for QWS
+                # Per-dual (opp_id, W|L|T) records for loss forgiveness
                 dual_results = get_dual_match_results(data.get('meets', []), school_id)
 
                 # Calculate simple Win Percentage (WP) - ties count as 0.5 wins
@@ -1141,7 +1190,7 @@ def build_rankings(data_dir, master_school_list):
                     'games_won': fws_data.get('games_won', 0),
                     'games_played': fws_data.get('games_played', 0),
                     'game_share': fws_data.get('game_share', 0.0),
-                    # Alt-model inputs (TOSS + QWS)
+                    # Alt-model inputs (TOSS)
                     'fws_match_records': fws_data.get('per_match_records', []),
                     'game_share_match_records': fws_data.get('game_share_match_records', []),
                     'dual_match_results': dual_results,
@@ -1224,6 +1273,8 @@ def build_rankings(data_dir, master_school_list):
 
     # Recompute OWP with league-depth-weighted opponent strengths
     for year in school_data:
+        if int(year) >= LOSS_FORGIVE_START_YEAR:
+            continue  # handled by loss forgiveness below
         for gender in school_data[year]:
             med = median_depth.get((year, gender), 0.5) or 0.5
             for school_id, school in school_data[year][gender].items():
@@ -1241,6 +1292,46 @@ def build_rankings(data_dir, master_school_list):
                         eff_strengths.append(0.5)
                 school['owp'] = sum(eff_strengths) / len(eff_strengths) if eff_strengths else 0.5
 
+    # Pass 2 from LOSS_FORGIVE_START_YEAR: loss forgiveness. Opponent standing
+    # is read from the first-pass APR so the rule is not circular. The adjusted win
+    # percentage replaces 'wp_rpi' everywhere inside RPI (a team's own term and
+    # its opponents'), while 'wp' stays the plain record for display and
+    # tiebreakers.
+    for year in school_data:
+        if int(year) < LOSS_FORGIVE_START_YEAR:
+            continue
+        for gender in school_data[year]:
+            teams = school_data[year][gender]
+            # Standing 0..1 from first-pass APR (tied APRs share the average).
+            aprs = sorted(t['apr'] for t in teams.values())
+            n = len(aprs)
+            def standing(a):
+                if n < 2:
+                    return 0.0
+                below = bisect.bisect_left(aprs, a)
+                equal = bisect.bisect_right(aprs, a) - below
+                return (below + (equal - 1) / 2) / (n - 1)
+            stand = {sid: standing(t['apr']) for sid, t in teams.items()}
+            for sid, t in teams.items():
+                wins = losses = ties = 0.0
+                forgiven = 0.0
+                for opp_id, outcome in t.get('dual_match_results', []):
+                    if outcome == 'W':
+                        wins += 1
+                    elif outcome == 'T':
+                        ties += 1
+                    elif outcome == 'L':
+                        # Unknown (e.g. out-of-state) opponents count in full.
+                        cut = LOSS_FORGIVE * stand.get(opp_id, 0.0)
+                        losses += 1 - cut
+                        forgiven += cut
+                den = wins + ties + losses
+                t['wp_rpi'] = (wins + 0.5 * ties) / den if den else 0.0
+                t['losses_forgiven'] = round(forgiven, 2)
+            for sid, t in teams.items():
+                owps = [teams[o]['wp_rpi'] if o in teams else 0.5 for o in t['opponents']]
+                t['owp'] = sum(owps) / len(owps) if owps else 0.5
+
     # Recompute OOWP, APR, PI from pass-2 OWPs
     for year in school_data:
         for gender in school_data[year]:
@@ -1252,10 +1343,10 @@ def build_rankings(data_dir, master_school_list):
                     else:
                         opponent_owps.append(0.5)
                 school['oowp'] = sum(opponent_owps) / len(opponent_owps) if opponent_owps else 0.5
-                school['apr'] = (school['wp'] * WP_WEIGHT) + (school['owp'] * OWP_WEIGHT) + (school['oowp'] * OOWP_WEIGHT)
+                school['apr'] = (school.get('wp_rpi', school['wp']) * WP_WEIGHT) + (school['owp'] * OWP_WEIGHT) + (school['oowp'] * OOWP_WEIGHT)
                 school['power_index'] = (school['apr'] * APR_WEIGHT) + (school['normalized_fws'] * FWS_WEIGHT)
 
-    # --- Alt-model A/B test: TOSS + QWS ---
+    # --- Alt model: TOSS ---
     # Only compute on/after ADJUSTED_FWS_EFFECTIVE_DATE (or when overridden by
     # ADJ_MODELS_ENABLED env var). Baseline 'power_index' is never modified so
     # the primary display, playoff simulator, and H2H logic keep using the
@@ -1265,7 +1356,7 @@ def build_rankings(data_dir, master_school_list):
         # Alt models are forward-only: 2026 season and beyond. Historical
         # seasons (2021-2025) keep only the baseline power_index.
         for year in school_data:
-            if int(year) < 2026:
+            if int(year) < TOSS_START_YEAR:
                 continue
             for gender in school_data[year]:
                 teams = school_data[year][gender]
@@ -1337,64 +1428,19 @@ def build_rankings(data_dir, master_school_list):
                         ogs = school.get('game_share', 0.0)
                     school['ogs'] = ogs
 
+                    w_apr, w_fqi, w_ogs = toss_weights_for(year)
                     school['power_index_toss'] = (
-                        (school['apr'] * TOSS_APR_WEIGHT) +
-                        (fqi * TOSS_FQI_WEIGHT) +
-                        (ogs * TOSS_OGS_WEIGHT)
+                        (school['apr'] * w_apr) +
+                        (fqi * w_fqi) +
+                        (ogs * w_ogs)
                     )
-
-                # --- Pass 4: QWS (iterative quality-weighted APR) ---
-                # Seed opponent PI with WP (iter 0), then iterate using the
-                # previous iteration's power_index_qws until convergence.
-                pi_prev = {sid: s['wp'] for sid, s in teams.items()}
-                iterations = 0
-                for it in range(1, QWS_MAX_ITER + 1):
-                    iterations = it
-                    pi_next = {}
-                    apr_qws_next = {}
-                    for sid, school in teams.items():
-                        dr = school.get('dual_match_results') or []
-                        total_matches = len(dr)
-                        if total_matches == 0:
-                            apr_qws_next[sid] = 0.5
-                            pi_next[sid] = school['power_index']
-                            continue
-
-                        quality_points = 0.0
-                        loss_penalty = 0.0
-                        for opp_id, outcome in dr:
-                            opp_pi = pi_prev.get(opp_id, 0.5) if opp_id in teams else 0.5
-                            if outcome == 'W':
-                                quality_points += opp_pi * QWS_WIN_SCALE
-                            elif outcome == 'L':
-                                loss_penalty += QWS_LOSS_PENALTY
-                            else:  # Tie counts as 0.5W + 0.5L
-                                quality_points += 0.5 * opp_pi * QWS_WIN_SCALE
-                                loss_penalty += 0.5 * QWS_LOSS_PENALTY
-
-                        raw = (quality_points - loss_penalty) / total_matches
-                        apr_qws = max(0.0, min(1.0, (raw + QWS_NORM_OFFSET) / QWS_NORM_RANGE))
-                        apr_qws_next[sid] = apr_qws
-                        pi_next[sid] = (apr_qws * APR_WEIGHT) + (school['normalized_fws'] * FWS_WEIGHT)
-
-                    max_delta = max(abs(pi_next[sid] - pi_prev.get(sid, 0.0)) for sid in pi_next) if pi_next else 0.0
-                    pi_prev = pi_next
-                    if max_delta < QWS_CONVERGE_EPS:
-                        break
-
-                for sid, school in teams.items():
-                    school['apr_qws'] = apr_qws_next.get(sid, 0.5)
-                    school['power_index_qws'] = pi_prev.get(sid, school['power_index'])
-                    school['qws_iterations'] = iterations
 
                 # Promote TOSS to primary for 2026+: everything downstream
                 # (sort, league ranks, H2H, playoff sim, class_rank) reads
                 # school['power_index'], so overwriting it swaps the whole
-                # system onto TOSS in one place. The original RPI value is
-                # preserved as power_index_legacy for the reference column.
+                # system onto TOSS in one place.
                 if toss_primary:
                     for sid, school in teams.items():
-                        school['power_index_legacy'] = school['power_index']
                         school['power_index'] = school.get('power_index_toss', school['power_index'])
 
     # Build output
@@ -1428,8 +1474,6 @@ def build_rankings(data_dir, master_school_list):
 
             # Independent ranks for alt models (pure PI sort, no H2H tiebreak)
             rank_toss_map = {}
-            rank_qws_map = {}
-            rank_legacy_map = {}
             if alt_models:
                 toss_sorted = sorted(
                     qualified_items,
@@ -1438,23 +1482,6 @@ def build_rankings(data_dir, master_school_list):
                 )
                 for i, (sid, _) in enumerate(toss_sorted, 1):
                     rank_toss_map[sid] = i
-                qws_sorted = sorted(
-                    qualified_items,
-                    key=lambda x: x[1].get('power_index_qws', x[1]['power_index']),
-                    reverse=True,
-                )
-                for i, (sid, _) in enumerate(qws_sorted, 1):
-                    rank_qws_map[sid] = i
-                # Legacy ranks use the RPI power_index (stored as
-                # power_index_legacy once TOSS is promoted). Falls back to the
-                # primary power_index in the pre-primary window.
-                legacy_sorted = sorted(
-                    qualified_items,
-                    key=lambda x: x[1].get('power_index_legacy', x[1]['power_index']),
-                    reverse=True,
-                )
-                for i, (sid, _) in enumerate(legacy_sorted, 1):
-                    rank_legacy_map[sid] = i
 
             # Calculate league rankings for H2H league position condition
             league_rankings = {}  # {league: [(school_id, league_rank), ...]}
@@ -1856,6 +1883,9 @@ def build_rankings(data_dir, master_school_list):
                     'league': info.get('league', ''),
                     'league_rank': school_league_rank.get(school_id, 0),  # Rank within league
                     'wp': round(stats['wp'], 4),      # Win Percentage (simple)
+                    # From LOSS_FORGIVE_START_YEAR: win % used inside RPI, each loss
+                    # discounted by the opponent's standing (see LOSS_FORGIVE).
+                    **({'wp_rpi': round(stats['wp_rpi'], 4), 'losses_forgiven': stats.get('losses_forgiven', 0)} if 'wp_rpi' in stats else {}),
                     'owp': round(stats['owp'], 4),    # Opponent Win Percentage
                     'oowp': round(stats['oowp'], 4),  # Opponent's Opponent Win Percentage
                     'apr': round(stats['apr'], 4),    # RPI: (WP*0.25)+(OWP*0.50)+(OOWP*0.25)
@@ -1884,7 +1914,7 @@ def build_rankings(data_dir, master_school_list):
                     'games_played': stats.get('games_played', 0),
                     'game_share': round(stats.get('game_share', 0.0), 4),
                 }
-                if alt_models and int(year) >= 2026 and 'power_index_toss' in stats:
+                if alt_models and int(year) >= TOSS_START_YEAR and 'power_index_toss' in stats:
                     fqi_val = round(stats.get('fqi', stats.get('adjusted_fws', stats['normalized_fws'])), 4)
                     entry.update({
                         'power_index_toss': round(stats['power_index_toss'], 4),
@@ -1893,13 +1923,6 @@ def build_rankings(data_dir, master_school_list):
                         'schedule_multiplier': round(stats.get('schedule_multiplier', 1.0), 4),
                         'ogs': round(stats.get('ogs', stats.get('game_share', 0.0)), 4),
                         'rank_toss': rank_toss_map.get(school_id, rank),
-                        'power_index_qws': round(stats.get('power_index_qws', stats['power_index']), 4),
-                        'apr_qws': round(stats.get('apr_qws', stats['apr']), 4),
-                        'qws_iterations': stats.get('qws_iterations', 0),
-                        'rank_qws': rank_qws_map.get(school_id, rank),
-                        # Legacy (pre-2026-04-26 primary) RPI formula retained for reference.
-                        'power_index_legacy': round(stats.get('power_index_legacy', stats['power_index']), 4),
-                        'rank_legacy': rank_legacy_map.get(school_id, rank),
                     })
                 output.append(entry)
 
@@ -1957,7 +1980,7 @@ def build_rankings(data_dir, master_school_list):
                     'games_played': stats.get('games_played', 0),
                     'game_share': round(stats.get('game_share', 0.0), 4),
                 }
-                if alt_models and int(year) >= 2026 and 'power_index_toss' in stats:
+                if alt_models and int(year) >= TOSS_START_YEAR and 'power_index_toss' in stats:
                     fqi_val = round(stats.get('fqi', stats.get('adjusted_fws', stats['normalized_fws'])), 4)
                     entry.update({
                         'power_index_toss': round(stats['power_index_toss'], 4),
@@ -1966,12 +1989,6 @@ def build_rankings(data_dir, master_school_list):
                         'schedule_multiplier': round(stats.get('schedule_multiplier', 1.0), 4),
                         'ogs': round(stats.get('ogs', stats.get('game_share', 0.0)), 4),
                         'rank_toss': None,
-                        'power_index_qws': round(stats.get('power_index_qws', stats['power_index']), 4),
-                        'apr_qws': round(stats.get('apr_qws', stats['apr']), 4),
-                        'qws_iterations': stats.get('qws_iterations', 0),
-                        'rank_qws': None,
-                        'power_index_legacy': round(stats.get('power_index_legacy', stats['power_index']), 4),
-                        'rank_legacy': None,
                     })
                 output.append(entry)
 
@@ -2012,20 +2029,14 @@ def build_rankings(data_dir, master_school_list):
                 entry['fws_plus'] = plus  # Backcompat alias
 
         # Alt-model class ranks (only present on 2026+ entries). NR teams
-        # (rank_toss/qws/legacy = None) get null class_rank_* and are not
+        # (rank_toss = None) get null class_rank_* and are not
         # included in the ordering.
         if ranked_entries and 'rank_toss' in ranked_entries[0]:
             for cr, e in enumerate(sorted(ranked_entries, key=lambda x: x['rank_toss']), 1):
                 e['class_rank_toss'] = cr
-            for cr, e in enumerate(sorted(ranked_entries, key=lambda x: x['rank_qws']), 1):
-                e['class_rank_qws'] = cr
-            for cr, e in enumerate(sorted(ranked_entries, key=lambda x: x['rank_legacy']), 1):
-                e['class_rank_legacy'] = cr
             for e in entries:
                 if e.get('rank') is None and 'rank_toss' in e:
                     e['class_rank_toss'] = None
-                    e['class_rank_qws'] = None
-                    e['class_rank_legacy'] = None
 
     return output, school_data, raw_data_cache, school_info
 
@@ -2175,7 +2186,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .osaa-rank {{ cursor: help; border-radius: 4px; }}
   /* The OSAA's numbers are reference only: set apart at the end and muted. */
   #rankingsTable .osaa-col {{ color: var(--muted); }}
-  #rankingsTable th.osaa-group, #rankingsTable th.osaa-col:first-child, #rankingsTable td.osaa-col:nth-child(11) {{ border-left: 1px solid var(--line); }}
+  #rankingsTable th.osaa-group, #rankingsTable th.osaa-col:first-child, #rankingsTable td.osaa-col:nth-child(12) {{ border-left: 1px solid var(--line); }}
   #rankingsTable th.osaa-group {{ color: var(--muted); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: 0; cursor: default; }}
   #rankingsTable th.osaa-col {{ font-weight: 600; padding-top: 2px; }}
   .power-index {{ font-weight: 600; color: var(--blue); }}
@@ -2297,17 +2308,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <button type="button" class="btn sm" id="sortAPR" aria-pressed="false">APR</button>
                 </div>
             </div>
-            {("<label id='modelFilterGroup'>Model"
-              "<select id='modelFilter'>"
-              + ("<option value='toss' selected>TOSS (primary)</option>"
-                 "<option value='qws'>QWS (experimental)</option>"
-                 "<option value='legacy'>Legacy (RPI)</option>"
-                 if toss_primary_live else
-                 "<option value='current' selected>Current</option>"
-                 "<option value='toss'>TOSS</option>"
-                 "<option value='qws'>QWS</option>")
-              + "</select>"
-              "</label>") if alt_models_live else ""}
         </div>
 
         <table id="rankingsTable" class="table">
@@ -2316,13 +2316,14 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands among all teams on this site. Teams are ordered by Power Index, then adjusted for head-to-head results.">Power rank</span></th>
                     <th rowspan="2">School</th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands in its classification on this site.">Class rank</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
+                    <th rowspan="2"><span class="tip" id="piTip" tabindex="0" data-tip="{html_escape(power_index_formula(years[0])['tip'])}">Power Index</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Our best guess at how strong the team is right now. Early in the season it leans on last season's rating, which counts like three duals and fades as the team plays more. It doesn't change Power rank or seeding.">Projected rank</span></th>
                     <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="How the OSAA's method rates each team. These numbers don't change this site's ranks.">OSAA rank</span></th>
                 </tr>
                 <tr>
@@ -2333,7 +2334,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             </thead>
             <tbody></tbody>
         </table>
-        <p class="note">Power Index = 65% APR + 25% FQI + 10% oGS. <a href="methodology.html">How it works</a></p>
+        <p class="note"><span id="piNote">{html_escape(power_index_formula(years[0])['note'])}</span> <a href="methodology.html">How it works</a></p>
     </section>
 
     <!-- Playoff Simulator Tab -->
@@ -2546,40 +2547,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         let currentSortColumn = 0; // State Rank by default
 
         $(document).ready(function() {{
-            // Model selector. When TOSS is primary (post 2026-04-26), the
-            // baseline 'rank'/'power_index'/'class_rank' fields already carry
-            // the TOSS values for 2026+; Legacy references the pre-shift RPI
-            // formula via '*_legacy' fields. Pre-primary the selector lets
-            // users compare Current (baseline) against the alt models.
-            const TOSS_IS_PRIMARY = {'true' if toss_primary_live else 'false'};
-            let currentModel = TOSS_IS_PRIMARY ? 'toss' : 'current';
-            const MODEL_RANK_FIELD = {{
-                current: 'rank', toss: 'rank_toss', qws: 'rank_qws', legacy: 'rank_legacy'
-            }};
-            const MODEL_PI_FIELD = {{
-                current: 'power_index', toss: 'power_index_toss', qws: 'power_index_qws', legacy: 'power_index_legacy'
-            }};
-            const MODEL_CLASS_RANK_FIELD = {{
-                current: 'class_rank', toss: 'class_rank_toss', qws: 'class_rank_qws', legacy: 'class_rank_legacy'
-            }};
-            const MODEL_LABEL = {{
-                current: 'Current', toss: 'TOSS', qws: 'QWS', legacy: 'Legacy'
-            }};
-            // Tag the PI cell when a non-primary model is selected so it's
-            // obvious you're looking at a comparison view.
-            function isPrimaryModel(m) {{
-                return TOSS_IS_PRIMARY ? (m === 'toss') : (m === 'current');
-            }}
-            function modelVal(row, fieldMap, fallback) {{
-                // The primary model's rank is the published one, which includes
-                // head-to-head. The rank_<model> fields are plain Power Index
-                // sorts, for comparing models.
-                if (isPrimaryModel(currentModel) && (fieldMap === MODEL_RANK_FIELD || fieldMap === MODEL_CLASS_RANK_FIELD)) return row[fallback];
-                const f = fieldMap[currentModel];
-                const v = row[f];
-                return (v !== undefined && v !== null) ? v : row[fallback];
-            }}
-
             table = $('#rankingsTable').DataTable({{
                 data: rankings,
                 autoWidth: false,  // let the columns size to their content
@@ -2587,7 +2554,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {{
                         data: 'rank',
                         render: (d, t, row) => {{
-                            const r = modelVal(row, MODEL_RANK_FIELD, 'rank');
+                            const r = d;
                             // NR teams (insufficient match count) sort to the
                             // bottom and render as "NR".
                             if (t === 'sort' || t === 'type') return r == null ? 99999 : r;
@@ -2613,7 +2580,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {{
                         data: 'class_rank',
                         render: (d, t, row) => {{
-                            const r = modelVal(row, MODEL_CLASS_RANK_FIELD, 'class_rank');
+                            const r = d;
                             if (t === 'sort' || t === 'type') return r == null ? 99999 : r;
                             if (t !== 'display') return r;
                             if (r == null) return `<span class="rank-nr">NR</span>`;
@@ -2627,10 +2594,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {{
                         data: 'power_index',
                         render: (d, t, row) => {{
-                            const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
-                            if (t !== 'display') return v;
-                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${{MODEL_LABEL[currentModel]}}</span>`;
-                            return `<span class="power-index">${{v.toFixed(4)}}</span>${{tag}}`;
+                            if (t !== 'display') return d;
+                            return `<span class="power-index">${{d.toFixed(4)}}</span>`;
                         }}
                     }},
                     {{
@@ -2714,6 +2679,14 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     }},
                     {{ data: 'league_record' }},
                     {{
+                        data: 'proj_rank',
+                        render: (d, t) => {{
+                            if (t === 'sort' || t === 'type') return d == null ? 99999 : d;
+                            if (t !== 'display') return d;
+                            return d == null ? '<span class="rank-nr">NR</span>' : d;
+                        }}
+                    }},
+                    {{
                         // The OSAA's number: the average of the team's RPI rank and Colley
                         // rank within its classification. Lower is better. Equal averages
                         // go to the better Colley rank, as the OSAA breaks them.
@@ -2750,8 +2723,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 ],
                 columnDefs: [
                     {{ targets: [3, 4, 5], className: 'num' }},
-                    {{ targets: [10, 11, 12], className: 'num osaa-col' }},
-                    {{ targets: [0, 2, 7, 9], className: 't-num' }},
+                    {{ targets: [11, 12, 13], className: 'num osaa-col' }},
+                    {{ targets: [0, 2, 7, 9, 10], className: 't-num' }},
                     {{ targets: [8], className: 'h2h' }}
                 ],
                 order: [[0, 'asc']],  // State Rank column (ascending, reflects H2H boosts)
@@ -2796,16 +2769,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 table.order([[4, 'desc']]).draw();  // APR is column 4
             }});
 
-            // A/B model selector — re-renders rank/class-rank/PI columns
-            $('#modelFilter').on('change', function() {{
-                currentModel = this.value;
-                // Re-sort by rank to reflect the new model's ordering
-                $('#sortRank').addClass('active');
-                $('#sortPowerIndex, #sortAPR').removeClass('active');
-                table.order([[0, 'asc']]).rows().invalidate('data').draw();
-                syncSortPressed();
-            }});
-
             // Filtering
             $.fn.dataTable.ext.search.push((settings, data, idx) => {{
                 const row = table.row(idx).data();
@@ -2827,7 +2790,18 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#yearFilter, #genderFilter, #classFilter, #leagueFilter, #minMatchesFilter').on('change', () => table.draw());
             $('#searchBox').on('keyup', function() {{ table.search(this.value).draw(); }});
 
+            // The Power Index formula differs by season; keep its description in step.
+            const PI_FORMULA = {json.dumps({str(y): power_index_formula(y) for y in years})};
+            function syncFormulaText() {{
+                const f = PI_FORMULA[$('#yearFilter').val()];
+                if (!f) return;
+                $('#piNote').text(f.note);
+                $('#piTip').attr('data-tip', f.tip);
+            }}
+            $('#yearFilter').on('change', syncFormulaText);
+
             $('#yearFilter').val('{years[0]}');
+            syncFormulaText();
             table.draw();
 
             // Expandable row for flight breakdown
@@ -4494,6 +4468,63 @@ def _full_name(player):
     return (fn + ' ' + ln).strip()
 
 
+# Projected rank: a separate, predictive column. It never changes Power rank,
+# Power Index or seeding. Each team's Power Index is blended with last
+# season's, which counts as PROJ_PRIOR_DUALS duals and fades as the team plays
+# more. Last season's value is carried over at PROJ_CARRY of its distance from
+# average (rosters turn over), measured in standard deviations so seasons
+# rated under different formulas compare fairly. Chosen on
+# scripts/backtest_rankings.py --projection over 2022-2026: on March 31 the
+# higher-projected team won 80.2% of later duals against 71.5% for Power
+# Index alone; on April 15, 84.8% against 84.0%; on May 1, 87.5% against 86.9%.
+PROJ_PRIOR_DUALS = 3
+PROJ_CARRY = 0.8
+
+
+def attach_projection(rankings, prior_rows=None):
+    """Add proj_index and proj_rank (statewide, ranked teams only) to every row.
+
+    prior_rows supplies last season's ratings; it defaults to rankings itself.
+    The backtest passes full-season rows so a cutoff never truncates the prior.
+    """
+    from statistics import mean, pstdev
+    prior_rows = rankings if prior_rows is None else prior_rows
+
+    def zscores(rows):
+        out = {}
+        groups = defaultdict(list)
+        for r in rows:
+            groups[(int(r['year']), r['gender'])].append(r)
+        for key, grp in groups.items():
+            vals = [r['power_index'] for r in grp]
+            m, sd = mean(vals), (pstdev(vals) or 1.0)
+            for r in grp:
+                out[key + (r['school_id'],)] = (r['power_index'] - m) / sd
+        return out
+
+    last = zscores(prior_rows)
+    groups = defaultdict(list)
+    for r in rankings:
+        groups[(int(r['year']), r['gender'])].append(r)
+    for (year, gender), grp in groups.items():
+        vals = [r['power_index'] for r in grp]
+        m, sd = mean(vals), (pstdev(vals) or 1.0)
+        for r in grp:
+            z = last.get((year - 1, gender, r['school_id']))
+            if z is None:
+                proj = r['power_index']
+            else:
+                n = (r.get('wins') or 0) + (r.get('losses') or 0) + (r.get('ties') or 0)
+                prior = m + PROJ_CARRY * z * sd
+                proj = (n * r['power_index'] + PROJ_PRIOR_DUALS * prior) / (n + PROJ_PRIOR_DUALS)
+            r['proj_index'] = round(proj, 4)
+            r['proj_rank'] = None
+        ranked = sorted((r for r in grp if r.get('rank')), key=lambda r: -r['proj_index'])
+        for i, r in enumerate(ranked, 1):
+            r['proj_rank'] = i
+    return rankings
+
+
 def attach_osaa_ranks(rankings):
     """Add the OSAA's own ranking to every row, for comparison.
 
@@ -4542,6 +4573,7 @@ def main():
     print("Building rankings...")
     rankings, school_data, raw_data_cache, school_info = build_rankings(data_dir, master_school_list)
     attach_osaa_ranks(rankings)
+    attach_projection(rankings)
 
     print("Loading state tournament results...")
     state_results = load_state_tournament_results(state_results_file)

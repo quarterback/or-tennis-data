@@ -50,7 +50,7 @@
 </header>
 <article class="prose">
 <p><strong>What this is:</strong> a coach-facing reporting system on oregontennis.org. Coaches sign in, manage a roster, and enter dual match results directly; those results become authoritative over the scraped feed and flow through the existing rankings pipeline untouched. It also adds the print-ready league seeding packet that district committees need in May.</p>
-<p><strong>Date:</strong> 2026-08-04 (built, not yet enrolled) <strong>Branch:</strong> <code>claude/oregon-tennis-reporting-mr6yvz</code> <strong>Author:</strong> Engineering, scoped with the site owner. <strong>Status:</strong> built and tested; no league is enrolled and no database is provisioned. Target is a 2027 beta with several leagues.</p>
+<p><strong>Date:</strong> 2026-08-04 (built, not yet enrolled) <strong>Author:</strong> Engineering, scoped with the site owner. <strong>Status:</strong> built and tested; no league is enrolled and no database is provisioned. Target is a 2027 beta with several leagues.</p>
 <h2>Why this exists</h2>
 <p>The site has been a one-way pipe. <code>fetch_data.py</code> scrapes the source feed, <code>generate_site.py</code> turns that into rankings, a GitHub Action commits the result. Everything the site does well — the TOSS Power Index, the weekly snapshots, the Lineups ladder, all-state — is a read over somebody else&#x27;s data, which caps the site&#x27;s quality at the quality of that scrape.</p>
 <p>Two costs were already visible in the 2026 season:</p>

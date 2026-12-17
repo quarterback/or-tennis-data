@@ -65,22 +65,56 @@
   <div class="prose">
     <nav class="toc" aria-label="On this page">
       <ul>
+        <li><a href="#2027">Changes for 2027</a></li>
         <li><a href="#overview">Overview and formula</a></li>
         <li><a href="#apr">APR (Adjusted Power Rating)</a></li>
-        <li><a href="#fws">Flight Quality Index (FQI, oFWS)</a></li>
+        <li><a href="#fws">Flight Quality Index (FQI)</a></li>
         <li><a href="#ogs">Opponent-weighted Game Share (oGS)</a></li>
-        <li><a href="#h2h">Head-to-head tiebreakers</a></li>
-        <li><a href="#ab-test">Power Index models</a></li>
+        <li><a href="#osaa">OSAA numbers</a></li>
+        <li><a href="#weekly">Weekly rankings</a></li>
         <li><a href="#faq">Frequently asked questions</a></li>
+        <li><a href="#about">Who makes these rankings</a></li>
+        <li><a href="#colophon">What is this site built with?</a></li>
+        <li><a href="#history">Earlier rules and formulas</a></li>
       </ul>
     </nav>
+
+    <h2 id="2027">Changes for 2027</h2>
+    <p>Several rules are new for 2027. Only the head-to-head rule has been applied retroactively, to the 2026 rankings. Everything else starts with the 2027 season, and rankings for 2021 through 2026 stay as published otherwise.</p>
+
+    <h3>Head-to-head within a classification</h3>
+    <p>A team is ranked just above a team it beat when all four of these are true:</p>
+    <ol>
+      <li>The two teams are in the same classification.</li>
+      <li>It won the season series outright. A split series changes nothing.</li>
+      <li>Its winning percentage is at least as good as the other team's.</li>
+      <li>The two teams' Power Indexes are within 0.05 of each other.</li>
+    </ol>
+    <p>League no longer matters for this rule, so a nonleague win counts the same as a league win. When results run in a circle (A beat B, B beat C and C beat A), none of those teams move and Power Index decides. This replaces the <a href="#h2h">league and statewide tiebreakers</a> used through 2025.</p>
+
+    <h3>Losses to stronger teams</h3>
+    <p>A loss counts for less the stronger the team that beat you, and the league-depth adjustment to opponents' winning percentage is no longer used. See <a href="#apr">APR</a>.</p>
+
+    <h3>Power Index weights</h3>
+    <p>From 2027 the Power Index puts more weight on flight results and games won:</p>
+    <p class="formula"><b>Power Index</b> = (APR &times; 55%) + (FQI &times; 30%) + (oGS &times; 15%)</p>
+    <p>APR only knows who won a dual. FQI and games won also know by how much, which says more about how the next meeting will go. We tested the weights by ranking teams on duals played before April 15 in each season from 2022 to 2026, then checking how often the higher-ranked team won the 3,720 duals played after. The higher-ranked team won 84.7% of them with the new weights and 84.1% with the old ones (65%, 25%, 10%), and the new weights did better in four of the five seasons. Moving even more weight to flight results didn't help.</p>
+
+    <h3>Projected rank</h3>
+    <p>The rankings table has a Projected rank column. It's our best guess at how strong each team is right now, not a ranking for seeding: it doesn't change Power rank, Power Index or the head-to-head rule.</p>
+    <p>In March most teams have played only two or three duals, so this season's results alone say little. Projected rank starts each team from last season's Power Index and lets this season take over as duals are played. Last season counts as much as three duals, so after nine duals it's a quarter of the blend. Because rosters turn over, a team starts only 80% as far above or below average as it finished last season. Teams with no rating last season use this season's results alone. Projected rank doesn't use the head-to-head rule, so it can differ from Power rank for teams that moved on head-to-head results.</p>
+    <p>On March 31, the team with the better Projected rank went on to win 81.9% of later duals, against 76.8% for Power rank. By April 15 the gap is smaller (85.2% against 84.7%) and by May 1 smaller still (87.7% against 87.1%), as this season's results take over.</p>
+
+    <h3>Playoff matches</h3>
+    <p>The regular-season ranking is fixed once the state team playoffs start: playoff duals are left out. After the championship, one final ranking is published that counts them.</p>
 
     <h2 id="overview">Overview and formula</h2>
 
     <h3>What is the Power Index?</h3>
     <p>The Oregon Tennis Power Index (OPI) is this site's rating for every Oregon high school tennis team.</p>
     <p>The Power Index combines three weighted components: a team's Adjusted Power Rating (APR), its Flight Quality Index (FQI) and its opponent-weighted Game Share (oGS). Together they capture <em>how often a team wins</em>, <em>how it competes at the flight level against the opponents it faced</em> and <em>how close those flights were in games</em>.</p>
-    <p class="formula"><b>Power Index</b> = (APR &times; 65%) + (FQI &times; 25%) + (oGS &times; 10%)</p>
+    <p class="formula"><b>Power Index</b> = (APR &times; 55%) + (FQI &times; 30%) + (oGS &times; 15%)</p>
+    <p>These weights apply from the 2027 season. The 2026 rankings used 65% APR, 25% FQI and 10% oGS. Seasons from 2021 through 2025 used 50% APR and 50% flight win share. See <a href="#2027">Changes for 2027</a>.</p>
     <p>APR measures team-level win-loss performance against strength of schedule. FQI measures how many individual flights a team wins, weighted by the competitive significance of the flight (No. 1 flights count more than No. 4 flights) <em>and</em> by the strength of the opponent. oGS measures the share of games (not just flights) the team won across the season, scaled by the same opponent-strength multiplier. A 6&ndash;2 flight loss where the games went 49&ndash;30 reads as more competitive than a 6&ndash;2 flight loss where the games went 50&ndash;5.</p>
 
     <h2 id="apr">APR (Adjusted Power Rating)</h2>
@@ -93,6 +127,10 @@
       <li><strong>Opponent winning percentage (50%):</strong> The average winning percentage of every team on the schedule. This is the largest component because strength of schedule matters most: beating a 14-1 team means more than beating a 1-14 team.</li>
       <li><strong>Opponents' opponent winning percentage (25%):</strong> The average winning percentage of every opponent's opponents. This smooths out schedule quirks and validates the strength-of-schedule number.</li>
     </ul>
+
+    <h3>Losses to stronger teams</h3>
+    <p>Starting with the 2027 season, a loss counts for less the stronger the team that beat you. A loss to the top-rated team in the state counts as a quarter of a loss. A loss to the lowest-rated team counts in full. Every other loss falls in between, in proportion to where the opponent ranks. This applies to the winning percentages APR uses for a team and for its opponents. Wins and ties always count in full.</p>
+    <p>Opponent strength comes from a first pass through the APR formula, before this rule applies. The rule depends only on who you played, not on what league you're in. The record shown in the table is still the plain record.</p>
 
     <h3>If it's the same as the OSAA RPI, why call it APR?</h3>
     <p>APR is a different name for the same formula: the math is identical, but the output and its application are our own.</p>
@@ -153,74 +191,13 @@
     <p>Flights without set-level data fall back to a binary outcome (one game to the winner), so coverage stays high without distorting the metric.</p>
 
     <h3>Why combine games with flights instead of replacing flight-based metrics?</h3>
-    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (10% vs. FQI's 25%) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
+    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (15% vs. FQI's 30% from 2027; 10% vs. 25% in 2026) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
 
     <h2 id="osaa">OSAA numbers</h2>
     <p>This site ranks teams by the Power Index. For reference, the rankings table also shows three numbers from the OSAA's method under "OSAA rank." Average is the average of a team's RPI rank and Colley rank within its classification, so lower is better. RPI and Colley are the ratings those ranks come from, so higher is better.</p>
     <p class="formula"><b>RPI</b> = (weighted winning percentage &times; 35%) + (opponents' winning percentage &times; 65%)<br>
       <b>OSAA</b> = average of RPI rank and Colley rank within the classification</p>
     <p>Colley rates teams on wins and losses alone, adjusted for opponents. It counts only contests between Oregon teams in the same classification or one classification apart. Ties in the average go to the better Colley rank. The tennis results don't record the host school, so every dual counts as a neutral site.</p>
-
-    <h2 id="2027">Changes for 2027</h2>
-    <p>Two rules are new for 2027. The head-to-head rule has also been applied retroactively to the 2026 rankings. Rankings for 2021 through 2025 stay as published.</p>
-
-    <h3>Head-to-head within a classification</h3>
-    <p>A team is ranked just above a team it beat when all four of these are true:</p>
-    <ol>
-      <li>The two teams are in the same classification.</li>
-      <li>It won the season series outright. A split series changes nothing.</li>
-      <li>Its winning percentage is at least as good as the other team's.</li>
-      <li>The two teams' Power Indexes are within 0.05 of each other.</li>
-    </ol>
-    <p>League no longer matters for this rule, so a nonleague win counts the same as a league win. When results run in a circle (A beat B, B beat C and C beat A), none of those teams move and Power Index decides. This replaces the league and statewide tiebreakers described below.</p>
-
-    <h3>Playoff matches</h3>
-    <p>The regular-season ranking is fixed once the state team playoffs start: playoff duals are left out. After the championship, one final ranking is published that counts them.</p>
-
-    <h2 id="h2h">Head-to-head tiebreakers (2021 through 2025)</h2>
-
-    <h3>How do head-to-head results factor in?</h3>
-    <p>After Power Index scores are calculated, head-to-head results break ties in two phases:</p>
-    <ol>
-      <li><strong>In league:</strong> Teams in the same league or conference that are close in their league standings (within two league rank positions) are compared. If Team A beat Team B head-to-head, Team A moves above Team B in the overall ranking, so league rivals who played each other are ranked in an order consistent with their results.</li>
-      <li><strong>Statewide:</strong> Adjacent teams in the overall ranking whose Power Index scores are within 2% of each other are compared. If the lower-ranked team beat the higher-ranked team, they swap positions. For split series (1-1), the team with the higher FQI is ranked higher.</li>
-    </ol>
-
-    <h3>Why is there a threshold for head-to-head swaps?</h3>
-    <p>Without a threshold, a single upset could override large differences in overall performance. The league rank threshold (within two positions) keeps a last-place team with one fluke win from leapfrogging through the standings. The 2% Power Index threshold for statewide comparisons ensures head-to-head only breaks ties between teams that are close in overall rating.</p>
-
-    <h2 id="ab-test">Power Index models (primary, experimental, legacy)</h2>
-
-    <h3>Why are there multiple Power Indexes?</h3>
-    <p>Starting <strong>April 26, 2026</strong>, the primary Power Index on this site is <strong>TOSS</strong>. The earlier RPI-based formula, used from the start of the season through the April 4, 11 and 18 weekly snapshots, is kept as <strong>Legacy</strong> for reference. A third model, <strong>QWS</strong>, continues as an experimental comparison while we evaluate it for possible adoption in 2027.</p>
-    <p>The original formula over-rewarded dominant flight scores against weak-league opponents, because its FWS component had no sense of opponent strength. An 8-0 win against a cellar team counted the same as 8-0 against the top of the state, which let teams in thin leagues climb above teams that were demonstrably stronger on stronger schedules. Both TOSS and QWS address this; we ran them in parallel on live data for one week and chose TOSS as the primary for the rest of 2026. <a href="aar-power-index-ab-test.html">Read the after-action review</a>.</p>
-
-    <h3>TOSS: primary (APR + FQI + oGS)</h3>
-    <p>APR is unchanged (the OSAA-style RPI above). FQI is the opponent-APR-weighted Flight Quality Index. oGS is the opponent-APR-weighted Game Share. Each opponent multiplier is the opponent's APR relative to the median APR, applied uncapped to both FQI and oGS contributions per match.</p>
-    <p class="formula"><b>m<sub>i</sub></b> = opp_APR<sub>i</sub> / median_APR<br>
-      <b>FQI</b> = &sum;(match_FWS<sub>i</sub> &times; m<sub>i</sub>) / N<br>
-      <b>oGS</b> = &sum;(match_game_share<sub>i</sub> &times; m<sub>i</sub>) / N<br>
-      <b>Power Index</b> = (APR &times; 65%) + (FQI &times; 25%) + (oGS &times; 10%)</p>
-    <p>This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
-    <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above the field median. Adding oGS, which distinguishes a 6&ndash;2 flight win in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance, pulls those teams into a more honest band without any class-aware logic.</p>
-
-    <h3>QWS: experimental (quality-weighted APR)</h3>
-    <p>Replaces RPI-based APR with a quality-weighted wins model in the style of ITA college tennis. Each win earns points equal to the opponent's Power Index &times; 100; each loss costs a flat 50 points. The formula is iterated (seeded with Win% in iteration 0, then using the previous iteration's Power Index) until the change in values drops below 0.01 or five iterations have run. FWS is unchanged.</p>
-    <p class="formula"><b>APR<sub>QWS</sub></b> = (&sum; quality_points &minus; &sum; loss_penalty) / total_matches<br>
-      &nbsp;&nbsp;where quality_points per win = opp_PI &times; 100, loss_penalty per loss = 50<br>
-      <b>Normalized APR<sub>QWS</sub></b> = clamp((raw + 50) / 150, 0, 1)<br>
-      <b>Power Index<sub>QWS</sub></b> = (APR<sub>QWS</sub> &times; 50%) + (Normalized FWS &times; 50%)</p>
-    <p>Available from the model selector above the rankings table. Not used for any downstream computation (head-to-head, playoff simulator and so on) during 2026. JSON fields: <code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>.</p>
-
-    <h3>Legacy: the RPI formula before April 26, 2026</h3>
-    <p>The formula that drove weekly snapshots through April 18, 2026:</p>
-    <p class="formula"><b>Power Index<sub>Legacy</sub></b> = (APR &times; 50%) + (Raw FWS &times; 50%)<br>
-      <b>APR</b> = (Win% &times; 25%) + (Opp Win% &times; 50%) + (Opp's Opp Win% &times; 25%)</p>
-    <p>Kept for transparency, so you can see how rankings shift under the new primary. JSON fields: <code>power_index_legacy</code>, <code>rank_legacy</code>, <code>class_rank_legacy</code>. The three weekly snapshots published on Saturdays, April 4, 11 and 18, use this formula and are preserved unchanged.</p>
-
-    <h3>How do I compare the models?</h3>
-    <p>Use the model selector above the main rankings table (TOSS, QWS or Legacy). The table's state rank, class rank and Power Index columns switch to the selected model; other views (playoff simulator, head-to-head tooltips, league standings) keep using the primary TOSS model.</p>
-    <p>For programmatic comparison, every team from 2026 on in <a href="data/processed_rankings.json">processed_rankings.json</a> carries all three Power Index values and all three ranks. Historical seasons (2021&ndash;2025) are unchanged.</p>
 
     <h2 id="weekly">Weekly rankings</h2>
     <p>Five computer ranking systems each put the teams in their own order. Composite is a team's average rank across the systems. Spread measures how much they disagree. Teams need at least three dual matches.</p>
@@ -249,6 +226,59 @@
 
     <h3>What years are covered?</h3>
     <p>The rankings currently cover 2021 through 2026. Each season is calculated independently from that year's match data.</p>
+
+    <h2 id="about">Who makes these rankings</h2>
+    <p>Oregon Tennis Rankings is a project independently designed and maintained by <a href="https://ronbronson.com" target="_blank" rel="noopener">Ron Bronson</a>. I started this site in 2021 to name All-State teams, and in 2025 began rankings after spending years working on a flight-weighted algorithm that works for the high school tennis format. I wrote about it as I built it: <a href="https://masthead.ronbronson.com/blog/ranking-the-unrankable-building-a-better-system-for-oregon-high-school-tennis/" target="_blank" rel="noopener">Ranking the Unrankable</a> (April 2025) and <a href="https://masthead.ronbronson.com/blog/i-built-a-power-ranking-for-oregon-high-school-tennis/" target="_blank" rel="noopener">I Built A Power Ranking For Oregon High School Tennis</a> (February 2026).</p>
+    <p>You can <a href="mailto:bronsonr@umich.edu">email me</a> with questions, comments or suggestions. n.b. While I am currently a high school coach, these rankings are a separate project as a community service.</p>
+    <p>From 2007-14, I developed &amp; maintained a college football computer ranking (Omnivore) which was listed on the Massey comparison of rankings, so this sort of project has always been part of my DNA.</p>
+
+    <h2 id="colophon">What is this site built with?</h2>
+    <ul>
+      <li><strong>Results:</strong> dual-match and flight results reported on TennisReporting, pulled every four hours during the season by a GitHub Actions job. Coaches can also report duals through Oregon Scorebook.</li>
+      <li><strong>Rankings:</strong> computed in Python (<code>generate_site.py</code>) and published as static HTML pages and a JSON file, <a href="data/processed_rankings.json">processed_rankings.json</a>.</li>
+      <li><strong>Hosting:</strong> Netlify. Netlify Functions run the coach tools and Oregon Scorebook, with data stored in Postgres (Neon) and Netlify Blobs.</li>
+      <li><strong>Tables:</strong> jQuery and DataTables.</li>
+      <li><strong>Type and icon:</strong> Public Sans for text, Margo and Marcel for the wordmark, and a tennis ball from Phosphor Icons.</li>
+    </ul>
+
+    <h2 id="history">Earlier rules and formulas</h2>
+    <p>How the rankings worked before the current rules. Seasons already published keep the rules they were ranked under.</p>
+    <details class="history" id="history-details">
+      <summary>Show earlier rules and formulas</summary>
+
+    <h3 id="h2h">Head-to-head tiebreakers (2021 through 2025)</h3>
+
+    <h4>How do head-to-head results factor in?</h4>
+    <p>After Power Index scores are calculated, head-to-head results break ties in two phases:</p>
+    <ol>
+      <li><strong>In league:</strong> Teams in the same league or conference that are close in their league standings (within two league rank positions) are compared. If Team A beat Team B head-to-head, Team A moves above Team B in the overall ranking, so league rivals who played each other are ranked in an order consistent with their results.</li>
+      <li><strong>Statewide:</strong> Adjacent teams in the overall ranking whose Power Index scores are within 2% of each other are compared. If the lower-ranked team beat the higher-ranked team, they swap positions. For split series (1-1), the team with the higher FQI is ranked higher.</li>
+    </ol>
+
+    <h4>Why is there a threshold for head-to-head swaps?</h4>
+    <p>Without a threshold, a single upset could override large differences in overall performance. The league rank threshold (within two positions) keeps a last-place team with one fluke win from leapfrogging through the standings. The 2% Power Index threshold for statewide comparisons ensures head-to-head only breaks ties between teams that are close in overall rating.</p>
+
+    <h3 id="ab-test">How the Power Index formula has changed</h3>
+
+    <h4>Why did the formula change in 2026?</h4>
+    <p>Starting <strong>April 26, 2026</strong>, the primary Power Index on this site is <strong>TOSS</strong>. The earlier RPI-based formula was used for 2021 through 2025 and for the April 4, 11 and 18, 2026 weekly snapshots. A third model, QWS, ran as an experimental comparison during 2026 and was retired in December 2026: TOSS predicted results better and its rankings held up better when checked by eye.</p>
+    <p>The original formula over-rewarded dominant flight scores against weak-league opponents, because its FWS component had no sense of opponent strength. An 8-0 win against a cellar team counted the same as 8-0 against the top of the state, which let teams in thin leagues climb above teams that were demonstrably stronger on stronger schedules. Both TOSS and QWS addressed this; we ran them in parallel on live data for one week and chose TOSS as the primary for the rest of 2026. <a href="aar-power-index-ab-test.html">Read the after-action review</a>.</p>
+
+    <h4>TOSS: primary (APR + FQI + oGS)</h4>
+    <p>APR is unchanged (the OSAA-style RPI above). FQI is the opponent-APR-weighted Flight Quality Index. oGS is the opponent-APR-weighted Game Share. Each opponent multiplier is the opponent's APR relative to the median APR, applied uncapped to both FQI and oGS contributions per match.</p>
+    <p class="formula"><b>m<sub>i</sub></b> = opp_APR<sub>i</sub> / median_APR<br>
+      <b>FQI</b> = &sum;(match_FWS<sub>i</sub> &times; m<sub>i</sub>) / N<br>
+      <b>oGS</b> = &sum;(match_game_share<sub>i</sub> &times; m<sub>i</sub>) / N<br>
+      <b>Power Index</b> = (APR &times; 55%) + (FQI &times; 30%) + (oGS &times; 15%)</p>
+    <p>The 2026 season used 65% APR, 25% FQI and 10% oGS. This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
+    <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above the field median. Adding oGS, which distinguishes a 6&ndash;2 flight win in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance, pulls those teams into a more honest band without any class-aware logic.</p>
+
+    <h4>The earlier formula (2021 through April 18, 2026)</h4>
+    <p class="formula"><b>Power Index</b> = (APR &times; 50%) + (Raw FWS &times; 50%)<br>
+      <b>APR</b> = (Win% &times; 25%) + (Opp Win% &times; 50%) + (Opp's Opp Win% &times; 25%)</p>
+    <p>Rankings for 2021 through 2025 and the weekly snapshots published on April 4, 11 and 18, 2026, use this formula and are preserved unchanged. The rankings table no longer offers a way to switch the 2026 rankings to it.</p>
+
+    </details>
   </div>
 
 </main>
@@ -260,5 +290,18 @@
   </div>
 </footer>
 
+
+<script>
+  // Open the earlier-rules section when a link points inside it.
+  (function () {
+    function openFor(hash) {
+      var el = hash && document.getElementById(hash.slice(1));
+      var d = document.getElementById('history-details');
+      if (el && d && d.contains(el) && !d.open) { d.open = true; el.scrollIntoView(); }
+    }
+    openFor(location.hash);
+    window.addEventListener('hashchange', function () { openFor(location.hash); });
+  })();
+</script>
 </body>
 </html>
