@@ -2,6 +2,11 @@
 
 ## 2026-12-17
 
+### Added: Who makes these rankings
+
+The methodology page ends with a section on who maintains the rankings and
+how to get in touch.
+
 ### Removed: Model dropdown and Legacy (RPI) view
 
 **What:** The rankings table no longer has a Model dropdown, and the Legacy
