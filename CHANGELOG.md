@@ -2,40 +2,41 @@
 
 ## 2026-12-17
 
-### Changed: How coaches report and approve a dual
+### Changed: Match reporting in Matchbook
 
-**What:** A dual now goes from report to final in at most three steps, and
-there are no disputes.
+**What:** A match goes from report to final in up to three steps. There are no
+disputes.
 
-1. The home coach reports the dual. They may leave the away team's players
-   blank.
-2. The away coach adds their own players and checks the scores. If they change
-   only their players, approving makes the result final. If they change a
-   score, it goes back to the home coach.
-3. The home coach approves the corrected scores once, and the result is final.
+1. The home team reports the match. The home coach may leave the away
+   team's players blank.
+2. The away team reviews it. The away coach adds their players and checks the
+   scores. Approving makes the result final.
+3. If the away coach changes a score, the home coach approves the change. Then
+   the result is final.
 
-After that, only an administrator can change it. The away coach cannot change
-the home team's players or which flights were played. The "Disputed" label is
-gone from the scoreboard and the seeding packets.
+After that, only the site administrator can change a result. The away coach
+can't change the home team's players or which flights were played.
 
-Coaches can add a player from the report screen itself: choose **Add a
-player** in any player list and enter a first name, last name and grade. A
-player is a name and a grade on a team for one season.
+Each flight has a winner and a score, and the score is written winner first,
+as tennis scores are. A flight's result is Completed, Retired, Default or
+Forfeit. A retired match can end in the middle of a set. Coaches report only
+the flights they played; blank flights are left out, and two teams can agree
+to play a smaller lineup. The page points out a gap, such as No. 3 singles
+played with No. 2 singles blank, but doesn't block it.
 
-The pages were redesigned on the site grid:
+The site is Home, Away or Neutral. At a neutral site, either coach can report
+the match.
 
-- **Matchbook home** says what Matchbook does and shows the three steps. It no
-  longer repeats the menu links.
-- **The coach home** shows the team, a **Report a dual** button, what needs
-  your approval, and the season. The approval inbox page now sends you there.
-- **The report screen** is one page for reporting, reviewing and approving,
-  with singles and doubles side by side on a wide screen and a running score
-  that stays at the bottom of the screen.
+Coaches can add a player from the report screen. Choose **Add a player** in
+any player list and enter a first name, last name and grade.
 
-"Home" is gone from the Matchbook menu; the wordmark goes home.
+The Matchbook home page, the coach page and the report screen were
+redesigned on the site grid, and their wording follows AP style. The
+"Disputed" label is gone from the scoreboard and the seeding packets. "Home"
+is gone from the Matchbook menu; the wordmark links home.
 
-**Why:** A reported result should not wait on an argument. Most duals are
-right the first time, and a wrong score is fixed by the coach who saw it.
+**Why:** Most results are right the first time, and a wrong score is fixed by
+the coach who saw it.
 
 ### Changed: Match reporting is behind a password
 

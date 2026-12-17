@@ -60,38 +60,10 @@ const FINISHES = new Set([null, undefined, 'retired', 'default', 'forfeit']);
 /** Finishes where one side simply took the point: no score, one player named. */
 const AWARDED = new Set(['default', 'forfeit']);
 
-/**
- * The bottom-up forfeit rule.
- *
- * A team short of players gives up the bottom of the card, so the contested
- * flights have to run from the top with no hole in them. Fourth singles played
- * while third singles is absent is a data-entry error, not a lineup. Enforced
- * here as well as in the browser because the browser is not the authority.
- */
-function validateBottomUp(lines) {
-  for (const matchType of ['Singles', 'Doubles']) {
-    const present = new Map();
-    for (const line of lines) {
-      if (line.matchType === matchType) present.set(Number(line.flight), line);
-    }
-    // A default has a winner but was not contested, so it forfeits the position
-    // exactly as an absent flight does.
-    const contested = [...present.entries()]
-      .filter(([, l]) => !AWARDED.has(l.finish))
-      .map(([f]) => f);
-    if (!contested.length) continue;
-    const deepest = Math.max(...contested);
-    for (let f = 1; f < deepest; f += 1) {
-      const line = present.get(f);
-      if (!line || AWARDED.has(line.finish)) {
-        const pos = (n) => `${n}${matchType === 'Singles' ? 'S' : 'D'}`;
-        throw new HttpError(400,
-          `${pos(deepest)} was played but ${pos(f)} was not. Forfeits come from ` +
-          `the bottom of the card up.`);
-      }
-    }
-  }
-}
+// Which flights a dual has is the coaches' call. A team short of players
+// usually gives up the bottom of the lineup, but two short teams can also agree
+// to play a smaller lineup, so the server does not require any set of flights.
+// The report screen points out a gap (No. 3 played, No. 2 blank) as a check.
 
 function validateCard(lines) {
   if (!Array.isArray(lines) || !lines.length) {
@@ -165,7 +137,11 @@ function validateCard(lines) {
       // Generous upper bound: covers 7-6, 8-game pro sets and 10-point match
       // tiebreaks (which can run past 10) without trying to referee tennis.
       if (h > 30 || a > 30) throw new HttpError(400, `${key}: set ${n} score is implausible`);
-      if (h === a) throw new HttpError(400, `${key}: set ${n} cannot be level`);
+      // A player can retire mid-set, so a retired match may end on a level set.
+      const lastSet = n === Math.max(...(line.sets || []).map((x) => Number(x.number)));
+      if (h === a && !(line.finish === 'retired' && lastSet)) {
+        throw new HttpError(400, `${key}: set ${n} cannot be level`);
+      }
     }
 
     if (line.homeWon !== null && line.homeWon !== undefined && typeof line.homeWon !== 'boolean') {
@@ -173,7 +149,6 @@ function validateCard(lines) {
     }
   }
 
-  validateBottomUp(lines);
 }
 
 // ---------------------------------------------------------------------------
@@ -298,6 +273,8 @@ async function createDual(req) {
   const homeSchoolId = Number(body.homeSchoolId);
   const awaySchoolId = Number(body.awaySchoolId);
   const playedOn = String(body.playedOn || '').slice(0, 10);
+  // At a neutral site either coach may report, and their team is listed home.
+  const venue = body.venue === 'neutral' ? 'neutral' : 'home';
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(playedOn)) throw new HttpError(400, 'playedOn must be YYYY-MM-DD');
   // The date has to fall in the season it is filed under, or the dual compiles
@@ -310,7 +287,7 @@ async function createDual(req) {
 
   const homeTeam = await teamSeason({ year, schoolId: homeSchoolId, genderId, isJv });
   const awayTeam = await teamSeason({ year, schoolId: awaySchoolId, genderId, isJv });
-  await requireClaim(coach, homeTeam.id);   // the home coach files
+  await requireClaim(coach, homeTeam.id);   // the home coach (or, at a neutral site, the reporting coach) files
 
   const lines = body.lines || [];
   validateCard(lines);
@@ -341,10 +318,10 @@ async function createDual(req) {
     await tx([
       sql`
         INSERT INTO dual (id, year, gender_id, is_jv, played_on, home_school_id,
-                          away_school_id, is_postseason, event_name, title, status,
+                          away_school_id, is_postseason, venue, event_name, title, status,
                           reported_by, reported_at)
         VALUES (${dualId}, ${year}, ${genderId}, ${isJv}, ${playedOn}, ${homeSchoolId},
-                ${awaySchoolId}, ${!!body.isPostseason}, ${body.eventName || null},
+                ${awaySchoolId}, ${!!body.isPostseason}, ${venue}, ${body.eventName || null},
                 ${`${awayTeam.school_name} at ${homeTeam.school_name}`}, ${status},
                 ${coach.id}, ${status === 'draft' ? null : new Date().toISOString()})
       `,

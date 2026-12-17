@@ -40,11 +40,11 @@
   .details input:not([type=radio]):not([type=checkbox]), .details select { width: 100%; }
   .details input[type=radio], .details input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
   .details .value { font-size: var(--step-0); }
-  .where { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  .where { display: flex; gap: var(--s-2); }
   .where label {
     display: flex; align-items: center; gap: var(--s-2); font-weight: 400; color: var(--ink);
-    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2) var(--s-3); min-height: 44px;
-    font-size: var(--step-0); cursor: pointer; flex: 1 1 8rem;
+    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2); min-height: 44px;
+    font-size: var(--step-0); cursor: pointer; flex: 1 1 0; min-width: 5.5rem; justify-content: center;
   }
   .where label:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
   .details .check { display: flex; align-items: center; gap: var(--s-2); font-size: var(--step-0); font-weight: 400; color: var(--ink); min-height: 44px; cursor: pointer; }
@@ -58,7 +58,6 @@
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
     padding: var(--s-3) var(--s-4) var(--s-4); margin-bottom: var(--s-3);
   }
-  .flight.off { background: var(--paper); }
   .flight-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-2); }
   .flight-head h3 { font-size: var(--step-0); margin: 0; }
   .flight-head .result { margin-left: auto; font-size: var(--step--1); color: var(--ink-3); }
@@ -71,6 +70,14 @@
   .names { font-size: var(--step-0); }
   .names .none { color: var(--ink-3); }
   .score-row { margin-top: var(--s-3); display: grid; gap: var(--s-1); }
+  .winner { border: 0; padding: 0; margin: var(--s-3) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .winner legend { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: var(--s-1); width: 100%; }
+  .winner label {
+    display: flex; align-items: center; gap: var(--s-2); flex: 1 1 9rem; min-height: 44px; cursor: pointer;
+    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2) var(--s-3); font-size: var(--step-0);
+  }
+  .winner label:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
+  .winner input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
   .score-row label { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
   .score-row input { width: 100%; font-variant-numeric: tabular-nums; }
   .score-row input.bad { border-color: var(--loss); }
@@ -150,12 +157,12 @@
 <script type="module">
 import {
   api, AWARDED, cardProblems, cardScore, cardTiebreak, escapeHtml, FLIGHTS, fmtDate,
-  formatScore, lastTeam, lineWinner, OUTCOMES, parseScore, renderChrome,
-  requireSession, setStatus, setSubtitle, teamLabel,
+  formatScore, lastTeam, lineTouched, lineWinner, orientSets, OUTCOMES, parseScore,
+  renderChrome, requireSession, resultText, setStatus, setSubtitle, teamLabel,
 } from './js/coach-common.js';
 import { reviewChange, statusFor } from './js/review-rules.js';
 
-renderChrome({ title: 'Report a dual', subtitle: '' });
+renderChrome({ title: 'Report a match', subtitle: '' });
 
 const params = new URLSearchParams(location.search);
 const dualId = params.get('dual') ? Number(params.get('dual')) : null;
@@ -165,7 +172,7 @@ let session = null;
 let team = null;          // the signed-in coach's team_season
 let schools = [];         // every school this season and gender
 let opponentId = null;
-let weHosted = true;      // a new dual: did we host it?
+let site = 'home';        // a new match: home, away or neutral (we are listed home at a neutral site)
 let dual = null;          // the stored dual, when opening one
 let ourSide = 'home';
 let mode = 'new';         // new | edit | review | approve | admin | view
@@ -187,6 +194,9 @@ function blankLine(outcome = 'played') {
   return { homePlayers: [], awayPlayers: [], sets: [], scoreText: '', scoreError: null, homeWon: null, outcome };
 }
 
+/** Who reported, and so who is listed home: us, unless we were the away team. */
+const weAreHome = () => site !== 'away';
+
 async function boot() {
   session = await requireSession();
   if (!session) return;
@@ -196,7 +206,7 @@ async function boot() {
   if (!team) {
     const box = document.getElementById('signin');
     box.style.display = '';
-    box.innerHTML = '<div class="notice warn">No team is linked to your email yet. Ask an administrator to add you.</div>';
+    box.innerHTML = '<div class="notice warn">No team is linked to your email yet. Contact the site administrator.</div>';
     return;
   }
   lastTeam.set(team.id);
@@ -240,7 +250,7 @@ const schoolName = (id) => (schoolById(id) || {}).school_name || '';
 function sideSchool(side) {
   if (dual) return Number(side === 'home' ? dual.home_school_id : dual.away_school_id);
   const ours = Number(team.school_id);
-  return (side === 'home') === weHosted ? ours : opponentId;
+  return (side === 'home') === weAreHome() ? ours : opponentId;
 }
 const sideName = (side) => schoolName(sideSchool(side)) || (side === ourSide ? team.school_name : 'Opponent');
 
@@ -292,7 +302,7 @@ async function prefillFromLastDual() {
   }
   if (filled) {
     const opp = wasHome ? last.away_name : last.home_name;
-    prefillNote = `Your lineup is filled in from your last dual${opp ? ` against ${opp}` : ''} on ${fmtDate(last.played_on)}. Change anyone who didn't play.`;
+    prefillNote = `Lineup from your ${fmtDate(last.played_on)} match${opp ? ` against ${opp}` : ''}. Change anyone who didn't play.`;
   }
 }
 
@@ -308,19 +318,19 @@ async function loadExisting() {
   [rosters.home, rosters.away] = await Promise.all([
     loadRoster(dual.home_school_id), loadRoster(dual.away_school_id)]);
 
-  // A flight missing from a saved dual was not played.
-  lines = FLIGHTS.map(() => blankLine('skipped'));
+  // A flight missing from a saved match was not played; it stays blank.
+  lines = FLIGHTS.map(() => blankLine());
   for (const line of dual.lines) {
     const i = FLIGHTS.findIndex((f) => f.matchType === line.match_type && f.flight === Number(line.flight));
     if (i < 0) continue;
     lines[i] = {
       homePlayers: line.homePlayers.map((p) => ({ ...p })),
       awayPlayers: line.awayPlayers.map((p) => ({ ...p })),
-      sets: line.sets, scoreText: formatScore(line.sets), scoreError: null,
+      sets: line.sets, scoreText: formatScore(orientSets(line.sets, line.home_won)), scoreError: null,
       homeWon: line.home_won, outcome: line.finish || 'played',
     };
   }
-  renderChrome({ title: mode === 'review' || mode === 'approve' ? 'Approve a dual' : 'Dual', subtitle: teamLabel(team) });
+  renderChrome({ title: mode === 'review' || mode === 'approve' ? 'Review match' : 'Match', subtitle: teamLabel(team) });
 }
 
 // ---------------------------------------------------------------------------
@@ -331,31 +341,31 @@ function render() {
   renderDetails();
   renderBanner();
 
-  const awayNew = mode === 'new' && !weHosted;
+  const awayNew = mode === 'new' && site === 'away';
   document.getElementById('flights').style.display = awayNew ? 'none' : '';
   document.getElementById('away-note').innerHTML = awayNew
-    ? `<div class="notice">The home team's coach reports this dual. When they submit it, it shows up on
-       <a href="coach.html?team=${team.id}">your team page</a> for you to approve. If their team isn't
-       on Matchbook, ask an administrator to enter it.</div>`
+    ? `<div class="notice">The home team reports this match. It will appear on
+       <a href="coach.html?team=${team.id}">your team page</a> for you to review. If the home team
+       doesn't use Matchbook, contact the site administrator.</div>`
     : '';
 
   const singles = [];
   const doubles = [];
   FLIGHTS.forEach((f, i) => {
-    // Flights that weren't played are left out once a dual is reported; a
-    // new or editable report shows all eight so any can be filled in.
-    if (lines[i].outcome === 'skipped' && !canAddFlights()) return;
+    // Blank flights weren't played. A report being written shows all eight;
+    // one being reviewed or read shows only the flights that have a result.
+    if (!lineTouched(lines[i]) && !canAddFlights()) return;
     (f.matchType === 'Singles' ? singles : doubles).push(flightCard(f, i));
   });
-  document.getElementById('singles').innerHTML = singles.join('') || '<p class="note">No singles flights were played.</p>';
-  document.getElementById('doubles').innerHTML = doubles.join('') || '<p class="note">No doubles flights were played.</p>';
+  document.getElementById('singles').innerHTML = singles.join('') || '<p class="note">No singles results.</p>';
+  document.getElementById('doubles').innerHTML = doubles.join('') || '<p class="note">No doubles results.</p>';
 
   const root = document.getElementById('flights');
   root.querySelectorAll('.js-player').forEach((el) => { el.onchange = onPlayerPick; });
   root.querySelectorAll('.js-name').forEach((el) => { el.onchange = onNameType; });
   root.querySelectorAll('.js-score').forEach((el) => { el.oninput = onScoreType; });
   root.querySelectorAll('.js-outcome').forEach((el) => { el.onchange = onOutcome; });
-  root.querySelectorAll('.js-award').forEach((el) => { el.onchange = onAward; });
+  root.querySelectorAll('.js-winner').forEach((el) => { el.onchange = onWinner; });
   root.querySelectorAll('.js-add-save').forEach((el) => { el.onclick = onAddSave; });
   root.querySelectorAll('.js-add-cancel').forEach((el) => { el.onclick = () => { adding = null; render(); }; });
   const first = root.querySelector('.add-player input');
@@ -375,20 +385,20 @@ function renderDetails() {
       <div class="field md-5 lg-5">
         <label for="opp-search">Opponent</label>
         <div class="combo">
-          <input type="text" id="opp-search" autocomplete="off" placeholder="Start typing a school name">
+          <input type="text" id="opp-search" autocomplete="off" placeholder="Search schools">
           <button type="button" class="combo-clear" id="opp-clear" aria-label="Clear opponent" hidden>&times;</button>
           <div class="combo-list" id="opp-list" hidden></div>
         </div>
       </div>
       <div class="field md-8 lg-4">
-        <span class="label" id="where-label">Where</span>
+        <span class="label" id="where-label">Site</span>
         <div class="where" role="radiogroup" aria-labelledby="where-label">
-          <label><input type="radio" name="where" value="home"${weHosted ? ' checked' : ''}> <span>We hosted</span></label>
-          <label><input type="radio" name="where" value="away"${weHosted ? '' : ' checked'}> <span>We were away</span></label>
+          ${['home', 'away', 'neutral'].map((v) => `<label><input type="radio" name="where" value="${v}"${site === v ? ' checked' : ''}>
+            <span>${v[0].toUpperCase()}${v.slice(1)}</span></label>`).join('')}
         </div>
       </div>
       <div class="field md-8 lg-12">
-        <label class="check"><input type="checkbox" id="postseason"> This was a postseason match</label>
+        <label class="check"><input type="checkbox" id="postseason"> Postseason</label>
       </div>`;
     const date = document.getElementById('played-on');
     const today = new Date().toISOString().slice(0, 10);
@@ -397,16 +407,18 @@ function renderDetails() {
     document.getElementById('postseason').checked = box.dataset.post === '1';
     document.getElementById('postseason').onchange = (e) => { box.dataset.post = e.target.checked ? '1' : ''; };
     box.querySelectorAll('input[name="where"]').forEach((r) => {
-      r.onchange = () => { weHosted = r.value === 'home'; render(); };
+      r.onchange = () => { site = r.value; render(); };
     });
     buildOpponentCombo();
     return;
   }
   const status = statusFor(dual.status, ourSide);
   box.innerHTML = `
-    <div class="field md-3 lg-3"><span class="label">Date</span><span class="value">${escapeHtml(fmtDate(dual.played_on))}</span></div>
+    <div class="field md-3 lg-3"><span class="label">Date</span><span class="value">${escapeHtml(fmtDate(dual.played_on, { day: true }))}</span></div>
     <div class="field md-5 lg-5"><span class="label">Teams</span>
-      <span class="value">${escapeHtml(sideName('away'))} at ${escapeHtml(sideName('home'))}</span></div>
+      <span class="value">${escapeHtml(dual.venue === 'neutral'
+        ? `${sideName('home')} vs. ${sideName('away')} (neutral site)`
+        : `${sideName('away')} at ${sideName('home')}`)}</span></div>
     <div class="field md-8 lg-4"><span class="label">Status</span>
       <span class="value"><span class="tag ${status.kind}">${escapeHtml(status.label)}</span></span></div>`;
 }
@@ -414,22 +426,22 @@ function renderDetails() {
 function renderBanner() {
   const el = document.getElementById('banner');
   if (mode === 'new') {
-    el.innerHTML = prefillNote && weHosted ? `<div class="notice">${escapeHtml(prefillNote)}</div>` : '';
+    el.innerHTML = prefillNote && site !== 'away' ? `<div class="notice">${escapeHtml(prefillNote)}</div>` : '';
     return;
   }
   const home = sideName('home');
   const away = sideName('away');
   const msg = {
     edit: dual.status === 'draft'
-      ? 'This is a draft. Finish the card and submit it.'
-      : `Waiting for ${away}'s coach to approve. You can still make changes until they do.`,
-    review: `${home}'s coach reported this dual. Check your players and the scores. If you only add or change
-      your players, approving makes it final. If you change a score, it goes back to ${home}'s coach for final approval.`,
-    approve: `${away}'s coach changed the scores. Check the card and approve it to make it final. If something
-      is still wrong, ask an administrator to fix it.`,
-    admin: 'You are editing a final dual as an administrator. The dual stays final.',
+      ? 'Draft. Submit it when you finish.'
+      : `Waiting for ${away} to review. You can make changes until then.`,
+    review: `${home} reported this match. Add your players and check the scores. If you change a score,
+      ${home} approves the change before the result is final.`,
+    approve: `${away} changed a score. Approve to make the result final. For any other correction,
+      contact the site administrator.`,
+    admin: 'Editing as administrator. The result stays final.',
     view: statusFor(dual.status, ourSide).text
-      + (dual.status === 'confirmed' ? ' To change it, ask an administrator.' : ''),
+      + (dual.status === 'confirmed' ? ' To change it, contact the site administrator.' : ''),
   }[mode];
   const kind = mode === 'review' || mode === 'approve' ? 'warn' : (dual.status === 'confirmed' ? 'ok' : '');
   el.innerHTML = `<div class="notice ${kind}">${escapeHtml(msg)}</div>`;
@@ -437,27 +449,25 @@ function renderBanner() {
 
 function flightCard(f, i) {
   const line = lines[i];
-  const off = line.outcome === 'skipped';
   const editing = canEditScores();
   const winner = decidedSide(line);
 
   let head;
   if (editing) {
     const options = OUTCOMES
-      .filter((o) => o.key !== 'skipped' || canAddFlights())
       .map((o) => `<option value="${o.key}"${line.outcome === o.key ? ' selected' : ''}>${o.label}</option>`).join('');
-    head = `<select class="js-outcome" data-line="${i}" aria-label="How ${escapeHtml(flightName(f))} ended">${options}</select>`;
+    head = `<select class="js-outcome" data-line="${i}" aria-label="${escapeHtml(flightName(f))} result">${options}</select>`;
   } else {
     const label = (OUTCOMES.find((o) => o.key === line.outcome) || {}).label;
     head = `<span class="result">${line.outcome === 'played' ? '' : escapeHtml(label)}</span>`;
   }
 
-  const body = off ? '<p class="note" style="margin:0">Not played. It counts for neither team.</p>' : `
+  const body = `
     ${sideBlock(i, 'home', f, winner)}
     ${sideBlock(i, 'away', f, winner)}
-    ${scoreBlock(i, f)}`;
+    ${scoreBlock(i)}`;
 
-  return `<article class="flight${off ? ' off' : ''}" aria-labelledby="fl-${i}">
+  return `<article class="flight" aria-labelledby="fl-${i}">
     <div class="flight-head"><h3 id="fl-${i}">${escapeHtml(flightName(f))}</h3>${head}</div>
     ${body}
   </article>`;
@@ -466,14 +476,14 @@ function flightCard(f, i) {
 function sideBlock(i, side, f, winner) {
   const line = lines[i];
   const doubles = f.matchType === 'Doubles';
-  const label = `${escapeHtml(sideName(side))}${winner === side ? ' <span class="won">· won</span>' : ''}`;
+  const label = `${escapeHtml(sideName(side))}${winner === side && !canEditScores() ? ' <span class="won">· winner</span>' : ''}`;
   if (AWARDED.has(line.outcome) && line.homeWon !== null && line.homeWon !== (side === 'home')) {
     return `<div class="side"><span class="who">${label}</span><span class="names none">No player</span></div>`;
   }
   if (!canEditSide(side)) {
     const names = line[`${side}Players`].map(nameOf).filter(Boolean);
     return `<div class="side"><span class="who">${label}</span>
-      <span class="names${names.length ? '' : ' none'}">${escapeHtml(names.join(' / ') || 'Not named')}</span></div>`;
+      <span class="names${names.length ? '' : ' none'}">${escapeHtml(names.join(' / ') || 'Not entered')}</span></div>`;
   }
   const slots = doubles ? [0, 1] : [0];
   const open = adding && adding.i === i && adding.side === side;
@@ -515,40 +525,31 @@ function addForm() {
   </div>`;
 }
 
-function scoreBlock(i, f) {
+function scoreBlock(i) {
   const line = lines[i];
-  const home = sideName('home');
-  const away = sideName('away');
   if (!canEditScores()) {
-    if (AWARDED.has(line.outcome)) {
-      return `<div class="score-row"><span class="score-text">${escapeHtml(line.homeWon ? home : away)} took the point</span></div>`;
-    }
-    return `<div class="score-row"><span class="label" style="font-size:var(--step--1);font-weight:600;color:var(--ink-2)">Score (${escapeHtml(home)} first)</span>
-      <span class="score-text">${escapeHtml(formatScore(line.sets) || '—')}</span></div>`;
+    const text = resultText(line.sets, line.homeWon, line.outcome === 'played' ? null : line.outcome);
+    return `<div class="score-row"><span class="score-text">${escapeHtml(text || '—')}</span></div>`;
   }
-  const winnerPick = `<label for="aw-${i}">Won by</label>
-    <select class="js-award" id="aw-${i}" data-line="${i}">
-      <option value=""${line.homeWon == null ? ' selected' : ''}>Choose the team</option>
-      <option value="home"${line.homeWon === true ? ' selected' : ''}>${escapeHtml(home)}</option>
-      <option value="away"${line.homeWon === false ? ' selected' : ''}>${escapeHtml(away)}</option>
-    </select>`;
-  if (AWARDED.has(line.outcome)) return `<div class="score-row">${winnerPick}</div>`;
-  return `<div class="score-row">
-    <label for="sc-${i}">Score (${escapeHtml(home)} first)</label>
+  // Tennis writes a score from the winner's side, so the winner comes first.
+  const pick = (side) => `<label><input type="radio" class="js-winner" name="win-${i}" data-line="${i}" value="${side}"
+      ${line.homeWon === (side === 'home') ? ' checked' : ''}> <span>${escapeHtml(sideName(side))}</span></label>`;
+  const winner = `<fieldset class="winner"><legend>Winner</legend>${pick('home')}${pick('away')}</fieldset>`;
+  if (AWARDED.has(line.outcome)) return winner;
+  return `${winner}<div class="score-row">
+    <label for="sc-${i}">Score, winner first</label>
     <input type="text" id="sc-${i}" class="js-score${line.scoreError ? ' bad' : ''}" data-line="${i}"
       inputmode="text" autocomplete="off" placeholder="6-4, 6-2" value="${escapeHtml(line.scoreText)}"
       aria-describedby="sc-${i}-err">
     <div class="scerr" id="sc-${i}-err">${escapeHtml(line.scoreError || '')}</div>
-    ${line.outcome === 'retired' ? winnerPick : ''}
   </div>`;
 }
 
 /** 'home' | 'away' | null: who took a flight, however it was decided. */
 function decidedSide(line) {
-  if (line.outcome === 'skipped') return null;
   if (line.homeWon === true) return 'home';
   if (line.homeWon === false) return 'away';
-  return line.outcome === 'played' ? lineWinner(line.sets) : null;
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -557,20 +558,42 @@ function decidedSide(line) {
 
 function onOutcome(e) {
   const i = Number(e.target.dataset.line);
-  const next = e.target.value;
-  lines[i].outcome = next;
-  if (AWARDED.has(next) || next === 'skipped') { lines[i].sets = []; lines[i].scoreText = ''; lines[i].scoreError = null; }
-  if (next === 'played' || next === 'skipped') lines[i].homeWon = null;
+  lines[i].outcome = e.target.value;
+  if (AWARDED.has(lines[i].outcome)) {
+    Object.assign(lines[i], { sets: [], scoreText: '', scoreError: null });
+    clearLoser(i);
+  } else applyScore(i);
   render();
 }
 
-function onAward(e) {
+function onWinner(e) {
   const i = Number(e.target.dataset.line);
-  lines[i].homeWon = e.target.value === '' ? null : e.target.value === 'home';
-  if (AWARDED.has(lines[i].outcome) && lines[i].homeWon !== null) {
-    lines[i][lines[i].homeWon ? 'awayPlayers' : 'homePlayers'] = [];
-  }
+  lines[i].homeWon = e.target.value === 'home';
+  if (AWARDED.has(lines[i].outcome)) { clearLoser(i); render(); return; }
+  applyScore(i);
   render();
+}
+
+/** On a default or forfeit the losing side had nobody play. */
+function clearLoser(i) {
+  if (lines[i].homeWon !== null) lines[i][lines[i].homeWon ? 'awayPlayers' : 'homePlayers'] = [];
+}
+
+/**
+ * Read the typed score, winner first, into sets stored home first. Without a
+ * winner yet, the score waits: it can't be turned around until we know whose
+ * games come first.
+ */
+function applyScore(i) {
+  const line = lines[i];
+  const retired = line.outcome === 'retired';
+  const { sets, error } = parseScore(line.scoreText, { retired });
+  let problem = error;
+  if (!problem && sets.length && !retired && lineWinner(sets) === 'away') {
+    problem = 'Put the winner\'s games first.';
+  }
+  line.scoreError = problem;
+  line.sets = problem || line.homeWon == null ? [] : orientSets(sets, line.homeWon);
 }
 
 function onPlayerPick(e) {
@@ -624,9 +647,9 @@ function onNameType(e) {
 /** Parse the score as it is typed, without redrawing the card (that would steal focus). */
 function onScoreType(e) {
   const i = Number(e.target.dataset.line);
-  const { sets, error } = parseScore(e.target.value);
-  Object.assign(lines[i], { scoreText: e.target.value, scoreError: error, sets: error ? [] : sets });
-  if (lines[i].outcome === 'played') lines[i].homeWon = null;
+  lines[i].scoreText = e.target.value;
+  applyScore(i);
+  const error = lines[i].scoreError;
   e.target.classList.toggle('bad', !!error);
   document.getElementById(`sc-${i}-err`).textContent = error || '';
   renderActions();
@@ -644,28 +667,28 @@ function renderActions() {
 
   const tb = (h + a) > 0 ? cardTiebreak(lines) : null;
   let hint = '';
-  if (tb && tb.basis) hint = `Level on flights. ${tb.homeWon ? home : away} wins on ${tb.basis}, ${Math.max(tb.home, tb.away)}–${Math.min(tb.home, tb.away)}.`;
-  else if (tb) hint = 'Level on flights, sets and games: a tie.';
+  if (tb && tb.basis) hint = `Tied on flights. ${tb.homeWon ? home : away} wins on ${tb.basis}, ${Math.max(tb.home, tb.away)}-${Math.min(tb.home, tb.away)}.`;
+  else if (tb) hint = 'Tied on flights, sets and games.';
 
   const problems = canEditScores() ? cardProblems(lines) : [];
   document.getElementById('card-problems').innerHTML = problems.length
-    ? `<div class="notice error">${escapeHtml(problems[0])}</div>` : '';
+    ? `<div class="notice warn">${escapeHtml(problems[0])}</div>` : '';
 
   const buttons = [];
-  if (mode === 'new' && weHosted) {
-    buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit result', 'primary']);
+  if (mode === 'new' && site !== 'away') {
+    buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit', 'primary']);
   } else if (mode === 'edit') {
-    if (dual.status === 'draft') buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit result', 'primary']);
+    if (dual.status === 'draft') buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit', 'primary']);
     else buttons.push(['submit', 'Save changes', 'primary']);
   } else if (mode === 'review') {
     const changed = scoresChanged();
     hint = changed === true
-      ? `You changed a score. This goes back to ${home}'s coach for final approval.`
-      : 'Approving makes this dual final.';
-    buttons.push(['review', changed === true ? `Send to ${home} for approval` : 'Approve result', 'primary']);
+      ? `You changed a score. ${home} approves it next.`
+      : 'Approving makes the result final.';
+    buttons.push(['review', changed === true ? `Send to ${home}` : 'Approve', 'primary']);
   } else if (mode === 'approve') {
-    hint = 'After you approve, nobody can change this dual.';
-    buttons.push(['approve', 'Approve and make final', 'primary']);
+    hint = 'Approving makes the result final.';
+    buttons.push(['approve', 'Approve', 'primary']);
   } else if (mode === 'admin') {
     buttons.push(['admin-save', 'Save changes', 'primary']);
   } else if (mode === 'view' && session.coach.isAdmin && dual && ['confirmed', 'returned'].includes(dual.status)) {
@@ -692,43 +715,43 @@ function scoresChanged() {
 }
 
 /**
- * The card as the API takes it. Throws a message a coach can act on.
+ * The match as the API takes it. Throws a message a coach can act on.
  *
- * A draft keeps only the flights that have a score. A submitted card needs a
- * score on every flight marked Completed. The home coach may leave the other
- * team's players blank; the away coach names them when they review.
+ * Blank flights weren't played and are left out: coaches decide how many
+ * flights a match has. A draft keeps what has a winner. A submitted match
+ * needs a winner on every flight, and a score on every completed one. The home
+ * coach may leave the other team's players blank; the away coach adds them
+ * when they review.
  */
 function buildLines(draft = false) {
-  const problems = cardProblems(lines);
-  if (problems.length) throw new Error(problems[0]);
   const out = [];
   FLIGHTS.forEach((f, i) => {
     const line = lines[i];
-    if (line.outcome === 'skipped') return;
-    if (line.scoreError) throw new Error(`${flightName(f)}: ${line.scoreError}`);
-    const awarded = AWARDED.has(line.outcome);
-    if ((awarded || line.outcome === 'retired') && line.homeWon == null) {
-      throw new Error(`${flightName(f)}: choose the team that won.`);
-    }
-    const sets = awarded ? [] : line.sets;
-    if (!awarded && line.outcome === 'played' && !sets.length) {
+    if (!lineTouched(line)) return;
+    const name = flightName(f).replace(/^n/, 'N');
+    if (line.scoreError) throw new Error(`${name}: ${line.scoreError}`);
+    if (line.homeWon == null) {
       if (draft) return;
-      throw new Error(`${flightName(f)}: enter the score, or set it to Not played.`);
+      throw new Error(`${name}: choose the winner.`);
+    }
+    const awarded = AWARDED.has(line.outcome);
+    const sets = awarded ? [] : line.sets;
+    if (line.outcome === 'played' && !sets.length && !draft) {
+      throw new Error(`${name}: enter the score.`);
     }
     const need = f.matchType === 'Doubles' ? 2 : 1;
     for (const side of ['home', 'away']) {
-      if (awarded && line.homeWon !== (side === 'home')) continue;   // nobody there
+      if (awarded && line.homeWon !== (side === 'home')) continue;   // nobody played
       const have = line[`${side}Players`].filter(Boolean).length;
       const optional = side === 'away' && mode !== 'review' && have === 0;
       if (!optional && have < need) {
         const who = side === ourSide ? 'your' : `${sideName(side)}'s`;
-        throw new Error(`${flightName(f)}: choose ${who} player${need === 2 ? 's' : ''}.`);
+        throw new Error(`${name}: choose ${who} player${need === 2 ? 's' : ''}.`);
       }
     }
-    const won = line.outcome === 'played' ? lineWinner(sets) : (line.homeWon ? 'home' : 'away');
     out.push({
       matchType: f.matchType, flight: f.flight,
-      homeWon: won === null ? null : won === 'home',
+      homeWon: line.homeWon,
       finish: line.outcome === 'played' ? null : line.outcome,
       homePlayers: line.homePlayers.filter(Boolean),
       awayPlayers: line.awayPlayers.filter(Boolean),
@@ -750,10 +773,11 @@ async function save(draft) {
     if (mode === 'new') {
       if (!opponentId) throw new Error('Choose an opponent.');
       const playedOn = document.getElementById('played-on').value;
-      if (!playedOn) throw new Error('Choose the date.');
+      if (!playedOn) throw new Error('Enter the date.');
       body = {
         year: team.year, genderId: Number(team.gender_id), isJv: !!team.is_jv, playedOn,
         homeSchoolId: Number(team.school_id), awaySchoolId: Number(opponentId),
+        venue: site === 'neutral' ? 'neutral' : 'home',
         isPostseason: document.getElementById('postseason').checked, draft, lines: buildLines(draft),
       };
     } else {
@@ -765,7 +789,7 @@ async function save(draft) {
   try {
     if (mode === 'new') {
       const res = await api('/api/duals', { method: 'POST', body: JSON.stringify(body) });
-      setStatus(status, draft ? 'Draft saved.' : 'Result submitted.');
+      setStatus(status, draft ? 'Draft saved.' : 'Submitted.');
       setTimeout(() => { location.href = draft ? `coach-dual.html?team=${team.id}&dual=${res.dual.id}` : `coach.html?team=${team.id}`; }, 700);
     } else {
       const res = await api(`/api/duals/${dual.id}`, { method: 'PUT', body: JSON.stringify(body) });
@@ -776,9 +800,9 @@ async function save(draft) {
     }
   } catch (e) {
     if (e.status === 409 && e.body && e.body.dualId) {
-      document.getElementById('banner').innerHTML = `<div class="notice warn">This dual is already on file.
-        <a href="coach-dual.html?team=${team.id}&dual=${e.body.dualId}">Open it</a> instead of entering it again.</div>`;
-      setStatus(status, 'Already on file.', 'err');
+      document.getElementById('banner').innerHTML = `<div class="notice warn">This match is already reported.
+        <a href="coach-dual.html?team=${team.id}&dual=${e.body.dualId}">Open the match</a></div>`;
+      setStatus(status, 'Already reported.', 'err');
     } else setStatus(status, e.message, 'err');
   } finally { busy(false); }
 }
@@ -791,7 +815,7 @@ async function sendReview() {
   try {
     const res = await api(`/api/duals/${dual.id}/review`, {
       method: 'POST', body: JSON.stringify({ lines: reviewed, updatedAt: dual.updated_at }) });
-    setStatus(status, res.status === 'confirmed' ? 'Approved. This dual is final.' : 'Sent back for final approval.');
+    setStatus(status, res.status === 'confirmed' ? 'Approved. The result is final.' : `Sent to ${sideName('home')}.`);
     setTimeout(() => { location.href = `coach.html?team=${team.id}`; }, 900);
   } catch (e) { setStatus(status, e.message, 'err'); busy(false); }
 }
@@ -801,7 +825,7 @@ async function approve() {
   busy(true);
   try {
     await api(`/api/duals/${dual.id}/approve`, { method: 'POST', body: '{}' });
-    setStatus(status, 'Approved. This dual is final.');
+    setStatus(status, 'Approved. The result is final.');
     setTimeout(() => { location.href = `coach.html?team=${team.id}`; }, 900);
   } catch (e) { setStatus(status, e.message, 'err'); busy(false); }
 }
@@ -828,13 +852,13 @@ function buildOpponentCombo() {
     }
     const mine = pool().filter((o) => o.league && o.league === team.league);
     const rest = pool().filter((o) => !mine.includes(o));
-    return [...(mine.length ? [{ label: team.league, items: mine }] : []), { label: mine.length ? 'Everyone else' : '', items: rest }];
+    return [...(mine.length ? [{ label: team.league, items: mine }] : []), { label: mine.length ? 'Other schools' : '', items: rest }];
   };
   const paint = () => {
     let n = -1;
     list.innerHTML = groups().map((g) => (g.label ? `<div class="combo-head">${escapeHtml(g.label)}</div>` : '')
       + g.items.map((o) => { n += 1; return `<button type="button" class="combo-item${n === active ? ' on' : ''}" data-id="${o.school_id}">${escapeHtml(o.school_name)}<span class="combo-sub">${escapeHtml(o.league || '')}</span></button>`; }).join('')).join('')
-      || '<div class="combo-empty">No school by that name.</div>';
+      || '<div class="combo-empty">No school found.</div>';
     list.querySelectorAll('.combo-item').forEach((b) => {
       b.onmousedown = (e) => { e.preventDefault(); pick(Number(b.dataset.id)); };
     });

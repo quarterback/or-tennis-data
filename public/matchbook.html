@@ -57,32 +57,29 @@
     <p class="t-lede">Match recordkeeping for Oregon high school tennis.</p>
   </div>
 
-  <p>Coaches enter dual match results here after each match. Results show on
-    the scoreboard and the team pages.</p>
+  <p>Coaches report dual match results here. Results post to the scoreboard and team pages.</p>
 
   <div class="cta">
-    <a class="btn primary" id="go" href="coach.html">Coach sign-in</a>
-    <a class="btn" href="scoreboard.html">See the scoreboard</a>
+    <a class="btn primary" id="go" href="coach.html">Sign in</a>
+    <a class="btn" href="scoreboard.html">Scoreboard</a>
   </div>
 
-  <h2>How a result becomes final</h2>
+  <h2>How reporting works</h2>
   <ol class="steps grid">
     <li class="md-8 lg-4">
-      <h3>The home coach reports it</h3>
-      <p>After the match, the home coach enters each flight: who played and the score.</p>
+      <h3>Home team reports</h3>
+      <p>After the match, the home coach enters the players, winner and score for each flight.</p>
     </li>
     <li class="md-8 lg-4">
-      <h3>The away coach checks it</h3>
-      <p>The away coach adds their players and checks the scores. If the scores are right,
-        they approve it and the result is final.</p>
+      <h3>Away team reviews</h3>
+      <p>The away coach adds their players and checks the scores. Approving makes the result final.</p>
     </li>
     <li class="md-8 lg-4">
-      <h3>A corrected score goes back once</h3>
-      <p>If the away coach corrects a score, the home coach approves it one last time.
-        Then it's final.</p>
+      <h3>Score changes</h3>
+      <p>If the away coach changes a score, the home coach approves the change. Then the result is final.</p>
     </li>
   </ol>
-  <p class="after t-small">To change a final result, ask the site administrator.</p>
+  <p class="after t-small">To change a final result, contact the site administrator.</p>
 </main>
 
 <script type="module">
@@ -102,7 +99,7 @@ document.getElementById('name').textContent = BRAND.name;
 fetch('/api/auth/me', { credentials: 'same-origin' })
   .then((r) => (r.ok ? r.json() : null))
   .then((me) => {
-    if (me && me.coach) document.getElementById('go').textContent = 'Go to your team';
+    if (me && me.coach) document.getElementById('go').textContent = 'Your team';
   })
   .catch(() => {});
 </script>

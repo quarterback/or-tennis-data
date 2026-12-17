@@ -169,8 +169,10 @@ CREATE TABLE IF NOT EXISTS dual (
     -- Whether the dual is in league play. Derived from the two schools today,
     -- but a coach can say so directly and leagues change year to year.
     conference     BOOLEAN,
+    -- Where it was played: at the home school, or at a neutral site. At a
+    -- neutral site the reporting coach's team is listed as home.
     venue          TEXT     NOT NULL DEFAULT 'home'
-                            CHECK (venue IN ('home', 'away')),
+                            CHECK (venue IN ('home', 'neutral')),
     -- What happened to the fixture, as against \`status\` below, which is where
     -- the REPORT is in the confirm cycle. A postponed or cancelled dual is a
     -- real row with no card.

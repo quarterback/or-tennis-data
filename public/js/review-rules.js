@@ -75,19 +75,17 @@ export function statusFor(status, side) {
   switch (status) {
     case 'draft':
       return { label: 'Draft', kind: 'warn', yourTurn: home,
-        text: home ? 'Not submitted yet.' : 'The home coach has not submitted this yet.' };
+        text: home ? 'Not submitted.' : 'Not reported yet.' };
     case 'reported':
-      return { label: home ? 'Waiting for opponent' : 'Needs your approval', kind: 'warn', yourTurn: !home,
-        text: home ? 'Waiting for the other coach to approve.'
-          : 'Check your players and the scores, then approve.' };
+      return { label: home ? 'Sent to opponent' : 'Needs your review', kind: 'warn', yourTurn: !home,
+        text: home ? 'Waiting for the away team to review.' : 'Add your players and check the scores.' };
     case 'returned':
-      return { label: home ? 'Needs your final approval' : 'Waiting for home coach', kind: 'warn', yourTurn: home,
-        text: home ? 'The other coach changed the scores. Approve to make this final.'
-          : 'Sent back to the home coach for final approval.' };
+      return { label: home ? 'Needs your approval' : 'Sent to opponent', kind: 'warn', yourTurn: home,
+        text: home ? 'The away team changed a score.' : 'Waiting for the home team to approve your changes.' };
     case 'confirmed':
-      return { label: 'Final', kind: 'ok', yourTurn: false, text: 'Both coaches approved. This dual is final.' };
+      return { label: 'Final', kind: 'ok', yourTurn: false, text: 'Both teams approved the result.' };
     case 'void':
-      return { label: 'Removed', kind: 'error', yourTurn: false, text: 'An administrator removed this dual.' };
+      return { label: 'Removed', kind: 'error', yourTurn: false, text: 'The site administrator removed this match.' };
     default:
       return { label: status, kind: '', yourTurn: false, text: '' };
   }

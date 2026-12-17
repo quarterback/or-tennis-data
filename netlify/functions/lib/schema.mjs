@@ -34,12 +34,17 @@ export const DUAL_STATUS_MIGRATION = [
   "ALTER TABLE dual ADD CONSTRAINT dual_status_check CHECK (status IN ('draft', 'reported', 'returned', 'confirmed', 'void'))",
   'ALTER TABLE dual ADD COLUMN IF NOT EXISTS returned_by BIGINT REFERENCES coach(id)',
   'ALTER TABLE dual ADD COLUMN IF NOT EXISTS returned_at TIMESTAMPTZ',
+  // A match can be at a neutral site. The old 'away' value was never written.
+  'ALTER TABLE dual DROP CONSTRAINT IF EXISTS dual_venue_check',
+  "UPDATE dual SET venue = 'home' WHERE venue NOT IN ('home', 'neutral')",
+  "ALTER TABLE dual ADD CONSTRAINT dual_venue_check CHECK (venue IN ('home', 'neutral'))",
 ];
 
 async function migrate(sql) {
   const rows = await sql(
-    "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = 'dual_status_check'");
-  if (rows.length && String(rows[0].def).includes("'returned'")) return;
+    "SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname IN ('dual_status_check', 'dual_venue_check')");
+  const def = (name) => String((rows.find((r) => r.conname === name) || {}).def || '');
+  if (def('dual_status_check').includes("'returned'") && def('dual_venue_check').includes("'neutral'")) return;
   await sql.transaction(DUAL_STATUS_MIGRATION.map((s) => sql(s)));
 }
 

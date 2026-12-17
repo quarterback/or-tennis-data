@@ -45,6 +45,7 @@
   .todo .what strong { display: block; }
   .todo .btn { min-height: 44px; }
   .season td { vertical-align: middle; }
+  .season td.result { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .season .tag { white-space: normal; }
   /* Phones: the opponent is the link, so the action column can go. */
   @media (max-width: 40rem) { .season .act { display: none; } }
@@ -62,7 +63,7 @@
 
   <div id="app" style="display:none">
     <div id="server-down" class="notice error" role="alert" style="display:none">
-      Matchbook can't reach its server right now, so nothing you enter will save. Try again in a few minutes.
+      Matchbook is down. Nothing you enter will save. Try again in a few minutes.
     </div>
 
     <div class="teambar">
@@ -70,27 +71,26 @@
         <select id="team-picker"></select>
       </label>
       <span class="push"></span>
-      <a class="btn primary" href="#" id="new-dual">Report a dual</a>
+      <a class="btn primary" href="#" id="new-dual">Report a match</a>
     </div>
 
     <div id="not-open" class="notice warn" style="display:none">
-      Your league isn't using Matchbook yet, so you can't save results for this team.
-      You can still look around.
+      Your league isn't on Matchbook yet. You can look around, but you can't save results.
     </div>
 
     <section class="panel" id="todo-panel" style="display:none" aria-labelledby="todo-h">
-      <div class="panel-head"><h2 id="todo-h">Needs your approval</h2></div>
+      <div class="panel-head"><h2 id="todo-h">Waiting on you</h2></div>
       <ul class="todo" id="todo"></ul>
     </section>
 
     <section class="panel season" aria-labelledby="season-h">
-      <div class="panel-head"><h2 id="season-h">This season</h2></div>
+      <div class="panel-head"><h2 id="season-h">Results</h2></div>
       <div class="panel-body flush">
-        <p id="duals-empty" class="empty">No duals yet. Use <strong>Report a dual</strong> after your first match.</p>
+        <p id="duals-empty" class="empty">No matches yet.</p>
         <div class="scroll">
           <table id="duals-table" class="table" style="display:none">
             <thead><tr>
-              <th>Date</th><th>Opponent</th><th class="n">Score</th><th>Status</th><th class="act"><span class="sr-only">Action</span></th>
+              <th>Date</th><th>Opponent</th><th>Result</th><th>Status</th><th class="act"><span class="sr-only">Action</span></th>
             </tr></thead>
             <tbody id="duals-body"></tbody>
           </table>
@@ -99,7 +99,7 @@
     </section>
 
     <div class="foot">
-      <a id="players-link" href="coach-roster.html">Team players</a>
+      <a id="players-link" href="coach-roster.html">Roster</a>
       <span id="who"></span>
       <button class="ghost tiny" id="signout" type="button">Sign out</button>
     </div>
@@ -127,7 +127,7 @@ async function boot() {
     };
     const banner = document.createElement('div');
     banner.className = 'notice error';
-    banner.textContent = messages[params.get('error')] || 'Sign-in didn\'t work. Request a new link.';
+    banner.textContent = messages[params.get('error')] || 'That sign-in link didn\'t work. Request a new one.';
     document.querySelector('.pagehead').after(banner);
   }
 
@@ -145,13 +145,13 @@ async function boot() {
   // Committee chairs (and administrators) reach the chair tools from here,
   // since the sign-in link always lands on this page.
   const isChair = s.coach.isAdmin || (s.chairs || []).length > 0;
-  const chairLink = '<p class="notice"><a href="committee-chair.html">Open the committee chair tools</a></p>';
+  const chairLink = '<p class="notice"><a href="committee-chair.html">Committee chair tools</a></p>';
 
   teams = s.teams || [];
   if (!teams.length) {
     document.getElementById('app').innerHTML = isChair ? chairLink :
-      '<div class="notice warn">You\'re signed in, but no team is linked to your email yet. ' +
-      'Ask the site administrator to add you.</div>';
+      '<div class="notice warn">No team is linked to your email yet. ' +
+      'Contact the site administrator.</div>';
     return;
   }
   if (isChair) document.getElementById('app').insertAdjacentHTML('afterbegin', chairLink);
@@ -184,7 +184,8 @@ async function selectTeam(id) {
 }
 
 const link = (d) => `coach-dual.html?team=${team.id}&dual=${d.id}`;
-const opponentOf = (d) => `${d.is_home ? 'vs' : 'at'} ${d.is_home ? d.away_name : d.home_name}`;
+// Sports-page style: "vs." at home or a neutral site, "@" away.
+const opponentOf = (d) => `${d.is_home || d.venue === 'neutral' ? 'vs.' : '@'} ${d.is_home ? d.away_name : d.home_name}`;
 
 function renderTodo(duals, awaiting) {
   const ids = new Set((awaiting || []).map(Number));
@@ -211,12 +212,13 @@ function renderDuals(duals) {
     const st = statusFor(d.status, d.is_home ? 'home' : 'away');
     const us = d.is_home ? d.home_flights : d.away_flights;
     const them = d.is_home ? d.away_flights : d.home_flights;
-    const score = d.status === 'draft' ? '&mdash;' : `${us}&ndash;${them}`;
-    const action = d.status === 'draft' ? 'Finish' : (st.yourTurn ? 'Review' : 'Open');
+    const result = d.status === 'draft' || us + them === 0 ? '&mdash;'
+      : `${us > them ? 'W' : us < them ? 'L' : 'T'} ${Math.max(us, them)}-${Math.min(us, them)}`;
+    const action = d.status === 'draft' ? 'Finish' : (st.yourTurn ? 'Review' : 'View');
     return `<tr>
       <td>${escapeHtml(fmtDate(d.played_on))}</td>
       <td><a href="${link(d)}">${escapeHtml(opponentOf(d))}</a></td>
-      <td class="n">${score}</td>
+      <td class="result">${result}</td>
       <td><span class="tag ${st.kind}">${escapeHtml(st.label)}</span></td>
       <td class="act"><a href="${link(d)}" tabindex="-1" aria-hidden="true">${action}</a></td>
     </tr>`;

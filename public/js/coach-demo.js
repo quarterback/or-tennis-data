@@ -190,6 +190,7 @@ function applyPayload(d, body, state) {
   d.is_home = Number(body.homeSchoolId) === Number(ours.school_id);
   d.opponent_school_id = d.is_home ? Number(body.awaySchoolId) : Number(body.homeSchoolId);
   d.played_on = body.playedOn || d.played_on;
+  if (body.venue) d.venue = body.venue === 'neutral' ? 'neutral' : 'home';
   // `draft` is the wire format, not a status string.
   d.status = body.draft ? 'draft' : 'reported';
   d.updated_at = new Date().toISOString();
@@ -231,6 +232,7 @@ function summarise(state, d) {
     played_on: d.played_on,
     status: d.status,
     is_home: d.is_home !== false,
+    venue: d.venue || 'home',
     home_name: d.is_home === false ? them : us,
     away_name: d.is_home === false ? us : them,
     home_flights: home,

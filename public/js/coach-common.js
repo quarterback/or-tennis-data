@@ -29,10 +29,9 @@ export const FLIGHTS = [
  */
 export const OUTCOMES = [
   { key: 'played', label: 'Completed' },
-  { key: 'skipped', label: 'Not played' },
-  { key: 'forfeit', label: 'Forfeit' },
   { key: 'retired', label: 'Retired' },
   { key: 'default', label: 'Default' },
+  { key: 'forfeit', label: 'Forfeit' },
 ];
 
 /** Outcomes that need no score: one side simply took the point. */
@@ -40,13 +39,21 @@ export const AWARDED = new Set(['forfeit', 'default']);
 
 const CONTESTED = new Set(['played', 'retired']);
 
+/** True when a coach has put anything at all into a flight. */
+export function lineTouched(line) {
+  return Boolean(line && ((line.homePlayers || []).some(Boolean)
+    || (line.awayPlayers || []).some(Boolean)
+    || String(line.scoreText || '').trim()
+    || (line.sets || []).length
+    || line.homeWon != null
+    || (line.outcome && line.outcome !== 'played' && line.outcome !== 'skipped')));
+}
+
 /**
- * Check the bottom-up forfeit rule.
- *
- * A team short of players gives up the BOTTOM of the card, so the flights that
- * were actually played have to run from the top without a hole: playing fourth
- * singles while third singles went unplayed or defaulted is a data-entry error,
- * not a lineup. Returns an array of human-readable problems, empty when valid.
+ * Point out a gap in the lineup: No. 3 singles has a result but No. 2 singles
+ * is blank. Usually that is a typo in the flight. It is not an error, because
+ * coaches can agree to play any lineup, so the page shows it and lets them
+ * submit. Returns an array of messages, empty when there is no gap.
  *
  * `lines` is index-aligned with FLIGHTS.
  */
@@ -56,30 +63,14 @@ export function cardProblems(lines) {
     const indexes = FLIGHTS
       .map((f, i) => ({ f, i }))
       .filter(({ f }) => f.matchType === matchType);
-
-    // A flight left on Completed with nothing in it has not been entered yet —
-    // it is not evidence that the position was contested. Every flight starts
-    // on Completed, so treating an empty one as played fired this warning
-    // against rows the coach had not reached.
-    const contested = (i) => CONTESTED.has(lines[i].outcome)
-      && ((lines[i].sets || []).length
-        || (lines[i].homePlayers || []).length
-        || (lines[i].awayPlayers || []).length);
-
-    let lastContested = 0;
+    const played = (i) => CONTESTED.has(lines[i].outcome) && lineTouched(lines[i]);
+    let deepest = 0;
+    for (const { f, i } of indexes) if (played(i)) deepest = f.flight;
     for (const { f, i } of indexes) {
-      if (contested(i)) lastContested = f.flight;
-    }
-    for (const { f, i } of indexes) {
-      if (f.flight >= lastContested) continue;
-      if (!contested(i)) {
-        const played = FLIGHTS.find((x) => x.matchType === matchType && x.flight === lastContested);
-        const name = (x) => `${x.flight} ${x.matchType}`;
-        problems.push(
-          `${name(f)} was not played but ${name(played)} was. Forfeits come from ` +
-          `the bottom of the card up, so ${name(played)} cannot be played while ` +
-          `${name(f)} is empty.`);
-      }
+      if (f.flight >= deepest || lineTouched(lines[i])) continue;
+      const kind = matchType.toLowerCase();
+      problems.push(`No. ${f.flight} ${kind} is blank, but No. ${deepest} ${kind} has a result. Check the flight numbers.`);
+      break;
     }
   }
   return problems;
@@ -90,15 +81,21 @@ export function escapeHtml(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-export function fmtDate(iso) {
+// AP style: abbreviate Jan., Feb., Aug., Sept., Oct., Nov. and Dec. with a
+// date; spell out March through July. Days of the week are never abbreviated.
+const AP_MONTHS = ['Jan.', 'Feb.', 'March', 'April', 'May', 'June', 'July',
+  'Aug.', 'Sept.', 'Oct.', 'Nov.', 'Dec.'];
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Dec. 15", or "Tuesday, Dec. 15" with { day: true }. */
+export function fmtDate(iso, { day = false } = {}) {
   if (!iso) return '';
-  try {
-    // Date-only strings parse as UTC, which shows as the previous day west of
-    // Greenwich. Split the parts rather than let the Date constructor decide.
-    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(undefined,
-      { weekday: 'short', month: 'short', day: 'numeric' });
-  } catch { return iso; }
+  // Date-only strings parse as UTC, which shows as the previous day west of
+  // Greenwich. Split the parts rather than let the Date constructor decide.
+  const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+  if (!y || !m || !d) return String(iso);
+  const date = `${AP_MONTHS[m - 1]} ${d}`;
+  return day ? `${DAYS[new Date(y, m - 1, d).getDay()]}, ${date}` : date;
 }
 
 // Resolved once per page load by requireSession(); null until then.
@@ -344,17 +341,15 @@ export async function requireSession(mountId = 'signin') {
     mount.style.display = '';
     mount.innerHTML = `
       <section class="panel">
-        <div class="panel-head"><h2>Sign in to report results</h2></div>
+        <div class="panel-head"><h2>Coach sign-in</h2></div>
         <div class="panel-body">
-          <p>Use the coach email your team's results are posted under.
-          We'll email you a sign-in link.</p>
-          <label for="signin-email" class="t-strong">Email address</label>
+          <p>Enter your coach email. We'll send you a sign-in link.</p>
+          <label for="signin-email" class="t-strong">Email</label>
           <div class="row" style="margin-top:var(--s-1)">
             <input type="email" id="signin-email" autocomplete="email" class="grow">
-            <button class="primary" id="signin-go">Send sign-in link</button>
+            <button class="primary" id="signin-go">Send link</button>
           </div>
-          <p class="small t-muted" style="margin:var(--s-3) 0 0">If the link
-            doesn't arrive, ask an administrator to add you.</p>
+          <p class="small t-muted" style="margin:var(--s-3) 0 0">No email? Contact the site administrator.</p>
           <div id="signin-status" class="status" style="margin-top:var(--s-2)"></div>
         </div>
       </section>`;
@@ -362,13 +357,13 @@ export async function requireSession(mountId = 'signin') {
     const status = document.getElementById('signin-status');
     const send = async () => {
       const email = document.getElementById('signin-email').value.trim();
-      if (!email.includes('@')) return setStatus(status, 'Enter a valid email address.', 'err');
+      if (!email.includes('@')) return setStatus(status, 'Enter a valid email.', 'err');
       document.getElementById('signin-go').disabled = true;
       try {
         await api('/api/auth/request', { method: 'POST', body: JSON.stringify({ email }) });
         // Always the same message: the API deliberately does not reveal whether
         // an address has an account.
-        status.textContent = 'If that address is registered, a sign-in link is on its way.';
+        status.textContent = 'If that email is on file, a sign-in link is on its way.';
         status.className = 'status ok';
       } catch (e) {
         setStatus(status, e.message, 'err');
@@ -396,8 +391,10 @@ export async function requireSession(mountId = 'signin') {
  * a scoresheet in exactly this notation, and typing it is one field instead of
  * six tab stops.
  */
-export function parseScore(text) {
-  const raw = String(text || '').trim();
+export function parseScore(text, { retired = false } = {}) {
+  // "ret." after a score is how tennis marks a retirement; the result list
+  // already says so, so it is dropped here rather than rejected.
+  const raw = String(text || '').trim().replace(/\s*\(?\bret(ired|\.)?\)?\.?\s*$/i, '');
   if (!raw) return { sets: [], error: null };
 
   const chunks = raw
@@ -407,13 +404,16 @@ export function parseScore(text) {
     .filter(Boolean);
 
   const sets = [];
-  for (const chunk of chunks) {
+  for (const [n, chunk] of chunks.entries()) {
     const m = chunk.match(/^(\d{1,2})\s*-\s*(\d{1,2})(?:\s*\((\d{1,2})\))?$/);
     if (!m) return { sets: [], error: `“${chunk}” is not a set score.` };
     const home = Number(m[1]);
     const away = Number(m[2]);
     if (home > 30 || away > 30) return { sets: [], error: `“${chunk}” is not a set score.` };
-    if (home === away) return { sets: [], error: `“${chunk}” has no winner.` };
+    // A player can retire in the middle of a set, so a retired match may
+    // end on a level set. A completed one cannot.
+    const last = n === chunks.length - 1;
+    if (home === away && !(retired && last)) return { sets: [], error: `“${chunk}” has no winner.` };
     sets.push({
       number: sets.length + 1,
       homeGames: home,
@@ -426,6 +426,31 @@ export function parseScore(text) {
 }
 
 /** The inverse: sets back to the text a coach would have typed. */
+/** Swap which side a set's games are counted from. */
+const flipSet = (s) => ({ ...s, homeGames: s.awayGames, awayGames: s.homeGames });
+
+/**
+ * Turn sets between the two ways of counting them. Matchbook stores sets home
+ * team first. Tennis writes a score winner first, so a coach types it that
+ * way and reads it that way. Flipping is its own inverse, so the same call
+ * goes in both directions.
+ */
+export function orientSets(sets, homeWon) {
+  return homeWon === false ? (sets || []).map(flipSet) : (sets || []).slice();
+}
+
+/**
+ * A flight's result as tennis writes it: the winner's games first, then
+ * "ret." when the loser retired. A default or forfeit has no score.
+ */
+export function resultText(sets, homeWon, finish) {
+  if (finish === 'default') return 'Default';
+  if (finish === 'forfeit') return 'Forfeit';
+  const score = formatScore(orientSets(sets, homeWon));
+  if (!score) return finish === 'retired' ? 'Retired' : '';
+  return finish === 'retired' ? `${score} ret.` : score;
+}
+
 export function formatScore(sets) {
   return (sets || [])
     .slice()
