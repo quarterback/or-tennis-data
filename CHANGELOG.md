@@ -2,6 +2,14 @@
 
 ## 2026-12-17
 
+### Changed: Methodology page order
+
+**What:** The methodology page opens with who makes the rankings, then the
+changes for 2027, then how the rankings work. A new "What is this site built
+with?" section lists the tech stack. The head-to-head rules used through
+2025 and the history of the Power Index formula are folded into a closed
+"Earlier rules and formulas" section at the end; links to them open it.
+
 ### Added: Who makes these rankings
 
 The methodology page ends with a section on who maintains the rankings and
