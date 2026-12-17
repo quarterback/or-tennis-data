@@ -14,6 +14,7 @@ Features:
 import os
 import bisect
 import json
+from html import escape as html_escape
 import csv
 import time
 from collections import defaultdict
@@ -61,6 +62,33 @@ TOSS_OGS_WEIGHT = 0.15  # Opp-weighted game share (set/game-level dominance)
 # seasons; moving further toward flight results gained nothing.
 TOSS_WEIGHTS_START_YEAR = 2027
 TOSS_WEIGHTS_BEFORE = (0.65, 0.25, 0.10)
+
+
+def toss_weights_for(year):
+    """(APR, FQI, oGS) weights for a season that uses the TOSS formula."""
+    if int(year) >= TOSS_WEIGHTS_START_YEAR:
+        return (TOSS_APR_WEIGHT, TOSS_FQI_WEIGHT, TOSS_OGS_WEIGHT)
+    return TOSS_WEIGHTS_BEFORE
+
+
+def power_index_formula(year):
+    """How a season's Power Index is built, for page text: {'note', 'tip'}.
+
+    Seasons before TOSS_START_YEAR use the baseline 50% APR + 50% flight win
+    share; later seasons use the TOSS weights in force that year.
+    """
+    if int(year) < TOSS_START_YEAR:
+        return {
+            'note': 'Power Index = 50% APR + 50% flight win share.',
+            'tip': "This site's rating. It combines schedule-adjusted record (APR, 50%) "
+                   "and the share of flights won (50%). Higher is better.",
+        }
+    a, f, o = (round(w * 100) for w in toss_weights_for(year))
+    return {
+        'note': f'Power Index = {a}% APR + {f}% FQI + {o}% oGS.',
+        'tip': f"This site's rating. It combines schedule-adjusted record (APR, {a}%), "
+               f"flight results (FQI, {f}%) and share of games won ({o}%). Higher is better.",
+    }
 # First season the TOSS formula is computed for. Earlier seasons keep the
 # baseline Power Index they were published with. A setting so that
 # scripts/backtest_rankings.py can apply TOSS to past seasons.
@@ -1407,10 +1435,7 @@ def build_rankings(data_dir, master_school_list):
                         ogs = school.get('game_share', 0.0)
                     school['ogs'] = ogs
 
-                    if int(year) >= TOSS_WEIGHTS_START_YEAR:
-                        w_apr, w_fqi, w_ogs = TOSS_APR_WEIGHT, TOSS_FQI_WEIGHT, TOSS_OGS_WEIGHT
-                    else:
-                        w_apr, w_fqi, w_ogs = TOSS_WEIGHTS_BEFORE
+                    w_apr, w_fqi, w_ogs = toss_weights_for(year)
                     school['power_index_toss'] = (
                         (school['apr'] * w_apr) +
                         (fqi * w_fqi) +
@@ -2392,7 +2417,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands among all teams on this site. Teams are ordered by Power Index, then adjusted for head-to-head results.">Power rank</span></th>
                     <th rowspan="2">School</th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands in its classification on this site.">Class rank</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
+                    <th rowspan="2"><span class="tip" id="piTip" tabindex="0" data-tip="{html_escape(power_index_formula(years[0])['tip'])}">Power Index</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
@@ -2410,7 +2435,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             </thead>
             <tbody></tbody>
         </table>
-        <p class="note">Power Index = 65% APR + 25% FQI + 10% oGS. <a href="methodology.html">How it works</a></p>
+        <p class="note"><span id="piNote">{html_escape(power_index_formula(years[0])['note'])}</span> <a href="methodology.html">How it works</a></p>
     </section>
 
     <!-- Playoff Simulator Tab -->
@@ -2912,7 +2937,18 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             $('#yearFilter, #genderFilter, #classFilter, #leagueFilter, #minMatchesFilter').on('change', () => table.draw());
             $('#searchBox').on('keyup', function() {{ table.search(this.value).draw(); }});
 
+            // The Power Index formula differs by season; keep its description in step.
+            const PI_FORMULA = {json.dumps({str(y): power_index_formula(y) for y in years})};
+            function syncFormulaText() {{
+                const f = PI_FORMULA[$('#yearFilter').val()];
+                if (!f) return;
+                $('#piNote').text(f.note);
+                $('#piTip').attr('data-tip', f.tip);
+            }}
+            $('#yearFilter').on('change', syncFormulaText);
+
             $('#yearFilter').val('{years[0]}');
+            syncFormulaText();
             table.draw();
 
             // Expandable row for flight breakdown
