@@ -2255,6 +2255,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
       <a href="/" aria-current="page">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/tools">Tools</a>
     </nav>
   </div>
 </header>
@@ -4432,6 +4433,7 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon Tennis Powe
       <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/tools">Tools</a>
     </nav>
   </div>
 </header>

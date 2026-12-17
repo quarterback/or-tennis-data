@@ -39,6 +39,7 @@
       <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/tools">Tools</a>
     </nav>
   </div>
 </header>
@@ -58,6 +59,10 @@
 <h3>Removed: QWS model</h3>
 <p><strong>What:</strong> The experimental QWS (quality-weighted) Power Index is no longer computed or shown. It&#x27;s gone from the model picker, the methodology page and <code>processed_rankings.json</code> (<code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>). TOSS stays the primary model and Legacy stays for reference.</p>
 <p><strong>Why:</strong> TOSS predicted results better and its rankings held up better when checked by eye.</p>
+<h3>Added: A password in front of the committee tools and lineup validator</h3>
+<p><strong>What:</strong> <code>/tools</code>, linked as Tools in the header on every site page, lists the committee packets, chair tools, selection board and team playoff lineup validator. Those pages, and the playoff lineup admin page, now ask for a password first. A sharing link, any of those pages with <code>?key=PASSWORD</code>, lets someone in without typing it. Once in, a visitor stays in for 90 days. The rankings, weekly rankings and the rest of the site stay public.</p>
+<p><strong>Why:</strong> The tools work, but they aren&#x27;t for the public yet. The password keeps people from wandering in while still letting the site&#x27;s owner share them.</p>
+<p><strong>Impact:</strong> The password is the <code>TOOLS_PASSWORD</code> environment variable in Netlify. Until it is set, the pages stay open. Changing it signs everyone out. The gate is a Netlify edge function, <code>netlify/edge-functions/tools-gate.js</code>. It keeps casual visitors out; it is not account security, and the data files the pages read stay public.</p>
 <h2>2026-12-16</h2>
 <h3>Added: Projected rank column</h3>
 <p><strong>What:</strong> The rankings table has a Projected rank column, our best guess at how strong each team is right now. It blends each team&#x27;s Power Index with last season&#x27;s: last season counts as much as three duals and is carried over at 80% of its distance from average. It doesn&#x27;t change Power rank, Power Index, head-to-head moves or seeding.</p>
