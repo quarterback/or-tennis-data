@@ -48,7 +48,7 @@
   <h1>After Action Report: Power Index A/B Test</h1>
 </header>
 <article class="prose">
-<p><strong>Date:</strong> 2026-04-24 (computed), <strong>2026-04-26</strong> (TOSS promoted to primary) <strong>Effective:</strong> 2026-04-20 (models computed in parallel); 2026-04-26 (TOSS becomes primary) <strong>Branch:</strong> <code>claude/fix-ranking-league-balance-HdQrV</code> <strong>Author:</strong> Engineering, after multi-round design review with site owner and a designer-supplied alternative spec.</p>
+<p><strong>Date:</strong> 2026-04-24 (computed), <strong>2026-04-26</strong> (TOSS promoted to primary) <strong>Effective:</strong> 2026-04-20 (models computed in parallel); 2026-04-26 (TOSS becomes primary) <strong>Author:</strong> Engineering, after multi-round design review with site owner and a designer-supplied alternative spec.</p>
 <h2>What we did</h2>
 <p>Starting with the 2026-04-20 publish window, the rankings system computes <strong>three</strong> Power Index variants in parallel. Starting <strong>2026-04-26</strong> (Week 4, the first Sunday-cadence snapshot), <strong>TOSS is the primary Power Index</strong> — it drives the State Rank, Class Rank, Power Index column, head-to-head tiebreakers, league standings, and the playoff simulator. The pre-2026-04-26 RPI-based formula is retained as <strong>Legacy</strong> for comparison, accessible via the Model dropdown above the rankings table. <strong>QWS</strong> continues as the experimental B of the A/B test, also accessible via the dropdown, and remains under evaluation for possible adoption in 2027.</p>
 <p>The weekly publish cadence also shifts from Saturdays to Sundays starting <strong>2026-04-26</strong> so that Saturday match results are included in that week&#x27;s snapshot.</p>

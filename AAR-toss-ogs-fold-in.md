@@ -2,7 +2,6 @@
 
 **Date:** 2026-04-26 (computed and shipped)
 **Effective:** 2026-04-26 — primary Power Index formula updated for 2026+ season-long rankings
-**Branch:** `claude/marist-quality-win-analysis-AUd3L`
 **Author:** Engineering, after iterative review with site owner.
 
 ## What we did
