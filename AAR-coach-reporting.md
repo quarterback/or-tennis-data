@@ -7,7 +7,6 @@ existing rankings pipeline untouched. It also adds the print-ready league seedin
 packet that district committees need in May.
 
 **Date:** 2026-08-04 (built, not yet enrolled)
-**Branch:** `claude/oregon-tennis-reporting-mr6yvz`
 **Author:** Engineering, scoped with the site owner.
 **Status:** built and tested; no league is enrolled and no database is
 provisioned. Target is a 2027 beta with several leagues.

@@ -2,7 +2,6 @@
 
 **Date:** 2026-04-24 (computed), **2026-04-26** (TOSS promoted to primary)
 **Effective:** 2026-04-20 (models computed in parallel); 2026-04-26 (TOSS becomes primary)
-**Branch:** `claude/fix-ranking-league-balance-HdQrV`
 **Author:** Engineering, after multi-round design review with site owner and a designer-supplied alternative spec.
 
 ## What we did
