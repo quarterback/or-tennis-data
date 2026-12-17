@@ -48,6 +48,10 @@
   <h1>Changelog</h1>
 </header>
 <article class="prose">
+<h2>2026-12-17</h2>
+<h3>Removed: QWS model</h3>
+<p><strong>What:</strong> The experimental QWS (quality-weighted) Power Index is no longer computed or shown. It&#x27;s gone from the model picker, the methodology page and <code>processed_rankings.json</code> (<code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>). TOSS stays the primary model and Legacy stays for reference.</p>
+<p><strong>Why:</strong> TOSS predicted results better and its rankings held up better when checked by eye.</p>
 <h2>2026-12-16</h2>
 <h3>Added: Projected rank column</h3>
 <p><strong>What:</strong> The rankings table has a Projected rank column, our best guess at how strong each team is right now. It blends each team&#x27;s Power Index with last season&#x27;s: last season counts as much as three duals and is carried over at 80% of its distance from average. It doesn&#x27;t change Power rank, Power Index, head-to-head moves or seeding.</p>

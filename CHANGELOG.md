@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-17
+
+### Removed: QWS model
+
+**What:** The experimental QWS (quality-weighted) Power Index is no longer
+computed or shown. It's gone from the model picker, the methodology page and
+`processed_rankings.json` (`power_index_qws`, `apr_qws`, `qws_iterations`,
+`rank_qws`, `class_rank_qws`). TOSS stays the primary model and Legacy stays
+for reference.
+
+**Why:** TOSS predicted results better and its rankings held up better when
+checked by eye.
+
 ## 2026-12-16
 
 ### Added: Projected rank column
