@@ -5,13 +5,13 @@
 // product — so it can be pointed at another state, or stand on its own domain,
 // without a rename.
 //
-// The custom wordmark font is still to come. It drops into the @font-face block
-// in css/brand.css and is picked up by --brand-font; this file and that block are
-// the only two places the identity lives.
+// The wordmark face is set in the @font-face block in css/brand.css and picked
+// up by --brand-font; this file and that block are the only two places the
+// identity lives.
 
 export const BRAND = {
   // The wordmark. Rendered in --brand-font wherever `.wordmark` is used.
-  name: 'Oregon Scorebook',
+  name: 'Matchbook',
 
   // Sits beside the wordmark in the masthead. One line, sentence case.
   tagline: 'High school tennis',
@@ -20,10 +20,10 @@ export const BRAND = {
   host: 'oregontennis.org',
 
   // Suffix for <title>. Keep it short — it is the browser tab.
-  titleSuffix: 'Oregon Scorebook',
+  titleSuffix: 'Matchbook',
 };
 
-/** `document.title` for a page, e.g. "Selection Board — Oregon Scorebook". */
+/** `document.title` for a page, e.g. "Selection Board — Matchbook". */
 export function pageTitle(page) {
   return page ? `${page} — ${BRAND.titleSuffix}` : BRAND.titleSuffix;
 }
@@ -40,7 +40,7 @@ export function masthead({ links = [], current = '' } = {}) {
   ).join('');
   return `
     <div class="mast-inner">
-      <a class="wordmark" href="scorebook.html">${BRAND.name}</a>
+      <a class="wordmark" href="matchbook.html">${BRAND.name}</a>
       <span class="mast-tagline">${BRAND.tagline}</span>
       <nav class="mast-nav">${nav}</nav>
     </div>`;

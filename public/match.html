@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Match — Oregon Scorebook</title>
-<meta name="description" content="Tennis score reporting system for Oregon high school tennis.">
+<title>Match — Matchbook</title>
+<meta name="description" content="Match recordkeeping for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Oregon Scorebook">
-<meta property="og:title" content="Match — Oregon Scorebook">
-<meta property="og:description" content="Tennis score reporting system for Oregon high school tennis.">
+<meta property="og:site_name" content="Matchbook">
+<meta property="og:title" content="Match — Matchbook">
+<meta property="og:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/match.html">
-<meta property="og:image" content="https://oregontennis.org/scorebook-social.png">
+<meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oregon Scorebook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Matchbook — score reporting for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Match — Oregon Scorebook">
-<meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
-<meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
+<meta name="twitter:title" content="Match — Matchbook">
+<meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
 <meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
@@ -100,7 +100,7 @@ import { applyBrand, leagueLabel } from './js/brand.js';
 applyBrand('Match', {
   current: 'Scoreboard',
   links: [
-    { href: 'scorebook.html', label: 'Home' },
+    { href: 'matchbook.html', label: 'Home' },
     { href: 'scoreboard.html', label: 'Scoreboard' },
     { href: 'teams.html', label: 'Teams' },
     { href: 'coach.html', label: 'Report' },
@@ -187,7 +187,7 @@ async function boot() {
     && String(x.gender).toLowerCase() === fromGender.toLowerCase()) || hits[0];
   if (!d) return fail('No card on record for that match.');
 
-  document.title = `${d.a.name} vs. ${d.b.name} — Oregon Scorebook`;
+  document.title = `${d.a.name} vs. ${d.b.name} — Matchbook`;
   document.getElementById('title').textContent = `${d.a.name} vs. ${d.b.name}`;
 
   if (fromTeam) {

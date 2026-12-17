@@ -11,16 +11,26 @@
 # /api/draws/<id> is wired via config.path inside netlify/functions/draws.mjs
 # (Netlify Functions v2 path-based routing) — no redirect rule needed.
 
-# The product was called Cheesybook before it was Oregon Scorebook. Old links
-# and home-screen bookmarks to the landing page keep working.
+# The product was called Cheesybook, then Oregon Scorebook, before it was
+# Matchbook. Old links and home-screen bookmarks to the landing page keep working.
 [[redirects]]
   from = "/cheesybook.html"
-  to = "/scorebook.html"
+  to = "/matchbook"
   status = 301
 
 [[redirects]]
   from = "/cheesybook"
-  to = "/scorebook"
+  to = "/matchbook"
+  status = 301
+
+[[redirects]]
+  from = "/scorebook.html"
+  to = "/matchbook"
+  status = 301
+
+[[redirects]]
+  from = "/scorebook"
+  to = "/matchbook"
   status = 301
 
 # The rankings table is the home page. /rankings.html was its address for a

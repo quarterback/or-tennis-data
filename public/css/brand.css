@@ -1,20 +1,28 @@
 @import url("site.css");
 
-/* Oregon Scorebook pages.
+/* Matchbook pages.
  *
  * These pages share the rankings site's look: css/site.css supplies the
  * type, grid, color and components, and this file loads it first. What stays
- * here is the Scorebook class vocabulary (.mast, .panel, .chip, .controls and
+ * here is the Matchbook class vocabulary (.mast, .panel, .chip, .controls and
  * the rest) so the pages and their scripts keep working, mapped onto the
- * same tokens. The product name, "Oregon Scorebook," lives in js/brand.js.
+ * same tokens. The product name, "Matchbook," lives in js/brand.js.
  *
  * The token names below (--ink-3, --rule, --accent, --flag, --win, --loss)
  * are the ones page-level styles already use. Each one points at a site
  * color. There is one palette; the data-palette switch is gone.
  */
 
+/* The Matchbook wordmark face. Swap the file here to change the wordmark;
+ * nothing else names it. */
+@font-face {
+  font-family: 'Matchbook Wordmark';
+  src: url('../fonts/Funkora-Regular.otf') format('opentype');
+  font-display: swap;
+}
+
 :root {
-  --brand-font: var(--font);
+  --brand-font: 'Matchbook Wordmark', var(--font);
   --display-font: var(--font);
   --body-font: var(--font);
 
@@ -52,7 +60,17 @@ a { color: var(--accent-2); }
   padding: var(--s-3) clamp(1rem, 0.5rem + 2.5vw, 2rem);
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
 }
-.wordmark { color: #fff; font-weight: 600; font-size: var(--step-1); line-height: var(--lh-snug); text-decoration: none; }
+.wordmark {
+  color: #fff; font-family: var(--brand-font); font-weight: 400; font-size: var(--step-2);
+  line-height: 1; letter-spacing: 0.01em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.35em;
+}
+/* The tennis ball, the same mark the rankings masthead carries. */
+.wordmark::before {
+  content: ""; flex: none; width: 0.95em; height: 0.95em; background: #e2f046;
+  -webkit-mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
+          mask: url('../icons/tennis-ball.svg') center / contain no-repeat;
+}
 .wordmark:hover { color: #fff; }
 .mast-tagline { color: var(--mast-dim); font-size: var(--step--1); }
 .mast-nav { margin-left: auto; display: flex; gap: 2px; }
