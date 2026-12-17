@@ -224,7 +224,7 @@
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands among all teams on this site. Teams are ordered by Power Index, then adjusted for head-to-head results.">Power rank</span></th>
                     <th rowspan="2">School</th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Where a team stands in its classification on this site.">Class rank</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
+                    <th rowspan="2"><span class="tip" id="piTip" tabindex="0" data-tip="This site&#x27;s rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
@@ -242,7 +242,7 @@
             </thead>
             <tbody></tbody>
         </table>
-        <p class="note">Power Index = 65% APR + 25% FQI + 10% oGS. <a href="methodology.html">How it works</a></p>
+        <p class="note"><span id="piNote">Power Index = 65% APR + 25% FQI + 10% oGS.</span> <a href="methodology.html">How it works</a></p>
     </section>
 
     <!-- Playoff Simulator Tab -->
@@ -766,7 +766,18 @@
             $('#yearFilter, #genderFilter, #classFilter, #leagueFilter, #minMatchesFilter').on('change', () => table.draw());
             $('#searchBox').on('keyup', function() { table.search(this.value).draw(); });
 
+            // The Power Index formula differs by season; keep its description in step.
+            const PI_FORMULA = {"2026": {"note": "Power Index = 65% APR + 25% FQI + 10% oGS.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better."}, "2025": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2024": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2023": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2022": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2021": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}};
+            function syncFormulaText() {
+                const f = PI_FORMULA[$('#yearFilter').val()];
+                if (!f) return;
+                $('#piNote').text(f.note);
+                $('#piTip').attr('data-tip', f.tip);
+            }
+            $('#yearFilter').on('change', syncFormulaText);
+
             $('#yearFilter').val('2026');
+            syncFormulaText();
             table.draw();
 
             // Expandable row for flight breakdown

@@ -79,7 +79,8 @@
     <h3>What is the Power Index?</h3>
     <p>The Oregon Tennis Power Index (OPI) is this site's rating for every Oregon high school tennis team.</p>
     <p>The Power Index combines three weighted components: a team's Adjusted Power Rating (APR), its Flight Quality Index (FQI) and its opponent-weighted Game Share (oGS). Together they capture <em>how often a team wins</em>, <em>how it competes at the flight level against the opponents it faced</em> and <em>how close those flights were in games</em>.</p>
-    <p class="formula"><b>Power Index</b> = (APR &times; 65%) + (FQI &times; 25%) + (oGS &times; 10%)</p>
+    <p class="formula"><b>Power Index</b> = (APR &times; 55%) + (FQI &times; 30%) + (oGS &times; 15%)</p>
+    <p>These weights apply from the 2027 season. The 2026 rankings used 65% APR, 25% FQI and 10% oGS. Seasons from 2021 through 2025 used 50% APR and 50% flight win share. See <a href="#2027">Changes for 2027</a>.</p>
     <p>APR measures team-level win-loss performance against strength of schedule. FQI measures how many individual flights a team wins, weighted by the competitive significance of the flight (No. 1 flights count more than No. 4 flights) <em>and</em> by the strength of the opponent. oGS measures the share of games (not just flights) the team won across the season, scaled by the same opponent-strength multiplier. A 6&ndash;2 flight loss where the games went 49&ndash;30 reads as more competitive than a 6&ndash;2 flight loss where the games went 50&ndash;5.</p>
 
     <h2 id="apr">APR (Adjusted Power Rating)</h2>
@@ -156,7 +157,7 @@
     <p>Flights without set-level data fall back to a binary outcome (one game to the winner), so coverage stays high without distorting the metric.</p>
 
     <h3>Why combine games with flights instead of replacing flight-based metrics?</h3>
-    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (10% vs. FQI's 25%) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
+    <p>FQI's job is anti-stacking: rewarding teams that win across the lineup and discouraging teams from concentrating talent in a few flights. That hasn't changed. oGS is additive. It answers a different question (<em>how dominant were those flight wins?</em>) and is weighted lower (15% vs. FQI's 30% from 2027; 10% vs. 25% in 2026) so it informs the ranking without overriding the structural signals from APR and FQI.</p>
 
     <h2 id="osaa">OSAA numbers</h2>
     <p>This site ranks teams by the Power Index. For reference, the rankings table also shows three numbers from the OSAA's method under "OSAA rank." Average is the average of a team's RPI rank and Colley rank within its classification, so lower is better. RPI and Colley are the ratings those ranks come from, so higher is better.</p>
@@ -216,8 +217,8 @@
     <p class="formula"><b>m<sub>i</sub></b> = opp_APR<sub>i</sub> / median_APR<br>
       <b>FQI</b> = &sum;(match_FWS<sub>i</sub> &times; m<sub>i</sub>) / N<br>
       <b>oGS</b> = &sum;(match_game_share<sub>i</sub> &times; m<sub>i</sub>) / N<br>
-      <b>Power Index</b> = (APR &times; 65%) + (FQI &times; 25%) + (oGS &times; 10%)</p>
-    <p>This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
+      <b>Power Index</b> = (APR &times; 55%) + (FQI &times; 30%) + (oGS &times; 15%)</p>
+    <p>The 2026 season used 65% APR, 25% FQI and 10% oGS. This formula drives the main rankings table, class ranks, head-to-head tiebreakers, league standings and the playoff simulator for 2026 on. JSON fields: <code>power_index</code>, <code>rank</code>, <code>class_rank</code>, plus <code>power_index_toss</code>, <code>fqi</code>, <code>ogs</code>, <code>schedule_multiplier</code> and <code>rank_toss</code>, which carry the same values.</p>
     <p><strong>Why three components instead of two?</strong> One week of live data on the 50/50 APR + FQI version surfaced a residual bias: undefeated teams in shallow conferences could carry a maxed-out raw flight score even after the opponent multiplier discounted it, because <code>1.0 &times; 0.7 = 0.7</code> still sits above the field median. Adding oGS, which distinguishes a 6&ndash;2 flight win in straight 6&ndash;0 sets from a 6&ndash;2 flight win that went the distance, pulls those teams into a more honest band without any class-aware logic.</p>
 
     <h3>QWS: experimental (quality-weighted APR)</h3>
