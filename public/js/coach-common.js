@@ -299,7 +299,6 @@ export function renderChrome({ title, subtitle }) {
   applyBrand(title, {
     current: 'Report',
     links: [
-      { href: 'matchbook.html', label: 'Home' },
       { href: 'scoreboard.html', label: 'Scoreboard' },
       { href: 'teams.html', label: 'Teams' },
       { href: 'coach.html', label: 'Report' },

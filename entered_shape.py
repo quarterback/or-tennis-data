@@ -299,11 +299,9 @@ def compile_meet(dual: dict) -> dict:
             "Doubles": [_line(ln, dual) for ln in lines if ln["match_type"] == "Doubles"],
         },
         # Additive provenance. Nothing downstream reads these today; they make a
-        # compiled meet self-describing in the committed JSON and give the
-        # seeding packet something to label a contested result with.
+        # compiled meet self-describing in the committed JSON.
         "source": "entered",
         "status": dual.get("status"),
-        "contested": dual.get("status") == "contested",
         "eventName": dual.get("event_name"),
         "level": "jv" if dual.get("is_jv") else "varsity",
     }

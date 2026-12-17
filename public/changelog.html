@@ -51,6 +51,20 @@
 </header>
 <article class="prose">
 <h2>2026-12-17</h2>
+<h3>Changed: How coaches report and approve a dual</h3>
+<p><strong>What:</strong> A dual now goes from report to final in at most three steps, and there are no disputes.</p>
+<p>1. The home coach reports the dual. They may leave the away team&#x27;s players    blank. 2. The away coach adds their own players and checks the scores. If they change    only their players, approving makes the result final. If they change a    score, it goes back to the home coach. 3. The home coach approves the corrected scores once, and the result is final.</p>
+<p>After that, only an administrator can change it. The away coach cannot change the home team&#x27;s players or which flights were played. The &quot;Disputed&quot; label is gone from the scoreboard and the seeding packets.</p>
+<p>Coaches can add a player from the report screen itself: choose **Add a player** in any player list and enter a first name, last name and grade. A player is a name and a grade on a team for one season.</p>
+<p>The pages were redesigned on the site grid:</p>
+<ul><li><strong>Matchbook home</strong> says what Matchbook does and shows the three steps. It no</li></ul>
+<p>longer repeats the menu links.</p>
+<ul><li><strong>The coach home</strong> shows the team, a <strong>Report a dual</strong> button, what needs</li></ul>
+<p>your approval, and the season. The approval inbox page now sends you there.</p>
+<ul><li><strong>The report screen</strong> is one page for reporting, reviewing and approving,</li></ul>
+<p>with singles and doubles side by side on a wide screen and a running score   that stays at the bottom of the screen.</p>
+<p>&quot;Home&quot; is gone from the Matchbook menu; the wordmark goes home.</p>
+<p><strong>Why:</strong> A reported result should not wait on an argument. Most duals are right the first time, and a wrong score is fixed by the coach who saw it.</p>
 <h3>Changed: Match reporting is behind a password</h3>
 <p><strong>What:</strong> The Matchbook reporting pages (<code>coach</code>, <code>coach-dual</code>, <code>coach-inbox</code>, <code>coach-roster</code>) and the sign-in request ask for a password before anything else. The password is the <code>MATCHBOOK_PASSWORD</code> environment variable in Netlify, or <code>TOOLS_PASSWORD</code> if that is not set. The scoreboard, team, match and player pages stay public.</p>
 <p><strong>Why:</strong> Matchbook reporting is limited to the leagues in the 2027 pilot.</p>

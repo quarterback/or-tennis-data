@@ -30,10 +30,10 @@ MASTER_CSV = os.path.join(ROOT, "master_school_list.csv")
 
 # A dual reaches the site once the home coach files it. Away-team confirmation
 # raises confidence, it does not gate publication — waiting on a coach who never
-# signs in would silently drop the other team's season. A contested dual is
-# published too, flagged: freezing disputes out of the maths would reward
-# disputing anything you lost.
-EXPORTED_STATUSES = ("reported", "confirmed", "contested")
+# signs in would silently drop the other team's season. A returned dual (the
+# away coach corrected a score and it waits on the home coach's final approval)
+# is published with the corrected card.
+EXPORTED_STATUSES = ("reported", "returned", "confirmed")
 
 
 def load_school_names() -> dict[int, str]:

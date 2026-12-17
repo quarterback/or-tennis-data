@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Matchbook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Matchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
@@ -25,12 +25,27 @@
 <link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
 <style>
-  /* Matchbook's front door: what it is, and the links in. Every link is
-     relative, so the page could become the index of its own domain. */
-  .linklist { max-width: var(--measure); }
-  .more { margin-top: var(--s-6); line-height: 2; }
+  /* Matchbook's front door: what it is, how a result gets to final, and one
+     way in. The nav already links Scoreboard, Teams and Rankings, so the page
+     does not list them again. Every link is relative, so the page could become
+     the index of its own domain. */
   #name { font-family: var(--brand-font); font-weight: 400; letter-spacing: 0.02em;
           font-size: clamp(3.25rem, 2rem + 6vw, 6rem); line-height: 1; margin-bottom: var(--s-3); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: var(--s-5) 0 var(--s-6); }
+  .cta .btn { min-height: 48px; padding-inline: var(--s-5); font-size: var(--step-0); }
+  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+  .steps li {
+    counter-increment: step; background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: var(--s-4);
+  }
+  .steps li::before {
+    content: counter(step); display: inline-grid; place-items: center;
+    width: 2rem; height: 2rem; border-radius: 50%; margin-bottom: var(--s-3);
+    background: var(--green); color: #fff; font-weight: 700;
+  }
+  .steps h3 { font-size: var(--step-1); margin: 0 0 var(--s-2); }
+  .steps p { margin: 0; color: var(--ink-2); }
+  .after { margin-top: var(--s-5); color: var(--ink-3); }
 </style>
 </head>
 <body>
@@ -42,26 +57,39 @@
     <p class="t-lede">Match recordkeeping for Oregon high school tennis.</p>
   </div>
 
-  <ul class="linklist">
-    <li><a href="coach.html">Report a dual</a></li>
-    <li><a href="scoreboard.html">Scoreboard</a></li>
-    <li><a href="teams.html">Teams</a></li>
-  </ul>
+  <p>Coaches enter dual match results here after each match. Results show on
+    the scoreboard and the team pages.</p>
 
-  <p class="more t-small t-muted">
-    <a href="rankings.html">Oregon high school tennis rankings</a><br>
-    <a href="seeding/2026/index.html">League seeding packets</a><br>
-    <a href="api/setup">Server status</a>
-  </p>
+  <div class="cta">
+    <a class="btn primary" id="go" href="coach.html">Coach sign-in</a>
+    <a class="btn" href="scoreboard.html">See the scoreboard</a>
+  </div>
+
+  <h2>How a result becomes final</h2>
+  <ol class="steps grid">
+    <li class="md-8 lg-4">
+      <h3>The home coach reports it</h3>
+      <p>After the match, the home coach enters each flight: who played and the score.</p>
+    </li>
+    <li class="md-8 lg-4">
+      <h3>The away coach checks it</h3>
+      <p>The away coach adds their players and checks the scores. If the scores are right,
+        they approve it and the result is final.</p>
+    </li>
+    <li class="md-8 lg-4">
+      <h3>A corrected score goes back once</h3>
+      <p>If the away coach corrects a score, the home coach approves it one last time.
+        Then it's final.</p>
+    </li>
+  </ol>
+  <p class="after t-small">To change a final result, ask the site administrator.</p>
 </main>
 
 <script type="module">
 import { BRAND, applyBrand } from './js/brand.js';
 
 applyBrand('', {
-  current: 'Home',
   links: [
-    { href: 'matchbook.html', label: 'Home' },
     { href: 'scoreboard.html', label: 'Scoreboard' },
     { href: 'teams.html', label: 'Teams' },
     { href: 'coach.html', label: 'Report' },
@@ -69,6 +97,14 @@ applyBrand('', {
   ],
 });
 document.getElementById('name').textContent = BRAND.name;
+
+// A coach who is already signed in goes straight to their team.
+fetch('/api/auth/me', { credentials: 'same-origin' })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((me) => {
+    if (me && me.coach) document.getElementById('go').textContent = 'Go to your team';
+  })
+  .catch(() => {});
 </script>
 </body>
 </html>

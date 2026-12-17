@@ -2,6 +2,41 @@
 
 ## 2026-12-17
 
+### Changed: How coaches report and approve a dual
+
+**What:** A dual now goes from report to final in at most three steps, and
+there are no disputes.
+
+1. The home coach reports the dual. They may leave the away team's players
+   blank.
+2. The away coach adds their own players and checks the scores. If they change
+   only their players, approving makes the result final. If they change a
+   score, it goes back to the home coach.
+3. The home coach approves the corrected scores once, and the result is final.
+
+After that, only an administrator can change it. The away coach cannot change
+the home team's players or which flights were played. The "Disputed" label is
+gone from the scoreboard and the seeding packets.
+
+Coaches can add a player from the report screen itself: choose **Add a
+player** in any player list and enter a first name, last name and grade. A
+player is a name and a grade on a team for one season.
+
+The pages were redesigned on the site grid:
+
+- **Matchbook home** says what Matchbook does and shows the three steps. It no
+  longer repeats the menu links.
+- **The coach home** shows the team, a **Report a dual** button, what needs
+  your approval, and the season. The approval inbox page now sends you there.
+- **The report screen** is one page for reporting, reviewing and approving,
+  with singles and doubles side by side on a wide screen and a running score
+  that stays at the bottom of the screen.
+
+"Home" is gone from the Matchbook menu; the wordmark goes home.
+
+**Why:** A reported result should not wait on an argument. Most duals are
+right the first time, and a wrong score is fixed by the coach who saw it.
+
 ### Changed: Match reporting is behind a password
 
 **What:** The Matchbook reporting pages (`coach`, `coach-dual`,

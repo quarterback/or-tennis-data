@@ -4,18 +4,28 @@
 //   POST   /api/duals                                -> file a dual (home team)
 //   GET    /api/duals/<id>                           -> the full card
 //   PUT    /api/duals/<id>                           -> replace the card
-//   POST   /api/duals/<id>/confirm                   -> away team agrees
-//   POST   /api/duals/<id>/dispute   {note}          -> away team objects
+//   POST   /api/duals/<id>/review    {lines}         -> away coach checks the card
+//   POST   /api/duals/<id>/approve                   -> approve as it stands
 //   POST   /api/duals/<id>/resolve   {status}        -> administrator
 //   DELETE /api/duals/<id>                           -> void
 //   GET    /api/duals/__ping
 //
-// The home coach is the reporter of record; the away coach confirms or disputes.
-// A dual is published as soon as it is filed — confirmation raises confidence but
-// does not gate publication, because waiting on a coach who never signs in would
-// silently drop the other team's season. A disputed dual is published too, and
-// flagged, since freezing disputes out of the maths would reward disputing every
-// loss.
+// How a dual becomes final (owner rule, 2027 pilot). There are no disputes.
+//
+//   1. The home coach reports it (status `reported`). They can still edit it
+//      until the away coach responds.
+//   2. The away coach reviews it. They may name or correct their own players
+//      and correct the scores, but not the home team's players
+//      (public/js/review-rules.js).
+//        - Only their own players changed, or nothing: approved, `confirmed`.
+//        - Any score changed: back to the home coach, `returned`.
+//   3. A returned dual gets one final approval from the home coach, and is
+//      `confirmed`. Coaches cannot edit it after that. A coach who needs a
+//      change asks an administrator, who can still edit or remove it.
+//
+// A dual is published as soon as it is reported, because waiting on a coach who
+// never signs in would silently drop the other team's season. Approval raises
+// confidence; it does not gate publication.
 //
 // Two concurrency rules, both learned from the read-modify-write deep merge in
 // scores.mjs (where simultaneous saves silently lose an edit):
@@ -32,9 +42,12 @@ import {
   requireClaim, requireCoach, route, segments, tx,
 } from './lib/db.mjs';
 import { ensurePlayers } from './roster.mjs';
+import { reviewChange } from '../../public/js/review-rules.js';
 
 const MATCH_TYPES = new Set(['Singles', 'Doubles']);
-const PUBLISHED = new Set(['reported', 'confirmed', 'contested']);
+const PUBLISHED = new Set(['reported', 'returned', 'confirmed']);
+/** Statuses the away coach can still review. */
+const AWAITING_AWAY = new Set(['reported']);
 
 // ---------------------------------------------------------------------------
 // Validation
@@ -121,6 +134,9 @@ function validateCard(lines) {
         if (list.length) throw new HttpError(400, `${key}: a defaulting team has no player`);
         continue;
       }
+      // The home coach may leave the away players blank: the away coach names
+      // their own players when they review the dual.
+      if (side === 'awayPlayers' && list.length === 0) continue;
       if (list.length !== expected) {
         throw new HttpError(400, `${key} needs ${expected} player(s) per side`);
       }
@@ -354,7 +370,16 @@ async function replaceCard(req, id) {
   const sql = db();
 
   const dual = await loadDual(id);
-  if (dual.status === 'void') throw new HttpError(409, 'this dual has been voided');
+  if (dual.status === 'void') throw new HttpError(409, 'this dual has been removed');
+  // Once the other coach has responded, coaches cannot change the card. Only an
+  // administrator can, and the change keeps the dual's status.
+  const adminEdit = coach.is_admin && (dual.status === 'confirmed' || dual.status === 'returned');
+  if (!coach.is_admin && dual.status === 'confirmed') {
+    throw new HttpError(409, 'this dual is final; ask an administrator to change it');
+  }
+  if (!coach.is_admin && dual.status === 'returned') {
+    throw new HttpError(409, 'the other coach changed the scores; approve the dual to make it final');
+  }
 
   const homeTeam = await teamSeason({
     year: dual.year, schoolId: Number(dual.home_school_id),
@@ -380,16 +405,13 @@ async function replaceCard(req, id) {
   await resolvePlayers(lines, homeTeam, awayTeam, coach.id);
 
   const lineIds = await nextIds('dual_line_id_seq', lines.length);
-  // Editing after the away team confirmed drops it back to reported: their
-  // confirmation was of a card that no longer exists.
-  const status = body.draft ? 'draft' : 'reported';
+  const status = adminEdit ? dual.status : (body.draft ? 'draft' : 'reported');
 
   await tx([
     ...cardStatements(id, lines, lineIds),
     sql`
       UPDATE dual
          SET status = ${status}, updated_at = now(),
-             confirmed_by = NULL, confirmed_at = NULL,
              reported_at = coalesce(reported_at, now())
        WHERE id = ${id}
     `,
@@ -404,45 +426,104 @@ async function replaceCard(req, id) {
   return json({ ok: true, dual: await loadDual(id) });
 }
 
-async function respond(req, id, action) {
+async function teamsOf(dual) {
+  const key = { year: dual.year, genderId: dual.gender_id, isJv: dual.is_jv };
+  const [home, away] = await Promise.all([
+    teamSeason({ ...key, schoolId: Number(dual.home_school_id) }),
+    teamSeason({ ...key, schoolId: Number(dual.away_school_id) }),
+  ]);
+  return { home, away };
+}
+
+/**
+ * The away coach checks a reported card and sends back their copy.
+ *
+ * Changing only their own players approves it. Changing a score returns it to
+ * the home coach for one final approval.
+ */
+async function reviewDual(req, id) {
   const coach = await requireCoach(req);
-  const body = req.method === 'POST' ? await readJson(req).catch(() => ({})) : {};
+  const body = await readJson(req);
   const sql = db();
   const dual = await loadDual(id);
 
-  // Confirming and disputing are the AWAY team's call — the whole point is that
-  // the two sides are independent.
-  const awayTeam = await teamSeason({
-    year: dual.year, schoolId: Number(dual.away_school_id),
-    genderId: dual.gender_id, isJv: dual.is_jv,
-  });
-  await requireClaim(coach, awayTeam.id);
+  if (!AWAITING_AWAY.has(dual.status)) {
+    throw new HttpError(409, dual.status === 'draft'
+      ? 'the home coach has not submitted this dual yet'
+      : 'this dual is no longer waiting for your review');
+  }
+  const { home, away } = await teamsOf(dual);
+  await requireClaim(coach, away.id);
 
-  if (dual.status === 'draft') throw new HttpError(409, 'this dual has not been filed yet');
-
-  const next = action === 'confirm' ? 'confirmed' : 'contested';
-  const note = action === 'dispute' ? String(body.note || '').slice(0, 2000) : null;
-  if (action === 'dispute' && !note) {
-    throw new HttpError(400, 'a dispute needs a note saying what is wrong');
+  if (body.updatedAt && new Date(body.updatedAt).getTime() !== new Date(dual.updated_at).getTime()) {
+    return json({ error: 'the home coach changed this dual — reload before saving', updatedAt: dual.updated_at }, 409);
   }
 
+  const lines = body.lines || [];
+  validateCard(lines);
+  const change = reviewChange(dual.lines, lines);
+  if (change.error) throw new HttpError(400, change.error);
+  // The home coach could leave the away players blank; the away coach can't.
+  for (const line of lines) {
+    const awayDefaulted = AWARDED.has(line.finish) && line.homeWon === true;
+    if (!awayDefaulted && !(line.awayPlayers || []).length) {
+      throw new HttpError(400, `name your player${line.matchType === 'Doubles' ? 's' : ''} at ${line.matchType} ${line.flight}`);
+    }
+  }
+
+  await resolvePlayers(lines, home, away, coach.id);
+  const lineIds = await nextIds('dual_line_id_seq', lines.length);
+  const next = change.scoresChanged ? 'returned' : 'confirmed';
+  const now = new Date().toISOString();
+
   await tx([
-    sql`
-      UPDATE dual
-         SET status = ${next}, updated_at = now(),
-             confirmed_by = ${action === 'confirm' ? coach.id : null},
-             confirmed_at = ${action === 'confirm' ? new Date().toISOString() : null},
-             dispute_note = ${note}
-       WHERE id = ${id}
-    `,
+    ...cardStatements(id, lines, lineIds),
+    next === 'returned'
+      ? sql`UPDATE dual SET status = 'returned', returned_by = ${coach.id},
+                            returned_at = ${now}, updated_at = now()
+             WHERE id = ${id}`
+      : sql`UPDATE dual SET status = 'confirmed', confirmed_by = ${coach.id},
+                            confirmed_at = ${now}, updated_at = now()
+             WHERE id = ${id}`,
     sql`
       INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before, after)
-      VALUES (${coach.id}, 'dual', ${id}, ${action},
-              ${JSON.stringify({ status: dual.status })}::jsonb,
-              ${JSON.stringify({ status: next, note })}::jsonb)
+      VALUES (${coach.id}, 'dual', ${id}, 'review',
+              ${JSON.stringify({ status: dual.status, lines: dual.lines })}::jsonb,
+              ${JSON.stringify({ status: next, lines })}::jsonb)
     `,
   ]);
-  return json({ ok: true, status: next });
+  return json({ ok: true, status: next, dual: await loadDual(id) });
+}
+
+/**
+ * Approve a dual as it stands.
+ *
+ * A reported dual is the away coach's to approve; a returned one is the home
+ * coach's final approval. Either way it is final afterwards.
+ */
+async function approveDual(req, id) {
+  const coach = await requireCoach(req);
+  const sql = db();
+  const dual = await loadDual(id);
+  const { home, away } = await teamsOf(dual);
+
+  if (AWAITING_AWAY.has(dual.status)) await requireClaim(coach, away.id);
+  else if (dual.status === 'returned') await requireClaim(coach, home.id);
+  else if (dual.status === 'confirmed') throw new HttpError(409, 'this dual is already final');
+  else throw new HttpError(409, 'this dual is not waiting for approval');
+
+  await tx([
+    sql`UPDATE dual SET status = 'confirmed', confirmed_by = ${coach.id},
+                        confirmed_at = now(), updated_at = now()
+         WHERE id = ${id}`,
+    sql`
+      INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before, after)
+      VALUES (${coach.id}, 'dual', ${id}, 'approve',
+              ${JSON.stringify({ status: dual.status })}::jsonb,
+              ${JSON.stringify({ status: 'confirmed' })}::jsonb)
+    `,
+  ]);
+  return json({ ok: true, status: 'confirmed' });
 }
 
 async function listDuals(req) {
@@ -474,8 +555,11 @@ async function listDuals(req) {
        AND d.status <> 'void'
      ORDER BY d.played_on DESC, d.id DESC
   `;
-  // The away coach's inbox: filed, not yet answered by them.
-  const awaiting = rows.filter((r) => !r.is_home && r.status === 'reported').map((r) => Number(r.id));
+  // Waiting on this team: a reported dual is the away coach's to review, and a
+  // returned one is the home coach's to give final approval.
+  const awaiting = rows
+    .filter((r) => (!r.is_home && AWAITING_AWAY.has(r.status)) || (r.is_home && r.status === 'returned'))
+    .map((r) => Number(r.id));
   return json({ team, duals: rows, awaitingYou: awaiting });
 }
 
@@ -501,8 +585,10 @@ export default async function handler(req) {
       return json({ dual, signedIn: !!coach });
     }
     if (req.method === 'PUT' && !action) return replaceCard(req, id);
-    if (req.method === 'POST' && (action === 'confirm' || action === 'dispute')) {
-      return respond(req, id, action);
+    if (req.method === 'POST' && action === 'review') return reviewDual(req, id);
+    // `confirm` is the old name for approving, kept so an open page still works.
+    if (req.method === 'POST' && (action === 'approve' || action === 'confirm')) {
+      return approveDual(req, id);
     }
 
     if (req.method === 'POST' && action === 'resolve') {
@@ -510,7 +596,7 @@ export default async function handler(req) {
       const body = await readJson(req);
       const status = String(body.status || '');
       if (!PUBLISHED.has(status) && status !== 'void') {
-        throw new HttpError(400, 'status must be reported, confirmed, contested or void');
+        throw new HttpError(400, 'status must be reported, returned, confirmed or void');
       }
       await db()`
         UPDATE dual SET status = ${status}, resolved_by = ${admin.id},

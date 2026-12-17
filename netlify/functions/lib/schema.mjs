@@ -21,6 +21,28 @@ export function schemaStatements(sql = SCHEMA_SQL) {
     .filter((s) => s && !/^(BEGIN|COMMIT)$/i.test(s));
 }
 
+// Changes to tables that already exist, which CREATE ... IF NOT EXISTS cannot
+// make. Each one checks first, so it runs once per database, not once per
+// request.
+//
+// 2027 pilot: a dual can be `returned` to the home coach for final approval.
+// The old confirm/dispute flow had a `contested` status. There are no
+// disputes now, so any such row goes back to waiting on the away coach.
+export const DUAL_STATUS_MIGRATION = [
+  'ALTER TABLE dual DROP CONSTRAINT IF EXISTS dual_status_check',
+  "UPDATE dual SET status = 'reported' WHERE status = 'contested'",
+  "ALTER TABLE dual ADD CONSTRAINT dual_status_check CHECK (status IN ('draft', 'reported', 'returned', 'confirmed', 'void'))",
+  'ALTER TABLE dual ADD COLUMN IF NOT EXISTS returned_by BIGINT REFERENCES coach(id)',
+  'ALTER TABLE dual ADD COLUMN IF NOT EXISTS returned_at TIMESTAMPTZ',
+];
+
+async function migrate(sql) {
+  const rows = await sql(
+    "SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname = 'dual_status_check'");
+  if (rows.length && String(rows[0].def).includes("'returned'")) return;
+  await sql.transaction(DUAL_STATUS_MIGRATION.map((s) => sql(s)));
+}
+
 let ready = null;
 
 export function ensureSchema() {
@@ -28,8 +50,8 @@ export function ensureSchema() {
     ready = (async () => {
       const sql = db();
       const [{ found }] = await sql(`SELECT to_regclass('public.${NEWEST_TABLE}') IS NOT NULL AS found`);
-      if (found) return;
-      await sql.transaction(schemaStatements().map((s) => sql(s)));
+      if (!found) await sql.transaction(schemaStatements().map((s) => sql(s)));
+      await migrate(sql);
     })().catch((err) => {
       ready = null; // try again on the next request
       throw err;
