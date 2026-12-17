@@ -1,6 +1,6 @@
 // Administrator surface and the season CSV export.
 //
-//   GET   /api/admin/disputes                 -> contested duals with both sides
+//   GET   /api/admin/pending                  -> duals still waiting on a coach
 //   GET   /api/admin/teams?year=&league=      -> beta enrolment status
 //   POST  /api/admin/teams/<id>/entry {on}    -> open or close entry for a team
 //   POST  /api/admin/claims  {email, teamSeasonId, role}
@@ -88,16 +88,17 @@ export default async function handler(req) {
     const admin = await requireAdmin(req);
     const sql = db();
 
-    if (parts[0] === 'disputes' && req.method === 'GET') {
+    // Reported duals wait on the away coach; returned ones on the home coach.
+    if (parts[0] === 'pending' && req.method === 'GET') {
       const rows = await sql`
-        SELECT d.id, d.played_on, d.gender_id, d.is_jv, d.dispute_note, d.updated_at,
+        SELECT d.id, d.status, d.played_on, d.gender_id, d.is_jv, d.updated_at,
                d.home_school_id, d.away_school_id, d.title,
                rc.email AS reported_by_email
           FROM dual d LEFT JOIN coach rc ON rc.id = d.reported_by
-         WHERE d.status = 'contested'
-         ORDER BY d.updated_at DESC
+         WHERE d.status IN ('reported', 'returned')
+         ORDER BY d.played_on, d.id
       `;
-      return json({ disputes: rows });
+      return json({ pending: rows });
     }
 
     if (parts[0] === 'teams' && req.method === 'GET') {

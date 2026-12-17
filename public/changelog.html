@@ -51,6 +51,15 @@
 </header>
 <article class="prose">
 <h2>2026-12-17</h2>
+<h3>Changed: Match reporting in Matchbook</h3>
+<p><strong>What:</strong> A match goes from report to final in up to three steps. There are no disputes.</p>
+<p>1. The home team reports the match. The home coach may leave the away    team&#x27;s players blank. 2. The away team reviews it. The away coach adds their players and checks the    scores. Approving makes the result final. 3. If the away coach changes a score, the home coach approves the change. Then    the result is final.</p>
+<p>After that, only the site administrator can change a result. The away coach can&#x27;t change the home team&#x27;s players or which flights were played.</p>
+<p>Each flight has a winner and a score, and the score is written winner first, as tennis scores are. A flight&#x27;s result is Completed, Retired, Default or Forfeit. A retired match can end in the middle of a set. Coaches report only the flights they played; blank flights are left out, and two teams can agree to play a smaller lineup. The page points out a gap, such as No. 3 singles played with No. 2 singles blank, but doesn&#x27;t block it.</p>
+<p>The site is Home, Away or Neutral. At a neutral site, either coach can report the match.</p>
+<p>Coaches can add a player from the report screen. Choose <strong>Add a player</strong> in any player list and enter a first name, last name and grade.</p>
+<p>The Matchbook home page, the coach page and the report screen were redesigned on the site grid, and their wording follows AP style. The &quot;Disputed&quot; label is gone from the scoreboard and the seeding packets. &quot;Home&quot; is gone from the Matchbook menu; the wordmark links home.</p>
+<p><strong>Why:</strong> Most results are right the first time, and a wrong score is fixed by the coach who saw it.</p>
 <h3>Changed: Match reporting is behind a password</h3>
 <p><strong>What:</strong> The Matchbook reporting pages (<code>coach</code>, <code>coach-dual</code>, <code>coach-inbox</code>, <code>coach-roster</code>) and the sign-in request ask for a password before anything else. The password is the <code>MATCHBOOK_PASSWORD</code> environment variable in Netlify, or <code>TOOLS_PASSWORD</code> if that is not set. The scoreboard, team, match and player pages stay public.</p>
 <p><strong>Why:</strong> Matchbook reporting is limited to the leagues in the 2027 pilot.</p>

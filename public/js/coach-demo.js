@@ -14,7 +14,10 @@
 // mask a live outage or quietly eat real results: `probeBackend()` decides
 // once per page load, and a configured deployment never reaches this file.
 
-const KEY = 'cb_demo_state';
+import { reviewChange } from './review-rules.js';
+
+// Bumped when the sample season changes shape, so an old demo reseeds.
+const KEY = 'cb_demo_state_v3';
 
 // Real Oregon schools, so a demo does not show invented ones to coaches who
 // would notice. Two teams, so the team picker has something to pick.
@@ -32,11 +35,18 @@ const NAMES = [
   ['Cleo', 'Mbeki', '12'],
 ];
 
-// Three duals already on the books, so the tool opens with a season in it
-// rather than an empty table and a "no duals reported yet" line. Somebody being
-// shown this should see what it looks like in use: a confirmed win, a loss, and
-// a draft half-entered. Real opponents, plausible scores.
+// Duals already on the books, so the tool opens with a season in it rather
+// than an empty table. Somebody being shown this should see every state a
+// coach meets: two final results, a draft half-entered, one the other coach
+// reported that needs our approval, and one sent back to us for final
+// approval. Real opponents, plausible scores.
 const SAMPLE = [
+  { days: 2, opponent: 124656, home: false, status: 'reported',
+    // The other coach reported it; our players are not named yet.
+    results: [false, true, true, false, true, false, true, true], ourPlayers: false },
+  { days: 9, opponent: 75860, home: true, status: 'returned',
+    // We reported it; the other coach corrected a score and sent it back.
+    results: [true, false, true, true, false, true, true, false] },
   { days: 21, opponent: 124884, home: true, status: 'confirmed',
     // 5–3. Won the singles, split the doubles.
     results: [true, true, false, true, true, false, false, true] },
@@ -47,6 +57,12 @@ const SAMPLE = [
     // Half a card typed and not yet submitted, which is the state a coach
     // leaves one in when a match runs late.
     results: [true, true, false, null, null, null, null, null] },
+];
+
+// The other team's players, for the side of the card we did not enter.
+const THEIRS = [
+  ['Lena', 'Park'], ['Hazel', 'Ortiz'], ['Mina', 'Sato'], ['Ruth', 'Adeyemi'],
+  ['Iris', 'Kowalski'], ['Esme', 'Larsen'], ['Pia', 'Nakamura'], ['Ivy', 'Brennan'],
 ];
 
 const CARD = [
@@ -106,16 +122,22 @@ function seed() {
         awayGames: weWon === sample.home ? b : a,
       }));
       const pick = (n) => ours[(i * 2 + n) % ours.length];
+      const theirs = (n) => {
+        const [first, last] = THEIRS[(i * 2 + n) % THEIRS.length];
+        return { id: 960000 + i * 2 + n, first_name: first, last_name: last, firstName: first, lastName: last };
+      };
+      const mine = (n) => ({ ...pick(n), firstName: pick(n).first_name, lastName: pick(n).last_name });
+      const side = (who) => [who(0), ...(doubles ? [who(1)] : [])];
+      const usNamed = sample.ourPlayers !== false;
       return {
         id: lineId++,
         match_type: type,
         flight,
         home_won: homeWon,
         finish: null,
-        sets: weWon === homeWon ? sets : sets.map((x) => ({
-          number: x.number, homeGames: x.awayGames, awayGames: x.homeGames })),
-        homePlayers: sample.home ? [pick(0), ...(doubles ? [pick(1)] : [])] : [],
-        awayPlayers: sample.home ? [] : [pick(0), ...(doubles ? [pick(1)] : [])],
+        sets,
+        homePlayers: sample.home ? side(mine) : side(theirs),
+        awayPlayers: sample.home ? side(theirs) : (usNamed ? side(mine) : []),
       };
     }).filter(Boolean),
   }));
@@ -142,7 +164,7 @@ export function resetDemo() {
   localStorage.removeItem(KEY);
 }
 
-const COACH = { id: 1, email: 'demo@oregontennis.org', name: 'Demo', is_admin: true };
+const COACH = { id: 1, email: 'demo@oregontennis.org', name: 'Demo', isAdmin: false };
 
 function team(id) {
   return TEAMS.find((t) => Number(t.id) === Number(id)) || TEAMS[0];
@@ -168,6 +190,7 @@ function applyPayload(d, body, state) {
   d.is_home = Number(body.homeSchoolId) === Number(ours.school_id);
   d.opponent_school_id = d.is_home ? Number(body.awaySchoolId) : Number(body.homeSchoolId);
   d.played_on = body.playedOn || d.played_on;
+  if (body.venue) d.venue = body.venue === 'neutral' ? 'neutral' : 'home';
   // `draft` is the wire format, not a status string.
   d.status = body.draft ? 'draft' : 'reported';
   d.updated_at = new Date().toISOString();
@@ -209,6 +232,7 @@ function summarise(state, d) {
     played_on: d.played_on,
     status: d.status,
     is_home: d.is_home !== false,
+    venue: d.venue || 'home',
     home_name: d.is_home === false ? them : us,
     away_name: d.is_home === false ? us : them,
     home_flights: home,
@@ -306,9 +330,15 @@ export async function demoApi(path, options = {}) {
     if (method === 'GET' && !rest.length) {
       await loadSchools();
       const tid = Number(url.searchParams.get('team'));
+      // Newest first, as the API orders them.
+      const duals = state.duals.filter((d) => d.team_season_id === tid && d.status !== 'void')
+        .sort((a, b) => String(b.played_on).localeCompare(String(a.played_on)) || b.id - a.id);
       return {
-        duals: state.duals.filter((d) => d.team_season_id === tid).map((d) => summarise(state, d)),
-        awaitingYou: [],
+        duals: duals.map((d) => summarise(state, d)),
+        // Same rule as the API: reported waits on the away coach, returned on
+        // the home coach.
+        awaitingYou: duals.filter((d) => (d.is_home === false && d.status === 'reported')
+          || (d.is_home !== false && d.status === 'returned')).map((d) => d.id),
       };
     }
 
@@ -329,15 +359,42 @@ export async function demoApi(path, options = {}) {
     const d = state.duals.find((x) => Number(x.id) === id);
     if (!d) throw Object.assign(new Error('dual not found'), { status: 404 });
 
+    const refuse = (msg) => { throw Object.assign(new Error(msg), { status: 409 }); };
+
     if (method === 'PUT') {
+      if (d.status === 'confirmed') refuse('this dual is final and can no longer be changed');
+      if (d.status === 'returned') refuse('the other coach changed the scores; approve the dual to make it final');
       applyPayload(d, body, state);
       save(state);
       return { dual: d };
     }
 
-    if (method === 'POST' && ['confirm', 'dispute', 'resolve'].includes(rest[1])) {
-      d.status = rest[1] === 'confirm' ? 'confirmed'
-        : (rest[1] === 'dispute' ? 'contested' : (body.status || d.status));
+    // The away coach's review: their own players and the scores.
+    if (method === 'POST' && rest[1] === 'review') {
+      if (d.status !== 'reported') refuse('this dual is no longer waiting for your review');
+      const change = reviewChange(d.lines, body.lines || []);
+      if (change.error) throw Object.assign(new Error(change.error), { status: 400 });
+      const keep = { ...d };
+      applyPayload(d, { ...body, homeSchoolId: keep.home_school_id, awaySchoolId: keep.away_school_id,
+        playedOn: keep.played_on, genderId: team(keep.team_season_id).gender_id }, state);
+      d.team_season_id = keep.team_season_id;
+      d.is_home = keep.is_home;
+      d.opponent_school_id = keep.opponent_school_id;
+      d.status = change.scoresChanged ? 'returned' : 'confirmed';
+      save(state);
+      return { ok: true, status: d.status, dual: d };
+    }
+
+    if (method === 'POST' && ['approve', 'confirm'].includes(rest[1])) {
+      if (!['reported', 'returned'].includes(d.status)) refuse('this dual is not waiting for approval');
+      d.status = 'confirmed';
+      d.updated_at = new Date().toISOString();
+      save(state);
+      return { ok: true, status: 'confirmed' };
+    }
+
+    if (method === 'POST' && rest[1] === 'resolve') {
+      d.status = body.status || d.status;
       save(state);
       return { ok: true };
     }

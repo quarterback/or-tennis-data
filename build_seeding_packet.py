@@ -354,8 +354,6 @@ def opponent_name(meet: dict, school_id: int) -> str:
 
 
 def source_tag(meet: dict) -> str:
-    if meet.get("contested"):
-        return "<span class='tag error'>Disputed</span>"
     if meet.get("source") == "entered":
         return "<span class='tag ok'>Coach</span>"
     return "<span class='tag'>Imported</span>"
@@ -436,7 +434,6 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
     duals = load_duals(year, gender_id, school_ids)
 
     entered = sum(1 for m in duals if m.get("source") == "entered")
-    contested = sum(1 for m in duals if m.get("contested"))
     # Count pairings met rather than duals against an expected total: leagues
     # play home-and-away, so a single round-robin is a floor, not a target, and
     # "57 of 55" reads like the page is broken.
@@ -448,9 +445,7 @@ def build_league(year: int, league: str, gender_id: int, entries: list[dict]) ->
         f"{pairs_met} of {total_pairs} pairings have met"
         + (f", {unmet} still to play" if unmet > 0 else "")
         + f". {entered} reported by coaches, {len(duals) - entered} imported"
-        + (f", <b>{contested} disputed</b>" if contested else "")
-        + ".<br>A disputed result still counts. It's flagged so the committee "
-          "knows to check it.</div>")
+        + ".</div>")
 
     team_pages = "".join(
         render_team_page(t, load_ladder(year, gender_id, t["school_id"]), duals)

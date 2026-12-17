@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Matchbook: score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Report results — Matchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
@@ -29,6 +29,30 @@
 <link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/coach.css">
+<style>
+  /* Coach home: the team, what needs you, then the season. Everything a coach
+     does starts from a dual, so there is one primary button. */
+  .teambar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3); margin-bottom: var(--s-4); }
+  .teambar label { display: flex; flex-direction: column; gap: var(--s-1); font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .teambar select { min-height: 44px; min-width: 14rem; }
+  .teambar .btn { min-height: 44px; padding-inline: var(--s-5); font-size: var(--step-0); }
+  .teambar .push { flex: 1 1 auto; }
+  .todo { list-style: none; margin: 0; padding: 0; }
+  .todo li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3);
+             padding: var(--s-3) var(--s-4); border-top: 1px solid var(--line); }
+  .todo li:first-child { border-top: 0; }
+  .todo .what { flex: 1 1 16rem; }
+  .todo .what strong { display: block; }
+  .todo .btn { min-height: 44px; }
+  .season td { vertical-align: middle; }
+  .season td.result { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .season .tag { white-space: normal; }
+  /* Phones: the opponent is the link, so the action column can go. */
+  @media (max-width: 40rem) { .season .act { display: none; } }
+  .foot { margin-top: var(--s-5); color: var(--ink-3); font-size: var(--step--1);
+          display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; }
+  .foot button { min-height: 44px; }
+</style>
 </head>
 <body>
 <header class="mast"></header>
@@ -38,66 +62,58 @@
   <div id="signin" style="display:none"></div>
 
   <div id="app" style="display:none">
-    <div class="controls">
-      <label>Team
+    <div id="server-down" class="notice error" role="alert" style="display:none">
+      Matchbook is down. Nothing you enter will save. Try again in a few minutes.
+    </div>
+
+    <div class="teambar">
+      <label id="team-field">Team
         <select id="team-picker"></select>
       </label>
-      <a class="btn primary" href="#" id="tile-new">Report a dual</a>
       <span class="push"></span>
-      <span class="small t-muted">
-        <span id="who"></span><br>
-        <span class="backend" id="backend">Checking the server&hellip;</span>
-      </span>
+      <a class="btn primary" href="#" id="new-dual">Report a match</a>
     </div>
 
     <div id="not-open" class="notice warn" style="display:none">
-      Entry isn't open for this team yet. You can look around, but saving is
-      off until your league joins the beta.
+      Your league isn't on Matchbook yet. You can look around, but you can't save results.
     </div>
 
-    <div class="tiles">
-      <a class="tile" id="tile-inbox" href="coach-inbox.html">
-        <div class="n" id="count-inbox">0</div>
-        <div class="label">To confirm</div>
-      </a>
-      <a class="tile" href="#" id="tile-drafts">
-        <div class="n" id="count-drafts">0</div>
-        <div class="label">Drafts</div>
-      </a>
-      <a class="tile" id="tile-roster" href="coach-roster.html">
-        <div class="n" id="count-roster">&mdash;</div>
-        <div class="label">Roster</div>
-      </a>
-    </div>
+    <section class="panel" id="todo-panel" style="display:none" aria-labelledby="todo-h">
+      <div class="panel-head"><h2 id="todo-h">Waiting on you</h2></div>
+      <ul class="todo" id="todo"></ul>
+    </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>This season</h2>
-        <button class="ghost tiny" id="signout" style="margin-left:auto">Sign out</button>
-      </div>
+    <section class="panel season" aria-labelledby="season-h">
+      <div class="panel-head"><h2 id="season-h">Results</h2></div>
       <div class="panel-body flush">
-        <div id="duals-empty" class="empty">No results yet.</div>
+        <p id="duals-empty" class="empty">No matches yet.</p>
         <div class="scroll">
-          <table id="duals-table" style="display:none">
+          <table id="duals-table" class="table" style="display:none">
             <thead><tr>
-              <th>Date</th><th>Opponent</th><th class="n">Score</th>
-              <th class="n">Flights</th><th>Status</th><th></th>
+              <th>Date</th><th>Opponent</th><th>Result</th><th>Status</th><th class="act"><span class="sr-only">Action</span></th>
             </tr></thead>
             <tbody id="duals-body"></tbody>
           </table>
         </div>
       </div>
     </section>
+
+    <div class="foot">
+      <a id="players-link" href="coach-roster.html">Roster</a>
+      <span id="who"></span>
+      <button class="ghost tiny" id="signout" type="button">Sign out</button>
+    </div>
   </div>
 </main>
 
 <script type="module">
 import {
-  api, checkBackend, escapeHtml, fmtDate, lastTeam, renderChrome,
-  requireSession, signOut, teamLabel,
+  api, escapeHtml, fmtDate, isDemo, lastTeam, renderChrome,
+  requireSession, setSubtitle, signOut, teamLabel,
 } from './js/coach-common.js';
+import { statusFor } from './js/review-rules.js';
 
-renderChrome({ title: 'Report results', subtitle: '' });
+renderChrome({ title: 'Your team', subtitle: '' });
 
 let teams = [];
 let team = null;
@@ -111,7 +127,7 @@ async function boot() {
     };
     const banner = document.createElement('div');
     banner.className = 'notice error';
-    banner.textContent = messages[params.get('error')] || 'Sign-in failed.';
+    banner.textContent = messages[params.get('error')] || 'That sign-in link didn\'t work. Request a new one.';
     document.querySelector('.pagehead').after(banner);
   }
 
@@ -119,21 +135,23 @@ async function boot() {
   if (!s) return;
 
   document.getElementById('app').style.display = '';
-  document.getElementById('who').textContent = s.coach.email +
+  document.getElementById('who').textContent = `Signed in as ${s.coach.email}` +
     (s.coach.isAdmin ? ' (administrator)' : '');
-  checkBackend(document.getElementById('backend'));
   document.getElementById('signout').onclick = signOut;
+  if (!isDemo()) {
+    api('/api/auth/__ping').catch(() => { document.getElementById('server-down').style.display = ''; });
+  }
 
   // Committee chairs (and administrators) reach the chair tools from here,
   // since the sign-in link always lands on this page.
   const isChair = s.coach.isAdmin || (s.chairs || []).length > 0;
-  const chairLink = '<div class="notice"><a href="committee-chair.html">Open chair tools</a></div>';
+  const chairLink = '<p class="notice"><a href="committee-chair.html">Committee chair tools</a></p>';
 
   teams = s.teams || [];
   if (!teams.length) {
     document.getElementById('app').innerHTML = isChair ? chairLink :
-      '<div class="notice warn">You are signed in, but no team is assigned to ' +
-      'this address yet. An administrator can assign one.</div>';
+      '<div class="notice warn">No team is linked to your email yet. ' +
+      'Contact the site administrator.</div>';
     return;
   }
   if (isChair) document.getElementById('app').insertAdjacentHTML('afterbegin', chairLink);
@@ -141,6 +159,8 @@ async function boot() {
   const picker = document.getElementById('team-picker');
   picker.innerHTML = teams.map((t) =>
     `<option value="${t.id}">${escapeHtml(teamLabel(t))}</option>`).join('');
+  // One team: its name is the heading, so the picker would only repeat it.
+  document.getElementById('team-field').hidden = teams.length < 2;
   const remembered = lastTeam.get();
   if (remembered && teams.some((t) => Number(t.id) === remembered)) picker.value = remembered;
   picker.onchange = () => selectTeam(Number(picker.value));
@@ -151,63 +171,56 @@ async function boot() {
 async function selectTeam(id) {
   team = teams.find((t) => Number(t.id) === id);
   lastTeam.set(id);
+  document.querySelector('.pagehead h1').textContent = teamLabel(team);
+  setSubtitle('');
 
   document.getElementById('not-open').style.display = team.entry_enabled ? 'none' : '';
-  document.getElementById('tile-new').href = `coach-dual.html?team=${id}`;
-  document.getElementById('tile-inbox').href = `coach-inbox.html?team=${id}`;
-  document.getElementById('tile-roster').href = `coach-roster.html?team=${id}`;
-  document.getElementById('tile-drafts').href = `#drafts`;
+  document.getElementById('new-dual').href = `coach-dual.html?team=${id}`;
+  document.getElementById('players-link').href = `coach-roster.html?team=${id}`;
 
-  const [roster, duals] = await Promise.all([
-    api(`/api/roster/${id}`).catch(() => ({ players: [] })),
-    api(`/api/duals?team=${id}`).catch(() => ({ duals: [], awaitingYou: [] })),
-  ]);
-
-  document.getElementById('count-roster').textContent =
-    roster.players.filter((p) => p.active).length;
-  document.getElementById('count-inbox').textContent = duals.awaitingYou.length;
-  document.getElementById('tile-inbox').classList.toggle('alert', duals.awaitingYou.length > 0);
-  document.getElementById('count-drafts').textContent =
-    duals.duals.filter((d) => d.status === 'draft').length;
-
+  const duals = await api(`/api/duals?team=${id}`).catch(() => ({ duals: [], awaitingYou: [] }));
+  renderTodo(duals.duals, duals.awaitingYou);
   renderDuals(duals.duals);
 }
 
-const STATUS_TAG = {
-  draft: ['warn', 'Draft'],
-  reported: ['warn', 'Awaiting opponent'],
-  confirmed: ['ok', 'Confirmed'],
-  contested: ['error', 'Disputed'],
-};
+const link = (d) => `coach-dual.html?team=${team.id}&dual=${d.id}`;
+// Sports-page style: "vs." at home or a neutral site, "@" away.
+const opponentOf = (d) => `${d.is_home || d.venue === 'neutral' ? 'vs.' : '@'} ${d.is_home ? d.away_name : d.home_name}`;
+
+function renderTodo(duals, awaiting) {
+  const ids = new Set((awaiting || []).map(Number));
+  const mine = duals.filter((d) => ids.has(Number(d.id)));
+  document.getElementById('todo-panel').style.display = mine.length ? '' : 'none';
+  document.getElementById('todo').innerHTML = mine.map((d) => {
+    const st = statusFor(d.status, d.is_home ? 'home' : 'away');
+    return `<li>
+      <span class="what"><strong>${escapeHtml(opponentOf(d))}</strong>
+        <span class="t-muted">${escapeHtml(fmtDate(d.played_on))} · ${escapeHtml(st.text)}</span></span>
+      <a class="btn primary" href="${link(d)}">Review</a>
+    </li>`;
+  }).join('');
+}
 
 function renderDuals(duals) {
   const table = document.getElementById('duals-table');
   const empty = document.getElementById('duals-empty');
   const body = document.getElementById('duals-body');
 
-  if (!duals.length) {
-    table.style.display = 'none';
-    empty.style.display = '';
-    return;
-  }
-  table.style.display = '';
-  empty.style.display = 'none';
-
-
+  table.style.display = duals.length ? '' : 'none';
+  empty.style.display = duals.length ? 'none' : '';
   body.innerHTML = duals.map((d) => {
-    const opponent = d.is_home ? d.away_name : d.home_name;
-    const [kind, label] = STATUS_TAG[d.status] || ['', d.status];
+    const st = statusFor(d.status, d.is_home ? 'home' : 'away');
     const us = d.is_home ? d.home_flights : d.away_flights;
     const them = d.is_home ? d.away_flights : d.home_flights;
-    const score = d.status === 'draft' ? '&mdash;' : `${us}&ndash;${them}`;
+    const result = d.status === 'draft' || us + them === 0 ? '&mdash;'
+      : `${us > them ? 'W' : us < them ? 'L' : 'T'} ${Math.max(us, them)}-${Math.min(us, them)}`;
+    const action = d.status === 'draft' ? 'Finish' : (st.yourTurn ? 'Review' : 'View');
     return `<tr>
       <td>${escapeHtml(fmtDate(d.played_on))}</td>
-      <td>${d.is_home ? 'vs' : 'at'} ${escapeHtml(opponent || 'opponent')}</td>
-      <td class="n">${score}</td>
-      <td class="n">${escapeHtml(d.flight_count)}</td>
-      <td><span class="tag ${kind}">${escapeHtml(label)}</span></td>
-      <td><a class="small" href="coach-dual.html?team=${team.id}&dual=${d.id}">
-        ${d.is_home ? 'Edit' : 'View'}</a></td>
+      <td><a href="${link(d)}">${escapeHtml(opponentOf(d))}</a></td>
+      <td class="result">${result}</td>
+      <td><span class="tag ${st.kind}">${escapeHtml(st.label)}</span></td>
+      <td class="act"><a href="${link(d)}" tabindex="-1" aria-hidden="true">${action}</a></td>
     </tr>`;
   }).join('');
 }

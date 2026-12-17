@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Matchbook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Scoreboard — Matchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
@@ -177,7 +177,6 @@ import { applyBrand, leagueKey, leagueLabel } from './js/brand.js';
 applyBrand('Scoreboard', {
   current: 'Scoreboard',
   links: [
-    { href: 'matchbook.html', label: 'Home' },
     { href: 'scoreboard.html', label: 'Scoreboard' },
     { href: 'teams.html', label: 'Teams' },
     { href: 'coach.html', label: 'Report' },
@@ -357,7 +356,6 @@ function teamRow(side, dual) {
 
 function card(d, i) {
   const tags = [
-    d.contested ? '<span class="chip flag">Disputed</span>' : '',
     d.source === 'entered' ? '<span class="chip aq">Reported</span>' : '',
   ].filter(Boolean).join(' ');
   // One metadata line, at the foot, in small type.

@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Matchbook: score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Report a dual — Matchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
@@ -22,87 +22,94 @@
 <meta name="theme-color" content="#198754">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/coach.css">
 <style>
-  /* A data-entry form, not a stack of cards. The page is capped so the fields
-     do not stretch across a 27-inch monitor, and the eight flights are a table
-     dense enough to see at once. */
-  .wrap { max-width: 70rem; }
+  /* One page for every state of a dual: a new report, a draft, the away
+     coach's review, the home coach's final approval, and the final result.
+     Layout is the site grid: details across the top, then singles and doubles
+     side by side on a wide screen and stacked on a phone. */
 
-  /* Match details: labelled fields on a grid that reflows by field width. */
-  .fields {
-    display: grid; gap: 12px 16px;
-    grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 1fr) 10rem 9rem 9rem;
-    align-items: end;
+  /* Match details */
+  .details .field { display: flex; flex-direction: column; gap: var(--s-1); }
+  .details label, .details .label { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .details input:not([type=radio]):not([type=checkbox]), .details select { width: 100%; }
+  .details input[type=radio], .details input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
+  .details .value { font-size: var(--step-0); }
+  .where { display: flex; gap: var(--s-2); }
+  .where label {
+    display: flex; align-items: center; gap: var(--s-2); font-weight: 400; color: var(--ink);
+    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2); min-height: 44px;
+    font-size: var(--step-0); cursor: pointer; flex: 1 1 0; min-width: 5.5rem; justify-content: center;
   }
-  .field { display: flex; flex-direction: column; gap: var(--s-1); min-width: 0; }
-  .field > label {
-    font-size: var(--step--1); font-weight: 600; color: var(--ink-2); margin: 0;
-  }
-  .field select, .field input { width: 100%; }
-  .field input { padding: var(--s-2) var(--s-3); border-radius: 6px; border-color: #ced4da; }
-  /* The school list hangs below its box, past the panel edge. */
+  .where label:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
+  .details .check { display: flex; align-items: center; gap: var(--s-2); font-size: var(--step-0); font-weight: 400; color: var(--ink); min-height: 44px; cursor: pointer; }
+  .where label span { white-space: nowrap; }
   .panel.when { overflow: visible; }
 
-  /* Lineup table */
-  .lineup { width: 100%; table-layout: fixed; }
-  .lineup thead th { position: static; }
-  .lineup th.flight { width: 6rem; }
-  .lineup th.score { width: 10.5rem; }
-  .lineup th.st { width: 10rem; }
-  .lineup td { padding: var(--s-2) var(--s-3); vertical-align: middle; }
-  .lineup tbody tr:hover td { background: none; }
-  /* A subtle divider between flights, and a firmer one where doubles start. */
-  .lineup tbody tr { border-bottom: 1px solid var(--rule-2); }
-  .lineup tbody tr.dline { border-top: 2px solid var(--rule); }
-  .lineup td.flight { font-weight: 700; white-space: nowrap; }
-  .lineup tr.away td { color: var(--ink-4); }
-  .pair { display: flex; gap: 6px; min-width: 0; }
-  .pair > * { flex: 1 1 0; min-width: 0; }
-  .lineup .sc-in { width: 100%; font-variant-numeric: tabular-nums; }
-  .lineup .sc-in.bad { border-color: var(--loss); }
-  .lineup .awarded { color: var(--ink-3); }
-  .scerr { font-size: var(--step--1); color: var(--loss); margin-top: var(--s-1); }
+  /* Flights */
+  .flights { margin-top: var(--s-4); }
+  .flights h2 { font-size: var(--step-1); margin: 0 0 var(--s-3); }
+  .flight {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: var(--s-3) var(--s-4) var(--s-4); margin-bottom: var(--s-3);
+  }
+  .flight-head { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; margin-bottom: var(--s-2); }
+  .flight-head h3 { font-size: var(--step-0); margin: 0; }
+  .flight-head .result { margin-left: auto; font-size: var(--step--1); color: var(--ink-3); }
+  .flight-head select { margin-left: auto; font-size: var(--step--1); padding: 2px var(--s-2); min-height: 36px; }
+  .side { display: grid; gap: var(--s-1); margin-top: var(--s-2); }
+  .side .who { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .side .who .won { color: var(--win); }
+  .pair { display: grid; gap: var(--s-2); grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+  .pair select, .pair input { width: 100%; }
+  .names { font-size: var(--step-0); }
+  .names .none { color: var(--ink-3); }
+  .score-row { margin-top: var(--s-3); display: grid; gap: var(--s-1); }
+  .winner { border: 0; padding: 0; margin: var(--s-3) 0 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .winner legend { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); padding: 0; margin-bottom: var(--s-1); width: 100%; }
+  .winner label {
+    display: flex; align-items: center; gap: var(--s-2); flex: 1 1 9rem; min-height: 44px; cursor: pointer;
+    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2) var(--s-3); font-size: var(--step-0);
+  }
+  .winner label:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
+  .winner input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
+  .score-row label { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .score-row input { width: 100%; font-variant-numeric: tabular-nums; }
+  .score-row input.bad { border-color: var(--loss); }
+  .score-text { font-size: var(--step-1); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .scerr { font-size: var(--step--1); color: var(--loss); }
 
-  /* Fixed action area. */
+  /* Adding a player right where they are needed */
+  .add-player {
+    display: grid; gap: var(--s-2); margin-top: var(--s-2); padding: var(--s-3);
+    background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  }
+  .add-player label { display: grid; gap: var(--s-1); font-size: var(--step--1); font-weight: 600; color: var(--ink-2); }
+  .add-player input, .add-player select { width: 100%; }
+  .add-player .buttons, .add-player .scerr { grid-column: 1 / -1; }
+  .add-player .buttons { display: flex; gap: var(--s-2); }
+  .add-player .buttons button { min-height: 44px; padding-inline: var(--s-4); white-space: nowrap; }
+
+  /* The action bar stays in reach on a phone. */
   .actions {
     position: sticky; bottom: 0; z-index: 20;
-    display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap;
+    display: flex; gap: var(--s-2) var(--s-3); align-items: center; flex-wrap: wrap;
     padding: var(--s-3) calc(16px + env(safe-area-inset-right)) calc(var(--s-3) + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    background: var(--card); border-top: 1px solid var(--rule);
+    background: var(--card); border-top: 1px solid var(--line);
   }
   .actions .tally { font-weight: 700; font-size: var(--step-1); font-variant-numeric: tabular-nums; }
-  .actions .grow { flex: 1 1 auto; }
-
-  @media (max-width: 900px) {
-    .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .fields .field.wide { grid-column: 1 / -1; }
-  }
-
-  @media (max-width: 720px) {
-    /* A flight becomes a labelled block. Same columns, same words, stacked. */
-    .lineup, .lineup tbody, .lineup tr, .lineup td { display: block; width: 100%; }
-    .lineup thead { display: none; }
-    .lineup tbody tr {
-      border: 1px solid var(--rule); border-radius: var(--radius);
-      padding: var(--s-2) var(--s-3) var(--s-3); margin-bottom: var(--s-2); background: var(--card);
-    }
-    .lineup tbody tr.dline { border-top: 1px solid var(--rule); }
-    .lineup td { padding: 4px 0; }
-    .lineup td.flight { margin-bottom: var(--s-1); }
-    .lineup td[data-label]::before {
-      content: attr(data-label);
-      display: block; font-size: var(--step--1); font-weight: 600; color: var(--ink-2);
-      margin-bottom: var(--s-1);
-    }
-    .pair { flex-direction: column; }
-    /* Two rows, not four: the tally and its label on one line, the two
-       actions side by side under it. */
-    .actions { gap: 8px 10px; padding-top: 9px; }
-    .actions .grow { flex-basis: 100%; height: 0; }
-    .actions button { flex: 1 1 0; }
+  .actions .hint { font-size: var(--step--1); color: var(--ink-3); flex: 1 1 14rem; }
+  .actions .buttons { display: flex; gap: var(--s-2); margin-left: auto; }
+  .actions button { min-height: 44px; padding-inline: var(--s-4); font-size: var(--step-0); }
+  @media (max-width: 39.99rem) {
+    .actions .buttons { width: 100%; }
+    .actions .buttons button { flex: 1 1 0; }
   }
 </style>
 </head>
@@ -116,195 +123,122 @@
 
     <div id="banner"></div>
 
-    <section class="panel when">
-      <div class="panel-head"><h2>When and where</h2></div>
+    <section class="panel when details">
+      <div class="panel-head"><h2>Match</h2></div>
       <div class="panel-body">
-        <div class="fields">
-          <div class="field">
-            <label for="played-on">Date</label>
-            <input type="date" id="played-on">
-          </div>
-
-          <div class="field wide">
-            <label for="home-search">Home team</label>
-            <div class="combo">
-              <input type="text" id="home-search" autocomplete="off" placeholder="Search schools…">
-              <button type="button" class="combo-clear" id="home-clear" aria-label="Clear" hidden>&times;</button>
-              <div class="combo-list" id="home-list" hidden></div>
-            </div>
-            <input type="hidden" id="home-school">
-          </div>
-
-          <div class="field wide">
-            <label for="away-search">Away team</label>
-            <div class="combo">
-              <input type="text" id="away-search" autocomplete="off" placeholder="Search schools…">
-              <button type="button" class="combo-clear" id="away-clear" aria-label="Clear" hidden>&times;</button>
-              <div class="combo-list" id="away-list" hidden></div>
-            </div>
-            <input type="hidden" id="away-school">
-          </div>
-
-          <div class="field">
-            <label for="match-type">Match type</label>
-            <select id="match-type">
-              <option value="conference">Conference</option>
-              <option value="nonconference">Nonconference</option>
-              <option value="postseason">Postseason</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="venue">Venue</label>
-            <select id="venue">
-              <option value="home">Home</option>
-              <option value="away">Away</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="dual-status">Status</label>
-            <select id="dual-status">
-              <option value="completed">Completed</option>
-              <option value="postponed">Postponed</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-          </div>
-        </div>
+        <div class="grid align-end" id="details"></div>
       </div>
     </section>
 
-    <section class="panel" id="lineup-card">
-      <div class="panel-head">
-        <h2>Lineup and scores</h2>
-      </div>
-      <div class="panel-body flush">
-        <div class="scroll">
-          <table class="lineup">
-            <thead><tr>
-              <th class="flight">Flight</th>
-              <th id="th-home">Home</th>
-              <th id="th-away">Away</th>
-              <th class="score">Score</th>
-              <th class="st">Status</th>
-            </tr></thead>
-            <tbody id="card"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    <div id="away-note"></div>
 
-    <div id="card-problems"></div>
+    <div class="grid flights" id="flights">
+      <section class="md-8 lg-6" aria-labelledby="h-singles">
+        <h2 id="h-singles">Singles</h2>
+        <div id="singles"></div>
+      </section>
+      <section class="md-8 lg-6" aria-labelledby="h-doubles">
+        <h2 id="h-doubles">Doubles</h2>
+        <div id="doubles"></div>
+      </section>
+    </div>
+
+    <div id="card-problems" role="alert"></div>
   </div>
 </main>
 
 <div class="actions" id="actions" style="display:none">
-  <span class="tally" id="live-score">0&ndash;0</span>
-  <span class="small" id="live-tb"></span>
-  <span class="small t-muted" id="live-label"></span>
-  <span class="grow"></span>
-  <span class="status" id="status"></span>
-  <button id="save-draft">Save draft</button>
-  <button class="primary" id="submit">Submit result</button>
+  <span class="tally" id="tally"></span>
+  <span class="hint" id="hint"></span>
+  <span class="status" id="status" role="status"></span>
+  <span class="buttons" id="buttons"></span>
 </div>
 
 <script type="module">
 import {
-  api, AWARDED, cardProblems, cardScore, cardTiebreak, escapeHtml, FLIGHTS,
-  formatScore, lastTeam, lineWinner, OUTCOMES, parseScore, renderChrome,
-  requireSession, setStatus, setSubtitle, teamLabel,
+  api, AWARDED, cardProblems, cardScore, cardTiebreak, escapeHtml, FLIGHTS, fmtDate,
+  formatScore, lastTeam, lineTouched, lineWinner, orientSets, OUTCOMES, parseScore,
+  renderChrome, requireSession, resultText, setStatus, setSubtitle, teamLabel,
 } from './js/coach-common.js';
+import { reviewChange, statusFor } from './js/review-rules.js';
 
-renderChrome({ title: 'Report a dual', subtitle: '' });
+renderChrome({ title: 'Report a match', subtitle: '' });
 
 const params = new URLSearchParams(location.search);
 const dualId = params.get('dual') ? Number(params.get('dual')) : null;
+const GRADES = ['9', '10', '11', '12'];
 
-let team = null;          // the reporting coach's team_season
-let teams = [];
-let schools = [];         // every school in this season/gender: {school_id, school_name, league, classification, id?}
-let rosters = { home: [], away: [] };   // [{id?, first_name, last_name}]
-let lines = [];           // one per FLIGHTS entry, index-aligned
-let loadedUpdatedAt = null;
-let readOnly = false;
+let session = null;
+let team = null;          // the signed-in coach's team_season
+let schools = [];         // every school this season and gender
+let opponentId = null;
+let site = 'home';        // a new match: home, away or neutral (we are listed home at a neutral site)
+let dual = null;          // the stored dual, when opening one
+let ourSide = 'home';
+let mode = 'new';         // new | edit | review | approve | admin | view
+let rosters = { home: [], away: [] };
+let lines = [];           // index-aligned with FLIGHTS
+let adding = null;        // {i, side, slot} while the add-a-player form is open
+let prefillNote = '';
 
-/** A flight's label the way the form names it: "1 Singles", "3 Doubles". */
-const flightName = (f) => `${f.flight} ${f.matchType}`;
+const flightName = (f) => `No. ${f.flight} ${f.matchType.toLowerCase()}`;
+const nameOf = (p) => (p ? `${p.firstName ?? p.first_name ?? ''} ${p.lastName ?? p.last_name ?? ''}`.trim() : '');
+
+// Which parts of the card the coach can change in each mode.
+const canEditSide = (side) => mode === 'new' || mode === 'edit' || mode === 'admin'
+  || (mode === 'review' && side === ourSide);
+const canEditScores = () => ['new', 'edit', 'review', 'admin'].includes(mode);
+const canAddFlights = () => ['new', 'edit', 'admin'].includes(mode);
+
+function blankLine(outcome = 'played') {
+  return { homePlayers: [], awayPlayers: [], sets: [], scoreText: '', scoreError: null, homeWon: null, outcome };
+}
+
+/** Who reported, and so who is listed home: us, unless we were the away team. */
+const weAreHome = () => site !== 'away';
 
 async function boot() {
-  const s = await requireSession();
-  if (!s) return;
-  teams = s.teams || [];
-
+  session = await requireSession();
+  if (!session) return;
+  const teams = session.teams || [];
   const teamId = lastTeam.get();
   team = teams.find((t) => Number(t.id) === teamId) || teams[0];
   if (!team) {
-    document.getElementById('signin').style.display = '';
-    document.getElementById('signin').innerHTML =
-      '<div class="notice warn">No team is assigned to this address yet.</div>';
+    const box = document.getElementById('signin');
+    box.style.display = '';
+    box.innerHTML = '<div class="notice warn">No team is linked to your email yet. Contact the site administrator.</div>';
     return;
   }
   lastTeam.set(team.id);
-
+  setSubtitle(teamLabel(team));
   document.getElementById('app').style.display = '';
   document.getElementById('actions').style.display = '';
-  setSubtitle(teamLabel(team));
 
-  lines = FLIGHTS.map(() => ({
-    homePlayers: [], awayPlayers: [], sets: [], scoreText: '',
-    scoreError: null, homeWon: null, outcome: 'played',
-  }));
-
+  lines = FLIGHTS.map(() => blankLine());
   await loadSchools();
-  buildCombo('home');
-  buildCombo('away');
 
   if (dualId) {
     await loadExisting();
   } else {
-    // The reporting coach's own team leads as the home side — most duals a
-    // coach files are ones they hosted, and it is one fewer field to fill.
-    // They can move themselves to Away; the two selectors are symmetrical.
-    await setSchool('home', Number(team.school_id));
-    const today = new Date().toISOString().slice(0, 10);
-    const input = document.getElementById('played-on');
-    input.min = `${team.year}-01-01`;
-    input.max = `${team.year}-12-31`;
-    if (today.startsWith(String(team.year))) input.value = today;
+    rosters.home = await loadRoster(team.school_id);
+    await prefillFromLastDual();
   }
-
-  document.getElementById('dual-status').onchange = render;
-  document.getElementById('save-draft').onclick = () => save(true);
-  document.getElementById('submit').onclick = () => save(false);
-
   render();
 }
 
-/**
- * Every school playing this season, gender and level.
- *
- * Deliberately not restricted to our league: non-conference duals are most of
- * the early season, and the rankings count them the same.
- */
+/** Every school playing this season and gender. */
 async function loadSchools() {
   const res = await api(`/api/admin/teams?year=${team.year}`).catch(() => null);
   if (res) {
-    schools = res.teams.filter((t) =>
-      Number(t.gender_id) === Number(team.gender_id) && t.is_jv === team.is_jv);
+    schools = res.teams.filter((t) => Number(t.gender_id) === Number(team.gender_id) && t.is_jv === team.is_jv);
   } else {
-    // The teams index is administrator-only; fall back to the public school
-    // list the rest of the site is built from.
-    const rankings = await fetch('data/processed_rankings.json').then((r) => r.json());
+    // The teams index is for administrators; everyone else reads the public list.
+    const rankings = await fetch('data/processed_rankings.json').then((r) => r.json()).catch(() => []);
     const gender = Number(team.gender_id) === 1 ? 'Boys' : 'Girls';
     const seen = new Map();
     for (const e of rankings) {
-      if (e.gender !== gender) continue;
-      if (!seen.has(e.school_id)) {
-        seen.set(e.school_id, {
-          school_id: e.school_id, school_name: e.school_name,
-          league: e.league || '', classification: e.classification || '',
-        });
-      }
+      if (e.gender !== gender || seen.has(e.school_id)) continue;
+      seen.set(e.school_id, { school_id: e.school_id, school_name: e.school_name, league: e.league || '' });
     }
     schools = [...seen.values()];
   }
@@ -312,555 +246,646 @@ async function loadSchools() {
 }
 
 const schoolById = (id) => schools.find((x) => Number(x.school_id) === Number(id));
-const sideName = (side) => {
-  const s = schoolById(document.getElementById(`${side}-school`).value);
-  return s ? s.school_name : (side === 'home' ? 'Home' : 'Away');
-};
+const schoolName = (id) => (schoolById(id) || {}).school_name || '';
+function sideSchool(side) {
+  if (dual) return Number(side === 'home' ? dual.home_school_id : dual.away_school_id);
+  const ours = Number(team.school_id);
+  return (side === 'home') === weAreHome() ? ours : opponentId;
+}
+const sideName = (side) => schoolName(sideSchool(side)) || (side === ourSide ? team.school_name : 'Opponent');
 
 /**
- * Both schools' rosters, loaded the moment a school is chosen.
- *
- * Two sources, in order. A school whose coach uses this tool has a real roster
- * behind /api/roster. Everyone else has the published ladder the Lineups page
- * writes — names only, no ids, which is enough to pick from. A school with
- * neither falls through to a plain text field.
+ * A school's players: its Matchbook roster if its coach uses Matchbook, else
+ * the published ladder (names only), this season or last. Empty means the page
+ * asks for names as text.
  */
-async function loadRoster(side, schoolId) {
-  rosters[side] = [];
-  if (!schoolId) return;
-
-  // Our own team always has a real roster behind the API. Another school has
-  // one only if its coach uses this tool.
+async function loadRoster(schoolId) {
+  if (!schoolId) return [];
   const entry = schoolById(schoolId);
-  const teamSeasonId = Number(schoolId) === Number(team.school_id)
-    ? team.id : (entry && entry.id);
+  const teamSeasonId = Number(schoolId) === Number(team.school_id) ? team.id : (entry && entry.id);
   if (teamSeasonId) {
     const res = await api(`/api/roster/${teamSeasonId}`).catch(() => null);
-    if (res && res.players) {
-      rosters[side] = res.players.filter((p) => p.active);
-      if (rosters[side].length) return;
-    }
+    const active = ((res && res.players) || []).filter((p) => p.active);
+    if (active.length) return active;
   }
-
-  // Otherwise the ladder the Lineups page publishes — names only, which is all
-  // a picker needs. Last season's is tried too: a roster mostly carries over,
-  // and picking a name that is one graduate stale beats typing all eight.
   const key = `${Number(team.gender_id) === 1 ? 1 : 2}${schoolId}`;
   for (const y of [team.year, team.year - 1]) {
     try {
-      const d = await fetch(`data/lineups/${y}/${key}.json`).then((r) => {
-        if (!r.ok) throw new Error('none');
-        return r.json();
-      });
-      const ladder = d.ladder || [];
+      const r = await fetch(`data/lineups/${y}/${key}.json`);
+      if (!r.ok) continue;
+      const ladder = (await r.json()).ladder || [];
       if (!ladder.length) continue;
-      rosters[side] = ladder.map((pl) => {
+      return ladder.map((pl) => {
         const parts = String(pl.name).trim().split(/\s+/);
-        return {
-          id: null,
-          first_name: parts.slice(0, -1).join(' '),
-          last_name: parts[parts.length - 1] || String(pl.name),
-        };
+        return { id: null, first_name: parts.slice(0, -1).join(' '), last_name: parts.at(-1) || String(pl.name), grade: '' };
       });
-      return;
-    } catch { /* try the season before, then fall through to a text field */ }
+    } catch { /* try last season, then fall back to text */ }
   }
+  return [];
 }
 
-async function setSchool(side, schoolId) {
-  const s = schoolById(schoolId);
-  document.getElementById(`${side}-school`).value = schoolId ? String(schoolId) : '';
-  document.getElementById(`${side}-search`).value = s ? s.school_name : '';
-  document.getElementById(`${side}-clear`).hidden = !schoolId;
-  await loadRoster(side, schoolId);
-  render();
-}
-
-/**
- * School picker.
- *
- * A native select with 132 schools in it is unusable on a phone — you scroll
- * past sixty names to reach yours. This types to filter, and with an empty box
- * it leads with your own league, which is who you play most.
- */
-function buildCombo(side) {
-  const search = document.getElementById(`${side}-search`);
-  const list = document.getElementById(`${side}-list`);
-  const hidden = document.getElementById(`${side}-school`);
-  const clear = document.getElementById(`${side}-clear`);
-  let active = -1;
-
-  // Whatever the other selector holds cannot be picked here.
-  const taken = () => document.getElementById(
-    `${side === 'home' ? 'away' : 'home'}-school`).value;
-
-  const groups = () => {
-    const pool = schools.filter((o) => String(o.school_id) !== String(taken()));
-    const q = search.value.trim().toLowerCase();
-    if (q) {
-      const hit = pool.filter((o) => o.school_name.toLowerCase().includes(q));
-      // Names that START with what was typed are what the person meant.
-      hit.sort((a, b) => {
-        const as = a.school_name.toLowerCase().startsWith(q) ? 0 : 1;
-        const bs = b.school_name.toLowerCase().startsWith(q) ? 0 : 1;
-        return as - bs || a.school_name.localeCompare(b.school_name);
-      });
-      return [{ label: '', items: hit.slice(0, 40) }];
-    }
-    const mine = pool.filter((o) => o.league && o.league === team.league);
-    const rest = pool.filter((o) => !mine.includes(o));
-    return [
-      ...(mine.length ? [{ label: team.league, items: mine }] : []),
-      { label: mine.length ? 'Everyone else' : '', items: rest },
-    ];
-  };
-
-  function paint() {
-    const gs = groups();
-    let i = -1;
-    list.innerHTML = gs.map((g) => {
-      const head = g.label ? `<div class="combo-head">${escapeHtml(g.label)}</div>` : '';
-      return head + g.items.map((o) => {
-        i += 1;
-        return `<button type="button" class="combo-item${i === active ? ' on' : ''}"
-                 data-id="${o.school_id}">${escapeHtml(o.school_name)}` +
-               `<span class="combo-sub">${escapeHtml(o.league || o.classification || '')}</span></button>`;
-      }).join('');
-    }).join('') || '<div class="combo-empty">No school by that name.</div>';
-
-    list.querySelectorAll('.combo-item').forEach((b) => {
-      b.onmousedown = (e) => { e.preventDefault(); setSchool(side, Number(b.dataset.id)); close(); };
-    });
+/** Start a new report with the lineup from this team's last dual. */
+async function prefillFromLastDual() {
+  const list = await api(`/api/duals?team=${team.id}`).catch(() => null);
+  const last = ((list && list.duals) || []).find((d) => Number(d.flight_count) > 0);
+  if (!last) return;
+  const full = await api(`/api/duals/${last.id}`).catch(() => null);
+  if (!full || !full.dual) return;
+  const wasHome = Number(full.dual.home_school_id) === Number(team.school_id);
+  let filled = 0;
+  for (const line of full.dual.lines) {
+    const i = FLIGHTS.findIndex((f) => f.matchType === line.match_type && f.flight === Number(line.flight));
+    const ours = (wasHome ? line.homePlayers : line.awayPlayers) || [];
+    if (i < 0 || !ours.length) continue;
+    lines[i].homePlayers = ours.map((p) => ({ id: p.id, firstName: p.firstName, lastName: p.lastName }));
+    filled += 1;
   }
-
-  function open() { list.hidden = false; active = -1; paint(); }
-  function close() { list.hidden = true; }
-
-  search.oninput = () => {
-    // Typing after a pick means they are changing their mind.
-    if (hidden.value) { hidden.value = ''; clear.hidden = true; rosters[side] = []; render(); }
-    open();
-  };
-  search.onfocus = open;
-  search.onblur = () => setTimeout(close, 120);
-  search.onkeydown = (e) => {
-    const items = [...list.querySelectorAll('.combo-item')];
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (list.hidden) return open();
-      active = Math.max(0, Math.min(items.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)));
-      paint();
-      items[active]?.scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter') {
-      const pick = items[active] || (items.length === 1 ? items[0] : null);
-      if (!list.hidden && pick) { e.preventDefault(); setSchool(side, Number(pick.dataset.id)); close(); }
-    } else if (e.key === 'Escape') { close(); }
-  };
-  clear.onclick = () => {
-    hidden.value = ''; search.value = ''; clear.hidden = true;
-    rosters[side] = []; render(); search.focus();
-  };
+  if (filled) {
+    const opp = wasHome ? last.away_name : last.home_name;
+    prefillNote = `Lineup from your ${fmtDate(last.played_on)} match${opp ? ` against ${opp}` : ''}. Change anyone who didn't play.`;
+  }
 }
 
 async function loadExisting() {
-  const { dual } = await api(`/api/duals/${dualId}`);
-  loadedUpdatedAt = dual.updated_at;
-  readOnly = Number(dual.home_school_id) !== Number(team.school_id);
+  dual = (await api(`/api/duals/${dualId}`)).dual;
+  ourSide = Number(dual.home_school_id) === Number(team.school_id) ? 'home' : 'away';
+  const home = ourSide === 'home';
+  if (dual.status === 'draft') mode = home ? 'edit' : 'view';
+  else if (dual.status === 'reported') mode = home ? 'edit' : 'review';
+  else if (dual.status === 'returned') mode = home ? 'approve' : 'view';
+  else mode = 'view';
 
-  document.getElementById('played-on').value = String(dual.played_on).slice(0, 10);
-  document.getElementById('match-type').value = dual.is_postseason ? 'postseason'
-    : (dual.conference === false ? 'nonconference' : 'conference');
-  if (dual.result_status) document.getElementById('dual-status').value = dual.result_status;
+  [rosters.home, rosters.away] = await Promise.all([
+    loadRoster(dual.home_school_id), loadRoster(dual.away_school_id)]);
 
-  await setSchool('home', Number(dual.home_school_id));
-  await setSchool('away', Number(dual.away_school_id));
-
-  // A flight absent from a saved dual was not contested — that is what absence
-  // means in the store — so start everything not played and fill in what is there.
-  lines.forEach((l) => { l.outcome = 'skipped'; });
-
+  // A flight missing from a saved match was not played; it stays blank.
+  lines = FLIGHTS.map(() => blankLine());
   for (const line of dual.lines) {
-    const idx = FLIGHTS.findIndex((f) =>
-      f.matchType === line.match_type && f.flight === Number(line.flight));
-    if (idx < 0) continue;
-    lines[idx] = {
-      homePlayers: line.homePlayers, awayPlayers: line.awayPlayers,
-      sets: line.sets, scoreText: formatScore(line.sets), scoreError: null,
+    const i = FLIGHTS.findIndex((f) => f.matchType === line.match_type && f.flight === Number(line.flight));
+    if (i < 0) continue;
+    lines[i] = {
+      homePlayers: line.homePlayers.map((p) => ({ ...p })),
+      awayPlayers: line.awayPlayers.map((p) => ({ ...p })),
+      sets: line.sets, scoreText: formatScore(orientSets(line.sets, line.home_won)), scoreError: null,
       homeWon: line.home_won, outcome: line.finish || 'played',
     };
   }
-
-  if (readOnly) {
-    document.getElementById('banner').innerHTML =
-      '<div class="notice warn">The home team reports this dual. You can review ' +
-      'it here and confirm or dispute it from your inbox.</div>';
-    document.getElementById('save-draft').style.display = 'none';
-    document.getElementById('submit').style.display = 'none';
-  }
+  renderChrome({ title: mode === 'review' || mode === 'approve' ? 'Review match' : 'Match', subtitle: teamLabel(team) });
 }
 
 // ---------------------------------------------------------------------------
 // Rendering
 // ---------------------------------------------------------------------------
 
-/** One player control: a select off the roster, or a text field when there is none. */
+function render() {
+  renderDetails();
+  renderBanner();
+
+  const awayNew = mode === 'new' && site === 'away';
+  document.getElementById('flights').style.display = awayNew ? 'none' : '';
+  document.getElementById('away-note').innerHTML = awayNew
+    ? `<div class="notice">The home team reports this match. It will appear on
+       <a href="coach.html?team=${team.id}">your team page</a> for you to review. If the home team
+       doesn't use Matchbook, contact the site administrator.</div>`
+    : '';
+
+  const singles = [];
+  const doubles = [];
+  FLIGHTS.forEach((f, i) => {
+    // Blank flights weren't played. A report being written shows all eight;
+    // one being reviewed or read shows only the flights that have a result.
+    if (!lineTouched(lines[i]) && !canAddFlights()) return;
+    (f.matchType === 'Singles' ? singles : doubles).push(flightCard(f, i));
+  });
+  document.getElementById('singles').innerHTML = singles.join('') || '<p class="note">No singles results.</p>';
+  document.getElementById('doubles').innerHTML = doubles.join('') || '<p class="note">No doubles results.</p>';
+
+  const root = document.getElementById('flights');
+  root.querySelectorAll('.js-player').forEach((el) => { el.onchange = onPlayerPick; });
+  root.querySelectorAll('.js-name').forEach((el) => { el.onchange = onNameType; });
+  root.querySelectorAll('.js-score').forEach((el) => { el.oninput = onScoreType; });
+  root.querySelectorAll('.js-outcome').forEach((el) => { el.onchange = onOutcome; });
+  root.querySelectorAll('.js-winner').forEach((el) => { el.onchange = onWinner; });
+  root.querySelectorAll('.js-add-save').forEach((el) => { el.onclick = onAddSave; });
+  root.querySelectorAll('.js-add-cancel').forEach((el) => { el.onclick = () => { adding = null; render(); }; });
+  const first = root.querySelector('.add-player input');
+  if (first) first.focus();
+
+  renderActions();
+}
+
+function renderDetails() {
+  const box = document.getElementById('details');
+  if (mode === 'new') {
+    box.innerHTML = `
+      <div class="field md-3 lg-3">
+        <label for="played-on">Date</label>
+        <input type="date" id="played-on" min="${team.year}-01-01" max="${team.year}-12-31">
+      </div>
+      <div class="field md-5 lg-5">
+        <label for="opp-search">Opponent</label>
+        <div class="combo">
+          <input type="text" id="opp-search" autocomplete="off" placeholder="Search schools">
+          <button type="button" class="combo-clear" id="opp-clear" aria-label="Clear opponent" hidden>&times;</button>
+          <div class="combo-list" id="opp-list" hidden></div>
+        </div>
+      </div>
+      <div class="field md-8 lg-4">
+        <span class="label" id="where-label">Site</span>
+        <div class="where" role="radiogroup" aria-labelledby="where-label">
+          ${['home', 'away', 'neutral'].map((v) => `<label><input type="radio" name="where" value="${v}"${site === v ? ' checked' : ''}>
+            <span>${v[0].toUpperCase()}${v.slice(1)}</span></label>`).join('')}
+        </div>
+      </div>
+      <div class="field md-8 lg-12">
+        <label class="check"><input type="checkbox" id="postseason"> Postseason</label>
+      </div>`;
+    const date = document.getElementById('played-on');
+    const today = new Date().toISOString().slice(0, 10);
+    date.value = box.dataset.date || (today.startsWith(String(team.year)) ? today : '');
+    date.onchange = () => { box.dataset.date = date.value; };
+    document.getElementById('postseason').checked = box.dataset.post === '1';
+    document.getElementById('postseason').onchange = (e) => { box.dataset.post = e.target.checked ? '1' : ''; };
+    box.querySelectorAll('input[name="where"]').forEach((r) => {
+      r.onchange = () => { site = r.value; render(); };
+    });
+    buildOpponentCombo();
+    return;
+  }
+  const status = statusFor(dual.status, ourSide);
+  box.innerHTML = `
+    <div class="field md-3 lg-3"><span class="label">Date</span><span class="value">${escapeHtml(fmtDate(dual.played_on, { day: true }))}</span></div>
+    <div class="field md-5 lg-5"><span class="label">Teams</span>
+      <span class="value">${escapeHtml(dual.venue === 'neutral'
+        ? `${sideName('home')} vs. ${sideName('away')} (neutral site)`
+        : `${sideName('away')} at ${sideName('home')}`)}</span></div>
+    <div class="field md-8 lg-4"><span class="label">Status</span>
+      <span class="value"><span class="tag ${status.kind}">${escapeHtml(status.label)}</span></span></div>`;
+}
+
+function renderBanner() {
+  const el = document.getElementById('banner');
+  if (mode === 'new') {
+    el.innerHTML = prefillNote && site !== 'away' ? `<div class="notice">${escapeHtml(prefillNote)}</div>` : '';
+    return;
+  }
+  const home = sideName('home');
+  const away = sideName('away');
+  const msg = {
+    edit: dual.status === 'draft'
+      ? 'Draft. Submit it when you finish.'
+      : `Waiting for ${away} to review. You can make changes until then.`,
+    review: `${home} reported this match. Add your players and check the scores. If you change a score,
+      ${home} approves the change before the result is final.`,
+    approve: `${away} changed a score. Approve to make the result final. For any other correction,
+      contact the site administrator.`,
+    admin: 'Editing as administrator. The result stays final.',
+    view: statusFor(dual.status, ourSide).text
+      + (dual.status === 'confirmed' ? ' To change it, contact the site administrator.' : ''),
+  }[mode];
+  const kind = mode === 'review' || mode === 'approve' ? 'warn' : (dual.status === 'confirmed' ? 'ok' : '');
+  el.innerHTML = `<div class="notice ${kind}">${escapeHtml(msg)}</div>`;
+}
+
+function flightCard(f, i) {
+  const line = lines[i];
+  const editing = canEditScores();
+  const winner = decidedSide(line);
+
+  let head;
+  if (editing) {
+    const options = OUTCOMES
+      .map((o) => `<option value="${o.key}"${line.outcome === o.key ? ' selected' : ''}>${o.label}</option>`).join('');
+    head = `<select class="js-outcome" data-line="${i}" aria-label="${escapeHtml(flightName(f))} result">${options}</select>`;
+  } else {
+    const label = (OUTCOMES.find((o) => o.key === line.outcome) || {}).label;
+    head = `<span class="result">${line.outcome === 'played' ? '' : escapeHtml(label)}</span>`;
+  }
+
+  const body = `
+    ${sideBlock(i, 'home', f, winner)}
+    ${sideBlock(i, 'away', f, winner)}
+    ${scoreBlock(i)}`;
+
+  return `<article class="flight" aria-labelledby="fl-${i}">
+    <div class="flight-head"><h3 id="fl-${i}">${escapeHtml(flightName(f))}</h3>${head}</div>
+    ${body}
+  </article>`;
+}
+
+function sideBlock(i, side, f, winner) {
+  const line = lines[i];
+  const doubles = f.matchType === 'Doubles';
+  const label = `${escapeHtml(sideName(side))}${winner === side && !canEditScores() ? ' <span class="won">· winner</span>' : ''}`;
+  if (AWARDED.has(line.outcome) && line.homeWon !== null && line.homeWon !== (side === 'home')) {
+    return `<div class="side"><span class="who">${label}</span><span class="names none">No player</span></div>`;
+  }
+  if (!canEditSide(side)) {
+    const names = line[`${side}Players`].map(nameOf).filter(Boolean);
+    return `<div class="side"><span class="who">${label}</span>
+      <span class="names${names.length ? '' : ' none'}">${escapeHtml(names.join(' / ') || 'Not entered')}</span></div>`;
+  }
+  const slots = doubles ? [0, 1] : [0];
+  const open = adding && adding.i === i && adding.side === side;
+  return `<div class="side"><span class="who" id="who-${i}-${side}">${label}</span>
+    <div class="pair">${slots.map((slot) => playerControl(i, side, slot, doubles)).join('')}</div>
+    ${open ? addForm() : ''}</div>`;
+}
+
 function playerControl(i, side, slot, doubles) {
   const roster = rosters[side];
   const chosen = lines[i][`${side}Players`][slot];
-  const label = `${sideName(side)} player`;
-
+  const aria = `${sideName(side)}, ${doubles ? `player ${slot + 1}` : 'player'}`;
   if (!roster.length) {
-    const value = chosen ? `${chosen.firstName} ${chosen.lastName}`.trim() : '';
-    return `<input type="text" class="js-name"
-                   placeholder="${doubles ? `Player ${slot + 1}` : 'Player name'}"
-                   aria-label="${escapeHtml(label)}"
-                   data-line="${i}" data-side="${side}" data-slot="${slot}"
-                   value="${escapeHtml(value)}">`;
+    return `<input type="text" class="js-name" placeholder="${doubles ? `Player ${slot + 1} name` : 'Player name'}"
+      aria-label="${escapeHtml(aria)}" data-line="${i}" data-side="${side}" data-slot="${slot}"
+      value="${escapeHtml(nameOf(chosen))}">`;
   }
-
-  const name = (p) => `${p.last_name}, ${p.first_name}`.replace(/,\s*$/, '');
-  const isChosen = (p) => chosen && (p.id != null
+  const same = (p) => chosen && (p.id != null && chosen.id != null
     ? Number(p.id) === Number(chosen.id)
-    : `${p.first_name} ${p.last_name}`.trim() === `${chosen.firstName} ${chosen.lastName}`.trim());
-
-  const opts = roster.map((p, n) =>
-    `<option value="${n}"${isChosen(p) ? ' selected' : ''}>${escapeHtml(name(p))}</option>`).join('');
-  return `<select class="js-player" aria-label="${escapeHtml(label)}"
-                  data-line="${i}" data-side="${side}" data-slot="${slot}">
-            <option value="">${doubles ? `Player ${slot + 1}` : 'Select player'}</option>${opts}</select>`;
-}
-
-function sideCell(i, side, doubles) {
-  const line = lines[i];
-  // On a forfeit or a default the side that could not field anybody has no
-  // player to name, so only the side that took the point gets controls.
-  if (AWARDED.has(line.outcome)) {
-    const took = line.homeWon === (side === 'home');
-    if (line.homeWon === null || !took) return '<span class="awarded">&mdash;</span>';
-  }
-  const slots = doubles ? [0, 1] : [0];
-  return `<div class="pair">${slots.map((slot) => playerControl(i, side, slot, doubles)).join('')}</div>`;
-}
-
-/** Won by <school>, for flights the score cannot decide. */
-function winnerPicker(i, f, homeName, awayName) {
-  const line = lines[i];
-  const sel = (v) => (line.homeWon === v ? ' selected' : '');
-  return `<select class="js-award" data-line="${i}"
-                  aria-label="${escapeHtml(flightName(f))} won by">
-      <option value=""${line.homeWon === null || line.homeWon === undefined ? ' selected' : ''}>Won by…</option>
-      <option value="home"${sel(true)}>${escapeHtml(homeName)}</option>
-      <option value="away"${sel(false)}>${escapeHtml(awayName)}</option>
-    </select>`;
-}
-
-function render() {
-  const homeName = sideName('home');
-  const awayName = sideName('away');
-  document.getElementById('th-home').textContent = homeName;
-  document.getElementById('th-away').textContent = awayName;
-
-  const status = document.getElementById('dual-status').value;
-  const lineupCard = document.getElementById('lineup-card');
-  // A postponed or cancelled dual has no card to fill in.
-  lineupCard.style.display = status === 'completed' ? '' : 'none';
-  document.getElementById('submit').textContent =
-    status === 'completed' ? 'Submit result' : 'Save match';
-
-  const mount = document.getElementById('card');
-  mount.innerHTML = FLIGHTS.map((f, i) => {
-    const line = lines[i];
-    const doubles = f.matchType === 'Doubles';
-    const first = doubles && f.flight === 1;
-    const off = line.outcome === 'skipped';
-
-    const statusSel =
-      `<select class="js-outcome" data-line="${i}" aria-label="${escapeHtml(flightName(f))} status">` +
-      OUTCOMES.map((o) =>
-        `<option value="${o.key}"${line.outcome === o.key ? ' selected' : ''}>${o.label}</option>`
-      ).join('') + '</select>';
-
-    // A forfeit or a default has no score, so the Score cell asks the only
-    // question left: which team took the point. A retirement keeps its score
-    // but still needs a winner, since the last set does not decide it.
-    let scoreCell;
-    if (off) {
-      scoreCell = '<span class="awarded">&mdash;</span>';
-    } else if (AWARDED.has(line.outcome)) {
-      scoreCell = `${winnerPicker(i, f, homeName, awayName)}`;
-    } else {
-      scoreCell = `<input type="text" class="sc-in js-score${line.scoreError ? ' bad' : ''}"
-                inputmode="text" autocomplete="off" placeholder="6-4, 6-2"
-                aria-label="${escapeHtml(flightName(f))} score"
-                data-line="${i}" value="${escapeHtml(line.scoreText)}">
-         ${line.scoreError ? `<div class="scerr">${escapeHtml(line.scoreError)}</div>` : ''}
-         ${line.outcome === 'retired'
-           ? `${winnerPicker(i, f, homeName, awayName)}` : ''}`;
-    }
-
-    const cells = off
-      ? `<td data-label="${escapeHtml(homeName)}"><span class="awarded">&mdash;</span></td>
-         <td data-label="${escapeHtml(awayName)}"><span class="awarded">&mdash;</span></td>
-         <td class="score" data-label="Score"><span class="awarded">&mdash;</span></td>`
-      : `<td data-label="${escapeHtml(homeName)}">${sideCell(i, 'home', doubles)}</td>
-         <td data-label="${escapeHtml(awayName)}">${sideCell(i, 'away', doubles)}</td>
-         <td class="score" data-label="Score">${scoreCell}</td>`;
-
-    return `<tr class="${first ? 'dline' : ''}">
-      <td class="flight">${escapeHtml(flightName(f))}</td>
-      ${cells}
-      <td class="st" data-label="Status">${statusSel}</td>
-    </tr>`;
+    : nameOf(p).toLowerCase() === nameOf(chosen).toLowerCase());
+  const opts = roster.map((p, n) => {
+    const grade = p.grade ? ` (${p.grade})` : '';
+    return `<option value="${n}"${same(p) ? ' selected' : ''}>${escapeHtml(`${p.last_name}, ${p.first_name}`.replace(/,\s*$/, '') + grade)}</option>`;
   }).join('');
-
-  if (readOnly) {
-    mount.querySelectorAll('input, select, button').forEach((el) => { el.disabled = true; });
-  }
-
-  mount.querySelectorAll('.js-player').forEach((el) => { el.onchange = onPlayerChange; });
-  mount.querySelectorAll('.js-name').forEach((el) => { el.onchange = onNameChange; });
-  mount.querySelectorAll('.js-score').forEach((el) => { el.oninput = onScoreChange; });
-  mount.querySelectorAll('.js-outcome').forEach((el) => { el.onchange = onOutcomeChange; });
-  mount.querySelectorAll('.js-award').forEach((el) => { el.onchange = onAward; });
-
-  updateTally();
+  return `<select class="js-player" aria-label="${escapeHtml(aria)}" data-line="${i}" data-side="${side}" data-slot="${slot}">
+    <option value="">${doubles ? `Choose player ${slot + 1}` : 'Choose a player'}</option>${opts}
+    <option value="__new">Add a player…</option></select>`;
 }
 
-function onOutcomeChange(e) {
-  const i = Number(e.target.dataset.line);
-  const next = e.target.value;
-  lines[i].outcome = next;
-  if (AWARDED.has(next) || next === 'skipped') {
-    lines[i].sets = [];
-    lines[i].scoreText = '';
-    lines[i].scoreError = null;
-  }
-  if (next === 'played' || next === 'skipped') lines[i].homeWon = null;
-  render();
+function addForm() {
+  return `<div class="add-player" role="group" aria-label="Add a player">
+    <label>First name <input type="text" id="np-first" autocomplete="off"></label>
+    <label>Last name <input type="text" id="np-last" autocomplete="off"></label>
+    <label>Grade <select id="np-grade"><option value="">Not sure</option>
+      ${GRADES.map((g) => `<option value="${g}">${g}</option>`).join('')}</select></label>
+    <div class="buttons"><button class="primary js-add-save" type="button">Add player</button>
+      <button class="js-add-cancel" type="button">Cancel</button></div>
+    <div class="scerr" id="np-error"></div>
+  </div>`;
 }
 
-function onAward(e) {
+function scoreBlock(i) {
+  const line = lines[i];
+  if (!canEditScores()) {
+    const text = resultText(line.sets, line.homeWon, line.outcome === 'played' ? null : line.outcome);
+    return `<div class="score-row"><span class="score-text">${escapeHtml(text || '—')}</span></div>`;
+  }
+  // Tennis writes a score from the winner's side, so the winner comes first.
+  const pick = (side) => `<label><input type="radio" class="js-winner" name="win-${i}" data-line="${i}" value="${side}"
+      ${line.homeWon === (side === 'home') ? ' checked' : ''}> <span>${escapeHtml(sideName(side))}</span></label>`;
+  const winner = `<fieldset class="winner"><legend>Winner</legend>${pick('home')}${pick('away')}</fieldset>`;
+  if (AWARDED.has(line.outcome)) return winner;
+  return `${winner}<div class="score-row">
+    <label for="sc-${i}">Score, winner first</label>
+    <input type="text" id="sc-${i}" class="js-score${line.scoreError ? ' bad' : ''}" data-line="${i}"
+      inputmode="text" autocomplete="off" placeholder="6-4, 6-2" value="${escapeHtml(line.scoreText)}"
+      aria-describedby="sc-${i}-err">
+    <div class="scerr" id="sc-${i}-err">${escapeHtml(line.scoreError || '')}</div>
+  </div>`;
+}
+
+/** 'home' | 'away' | null: who took a flight, however it was decided. */
+function decidedSide(line) {
+  if (line.homeWon === true) return 'home';
+  if (line.homeWon === false) return 'away';
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Editing
+// ---------------------------------------------------------------------------
+
+function onOutcome(e) {
   const i = Number(e.target.dataset.line);
-  const v = e.target.value;
-  lines[i].homeWon = v === '' ? null : v === 'home';
+  lines[i].outcome = e.target.value;
   if (AWARDED.has(lines[i].outcome)) {
-    // Clear the side that could not field anybody; there was nobody there.
-    lines[i][lines[i].homeWon ? 'awayPlayers' : 'homePlayers'] = [];
-  }
+    Object.assign(lines[i], { sets: [], scoreText: '', scoreError: null });
+    clearLoser(i);
+  } else applyScore(i);
   render();
 }
 
-function onPlayerChange(e) {
-  const { line, side, slot } = e.target.dataset;
-  const idx = e.target.value;
-  const list = lines[line][`${side}Players`];
-  if (idx === '') { list.splice(Number(slot), 1); }
-  else {
-    const p = rosters[side][Number(idx)];
-    list[Number(slot)] = { id: p.id ?? undefined, firstName: p.first_name, lastName: p.last_name };
-  }
-  updateTally();
+function onWinner(e) {
+  const i = Number(e.target.dataset.line);
+  lines[i].homeWon = e.target.value === 'home';
+  if (AWARDED.has(lines[i].outcome)) { clearLoser(i); render(); return; }
+  applyScore(i);
+  render();
 }
 
-function onNameChange(e) {
-  const { line, side, slot } = e.target.dataset;
-  const text = e.target.value.trim().replace(/\s+/g, ' ');
-  const list = lines[line][`${side}Players`];
-  if (!text) { list.splice(Number(slot), 1); return; }
-  const parts = text.split(' ');
-  // A single word goes in as the surname; a coach writing "Nguyen" for a player
-  // they only know by one name should not be blocked.
-  list[Number(slot)] = parts.length > 1
-    ? { firstName: parts.slice(0, -1).join(' '), lastName: parts[parts.length - 1] }
-    : { firstName: '', lastName: text };
-  updateTally();
+/** On a default or forfeit the losing side had nobody play. */
+function clearLoser(i) {
+  if (lines[i].homeWon !== null) lines[i][lines[i].homeWon ? 'awayPlayers' : 'homePlayers'] = [];
 }
 
 /**
- * The score is one text field, parsed as it is typed.
- *
- * Re-rendering on every keystroke would steal focus mid-score, so the error
- * message and the field's own state are patched in place and the rest of the
- * table is left alone.
+ * Read the typed score, winner first, into sets stored home first. Without a
+ * winner yet, the score waits: it can't be turned around until we know whose
+ * games come first.
  */
-function onScoreChange(e) {
+function applyScore(i) {
+  const line = lines[i];
+  const retired = line.outcome === 'retired';
+  const { sets, error } = parseScore(line.scoreText, { retired });
+  let problem = error;
+  if (!problem && sets.length && !retired && lineWinner(sets) === 'away') {
+    problem = 'Put the winner\'s games first.';
+  }
+  line.scoreError = problem;
+  line.sets = problem || line.homeWon == null ? [] : orientSets(sets, line.homeWon);
+}
+
+function onPlayerPick(e) {
+  const { line, side, slot } = e.target.dataset;
+  const list = lines[line][`${side}Players`];
+  if (e.target.value === '__new') {
+    adding = { i: Number(line), side, slot: Number(slot) };
+    render();
+    return;
+  }
+  if (e.target.value === '') list.splice(Number(slot), 1);
+  else {
+    const p = rosters[side][Number(e.target.value)];
+    list[Number(slot)] = { id: p.id ?? undefined, firstName: p.first_name, lastName: p.last_name, grade: p.grade || '' };
+  }
+  renderActions();
+}
+
+/** Add a new player to a team, right where they are needed. Saved with the dual. */
+function onAddSave() {
+  const first = document.getElementById('np-first').value.trim().replace(/\s+/g, ' ');
+  const last = document.getElementById('np-last').value.trim().replace(/\s+/g, ' ');
+  const grade = document.getElementById('np-grade').value;
+  const err = document.getElementById('np-error');
+  if (!first || !last) { err.textContent = 'Enter a first and last name.'; return; }
+  const { i, side, slot } = adding;
+  const roster = rosters[side];
+  let p = roster.find((x) => nameOf(x).toLowerCase() === `${first} ${last}`.toLowerCase());
+  if (!p) {
+    p = { id: null, first_name: first, last_name: last, grade };
+    roster.push(p);
+    roster.sort((a, b) => a.last_name.localeCompare(b.last_name) || a.first_name.localeCompare(b.first_name));
+  }
+  lines[i][`${side}Players`][slot] = { id: p.id ?? undefined, firstName: p.first_name, lastName: p.last_name, grade: p.grade || grade };
+  adding = null;
+  render();
+}
+
+function onNameType(e) {
+  const { line, side, slot } = e.target.dataset;
+  const text = e.target.value.trim().replace(/\s+/g, ' ');
+  const list = lines[line][`${side}Players`];
+  if (!text) { list.splice(Number(slot), 1); renderActions(); return; }
+  const parts = text.split(' ');
+  list[Number(slot)] = parts.length > 1
+    ? { firstName: parts.slice(0, -1).join(' '), lastName: parts.at(-1) }
+    : { firstName: '', lastName: text };
+  renderActions();
+}
+
+/** Parse the score as it is typed, without redrawing the card (that would steal focus). */
+function onScoreType(e) {
   const i = Number(e.target.dataset.line);
-  const { sets, error } = parseScore(e.target.value);
   lines[i].scoreText = e.target.value;
-  lines[i].scoreError = error;
-  lines[i].sets = error ? [] : sets;
-  if (lines[i].outcome === 'played') lines[i].homeWon = null;   // derived from the sets
-
+  applyScore(i);
+  const error = lines[i].scoreError;
   e.target.classList.toggle('bad', !!error);
-  const cell = e.target.closest('td');
-  const existing = cell.querySelector('.scerr');
-  if (existing) existing.remove();
-  if (error) {
-    const div = document.createElement('div');
-    div.className = 'scerr';
-    div.textContent = error;
-    e.target.insertAdjacentElement('afterend', div);
-  }
-  updateTally();
+  document.getElementById(`sc-${i}-err`).textContent = error || '';
+  renderActions();
 }
 
-function updateTally() {
-  const { home, away } = cardScore(lines);
-  document.getElementById('live-score').innerHTML = `${home}&ndash;${away}`;
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
 
-  // A level card goes to sets, then games — both already typed, so the coach is
-  // told the outcome rather than asked to nominate one. A card level on all
-  // three stays a tie, which is a real result and not an error.
-  const tb = (home + away) > 0 ? cardTiebreak(lines) : null;
-  const tbEl = document.getElementById('live-tb');
-  if (!tb) {
-    tbEl.textContent = '';
-    tbEl.className = 'small';
-  } else if (tb.basis === null) {
-    tbEl.textContent = 'Tied on sets and games';
-    tbEl.className = 'small t-muted';
-  } else {
-    const winner = tb.homeWon ? sideName('home') : sideName('away');
-    tbEl.textContent = `${winner} takes the ${tb.basis} tiebreaker `
-      + `${tb.homeWon ? tb.home : tb.away}–${tb.homeWon ? tb.away : tb.home}`;
-    tbEl.className = 'small tb-win';
-  }
+function renderActions() {
+  const home = sideName('home');
+  const away = sideName('away');
+  const { home: h, away: a } = cardScore(lines);
+  document.getElementById('tally').textContent = `${home} ${h}, ${away} ${a}`;
 
-  const decided = lines.filter(decidedSide).length;
-  const skipped = lines.filter((l) => l.outcome === 'skipped').length;
-  document.getElementById('live-label').textContent =
-    `${decided} of ${8 - skipped} flights entered`;
+  const tb = (h + a) > 0 ? cardTiebreak(lines) : null;
+  let hint = '';
+  if (tb && tb.basis) hint = `Tied on flights. ${tb.homeWon ? home : away} wins on ${tb.basis}, ${Math.max(tb.home, tb.away)}-${Math.min(tb.home, tb.away)}.`;
+  else if (tb) hint = 'Tied on flights, sets and games.';
 
-  // The bottom-up forfeit rule is shown as it happens rather than saved
-  // against, so a coach finds out while the card is in front of them.
-  const problems = cardProblems(lines);
+  const problems = canEditScores() ? cardProblems(lines) : [];
   document.getElementById('card-problems').innerHTML = problems.length
-    ? `<div class="notice error">${escapeHtml(problems[0])}</div>` : '';
-}
+    ? `<div class="notice warn">${escapeHtml(problems[0])}</div>` : '';
 
-/** 'home' | 'away' | null — who took this flight, however it was decided. */
-function decidedSide(line) {
-  if (line.outcome === 'skipped') return null;
-  if (line.homeWon === true) return 'home';
-  if (line.homeWon === false) return 'away';
-  return line.outcome === 'played' ? lineWinner(line.sets) : null;
-}
-
-// ---------------------------------------------------------------------------
-// Saving
-// ---------------------------------------------------------------------------
-
-function buildPayload(draft) {
-  const homeSchoolId = Number(document.getElementById('home-school').value);
-  const awaySchoolId = Number(document.getElementById('away-school').value);
-  if (!homeSchoolId) throw new Error('Choose a home team.');
-  if (!awaySchoolId) throw new Error('Choose an away team.');
-  if (homeSchoolId === awaySchoolId) throw new Error('A team cannot play itself.');
-  if (homeSchoolId !== Number(team.school_id) && awaySchoolId !== Number(team.school_id)) {
-    throw new Error(`One of the two teams has to be ${team.school_name}.`);
+  const buttons = [];
+  if (mode === 'new' && site !== 'away') {
+    buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit', 'primary']);
+  } else if (mode === 'edit') {
+    if (dual.status === 'draft') buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit', 'primary']);
+    else buttons.push(['submit', 'Save changes', 'primary']);
+  } else if (mode === 'review') {
+    const changed = scoresChanged();
+    hint = changed === true
+      ? `You changed a score. ${home} approves it next.`
+      : 'Approving makes the result final.';
+    buttons.push(['review', changed === true ? `Send to ${home}` : 'Approve', 'primary']);
+  } else if (mode === 'approve') {
+    hint = 'Approving makes the result final.';
+    buttons.push(['approve', 'Approve', 'primary']);
+  } else if (mode === 'admin') {
+    buttons.push(['admin-save', 'Save changes', 'primary']);
+  } else if (mode === 'view' && session.coach.isAdmin && dual && ['confirmed', 'returned'].includes(dual.status)) {
+    buttons.push(['admin-edit', 'Edit as administrator', '']);
   }
-  const playedOn = document.getElementById('played-on').value;
-  if (!playedOn) throw new Error('Choose a date.');
+  document.getElementById('hint').textContent = hint;
+  const host = document.getElementById('buttons');
+  host.innerHTML = buttons.map(([id, label, cls]) => `<button type="button" id="${id}" class="${cls}">${escapeHtml(label)}</button>`).join('');
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+  on('save-draft', () => save(true));
+  on('submit', () => save(false));
+  on('review', sendReview);
+  on('approve', approve);
+  on('admin-save', () => save(false));
+  on('admin-edit', () => { mode = 'admin'; render(); });
+  document.getElementById('actions').style.display = buttons.length || h + a ? '' : 'none';
+}
 
-  const matchType = document.getElementById('match-type').value;
-  const resultStatus = document.getElementById('dual-status').value;
+/** In review: true when the away coach changed a score, null if the card won't build yet. */
+function scoresChanged() {
+  try {
+    return reviewChange(dual.lines, buildLines()).scoresChanged === true;
+  } catch { return null; }
+}
 
-  const payload = {
-    year: team.year,
-    genderId: Number(team.gender_id),
-    isJv: !!team.is_jv,
-    playedOn,
-    homeSchoolId,
-    awaySchoolId,
-    isPostseason: matchType === 'postseason',
-    conference: matchType === 'conference',
-    venue: document.getElementById('venue').value,
-    resultStatus,
-    draft,
-    updatedAt: loadedUpdatedAt,
-    lines: [],
-  };
-
-  // A postponed or cancelled dual is the match record and nothing else.
-  if (resultStatus !== 'completed') return payload;
-
-  const problems = cardProblems(lines);
-  if (problems.length) throw new Error(problems[0]);
-
+/**
+ * The match as the API takes it. Throws a message a coach can act on.
+ *
+ * Blank flights weren't played and are left out: coaches decide how many
+ * flights a match has. A draft keeps what has a winner. A submitted match
+ * needs a winner on every flight, and a score on every completed one. The home
+ * coach may leave the other team's players blank; the away coach adds them
+ * when they review.
+ */
+function buildLines(draft = false) {
+  const out = [];
   FLIGHTS.forEach((f, i) => {
     const line = lines[i];
-    // A flight that was not played is simply not sent. Absence is how "nobody
-    // contested this position" is stored, and it keeps the flight out of the
-    // denominator.
-    if (line.outcome === 'skipped') return;
-    if (line.scoreError) throw new Error(`${flightName(f)}: ${line.scoreError}`);
-
-    const sets = AWARDED.has(line.outcome) ? [] : line.sets;
-
-    if (AWARDED.has(line.outcome)) {
-      if (line.homeWon === null || line.homeWon === undefined) {
-        throw new Error(`${flightName(f)}: say which team took the point.`);
-      }
-    } else if (line.outcome === 'retired') {
-      if (line.homeWon === null || line.homeWon === undefined) {
-        throw new Error(`${flightName(f)}: say which player won after the retirement.`);
-      }
-      if (!line.homePlayers.length || !line.awayPlayers.length) {
-        throw new Error(`${flightName(f)}: name both players.`);
-      }
-    } else if (!sets.length || !line.homePlayers.length || !line.awayPlayers.length) {
-      return;
+    if (!lineTouched(line)) return;
+    const name = flightName(f).replace(/^n/, 'N');
+    if (line.scoreError) throw new Error(`${name}: ${line.scoreError}`);
+    if (line.homeWon == null) {
+      if (draft) return;
+      throw new Error(`${name}: choose the winner.`);
     }
-
-    const winner = line.outcome === 'played' ? lineWinner(sets) : (line.homeWon ? 'home' : 'away');
-    payload.lines.push({
-      matchType: f.matchType,
-      flight: f.flight,
-      homeWon: winner === null ? null : winner === 'home',
+    const awarded = AWARDED.has(line.outcome);
+    const sets = awarded ? [] : line.sets;
+    if (line.outcome === 'played' && !sets.length && !draft) {
+      throw new Error(`${name}: enter the score.`);
+    }
+    const need = f.matchType === 'Doubles' ? 2 : 1;
+    for (const side of ['home', 'away']) {
+      if (awarded && line.homeWon !== (side === 'home')) continue;   // nobody played
+      const have = line[`${side}Players`].filter(Boolean).length;
+      const optional = side === 'away' && mode !== 'review' && have === 0;
+      if (!optional && have < need) {
+        const who = side === ourSide ? 'your' : `${sideName(side)}'s`;
+        throw new Error(`${name}: choose ${who} player${need === 2 ? 's' : ''}.`);
+      }
+    }
+    out.push({
+      matchType: f.matchType, flight: f.flight,
+      homeWon: line.homeWon,
       finish: line.outcome === 'played' ? null : line.outcome,
-      homePlayers: line.homePlayers,
-      awayPlayers: line.awayPlayers,
+      homePlayers: line.homePlayers.filter(Boolean),
+      awayPlayers: line.awayPlayers.filter(Boolean),
       sets,
     });
   });
+  if (!out.length) throw new Error('Enter at least one flight.');
+  return out;
+}
 
-  if (!payload.lines.length) throw new Error('Enter at least one flight.');
-  return payload;
+function busy(on) {
+  document.querySelectorAll('#buttons button').forEach((b) => { b.disabled = on; });
 }
 
 async function save(draft) {
   const status = document.getElementById('status');
-  let payload;
+  let body;
   try {
-    payload = buildPayload(draft);
-  } catch (e) {
-    return setStatus(status, e.message, 'err');
-  }
+    if (mode === 'new') {
+      if (!opponentId) throw new Error('Choose an opponent.');
+      const playedOn = document.getElementById('played-on').value;
+      if (!playedOn) throw new Error('Enter the date.');
+      body = {
+        year: team.year, genderId: Number(team.gender_id), isJv: !!team.is_jv, playedOn,
+        homeSchoolId: Number(team.school_id), awaySchoolId: Number(opponentId),
+        venue: site === 'neutral' ? 'neutral' : 'home',
+        isPostseason: document.getElementById('postseason').checked, draft, lines: buildLines(draft),
+      };
+    } else {
+      body = { draft, updatedAt: dual.updated_at, lines: buildLines(draft) };
+    }
+  } catch (e) { setStatus(status, e.message, 'err'); return; }
 
-  const buttons = document.querySelectorAll('.actions button');
-  buttons.forEach((b) => { b.disabled = true; });
+  busy(true);
   try {
-    const res = dualId
-      ? await api(`/api/duals/${dualId}`, { method: 'PUT', body: JSON.stringify(payload) })
-      : await api('/api/duals', { method: 'POST', body: JSON.stringify(payload) });
-    loadedUpdatedAt = res.dual.updated_at;
-    setStatus(status, draft ? 'Draft saved.' : 'Result submitted.');
-    if (!dualId) {
-      setTimeout(() => { location.href = `coach.html?team=${team.id}`; }, 900);
+    if (mode === 'new') {
+      const res = await api('/api/duals', { method: 'POST', body: JSON.stringify(body) });
+      setStatus(status, draft ? 'Draft saved.' : 'Submitted.');
+      setTimeout(() => { location.href = draft ? `coach-dual.html?team=${team.id}&dual=${res.dual.id}` : `coach.html?team=${team.id}`; }, 700);
+    } else {
+      const res = await api(`/api/duals/${dual.id}`, { method: 'PUT', body: JSON.stringify(body) });
+      dual = res.dual;
+      setStatus(status, draft ? 'Draft saved.' : 'Saved.');
+      if (mode === 'admin') mode = 'view';
+      render();
     }
   } catch (e) {
     if (e.status === 409 && e.body && e.body.dualId) {
-      document.getElementById('banner').innerHTML =
-        '<div class="notice warn">Your opponent has already reported this dual. ' +
-        `<a href="coach-inbox.html?team=${team.id}">Review and confirm it</a> ` +
-        'instead of entering it twice.</div>';
+      document.getElementById('banner').innerHTML = `<div class="notice warn">This match is already reported.
+        <a href="coach-dual.html?team=${team.id}&dual=${e.body.dualId}">Open the match</a></div>`;
       setStatus(status, 'Already reported.', 'err');
-    } else {
-      setStatus(status, e.message, 'err');
+    } else setStatus(status, e.message, 'err');
+  } finally { busy(false); }
+}
+
+async function sendReview() {
+  const status = document.getElementById('status');
+  let reviewed;
+  try { reviewed = buildLines(); } catch (e) { setStatus(status, e.message, 'err'); return; }
+  busy(true);
+  try {
+    const res = await api(`/api/duals/${dual.id}/review`, {
+      method: 'POST', body: JSON.stringify({ lines: reviewed, updatedAt: dual.updated_at }) });
+    setStatus(status, res.status === 'confirmed' ? 'Approved. The result is final.' : `Sent to ${sideName('home')}.`);
+    setTimeout(() => { location.href = `coach.html?team=${team.id}`; }, 900);
+  } catch (e) { setStatus(status, e.message, 'err'); busy(false); }
+}
+
+async function approve() {
+  const status = document.getElementById('status');
+  busy(true);
+  try {
+    await api(`/api/duals/${dual.id}/approve`, { method: 'POST', body: '{}' });
+    setStatus(status, 'Approved. The result is final.');
+    setTimeout(() => { location.href = `coach.html?team=${team.id}`; }, 900);
+  } catch (e) { setStatus(status, e.message, 'err'); busy(false); }
+}
+
+// ---------------------------------------------------------------------------
+// Opponent picker: type to filter, your league first.
+// ---------------------------------------------------------------------------
+
+function buildOpponentCombo() {
+  const search = document.getElementById('opp-search');
+  const list = document.getElementById('opp-list');
+  const clear = document.getElementById('opp-clear');
+  let active = -1;
+  if (opponentId) { search.value = schoolName(opponentId); clear.hidden = false; }
+
+  const pool = () => schools.filter((o) => Number(o.school_id) !== Number(team.school_id));
+  const groups = () => {
+    const q = search.value.trim().toLowerCase();
+    if (q) {
+      const hit = pool().filter((o) => o.school_name.toLowerCase().includes(q));
+      hit.sort((x, y) => (x.school_name.toLowerCase().startsWith(q) ? 0 : 1) - (y.school_name.toLowerCase().startsWith(q) ? 0 : 1)
+        || x.school_name.localeCompare(y.school_name));
+      return [{ label: '', items: hit.slice(0, 40) }];
     }
-  } finally {
-    buttons.forEach((b) => { b.disabled = false; });
-  }
+    const mine = pool().filter((o) => o.league && o.league === team.league);
+    const rest = pool().filter((o) => !mine.includes(o));
+    return [...(mine.length ? [{ label: team.league, items: mine }] : []), { label: mine.length ? 'Other schools' : '', items: rest }];
+  };
+  const paint = () => {
+    let n = -1;
+    list.innerHTML = groups().map((g) => (g.label ? `<div class="combo-head">${escapeHtml(g.label)}</div>` : '')
+      + g.items.map((o) => { n += 1; return `<button type="button" class="combo-item${n === active ? ' on' : ''}" data-id="${o.school_id}">${escapeHtml(o.school_name)}<span class="combo-sub">${escapeHtml(o.league || '')}</span></button>`; }).join('')).join('')
+      || '<div class="combo-empty">No school found.</div>';
+    list.querySelectorAll('.combo-item').forEach((b) => {
+      b.onmousedown = (e) => { e.preventDefault(); pick(Number(b.dataset.id)); };
+    });
+  };
+  const pick = async (id) => {
+    opponentId = id;
+    list.hidden = true;
+    rosters.away = await loadRoster(id);
+    render();
+  };
+  search.oninput = () => { if (opponentId) { opponentId = null; clear.hidden = true; } list.hidden = false; active = -1; paint(); };
+  search.onfocus = () => { list.hidden = false; active = -1; paint(); };
+  search.onblur = () => setTimeout(() => { list.hidden = true; }, 120);
+  search.onkeydown = (e) => {
+    const items = [...list.querySelectorAll('.combo-item')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      list.hidden = false;
+      active = Math.max(0, Math.min(items.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)));
+      paint();
+      list.querySelectorAll('.combo-item')[active]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      const choice = items[active] || (items.length === 1 ? items[0] : null);
+      if (!list.hidden && choice) { e.preventDefault(); pick(Number(choice.dataset.id)); }
+    } else if (e.key === 'Escape') list.hidden = true;
+  };
+  clear.onclick = () => { opponentId = null; rosters.away = []; render(); document.getElementById('opp-search').focus(); };
 }
 
 boot();

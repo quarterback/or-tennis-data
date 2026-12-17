@@ -2,6 +2,42 @@
 
 ## 2026-12-17
 
+### Changed: Match reporting in Matchbook
+
+**What:** A match goes from report to final in up to three steps. There are no
+disputes.
+
+1. The home team reports the match. The home coach may leave the away
+   team's players blank.
+2. The away team reviews it. The away coach adds their players and checks the
+   scores. Approving makes the result final.
+3. If the away coach changes a score, the home coach approves the change. Then
+   the result is final.
+
+After that, only the site administrator can change a result. The away coach
+can't change the home team's players or which flights were played.
+
+Each flight has a winner and a score, and the score is written winner first,
+as tennis scores are. A flight's result is Completed, Retired, Default or
+Forfeit. A retired match can end in the middle of a set. Coaches report only
+the flights they played; blank flights are left out, and two teams can agree
+to play a smaller lineup. The page points out a gap, such as No. 3 singles
+played with No. 2 singles blank, but doesn't block it.
+
+The site is Home, Away or Neutral. At a neutral site, either coach can report
+the match.
+
+Coaches can add a player from the report screen. Choose **Add a player** in
+any player list and enter a first name, last name and grade.
+
+The Matchbook home page, the coach page and the report screen were
+redesigned on the site grid, and their wording follows AP style. The
+"Disputed" label is gone from the scoreboard and the seeding packets. "Home"
+is gone from the Matchbook menu; the wordmark links home.
+
+**Why:** Most results are right the first time, and a wrong score is fixed by
+the coach who saw it.
+
 ### Changed: Match reporting is behind a password
 
 **What:** The Matchbook reporting pages (`coach`, `coach-dual`,

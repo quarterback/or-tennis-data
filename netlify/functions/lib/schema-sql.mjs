@@ -149,7 +149,7 @@ CREATE INDEX IF NOT EXISTS roster_player_team_idx ON roster_player (team_season_
 -- collapses duplicate duals on (date, unordered school pair). Matching it here
 -- means the database cannot hold two rows that the pipeline would merge, so a
 -- second coach reporting the same dual hits a conflict we can turn into the
--- confirm/dispute flow instead of a duplicate.
+-- review flow instead of a duplicate.
 --
 -- Multi-team postseason events are one dual row per school pairing sharing an
 -- event_name; that is the shape is_dual_match()/dedupe_meets() already expect.
@@ -169,8 +169,10 @@ CREATE TABLE IF NOT EXISTS dual (
     -- Whether the dual is in league play. Derived from the two schools today,
     -- but a coach can say so directly and leagues change year to year.
     conference     BOOLEAN,
+    -- Where it was played: at the home school, or at a neutral site. At a
+    -- neutral site the reporting coach's team is listed as home.
     venue          TEXT     NOT NULL DEFAULT 'home'
-                            CHECK (venue IN ('home', 'away')),
+                            CHECK (venue IN ('home', 'neutral')),
     -- What happened to the fixture, as against \`status\` below, which is where
     -- the REPORT is in the confirm cycle. A postponed or cancelled dual is a
     -- real row with no card.
@@ -178,11 +180,17 @@ CREATE TABLE IF NOT EXISTS dual (
                             CHECK (result_status IN ('completed', 'postponed', 'cancelled')),
     event_name     TEXT,
     title          TEXT     NOT NULL DEFAULT '',
+    -- draft -> reported (home coach) -> confirmed, or -> returned (the away
+    -- coach changed a score) -> confirmed (home coach's final approval).
+    -- There are no disputes; a change to a final dual goes through an
+    -- administrator.
     status         TEXT     NOT NULL DEFAULT 'draft'
-                            CHECK (status IN ('draft', 'reported', 'confirmed',
-                                              'contested', 'void')),
+                            CHECK (status IN ('draft', 'reported', 'returned',
+                                              'confirmed', 'void')),
     reported_by    BIGINT   REFERENCES coach(id),
     reported_at    TIMESTAMPTZ,
+    returned_by    BIGINT   REFERENCES coach(id),
+    returned_at    TIMESTAMPTZ,
     confirmed_by   BIGINT   REFERENCES coach(id),
     confirmed_at   TIMESTAMPTZ,
     dispute_note   TEXT,
@@ -272,7 +280,7 @@ CREATE TABLE IF NOT EXISTS audit_log (
     actor_coach_id BIGINT REFERENCES coach(id),
     entity         TEXT   NOT NULL,   -- 'dual' | 'roster_player' | 'team_claim' | ...
     entity_id      BIGINT,
-    action         TEXT   NOT NULL,   -- 'create' | 'update' | 'confirm' | 'dispute' | ...
+    action         TEXT   NOT NULL,   -- 'create' | 'update' | 'review' | 'approve' | ...
     before         JSONB,
     after          JSONB,
     at             TIMESTAMPTZ NOT NULL DEFAULT now()
