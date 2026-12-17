@@ -2255,6 +2255,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
       <a href="/" aria-current="page">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/matchbook">Matchbook</a>
       <a href="/tools">Tools</a>
     </nav>
   </div>
@@ -2481,8 +2482,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         </div>
     </section>
 
-    <!-- Oregon Scorebook is deliberately NOT linked here yet — it goes into the nav
-         when it launches, not before. -->
     <p class="note"><a href="?view=analysis" id="adminLink">League analysis</a></p>
 </main>
 
@@ -4433,6 +4432,7 @@ def render_md_page(md_path, out_path, page_title='Changelog - Oregon Tennis Powe
       <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/matchbook">Matchbook</a>
       <a href="/tools">Tools</a>
     </nav>
   </div>

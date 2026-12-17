@@ -3,32 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Oregon Scorebook</title>
-<meta name="description" content="Tennis score reporting system for Oregon high school tennis.">
+<title>Matchbook</title>
+<meta name="description" content="Match recordkeeping for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Oregon Scorebook">
-<meta property="og:title" content="Oregon Scorebook">
-<meta property="og:description" content="Tennis score reporting system for Oregon high school tennis.">
-<meta property="og:url" content="https://oregontennis.org/scorebook.html">
-<meta property="og:image" content="https://oregontennis.org/scorebook-social.png">
+<meta property="og:site_name" content="Matchbook">
+<meta property="og:title" content="Matchbook">
+<meta property="og:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta property="og:url" content="https://oregontennis.org/matchbook.html">
+<meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Oregon Scorebook — score reporting for Oregon high school tennis">
+<meta property="og:image:alt" content="Matchbook — score reporting for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Oregon Scorebook">
-<meta name="twitter:description" content="Tennis score reporting system for Oregon high school tennis.">
-<meta name="twitter:image" content="https://oregontennis.org/scorebook-social.png">
+<meta name="twitter:title" content="Matchbook">
+<meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
 <meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
 <style>
-  /* The Scorebook's front door: what it is, and the links in. Every link is
+  /* Matchbook's front door: what it is, and the links in. Every link is
      relative, so the page could become the index of its own domain. */
   .linklist { max-width: var(--measure); }
   .more { margin-top: var(--s-6); line-height: 2; }
+  #name { font-family: var(--brand-font); font-weight: 400; letter-spacing: 0.01em; }
 </style>
 </head>
 <body>
@@ -36,8 +37,8 @@
 
 <main class="wrap page-article">
   <div class="page-head">
-    <h1 id="name">Oregon Scorebook</h1>
-    <p class="t-lede">Score reporting for Oregon high school tennis.</p>
+    <h1 id="name">Matchbook</h1>
+    <p class="t-lede">Match recordkeeping for Oregon high school tennis.</p>
   </div>
 
   <ul class="linklist">
@@ -59,7 +60,7 @@ import { BRAND, applyBrand } from './js/brand.js';
 applyBrand('', {
   current: 'Home',
   links: [
-    { href: 'scorebook.html', label: 'Home' },
+    { href: 'matchbook.html', label: 'Home' },
     { href: 'scoreboard.html', label: 'Scoreboard' },
     { href: 'teams.html', label: 'Teams' },
     { href: 'coach.html', label: 'Report' },

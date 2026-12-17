@@ -51,6 +51,7 @@
       <a href="/">Rankings</a>
       <a href="weekly-rankings.html">Weekly rankings</a>
       <a href="methodology.html">Methodology</a>
+      <a href="/matchbook">Matchbook</a>
       <a href="/tools">Tools</a>
     </nav>
   </div>
@@ -234,9 +235,9 @@
 
     <h2 id="colophon">What is this site built with?</h2>
     <ul>
-      <li><strong>Results:</strong> OSAA provided match reports, pulled every four hours during the season by a GitHub Actions job. Coaches can also report duals through Oregon Scorebook.</li>
+      <li><strong>Results:</strong> OSAA provided match reports, pulled every four hours during the season by a GitHub Actions job. Coaches can also report duals through <a href="/matchbook">Matchbook</a>.</li>
       <li><strong>Rankings:</strong> computed in Python (<code>generate_site.py</code>) and published as static HTML pages and a JSON file, <a href="data/processed_rankings.json">processed_rankings.json</a>.</li>
-      <li><strong>Hosting:</strong> Netlify. Netlify Functions run the coach tools and Oregon Scorebook, with data stored in Postgres (Neon) and Netlify Blobs.</li>
+      <li><strong>Hosting:</strong> Netlify. Netlify Functions run the coach tools and Matchbook, with data stored in Postgres (Neon) and Netlify Blobs.</li>
       <li><strong>Tables:</strong> jQuery and DataTables.</li>
       <li><strong>Type and icon:</strong> Public Sans for text, Margo and Marcel for the wordmark, and a tennis ball from Phosphor Icons.</li>
     </ul>

@@ -2,6 +2,17 @@
 
 ## 2026-12-17
 
+### Changed: Oregon Scorebook is now Matchbook
+
+**What:** The score reporting pages are now called Matchbook, with a new
+wordmark set in Funkora beside the tennis ball. The landing page moved from
+`scorebook.html` to `matchbook.html`; the old addresses redirect. Page
+descriptions and link previews describe it as match recordkeeping for Oregon
+high school tennis, with a new card image, `matchbook-social.png`. Matchbook
+is a tab in the main site navigation, ahead of Tools.
+
+**Why:** Matchbook will be piloted with several OSAA leagues in 2027.
+
 ### Changed: Methodology page order
 
 **What:** The methodology page opens with who makes the rankings, then the
