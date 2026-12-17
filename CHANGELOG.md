@@ -2,6 +2,20 @@
 
 ## 2026-12-17
 
+### Added: Who makes these rankings
+
+The methodology page ends with a section on who maintains the rankings and
+how to get in touch.
+
+### Removed: Model dropdown and Legacy (RPI) view
+
+**What:** The rankings table no longer has a Model dropdown, and the Legacy
+(RPI) view of the 2026 rankings is gone, along with its fields in
+`processed_rankings.json` (`power_index_legacy`, `rank_legacy`,
+`class_rank_legacy`). The table always shows the current Power Index.
+Rankings for 2021 through 2025 and the April 2026 weekly snapshots, which
+used the earlier formula, are unchanged.
+
 ### Removed: QWS model
 
 **What:** The experimental QWS (quality-weighted) Power Index is no longer

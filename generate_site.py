@@ -155,7 +155,8 @@ POSTSEASON_FINAL_RELEASED = set()
 # Power Index alongside the baseline. On/after
 # TOSS_PRIMARY_DATE, TOSS is promoted to the primary power_index used for
 # ranking, H2H tiebreakers, league ranks, and the playoff simulator — the
-# baseline RPI formula is retained as "power_index_legacy" for reference.
+# baseline formula is no longer shown (the Legacy view was retired in
+# December 2026).
 # QWS, the quality-weighted experimental model, was retired in December 2026:
 # TOSS predicted results better and passed the eye test.
 # Override with env var ADJ_MODELS_ENABLED=1|0 for testing the computation;
@@ -1437,11 +1438,9 @@ def build_rankings(data_dir, master_school_list):
                 # Promote TOSS to primary for 2026+: everything downstream
                 # (sort, league ranks, H2H, playoff sim, class_rank) reads
                 # school['power_index'], so overwriting it swaps the whole
-                # system onto TOSS in one place. The original RPI value is
-                # preserved as power_index_legacy for the reference column.
+                # system onto TOSS in one place.
                 if toss_primary:
                     for sid, school in teams.items():
-                        school['power_index_legacy'] = school['power_index']
                         school['power_index'] = school.get('power_index_toss', school['power_index'])
 
     # Build output
@@ -1475,7 +1474,6 @@ def build_rankings(data_dir, master_school_list):
 
             # Independent ranks for alt models (pure PI sort, no H2H tiebreak)
             rank_toss_map = {}
-            rank_legacy_map = {}
             if alt_models:
                 toss_sorted = sorted(
                     qualified_items,
@@ -1484,16 +1482,6 @@ def build_rankings(data_dir, master_school_list):
                 )
                 for i, (sid, _) in enumerate(toss_sorted, 1):
                     rank_toss_map[sid] = i
-                # Legacy ranks use the RPI power_index (stored as
-                # power_index_legacy once TOSS is promoted). Falls back to the
-                # primary power_index in the pre-primary window.
-                legacy_sorted = sorted(
-                    qualified_items,
-                    key=lambda x: x[1].get('power_index_legacy', x[1]['power_index']),
-                    reverse=True,
-                )
-                for i, (sid, _) in enumerate(legacy_sorted, 1):
-                    rank_legacy_map[sid] = i
 
             # Calculate league rankings for H2H league position condition
             league_rankings = {}  # {league: [(school_id, league_rank), ...]}
@@ -1935,9 +1923,6 @@ def build_rankings(data_dir, master_school_list):
                         'schedule_multiplier': round(stats.get('schedule_multiplier', 1.0), 4),
                         'ogs': round(stats.get('ogs', stats.get('game_share', 0.0)), 4),
                         'rank_toss': rank_toss_map.get(school_id, rank),
-                        # Legacy (pre-2026-04-26 primary) RPI formula retained for reference.
-                        'power_index_legacy': round(stats.get('power_index_legacy', stats['power_index']), 4),
-                        'rank_legacy': rank_legacy_map.get(school_id, rank),
                     })
                 output.append(entry)
 
@@ -2004,8 +1989,6 @@ def build_rankings(data_dir, master_school_list):
                         'schedule_multiplier': round(stats.get('schedule_multiplier', 1.0), 4),
                         'ogs': round(stats.get('ogs', stats.get('game_share', 0.0)), 4),
                         'rank_toss': None,
-                        'power_index_legacy': round(stats.get('power_index_legacy', stats['power_index']), 4),
-                        'rank_legacy': None,
                     })
                 output.append(entry)
 
@@ -2046,17 +2029,14 @@ def build_rankings(data_dir, master_school_list):
                 entry['fws_plus'] = plus  # Backcompat alias
 
         # Alt-model class ranks (only present on 2026+ entries). NR teams
-        # (rank_toss/legacy = None) get null class_rank_* and are not
+        # (rank_toss = None) get null class_rank_* and are not
         # included in the ordering.
         if ranked_entries and 'rank_toss' in ranked_entries[0]:
             for cr, e in enumerate(sorted(ranked_entries, key=lambda x: x['rank_toss']), 1):
                 e['class_rank_toss'] = cr
-            for cr, e in enumerate(sorted(ranked_entries, key=lambda x: x['rank_legacy']), 1):
-                e['class_rank_legacy'] = cr
             for e in entries:
                 if e.get('rank') is None and 'rank_toss' in e:
                     e['class_rank_toss'] = None
-                    e['class_rank_legacy'] = None
 
     return output, school_data, raw_data_cache, school_info
 
@@ -2327,15 +2307,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <button type="button" class="btn sm" id="sortAPR" aria-pressed="false">APR</button>
                 </div>
             </div>
-            {("<label id='modelFilterGroup'>Model"
-              "<select id='modelFilter'>"
-              + ("<option value='toss' selected>TOSS (primary)</option>"
-                 "<option value='legacy'>Legacy (RPI)</option>"
-                 if toss_primary_live else
-                 "<option value='current' selected>Current</option>"
-                 "<option value='toss'>TOSS</option>")
-              + "</select>"
-              "</label>") if alt_models_live else ""}
         </div>
 
         <table id="rankingsTable" class="table">
@@ -2575,40 +2546,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
         let currentSortColumn = 0; // State Rank by default
 
         $(document).ready(function() {{
-            // Model selector. When TOSS is primary (post 2026-04-26), the
-            // baseline 'rank'/'power_index'/'class_rank' fields already carry
-            // the TOSS values for 2026+; Legacy references the pre-shift RPI
-            // formula via '*_legacy' fields. Pre-primary the selector lets
-            // users compare Current (baseline) against the alt models.
-            const TOSS_IS_PRIMARY = {'true' if toss_primary_live else 'false'};
-            let currentModel = TOSS_IS_PRIMARY ? 'toss' : 'current';
-            const MODEL_RANK_FIELD = {{
-                current: 'rank', toss: 'rank_toss', legacy: 'rank_legacy'
-            }};
-            const MODEL_PI_FIELD = {{
-                current: 'power_index', toss: 'power_index_toss', legacy: 'power_index_legacy'
-            }};
-            const MODEL_CLASS_RANK_FIELD = {{
-                current: 'class_rank', toss: 'class_rank_toss', legacy: 'class_rank_legacy'
-            }};
-            const MODEL_LABEL = {{
-                current: 'Current', toss: 'TOSS', legacy: 'Legacy'
-            }};
-            // Tag the PI cell when a non-primary model is selected so it's
-            // obvious you're looking at a comparison view.
-            function isPrimaryModel(m) {{
-                return TOSS_IS_PRIMARY ? (m === 'toss') : (m === 'current');
-            }}
-            function modelVal(row, fieldMap, fallback) {{
-                // The primary model's rank is the published one, which includes
-                // head-to-head. The rank_<model> fields are plain Power Index
-                // sorts, for comparing models.
-                if (isPrimaryModel(currentModel) && (fieldMap === MODEL_RANK_FIELD || fieldMap === MODEL_CLASS_RANK_FIELD)) return row[fallback];
-                const f = fieldMap[currentModel];
-                const v = row[f];
-                return (v !== undefined && v !== null) ? v : row[fallback];
-            }}
-
             table = $('#rankingsTable').DataTable({{
                 data: rankings,
                 autoWidth: false,  // let the columns size to their content
@@ -2616,7 +2553,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {{
                         data: 'rank',
                         render: (d, t, row) => {{
-                            const r = modelVal(row, MODEL_RANK_FIELD, 'rank');
+                            const r = d;
                             // NR teams (insufficient match count) sort to the
                             // bottom and render as "NR".
                             if (t === 'sort' || t === 'type') return r == null ? 99999 : r;
@@ -2642,7 +2579,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {{
                         data: 'class_rank',
                         render: (d, t, row) => {{
-                            const r = modelVal(row, MODEL_CLASS_RANK_FIELD, 'class_rank');
+                            const r = d;
                             if (t === 'sort' || t === 'type') return r == null ? 99999 : r;
                             if (t !== 'display') return r;
                             if (r == null) return `<span class="rank-nr">NR</span>`;
@@ -2656,10 +2593,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {{
                         data: 'power_index',
                         render: (d, t, row) => {{
-                            const v = modelVal(row, MODEL_PI_FIELD, 'power_index');
-                            if (t !== 'display') return v;
-                            const tag = isPrimaryModel(currentModel) ? '' : ` <span class="tag">${{MODEL_LABEL[currentModel]}}</span>`;
-                            return `<span class="power-index">${{v.toFixed(4)}}</span>${{tag}}`;
+                            if (t !== 'display') return d;
+                            return `<span class="power-index">${{d.toFixed(4)}}</span>`;
                         }}
                     }},
                     {{
@@ -2831,16 +2766,6 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 $(this).addClass('active');
                 $('#sortRank, #sortPowerIndex').removeClass('active');
                 table.order([[4, 'desc']]).draw();  // APR is column 4
-            }});
-
-            // A/B model selector — re-renders rank/class-rank/PI columns
-            $('#modelFilter').on('change', function() {{
-                currentModel = this.value;
-                // Re-sort by rank to reflect the new model's ordering
-                $('#sortRank').addClass('active');
-                $('#sortPowerIndex, #sortAPR').removeClass('active');
-                table.order([[0, 'asc']]).rows().invalidate('data').draw();
-                syncSortPressed();
             }});
 
             // Filtering

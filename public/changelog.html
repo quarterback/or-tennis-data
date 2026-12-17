@@ -49,6 +49,10 @@
 </header>
 <article class="prose">
 <h2>2026-12-17</h2>
+<h3>Added: Who makes these rankings</h3>
+<p>The methodology page ends with a section on who maintains the rankings and how to get in touch.</p>
+<h3>Removed: Model dropdown and Legacy (RPI) view</h3>
+<p><strong>What:</strong> The rankings table no longer has a Model dropdown, and the Legacy (RPI) view of the 2026 rankings is gone, along with its fields in <code>processed_rankings.json</code> (<code>power_index_legacy</code>, <code>rank_legacy</code>, <code>class_rank_legacy</code>). The table always shows the current Power Index. Rankings for 2021 through 2025 and the April 2026 weekly snapshots, which used the earlier formula, are unchanged.</p>
 <h3>Removed: QWS model</h3>
 <p><strong>What:</strong> The experimental QWS (quality-weighted) Power Index is no longer computed or shown. It&#x27;s gone from the model picker, the methodology page and <code>processed_rankings.json</code> (<code>power_index_qws</code>, <code>apr_qws</code>, <code>qws_iterations</code>, <code>rank_qws</code>, <code>class_rank_qws</code>). TOSS stays the primary model and Legacy stays for reference.</p>
 <p><strong>Why:</strong> TOSS predicted results better and its rankings held up better when checked by eye.</p>
