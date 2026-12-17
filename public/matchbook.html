@@ -29,8 +29,6 @@
      way in. The nav already links Scoreboard, Teams and Rankings, so the page
      does not list them again. Every link is relative, so the page could become
      the index of its own domain. */
-  #name { font-family: var(--brand-font); font-weight: 400; letter-spacing: 0.02em;
-          font-size: clamp(3.25rem, 2rem + 6vw, 6rem); line-height: 1; margin-bottom: var(--s-3); }
   .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: var(--s-5) 0 var(--s-6); }
   .cta .btn { min-height: 48px; padding-inline: var(--s-5); font-size: var(--step-0); }
   .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
@@ -52,8 +50,7 @@
 
 <main class="wrap page-article">
   <div class="page-head">
-    <h1 id="name">Matchbook</h1>
-    <p class="t-lede">Match recordkeeping for Oregon high school tennis.</p>
+    <h1>Match recordkeeping for Oregon high school tennis</h1>
   </div>
 
   <p>Coaches report dual match results here, and they post to the scoreboard and team pages.</p>
@@ -72,7 +69,7 @@
 </main>
 
 <script type="module">
-import { BRAND, applyBrand } from './js/brand.js';
+import { applyBrand } from './js/brand.js';
 
 applyBrand('', {
   links: [
@@ -82,7 +79,6 @@ applyBrand('', {
     { href: 'rankings.html', label: 'Rankings' },
   ],
 });
-document.getElementById('name').textContent = BRAND.name;
 
 // A coach who is already signed in goes straight to their team.
 fetch('/api/auth/me', { credentials: 'same-origin' })
