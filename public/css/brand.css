@@ -17,7 +17,7 @@
  * nothing else names it. */
 @font-face {
   font-family: 'Matchbook Wordmark';
-  src: url('../fonts/Funkora-Regular.otf') format('opentype');
+  src: url('../fonts/Heilo-Champion-Slant.otf') format('opentype');
   font-display: swap;
 }
 
@@ -61,8 +61,8 @@ a { color: var(--accent-2); }
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
 }
 .wordmark {
-  color: #fff; font-family: var(--brand-font); font-weight: 400; font-size: var(--step-2);
-  line-height: 1; letter-spacing: 0.01em; text-decoration: none;
+  color: #fff; font-family: var(--brand-font); font-weight: 400; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
+  line-height: 1; letter-spacing: 0.02em; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.35em;
 }
 /* The tennis ball, the same mark the rankings masthead carries. */
