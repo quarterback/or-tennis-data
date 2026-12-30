@@ -288,6 +288,7 @@ def compile_meet(dual: dict) -> dict:
         # reading correctly no matter which way a consumer rounds.
         "meetDateTime": f"{dual['played_on']}T12:00:00.000Z",
         "postSeason": bool(dual.get("is_postseason")),
+        "conference": dual.get("conference"),
         "approveMeet": True,
         "eventId": None,
         "winnerSchoolId": winner_school_id,

@@ -41,6 +41,8 @@ export const DUAL_STATUS_MIGRATION = [
 ];
 
 async function migrate(sql) {
+  const [column] = await sql("SELECT 1 FROM pg_attribute WHERE attrelid = 'dual'::regclass AND attname = 'conference' AND NOT attisdropped");
+  if (!column) await sql("ALTER TABLE dual ADD COLUMN IF NOT EXISTS conference BOOLEAN");
   const rows = await sql(
     "SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname IN ('dual_status_check', 'dual_venue_check')");
   const def = (name) => String((rows.find((r) => r.conname === name) || {}).def || '');

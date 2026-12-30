@@ -105,7 +105,10 @@ def load_duals(year: int, gender_id: int, school_ids: set[int]) -> list[dict]:
                     sum(len(v or []) for v in (meet.get("matches") or {}).values()))
             if key not in seen or rank > seen[key]["_rank"]:
                 seen[key] = {**meet, "_rank": rank, "_date": date, "_pair": key[1:]}
-    return sorted(seen.values(), key=lambda m: (m["_date"], m["_pair"]))
+    # Apply the designation after deduplication so a scraped copy cannot
+    # restore a match that the coach excluded.
+    return sorted((m for m in seen.values() if m.get("conference") is not False),
+                  key=lambda m: (m["_date"], m["_pair"]))
 
 
 def meet_scores(meet: dict) -> dict[int, int]:

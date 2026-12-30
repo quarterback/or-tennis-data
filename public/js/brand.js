@@ -50,26 +50,21 @@ export function applyBrand(page, { links, current } = {}) {
 }
 
 
-/**
- * A league's display name, distinct across classifications.
- *
- * The named leagues carry their classification already — "6A-2 Metro",
- * "5A-4 Intermountain". The Special Districts do not: 6A, 5A and 4A/3A/2A/1A
- * each have a Special District 1, and they are three different leagues. Keyed
- * or labelled on the name alone they collide, so the classification goes in
- * front, spelled out for readers: 4A/3A/2A/1A Special District 1. (OSAA's own
- * shorthand is 4A/3A/2A/1A-SD1; the site uses the plain form.)
- */
+/** Use OSAA names for leagues and qualify only numbered special districts. */
 export function leagueLabel(classification, league) {
   const name = String(league || '').trim();
-  const cls = String(classification || '').trim();
-  if (!name) return '';
-  if (!cls || name.startsWith(cls)) return name;
-  const sd = name.match(/^Special District\s+(\d+)$/i);
-  return sd ? `${cls} Special District ${sd[1]}` : `${cls} ${name}`;
+  const district = name.match(/^(?:(.+?)[ -])?(?:SD|Special District\s*)(\d+)(?: Special District \d+)?$/i);
+  if (!district) return name.replace(/^\d+A-\d+\s+/, '');
+  const cls = String(classification || district[1] || '').trim().replace('4A/3A/2A/1A', '4A-1A');
+  return (cls ? cls + ' ' : '') + 'SD' + district[2];
 }
 
-/** A key that cannot collide across classifications. */
+/** Use stable keys for matching. The display name is never the team id. */
 export function leagueKey(classification, league) {
   return `${String(classification || '').trim()}|${String(league || '').trim()}`;
+}
+
+export function sameLeague(home, away) {
+  if (!home?.league || !away?.league) return null;
+  return leagueKey(home.classification, home.league) === leagueKey(away.classification, away.league);
 }

@@ -17,15 +17,15 @@
 import { reviewChange } from './review-rules.js';
 
 // Bumped when the sample season changes shape, so an old demo reseeds.
-const KEY = 'cb_demo_state_v3';
+const KEY = 'cb_demo_state_v4';
 
 // Real Oregon schools, so a demo does not show invented ones to coaches who
 // would notice. Two teams, so the team picker has something to pick.
 const TEAMS = [
   { id: 9001, year: 2027, school_id: 124895, school_name: 'Catlin Gabel', gender_id: 2,
-    is_jv: false, league: 'Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
+    is_jv: false, league: '4A/3A/2A/1A-SD1 Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
   { id: 9002, year: 2027, school_id: 124895, school_name: 'Catlin Gabel', gender_id: 1,
-    is_jv: false, league: 'Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
+    is_jv: false, league: '4A/3A/2A/1A-SD1 Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
 ];
 
 const NAMES = [
@@ -88,8 +88,7 @@ function seed() {
     }
   }
 
-  // Dates are counted back from today so the season always looks current.
-  const today = new Date();
+  const today = new Date('2027-04-30T12:00:00Z');
   const iso = (daysAgo) => {
     const d = new Date(today.getTime() - daysAgo * 86400000);
     return d.toISOString().slice(0, 10);
@@ -108,6 +107,7 @@ function seed() {
     is_home: sample.home,
     opponent_school_id: sample.opponent,
     played_on: iso(sample.days),
+    conference: sample.days !== 2,
     status: sample.status,
     updated_at: new Date().toISOString(),
     lines: sample.results.map((weWon, i) => {
@@ -179,11 +179,17 @@ function team(id) {
  * came back empty and the save looked like it had worked.)
  */
 function applyPayload(d, body, state) {
+  const own = team(d.team_season_id);
+  body = { homeSchoolId: d.home_school_id, awaySchoolId: d.away_school_id,
+    genderId: own.gender_id, ...body };
   const gender = Number(body.genderId);
   const ours = TEAMS.find((t) => Number(t.gender_id) === gender
     && (Number(t.school_id) === Number(body.homeSchoolId)
       || Number(t.school_id) === Number(body.awaySchoolId))) || TEAMS[0];
 
+  const opponent = Number(body.homeSchoolId) === ours.school_id ? Number(body.awaySchoolId) : Number(body.homeSchoolId);
+  checkDate(state, ours.id, opponent, body.playedOn, d.id);
+  d.conference = body.conference ?? d.conference;
   d.team_season_id = ours.id;
   d.home_school_id = Number(body.homeSchoolId);
   d.away_school_id = Number(body.awaySchoolId);
@@ -209,15 +215,23 @@ function applyPayload(d, body, state) {
 // School names for the summary rows, read from the site's own scoreboard index
 // so the demo shows real opponents rather than the word "Opponent".
 let SCHOOLS = null;
+function checkDate(state, tid, opponent, day, id) {
+  const match = state.duals.find(d => d.id !== id && d.team_season_id === tid
+    && d.opponent_school_id === opponent && d.played_on === day && d.status !== 'void');
+  if (match) throw Object.assign(new Error('These teams already have a match on that date.'),
+    { status: 409, body: { dualId: match.id } });
+}
+
+let directory;
 async function loadSchools() {
-  if (SCHOOLS) return SCHOOLS;
+  if (directory) return;
+  const response = await fetch('data/leagues-2027.json');
+  if (!response.ok) throw new Error('Could not load the school list.');
+  directory = await response.json();
   SCHOOLS = new Map();
-  try {
-    const idx = await fetch('data/scoreboard/2026/index.json').then((r) => r.json());
-    // `id` here is the school id, and some names carry a leading space.
-    for (const t of idx.teams || []) SCHOOLS.set(Number(t.id), String(t.name).trim());
-  } catch { /* not built — names fall back below */ }
-  return SCHOOLS;
+  for (const groups of Object.values(directory)) {
+    for (const [id, name] of Object.values(groups).flat()) if (id) SCHOOLS.set(id, name);
+  }
 }
 
 function summarise(state, d) {
@@ -230,6 +244,7 @@ function summarise(state, d) {
   return {
     id: d.id,
     played_on: d.played_on,
+    conference: d.conference,
     status: d.status,
     is_home: d.is_home !== false,
     venue: d.venue || 'home',
@@ -330,6 +345,15 @@ export async function demoApi(path, options = {}) {
     if (method === 'GET' && !rest.length) {
       await loadSchools();
       const tid = Number(url.searchParams.get('team'));
+      if (url.searchParams.has('opponents')) {
+        const ours = team(tid);
+        const groups = directory[ours.gender_id === 2 ? 'Girls' : 'Boys'];
+        const teams = Object.entries(groups).flatMap(([league, schools]) =>
+          schools.filter(([id]) => id).map(([school_id, school_name]) => ({
+            school_id, school_name, league, classification: league.split('-')[0],
+          })));
+        return { teams };
+      }
       // Newest first, as the API orders them.
       const duals = state.duals.filter((d) => d.team_season_id === tid && d.status !== 'void')
         .sort((a, b) => String(b.played_on).localeCompare(String(a.played_on)) || b.id - a.id);
@@ -360,6 +384,20 @@ export async function demoApi(path, options = {}) {
     if (!d) throw Object.assign(new Error('dual not found'), { status: 404 });
 
     const refuse = (msg) => { throw Object.assign(new Error(msg), { status: 409 }); };
+
+    if (method === 'POST' && ['schedule', 'discard'].includes(rest[1])) {
+      if (d.status !== 'draft' || d.updated_at !== body.updatedAt) refuse('The match changed. Reload before saving.');
+      if (rest[1] === 'discard') {
+        state.duals = state.duals.filter(x => x.id !== d.id);
+      } else {
+        checkDate(state, d.team_season_id, d.opponent_school_id, body.playedOn, id);
+        d.played_on = body.playedOn;
+        d.conference = body.conference;
+        d.updated_at = new Date().toISOString();
+      }
+      save(state);
+      return { ok: true, dual: d };
+    }
 
     if (method === 'PUT') {
       if (d.status === 'confirmed') refuse('this dual is final and can no longer be changed');

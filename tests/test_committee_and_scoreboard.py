@@ -211,3 +211,38 @@ def test_colley_ignores_duals_two_classifications_apart():
                {"school_id": B, "gender": "Girls", "classification": "4A/3A/2A/1A"}]
     got = committee.osaa_ranking(entries, [_dual(A, B)], "Girls")
     assert got[A]["colley"] == 0.5 and got[B]["colley"] == 0.5
+
+
+def test_same_league_rematch_counts_only_once_in_standings(season, monkeypatch):
+    import build_scoreboard as board
+    import build_seeding_packet as packet
+    import generate_site as gs
+
+    info = {sid: {"league": "District 1"} for sid in (HOME_ID, AWAY_ID)}
+    first = compile_meet(dual(full_card(5), conference=True))
+    second = compile_meet(dual(full_card(2), conference=False, dual_id=800000322,
+                               played_on="2027-04-21"))
+    assert second["conference"] is False
+    meets = [first, second]
+    assert gs.get_dual_match_record(meets, HOME_ID) == (1, 1, 0)
+    assert gs.get_league_record(meets, HOME_ID, "District 1", info) == (1, 0, 0)
+    assert gs.get_league_record(meets, AWAY_ID, "District 1", info) == (0, 1, 0)
+    # An older match with no designation still falls back to league membership.
+    assert gs.get_league_record([compile_meet(dual(full_card(5)))], HOME_ID,
+                                "District 1", info) == (1, 0, 0)
+
+    for path in (season / 'data' / '2027').glob('*.json'):
+        doc = json.loads(path.read_text())
+        doc["meets"] = meets
+        path.write_text(json.dumps(doc))
+    monkeypatch.setattr(packet, 'DATA_DIR', season_duals.DATA_DIR)
+    assert len(packet.load_duals(2027, 2, set(info))) == 1
+    monkeypatch.setattr(board, 'load_school_meta', lambda: info)
+    monkeypatch.setattr(board, 'OUT_ROOT', str(season / 'scoreboard'))
+    board.build_year(2027)
+    def published(day):
+        path = season / 'scoreboard' / '2027' / f'2027-04-{day}.json'
+        return json.loads(path.read_text())['duals'][0]
+    assert published(14)['conference'] is True
+    assert published(21)['conference'] is False
+    assert published(21)['a']['record'] == '1-1'

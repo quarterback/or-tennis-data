@@ -4,6 +4,8 @@
 //   POST   /api/duals                                -> file a dual (home team)
 //   GET    /api/duals/<id>                           -> the full card
 //   PUT    /api/duals/<id>                           -> replace the card
+//   POST   /api/duals/<id>/schedule  -> reschedule an empty draft
+//   POST   /api/duals/<id>/discard   -> delete a draft
 //   POST   /api/duals/<id>/review    {lines}         -> away coach checks the card
 //   POST   /api/duals/<id>/approve                   -> approve as it stands
 //   POST   /api/duals/<id>/resolve   {status}        -> administrator
@@ -42,6 +44,7 @@ import {
   requireClaim, requireCoach, route, segments, tx,
 } from './lib/db.mjs';
 import { ensurePlayers } from './roster.mjs';
+import { sameLeague } from '../../public/js/brand.js';
 import { reviewChange } from '../../public/js/review-rules.js';
 
 const MATCH_TYPES = new Set(['Singles', 'Doubles']);
@@ -262,6 +265,29 @@ async function resolvePlayers(lines, homeTeam, awayTeam, coachId) {
 // Handlers
 // ---------------------------------------------------------------------------
 
+function seasonDate(value, year) {
+  const date = String(value ?? '');
+  const day = new Date(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !date.startsWith(year + '-')
+      || !Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== date) {
+    throw new HttpError(400, `Enter a valid date in ${year}.`);
+  }
+  return date;
+}
+
+function matchType(choice, home, away) {
+  if (choice == null) return sameLeague(home, away);
+  if (typeof choice !== 'boolean') throw new HttpError(400, 'Choose conference or non-conference.');
+  return choice;
+}
+
+function duplicateDate(err) {
+  if (err.constraint === 'dual_natural_key' || String(err.message).includes('dual_natural_key')) {
+    throw new HttpError(409, 'These teams already have a match on that date.');
+  }
+  throw err;
+}
+
 async function createDual(req) {
   const coach = await requireCoach(req);
   const body = await readJson(req);
@@ -272,25 +298,20 @@ async function createDual(req) {
   const isJv = !!body.isJv;
   const homeSchoolId = Number(body.homeSchoolId);
   const awaySchoolId = Number(body.awaySchoolId);
-  const playedOn = String(body.playedOn || '').slice(0, 10);
-  // At a neutral site either coach may report, and their team is listed home.
+  const playedOn = seasonDate(body.playedOn, year);
   const venue = body.venue === 'neutral' ? 'neutral' : 'home';
-
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(playedOn)) throw new HttpError(400, 'playedOn must be YYYY-MM-DD');
-  // The date has to fall in the season it is filed under, or the dual compiles
-  // into data/<year>/ carrying a date from a different season and the natural
-  // key stops matching the scraped copy of the same match.
-  if (!playedOn.startsWith(`${year}-`)) {
-    throw new HttpError(400, `a ${year} dual cannot be dated ${playedOn}`);
-  }
   if (homeSchoolId === awaySchoolId) throw new HttpError(400, 'a team cannot play itself');
 
   const homeTeam = await teamSeason({ year, schoolId: homeSchoolId, genderId, isJv });
   const awayTeam = await teamSeason({ year, schoolId: awaySchoolId, genderId, isJv });
-  await requireClaim(coach, homeTeam.id);   // the home coach (or, at a neutral site, the reporting coach) files
-
-  const lines = body.lines || [];
-  validateCard(lines);
+  const lines = body.lines ?? [];
+  const scheduleOnly = body.draft === true && Array.isArray(lines) && !lines.length;
+  // Either team can put an unplayed fixture on the shared schedule.
+  // Only the home team can enter results, including incomplete scorecards.
+  const awayEntry = scheduleOnly && venue === 'home' && Number(body.teamId) === Number(awayTeam.id);
+  await requireClaim(coach, awayEntry ? awayTeam.id : homeTeam.id);
+  if (!scheduleOnly) validateCard(lines);
+  const conference = matchType(body.conference, homeTeam, awayTeam);
 
   // The natural key mirrors dedupe_meets(), so a dual the other coach already
   // filed collides here rather than becoming a duplicate downstream.
@@ -303,7 +324,7 @@ async function createDual(req) {
   `;
   if (clash) {
     return json({
-      error: 'this dual has already been reported',
+      error: 'These teams already have a match on that date.',
       dualId: Number(clash.id), status: clash.status,
     }, 409);
   }
@@ -319,11 +340,11 @@ async function createDual(req) {
       sql`
         INSERT INTO dual (id, year, gender_id, is_jv, played_on, home_school_id,
                           away_school_id, is_postseason, venue, event_name, title, status,
-                          reported_by, reported_at)
+                          reported_by, reported_at, conference)
         VALUES (${dualId}, ${year}, ${genderId}, ${isJv}, ${playedOn}, ${homeSchoolId},
                 ${awaySchoolId}, ${!!body.isPostseason}, ${venue}, ${body.eventName || null},
                 ${`${awayTeam.school_name} at ${homeTeam.school_name}`}, ${status},
-                ${coach.id}, ${status === 'draft' ? null : new Date().toISOString()})
+                ${coach.id}, ${status === 'draft' ? null : new Date().toISOString()}, ${conference})
       `,
       ...cardStatements(dualId, lines, lineIds),
       sql`
@@ -332,10 +353,7 @@ async function createDual(req) {
       `,
     ]);
   } catch (err) {
-    if (String(err.message || '').includes('dual_natural_key')) {
-      throw new HttpError(409, 'this dual has already been reported');
-    }
-    throw err;
+    duplicateDate(err);
   }
 
   return json({ ok: true, dual: await loadDual(dualId) }, 201);
@@ -372,33 +390,42 @@ async function replaceCard(req, id) {
     }, 409);
   }
 
-  const lines = body.lines || [];
-  validateCard(lines);
+  if (body.draft && dual.status !== 'draft') throw new HttpError(409, 'This match was already submitted.');
+  const lines = body.lines ?? [];
+  if (!body.draft || !Array.isArray(lines) || lines.length || dual.lines.length) validateCard(lines);
 
   const awayTeam = await teamSeason({
     year: dual.year, schoolId: Number(dual.away_school_id),
     genderId: dual.gender_id, isJv: dual.is_jv,
   });
+  const conference = matchType(body.conference ?? dual.conference, homeTeam, awayTeam);
+  const playedOn = body.playedOn == null ? null : seasonDate(body.playedOn, dual.year);
+  if (playedOn && dual.status !== 'draft') throw new HttpError(409, 'Only drafts can be rescheduled.');
   await resolvePlayers(lines, homeTeam, awayTeam, coach.id);
 
   const lineIds = await nextIds('dual_line_id_seq', lines.length);
   const status = adminEdit ? dual.status : (body.draft ? 'draft' : 'reported');
 
-  await tx([
-    ...cardStatements(id, lines, lineIds),
-    sql`
-      UPDATE dual
-         SET status = ${status}, updated_at = now(),
-             reported_at = coalesce(reported_at, now())
-       WHERE id = ${id}
-    `,
-    sql`
-      INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before, after)
-      VALUES (${coach.id}, 'dual', ${id}, 'update',
-              ${JSON.stringify({ lines: dual.lines })}::jsonb,
-              ${JSON.stringify({ lines })}::jsonb)
-    `,
-  ]);
+  try {
+    await tx([
+      sql`
+        UPDATE dual
+           SET status = ${status}, updated_at = now(), conference = ${conference},
+               played_on = coalesce(${playedOn}::date, played_on), reported_by = ${adminEdit ? dual.reported_by : coach.id},
+               reported_at = CASE WHEN ${status} = 'draft' THEN NULL ELSE coalesce(reported_at, now()) END
+         WHERE id = ${id}
+      `,
+      ...cardStatements(id, lines, lineIds),
+      sql`
+        INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before, after)
+        VALUES (${coach.id}, 'dual', ${id}, 'update',
+                ${JSON.stringify({ lines: dual.lines, conference: dual.conference, playedOn: dual.played_on })}::jsonb,
+                ${JSON.stringify({ lines, conference, playedOn: playedOn ?? dual.played_on })}::jsonb)
+      `,
+    ]);
+  } catch (err) {
+    duplicateDate(err);
+  }
 
   return json({ ok: true, dual: await loadDual(id) });
 }
@@ -503,6 +530,45 @@ async function approveDual(req, id) {
   return json({ ok: true, status: 'confirmed' });
 }
 
+async function changeSchedule(req, id, discard) {
+  const coach = await requireCoach(req);
+  const body = await readJson(req);
+  const dual = await loadDual(id);
+  const { home, away } = await teamsOf(dual);
+  const visiting = Number(body.teamId) === Number(away.id);
+  await requireClaim(coach, visiting ? away.id : home.id);
+  if (dual.status !== 'draft' || (dual.lines.length && (visiting || !discard))) {
+    throw new HttpError(409, 'This match already has results. Open the scorecard.');
+  }
+  const stamp = new Date(dual.updated_at);
+  if (!body.updatedAt || new Date(body.updatedAt).getTime() !== stamp.getTime()) {
+    throw new HttpError(409, 'The match changed. Reload before saving.');
+  }
+  const sql = db();
+  const playedOn = discard ? null : seasonDate(body.playedOn, dual.year);
+  const conference = matchType(body.conference ?? dual.conference, home, away);
+  // Match the version again in SQL so a concurrent score submission wins.
+  const update = discard
+    ? sql`WITH removed AS (
+            DELETE FROM dual WHERE id = ${id} AND status = 'draft'
+              AND date_trunc('milliseconds', updated_at) = ${stamp.toISOString()}::timestamptz
+            RETURNING id
+          ) INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before)
+            SELECT ${coach.id}, 'dual', id, 'discard', ${JSON.stringify(dual)}::jsonb FROM removed
+            RETURNING entity_id`
+    : sql`WITH moved AS (
+            UPDATE dual SET played_on = ${playedOn}, conference = ${conference}, updated_at = now()
+              WHERE id = ${id} AND status = 'draft'
+                AND date_trunc('milliseconds', updated_at) = ${stamp.toISOString()}::timestamptz
+            RETURNING *
+          ) INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before, after)
+            SELECT ${coach.id}, 'dual', id, 'schedule', ${JSON.stringify(dual)}::jsonb, to_jsonb(moved) FROM moved
+            RETURNING entity_id`;
+  const rows = await update.catch(duplicateDate);
+  if (!rows.length) throw new HttpError(409, 'The match changed. Reload before saving.');
+  return json(discard ? { ok: true } : { ok: true, dual: await loadDual(id) });
+}
+
 async function listDuals(req) {
   const url = new URL(req.url);
   const teamSeasonId = Number(url.searchParams.get('team'));
@@ -512,8 +578,20 @@ async function listDuals(req) {
   const [team] = await sql`SELECT * FROM team_season WHERE id = ${teamSeasonId}`;
   if (!team) throw new HttpError(404, 'team not found');
 
+  if (url.searchParams.has('opponents')) {
+    await requireCoach(req);
+    const teams = await sql`
+      SELECT id, school_id, school_name, classification, league FROM team_season
+       WHERE year = ${team.year} AND gender_id = ${team.gender_id} AND is_jv = ${team.is_jv}
+       ORDER BY school_name
+    `;
+    return json({ teams });
+  }
+
   const rows = await sql`
     SELECT d.*,
+           hs.league AS home_league, aws.league AS away_league,
+           hs.classification AS home_class, aws.classification AS away_class,
            (d.home_school_id = ${team.school_id}) AS is_home,
            hs.school_name AS home_name, aws.school_name AS away_name,
            (SELECT count(*)::int FROM dual_line dl WHERE dl.dual_id = d.id) AS flight_count,
@@ -537,6 +615,11 @@ async function listDuals(req) {
   const awaiting = rows
     .filter((r) => (!r.is_home && AWAITING_AWAY.has(r.status)) || (r.is_home && r.status === 'returned'))
     .map((r) => Number(r.id));
+  for (const d of rows) {
+    d.conference ??= sameLeague(
+      { classification: d.home_class, league: d.home_league },
+      { classification: d.away_class, league: d.away_league });
+  }
   return json({ team, duals: rows, awaitingYou: awaiting });
 }
 
@@ -562,6 +645,9 @@ export default async function handler(req) {
       return json({ dual, signedIn: !!coach });
     }
     if (req.method === 'PUT' && !action) return replaceCard(req, id);
+    if (req.method === 'POST' && ['schedule', 'discard'].includes(action)) {
+      return changeSchedule(req, id, action === 'discard');
+    }
     if (req.method === 'POST' && action === 'review') return reviewDual(req, id);
     // `confirm` is the old name for approving, kept so an open page still works.
     if (req.method === 'POST' && (action === 'approve' || action === 'confirm')) {

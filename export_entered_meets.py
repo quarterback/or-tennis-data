@@ -22,6 +22,8 @@ import os
 import sys
 from collections import defaultdict
 
+from conference import season_teams
+
 from entered_shape import compile_meet
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -53,12 +55,14 @@ def load_school_names() -> dict[int, str]:
 def fetch_duals(conn, year: int) -> list[dict]:
     """Assemble normalized dual dicts (see entered_shape's module docstring)."""
     names = load_school_names()
+    teams = season_teams(year, {})
 
     with conn.cursor() as cur:
         cur.execute(
             """
             SELECT id, gender_id, is_jv, played_on, home_school_id, away_school_id,
-                   is_postseason, event_name, status
+                   is_postseason, event_name, status,
+                   (to_jsonb(dual)->>'conference')::boolean
               FROM dual
              WHERE year = %s AND status = ANY(%s)
              ORDER BY played_on, id
@@ -68,7 +72,8 @@ def fetch_duals(conn, year: int) -> list[dict]:
         duals = {}
         order = []
         for (did, gender_id, is_jv, played_on, home_id, away_id,
-             postseason, event_name, status) in cur.fetchall():
+             postseason, event_name, status, conference) in cur.fetchall():
+            directory = teams["Boys" if gender_id == 1 else "Girls"]
             duals[did] = {
                 "dual_id": did,
                 "year": year,
@@ -76,10 +81,11 @@ def fetch_duals(conn, year: int) -> list[dict]:
                 "is_jv": is_jv,
                 "played_on": played_on.isoformat(),
                 "is_postseason": postseason,
+                "conference": conference,
                 "event_name": event_name,
                 "status": status,
-                "home": {"school_id": home_id, "name": names.get(home_id, "")},
-                "away": {"school_id": away_id, "name": names.get(away_id, "")},
+                "home": {"school_id": home_id, "name": directory.get(home_id, {}).get("name", names.get(home_id, ""))},
+                "away": {"school_id": away_id, "name": directory.get(away_id, {}).get("name", names.get(away_id, ""))},
                 "lines": [],
             }
             order.append(did)

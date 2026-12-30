@@ -199,7 +199,7 @@ async function boot() {
   const aWon = d.a.score > d.b.score;
   const bWon = d.b.score > d.a.score;
   const kind = d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Nonconference');
-  const league = leagueLabel(d.a.classification, d.a.league);
+  const league = d.conference ? leagueLabel(d.a.classification, d.a.league) : '';
 
   const sideHtml = (t, won, lost) => `
     <a class="side ${won ? 'won' : ''} ${lost ? 'lost' : ''}" href="${teamHref(t.id, d.gender)}">

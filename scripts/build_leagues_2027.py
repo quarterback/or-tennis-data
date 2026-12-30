@@ -1,4 +1,4 @@
-import csv, difflib, re
+import csv, difflib, json, re
 
 BOYS = """
 6A|6A-1 Portland Interscholastic League|Benson;Cleveland;Franklin;Grant;Ida B. Wells;Lincoln;McDaniel;Roosevelt
@@ -20,11 +20,11 @@ BOYS = """
 4A/3A/2A/1A|4A/3A/2A/1A-SD5 Special District 5|Baker;Four Rivers;La Grande;McLoughlin;Nyssa;Ontario;Pendleton;Powder Valley;Vale
 """
 GIRLS_EXTRA = {
-    "4A/3A/2A/1A-SD1 Special District 1": ["Tillamook"],
+    "4A/3A/2A/1A-SD1 Special District 1": ["Scappoose", "Tillamook"],
     "4A/3A/2A/1A-SD3 Special District 3": ["Phoenix"],
     "6A-5 Three Rivers League": ["St. Mary's Acad."],
 }
-SUB = {"Milwaukie Acad. of the Arts":"3A","Blanchet Catholic":"3A","Catlin Gabel":"3A",
+SUB = {"Scappoose":"4A","Stanfield / Echo":"2A","Milwaukie Acad. of the Arts":"3A","Blanchet Catholic":"3A","Catlin Gabel":"3A",
 "Oregon Episcopal":"3A","Riverdale":"3A","Riverside, WLWV":"2A","Trinity Acad.":"1A",
 "Valley Catholic":"4A","Westside Christian":"3A","Tillamook":"4A","Cascade":"4A",
 "Central":"4A","Estacada":"4A","Junction City":"4A","Madras":"4A","Marist Catholic":"4A",
@@ -72,7 +72,13 @@ def resolve(name, cls):
 
 rows, unresolved = [], []
 def add(gender, cls, league, school):
-    m = resolve(school, cls)
+    # The 2027 girls directory lists one Stanfield / Echo team. Powder
+    # Valley has its own entry, with no verified reporting id in the master.
+    if gender == "Girls" and school == "Echo":
+        return
+    m = None if gender == "Girls" and school == "Powder Valley" else resolve(school, cls)
+    if gender == "Girls" and school == "Stanfield":
+        school = "Stanfield / Echo"
     if not m: unresolved.append((gender, cls, league, school))
     rows.append({"year":2027,"gender":gender,"classification":cls,"league":league,
                  "school_id":(m["id"] if m else ""), "school_name":school,
@@ -113,3 +119,12 @@ print(f"{len(rows)} rows after folding {dropped} co-op duplicate(s)")
 print(f"{sum(1 for r in rows if r['school_id'])} carry a school id")
 print(f"{len({u[3] for u in unresolved})} schools with no id yet (new to the data):")
 for s in sorted({u[3] for u in unresolved}): print("   ", s)
+
+# A compact copy for the offline coach demo, grouped under OSAA league keys.
+directory = {}
+for row in rows:
+    group = directory.setdefault(row["gender"], {}).setdefault(row["league"], [])
+    group.append([int(row["school_id"]) if row["school_id"] else None, row["school_name"]])
+with open("public/data/leagues-2027.json", "w", encoding="utf-8") as f:
+    json.dump(directory, f, ensure_ascii=False, separators=(",", ":"))
+    f.write("\n")

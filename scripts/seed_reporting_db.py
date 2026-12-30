@@ -32,6 +32,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from conference import season_teams
+
 DATA_DIR = os.path.join(ROOT, "data")
 MASTER_CSV = os.path.join(ROOT, "master_school_list.csv")
 
@@ -119,13 +121,14 @@ def scan_season(season: int) -> tuple[dict, dict]:
 
 
 def seed(conn, year: int, source_season: int, carry_roster: bool, dry_run: bool) -> dict:
-    master = load_master()
+    master = {team["school_id"]: team for team in load_master()}
+    directory = season_teams(year, master, ROOT)
     coaches, rosters = scan_season(source_season)
     stats = {"teams": 0, "coaches": 0, "claims": 0, "players": 0, "skipped_seniors": 0}
 
     cur = conn.cursor()
-    for school in master:
-        for gender_id in GENDERS:
+    for gender_id in GENDERS:
+        for school in directory[GENDER_NAME[gender_id]].values():
             key = (school["school_id"], gender_id)
             stats["teams"] += 1
             if dry_run:

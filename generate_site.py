@@ -22,6 +22,7 @@ from datetime import date
 from pathlib import Path
 from site_meta import social_tags
 from geopy.geocoders import Nominatim
+from conference import is_conference, season_teams
 from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 
 # Flight weights for ranking calculation
@@ -640,9 +641,6 @@ def get_league_record(meets, school_id, school_league, school_info):
     losses = 0
     ties = 0
 
-    if not school_league:
-        return wins, losses, ties
-
     for meet in meets:
         if not is_dual_match(meet):
             continue
@@ -659,10 +657,9 @@ def get_league_record(meets, school_id, school_league, school_info):
             if l['id'] != school_id:
                 opponent_id = l['id']
 
-        # Check if opponent is in same league
-        if opponent_id and opponent_id in school_info:
-            opponent_league = school_info[opponent_id].get('league', '')
-            if opponent_league == school_league:
+        if opponent_id:
+            opponent_league = school_info.get(opponent_id, {}).get('league', '')
+            if is_conference(meet, school_league, opponent_league):
                 result = get_meet_result(meet, school_id)
                 if result == 'win':
                     wins += 1
@@ -1113,7 +1110,8 @@ def calculate_fws_per_match(data, school_id):
 
 def build_rankings(data_dir, master_school_list):
     """Build rankings for all schools across all years and genders."""
-    school_info = load_master_school_list(master_school_list)
+    master = load_master_school_list(master_school_list)
+    seasons = {}
     school_data = defaultdict(lambda: defaultdict(dict))
     raw_data_cache = defaultdict(lambda: defaultdict(dict))
 
@@ -1127,6 +1125,7 @@ def build_rankings(data_dir, master_school_list):
             continue
 
         print(f"Processing year {year}...")
+        seasons[year] = season_teams(year, master, Path(master_school_list).parent)
 
         # Sorted: glob() returns directory order, which differs between a local
         # checkout and the Actions runner. Ranked teams are emitted in rank order
@@ -1138,6 +1137,7 @@ def build_rankings(data_dir, master_school_list):
             school_id = int(parts[1])
             gender_id = int(parts[3])
             gender = GENDER_MAP.get(gender_id, 'Unknown')
+            school_info = seasons[year].get(gender, master)
 
             with open(json_file, 'r') as f:
                 data = json.load(f)
@@ -1250,7 +1250,7 @@ def build_rankings(data_dir, master_school_list):
     for year in school_data:
         for gender in school_data[year]:
             for sid, school in school_data[year][gender].items():
-                league = school_info.get(sid, {}).get('league', '')
+                league = seasons[year].get(gender, master).get(sid, {}).get('league', '')
                 if league:
                     league_aprs[(year, gender, league)].append((school['apr'], sid))
 
@@ -1282,7 +1282,7 @@ def build_rankings(data_dir, master_school_list):
                 for opp_id in school['opponents']:
                     if opp_id in school_data[year][gender]:
                         opp = school_data[year][gender][opp_id]
-                        opp_league = school_info.get(opp_id, {}).get('league', '')
+                        opp_league = seasons[year].get(gender, master).get(opp_id, {}).get('league', '')
                         if opp_league:
                             d = loo_depth(year, gender, opp_league, {opp_id, school_id})
                             eff_strengths.append(opp['wp'] * (d / med))
@@ -1448,6 +1448,7 @@ def build_rankings(data_dir, master_school_list):
     output = []
     for year in sorted(school_data.keys()):
         for gender in sorted(school_data[year].keys()):
+            school_info = seasons[year].get(gender, master)
             # Partition: teams with < MIN_RANKED_MATCHES dual matches are
             # excluded from ranking and emitted as NR. Everything below
             # operates on the qualified subset only.
@@ -1562,7 +1563,8 @@ def build_rankings(data_dir, master_school_list):
                             if other_id not in raw_data_cache[year][gender]:
                                 continue
 
-                            h2h_detail = get_head_to_head_detailed(school_meets, school_id, other_id)
+                            league_meets = [m for m in school_meets if m.get('conference') is not False]
+                            h2h_detail = get_head_to_head_detailed(league_meets, school_id, other_id)
                             if h2h_detail['wins'] > 0 or h2h_detail['losses'] > 0:
                                 league_h2h[(school_id, other_id)] = (h2h_detail['wins'], h2h_detail['losses'])
 
@@ -1829,8 +1831,10 @@ def build_rankings(data_dir, master_school_list):
                                         swap_date = swap[5] if len(swap) > 5 else None
                                         break
 
-                                # Check if same league for league-specific tooltip
-                                is_league_match = my_league and my_league == other_league
+                                league_series = get_head_to_head_detailed(
+                                    [m for m in school_meets if is_conference(m, my_league, other_league)],
+                                    school_id, other_id)
+                                is_league_match = bool(league_series['wins'] or league_series['losses'])
 
                                 nearby_h2h.append({
                                     'opponent_id': other_id,
@@ -1843,6 +1847,8 @@ def build_rankings(data_dir, master_school_list):
                                     'match_dates': match_dates,
                                     'swap_reason': swap_reason,  # 'Statewide', 'League', 'Both', or None
                                     'swap_date': swap_date,
+                                    'league_wins': league_series['wins'],
+                                    'league_losses': league_series['losses'],
                                     'is_league_match': is_league_match
                                 })
 
@@ -2038,7 +2044,7 @@ def build_rankings(data_dir, master_school_list):
                 if e.get('rank') is None and 'rank_toss' in e:
                     e['class_rank_toss'] = None
 
-    return output, school_data, raw_data_cache, school_info
+    return output, school_data, raw_data_cache, master
 
 
 def calculate_league_power_scores(rankings):
@@ -2950,7 +2956,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             const h2hMatch = (b.h2h_nearby || []).find(h =>
                                 h.opponent_id === a.school_id && h.is_league_match
                             );
-                            if (h2hMatch && h2hMatch.wins > h2hMatch.losses) {{
+                            if (h2hMatch && (h2hMatch.league_wins ?? h2hMatch.wins) > (h2hMatch.league_losses ?? h2hMatch.losses)) {{
                                 // Swap: b beat a in H2H
                                 currentLeagueTeams[league][i] = b;
                                 currentLeagueTeams[league][i + 1] = a;
@@ -2986,7 +2992,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     );
                     if (leagueH2HMatches.length > 0) {{
                         const h2hSummary = leagueH2HMatches.map(h => {{
-                            const result = h.wins > h.losses ? 'W' : (h.losses > h.wins ? 'L' : 'T');
+                            const w = h.league_wins ?? h.wins, l = h.league_losses ?? h.losses;
+                            const result = w > l ? 'W' : (l > w ? 'L' : 'T');
                             return `${{result}} vs ${{h.opponent_name}}`;
                         }}).slice(0, 2).join(', ');
                         leagueH2H = ` <span class="text-muted small">[H2H: ${{h2hSummary}}]</span>`;

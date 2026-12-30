@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Report a dual — Matchbook</title>
+<title>Match details — Matchbook</title>
 <meta name="description" content="Match recordkeeping for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Matchbook">
-<meta property="og:title" content="Report a dual — Matchbook">
+<meta property="og:title" content="Match details — Matchbook">
 <meta property="og:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/coach-dual.html">
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Report a dual — Matchbook">
+<meta name="twitter:title" content="Match details — Matchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
 <meta name="theme-color" content="#198754">
@@ -40,11 +40,11 @@
   .details input:not([type=radio]):not([type=checkbox]), .details select { width: 100%; }
   .details input[type=radio], .details input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); }
   .details .value { font-size: var(--step-0); }
-  .where { display: flex; gap: var(--s-2); }
+  .where { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .where label {
     display: flex; align-items: center; gap: var(--s-2); font-weight: 400; color: var(--ink);
-    border: 1px solid #ced4da; border-radius: 6px; padding: var(--s-2); min-height: 44px;
-    font-size: var(--step-0); cursor: pointer; flex: 1 1 0; min-width: 5.5rem; justify-content: center;
+    border: 1px solid #80768a; border-radius: 6px; padding: var(--s-2); min-height: 44px;
+    font-size: var(--step-0); cursor: pointer; flex: 1 1 0; min-width: 5rem; justify-content: center;
   }
   .where label:has(input:checked) { border-color: var(--green); background: var(--green-wash); }
   .details .check { display: flex; align-items: center; gap: var(--s-2); font-size: var(--step-0); font-weight: 400; color: var(--ink); min-height: 44px; cursor: pointer; }
@@ -115,11 +115,16 @@
   }
   .actions .tally { font-weight: 700; font-size: var(--step-1); font-variant-numeric: tabular-nums; }
   .actions .hint { font-size: var(--step--1); color: var(--ink-3); flex: 1 1 14rem; }
-  .actions .buttons { display: flex; gap: var(--s-2); margin-left: auto; }
-  .actions button { min-height: 44px; padding-inline: var(--s-4); font-size: var(--step-0); }
+  .actions:has(.tally[hidden]) { position: static; max-width: 72rem; margin-inline: auto; border: 0; background: none; padding: 0 clamp(1rem, 0.5rem + 2.5vw, 2rem); }
+  .wrap:has(#flights[hidden]) { padding-bottom: var(--s-2); }
+  .actions .hint:empty, .actions .status:empty { display: none; }
+  .actions #discard { color: var(--loss); }
+  .actions .buttons { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-left: auto; }
+  .actions button { white-space: normal; min-height: 44px; padding-inline: var(--s-4); font-size: var(--step-0); }
   @media (max-width: 39.99rem) {
     .actions .buttons { width: 100%; }
-    .actions .buttons button { flex: 1 1 0; }
+    .actions .buttons button { flex: 1 1 7rem; padding-inline: var(--s-2); }
+    .actions:has(#discard) { position: static; }
   }
 </style>
 </head>
@@ -170,9 +175,10 @@ import {
   formatScore, lastTeam, lineTouched, lineWinner, orientSets, OUTCOMES, parseScore,
   renderChrome, requireSession, resultText, setStatus, setSubtitle, teamLabel,
 } from './js/coach-common.js';
+import { leagueLabel, sameLeague } from './js/brand.js';
 import { reviewChange, statusFor } from './js/review-rules.js';
 
-renderChrome({ title: 'Report a match', subtitle: '' });
+renderChrome({ title: 'Add match', subtitle: '' });
 
 const params = new URLSearchParams(location.search);
 const dualId = params.get('dual') ? Number(params.get('dual')) : null;
@@ -182,6 +188,9 @@ let session = null;
 let team = null;          // the signed-in coach's team_season
 let schools = [];         // every school this season and gender
 let opponentId = null;
+let choice = null;
+let scoring = false;
+const scheduleOnly = () => mode === 'schedule' || (mode === 'new' && (!scoring || site === 'away'));
 let site = 'home';        // a new match: home, away or neutral (we are listed home at a neutral site)
 let dual = null;          // the stored dual, when opening one
 let ourSide = 'home';
@@ -225,33 +234,19 @@ async function boot() {
   document.getElementById('actions').style.display = '';
 
   lines = FLIGHTS.map(() => blankLine());
-  await loadSchools();
-
-  if (dualId) {
-    await loadExisting();
-  } else {
-    rosters.home = await loadRoster(team.school_id);
-    await prefillFromLastDual();
+  try { await loadSchools(); } catch {
+    document.getElementById('banner').innerHTML = '<p role="alert">Could not load schools. Reload this page to try again.</p>';
+    return;
   }
+
+  if (dualId) await loadExisting();
   render();
 }
 
 /** Every school playing this season and gender. */
 async function loadSchools() {
-  const res = await api(`/api/admin/teams?year=${team.year}`).catch(() => null);
-  if (res) {
-    schools = res.teams.filter((t) => Number(t.gender_id) === Number(team.gender_id) && t.is_jv === team.is_jv);
-  } else {
-    // The teams index is for administrators; everyone else reads the public list.
-    const rankings = await fetch('data/processed_rankings.json').then((r) => r.json()).catch(() => []);
-    const gender = Number(team.gender_id) === 1 ? 'Boys' : 'Girls';
-    const seen = new Map();
-    for (const e of rankings) {
-      if (e.gender !== gender || seen.has(e.school_id)) continue;
-      seen.set(e.school_id, { school_id: e.school_id, school_name: e.school_name, league: e.league || '' });
-    }
-    schools = [...seen.values()];
-  }
+  const res = await api(`/api/duals?team=${team.id}&opponents=1`);
+  schools = res.teams;
   schools.sort((a, b) => String(a.school_name).localeCompare(String(b.school_name)));
 }
 
@@ -320,7 +315,7 @@ async function loadExisting() {
   dual = (await api(`/api/duals/${dualId}`)).dual;
   ourSide = Number(dual.home_school_id) === Number(team.school_id) ? 'home' : 'away';
   const home = ourSide === 'home';
-  if (dual.status === 'draft') mode = home ? 'edit' : 'view';
+  if (dual.status === 'draft') mode = home ? 'edit' : dual.lines.length ? 'view' : 'schedule';
   else if (dual.status === 'reported') mode = home ? 'edit' : 'review';
   else if (dual.status === 'returned') mode = home ? 'approve' : 'view';
   else mode = 'view';
@@ -351,13 +346,11 @@ function render() {
   renderDetails();
   renderBanner();
 
-  const awayNew = mode === 'new' && site === 'away';
-  document.getElementById('flights').style.display = awayNew ? 'none' : '';
-  document.getElementById('away-note').innerHTML = awayNew
-    ? `<div class="notice">The home team reports this match. It will appear on
-       <a href="coach.html?team=${team.id}">your team page</a> for you to review. If the home team
-       doesn't use Matchbook, contact the site administrator.</div>`
-    : '';
+  const scheduling = scheduleOnly();
+  document.getElementById('flights').hidden = scheduling;
+  document.getElementById('away-note').textContent = scheduling && (site === 'away' || ourSide === 'away')
+    ? 'The home coach reports the scores.' : '';
+  if (scheduling) { renderActions(); return; }
 
   const singles = [];
   const doubles = [];
@@ -402,9 +395,9 @@ function renderDetails() {
       <div class="field md-5 lg-5">
         <label for="opp-search">Opponent</label>
         <div class="combo">
-          <input type="text" id="opp-search" autocomplete="off" placeholder="Search schools">
+          <input type="text" id="opp-search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="opp-list" autocomplete="off" placeholder="Search schools">
           <button type="button" class="combo-clear" id="opp-clear" aria-label="Clear opponent" hidden>&times;</button>
-          <div class="combo-list" id="opp-list" hidden></div>
+          <div class="combo-list" role="listbox" aria-label="Schools" id="opp-list" hidden></div>
         </div>
       </div>
       <div class="field md-8 lg-4">
@@ -414,31 +407,66 @@ function renderDetails() {
             <span>${v[0].toUpperCase()}${v.slice(1)}</span></label>`).join('')}
         </div>
       </div>
-      <div class="field md-8 lg-12">
+      ${conferenceField(true)}
+      <div class="field md-4 lg-4">
         <label class="check"><input type="checkbox" id="postseason"> Postseason</label>
       </div>`;
     const date = document.getElementById('played-on');
-    const today = new Date().toISOString().slice(0, 10);
-    date.value = box.dataset.date || (today.startsWith(String(team.year)) ? today : '');
-    date.onchange = () => { box.dataset.date = date.value; };
+    const now = new Date();
+    const today = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    date.value = box.dataset.date ?? (today.startsWith(String(team.year)) ? today : '');
+    bindDetails(box);
     document.getElementById('postseason').checked = box.dataset.post === '1';
     document.getElementById('postseason').onchange = (e) => { box.dataset.post = e.target.checked ? '1' : ''; };
     box.querySelectorAll('input[name="where"]').forEach((r) => {
-      r.onchange = () => { site = r.value; render(); };
+      r.onchange = () => {
+        site = r.value;
+        render();
+        box.querySelector('input[name="where"]:checked').focus();
+      };
     });
     buildOpponentCombo();
     return;
   }
+  const editable = ['edit', 'admin', 'schedule'].includes(mode);
+  const date = String(dual.played_on).slice(0, 10);
   box.innerHTML = `
-    <div class="field md-3 lg-3"><span class="label">Date</span><span class="value">${escapeHtml(fmtDate(dual.played_on, { day: true }))}</span></div>
+    <div class="field md-3 lg-3">${editable && dual.status === 'draft'
+      ? `<label for="played-on">Date</label><input type="date" id="played-on"
+          min="${team.year}-01-01" max="${team.year}-12-31" value="${escapeHtml(box.dataset.date ?? date)}">`
+      : `<span class="label">Date</span><span class="value">${escapeHtml(fmtDate(date, { day: true }))}</span>`}</div>
     <div class="field md-5 lg-5"><span class="label">Teams</span>
       <span class="value">${escapeHtml(dual.venue === 'neutral'
         ? `${sideName('home')} vs. ${sideName('away')} (neutral site)`
-        : `${sideName('away')} at ${sideName('home')}`)}</span></div>`;
+        : `${sideName('away')} at ${sideName('home')}`)}</span></div>
+    ${conferenceField(editable)}`;
+  bindDetails(box);
+}
+
+function conferenceField(editable) {
+  const a = schoolById(sideSchool('home'));
+  const b = schoolById(sideSchool('away'));
+  const value = choice ?? dual?.conference ?? sameLeague(a, b);
+  if (!editable) return `<div class="field md-4 lg-4"><span class="label">Match type</span>
+    <span class="value">${value == null ? 'Unspecified' : value ? 'Conference' : 'Non-conference'}</span></div>`;
+  return `<div class="field md-4 lg-4"><label for="conference">Match type</label>
+    <select id="conference" required>
+      <option value="" disabled${value == null ? ' selected' : ''}>Choose type</option>
+      <option value="yes"${value === true ? ' selected' : ''}>Conference</option>
+      <option value="no"${value === false ? ' selected' : ''}>Non-conference</option>
+    </select></div>`;
+}
+
+function bindDetails(box) {
+  const date = box.querySelector('#played-on');
+  if (date) date.oninput = () => { box.dataset.date = date.value; };
+  const type = box.querySelector('#conference');
+  if (type) type.onchange = () => { choice = type.value === 'yes'; };
 }
 
 function renderBanner() {
   const el = document.getElementById('banner');
+  if (scheduleOnly()) { el.replaceChildren(); return; }
   if (mode === 'new') {
     el.innerHTML = prefillNote && site !== 'away' ? `<div class="notice">${escapeHtml(prefillNote)}</div>` : '';
     return;
@@ -667,23 +695,30 @@ function renderActions() {
   const home = sideName('home');
   const away = sideName('away');
   const { home: h, away: a } = cardScore(lines);
+  document.getElementById('tally').hidden = scheduleOnly();
   document.getElementById('tally').textContent = `${home} ${h}, ${away} ${a}`;
 
-  const tb = (h + a) > 0 ? cardTiebreak(lines) : null;
+  const tb = !scheduleOnly() && (h + a) > 0 ? cardTiebreak(lines) : null;
   let hint = '';
   if (tb && tb.basis) hint = `Tied on flights. ${tb.homeWon ? home : away} wins on ${tb.basis}, ${Math.max(tb.home, tb.away)}-${Math.min(tb.home, tb.away)}.`;
   else if (tb) hint = 'Tied on flights, sets and games.';
 
-  const problems = canEditScores() ? cardProblems(lines) : [];
+  const problems = canEditScores() && !scheduleOnly() ? cardProblems(lines) : [];
   document.getElementById('card-problems').innerHTML = problems.length
     ? `<div class="notice warn">${escapeHtml(problems[0])}</div>` : '';
 
   const buttons = [];
-  if (mode === 'new' && site !== 'away') {
+  if (mode === 'new' && scheduleOnly()) {
+    if (site !== 'away') buttons.push(['enter', 'Enter scores', '']);
+    buttons.push(['save-draft', 'Add match', 'primary']);
+  } else if (mode === 'schedule' || (mode === 'edit' && dual.status === 'draft')) {
+    buttons.push(['discard', 'Delete match', 'ghost']);
+    buttons.push(['save-draft', 'Save changes', h + a ? '' : 'primary']);
+    if (h + a) buttons.push(['submit', 'Submit', 'primary']);
+  } else if (mode === 'new') {
     buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit', 'primary']);
   } else if (mode === 'edit') {
-    if (dual.status === 'draft') buttons.push(['save-draft', 'Save draft', ''], ['submit', 'Submit', 'primary']);
-    else buttons.push(['submit', 'Save changes', 'primary']);
+    buttons.push(['submit', 'Save changes', 'primary']);
   } else if (mode === 'review') {
     const changed = scoresChanged();
     hint = changed === true
@@ -702,6 +737,23 @@ function renderActions() {
   const host = document.getElementById('buttons');
   host.innerHTML = buttons.map(([id, label, cls]) => `<button type="button" id="${id}" class="${cls}">${escapeHtml(label)}</button>`).join('');
   const on = (id, fn) => { const b = document.getElementById(id); if (b) b.onclick = fn; };
+  on('enter', async () => {
+    busy(true);
+    [rosters.home, rosters.away] = await Promise.all([loadRoster(team.school_id), loadRoster(opponentId)]);
+    await prefillFromLastDual();
+    scoring = true;
+    render();
+    document.querySelector('#flights input, #flights select')?.focus();
+  });
+  on('discard', async () => {
+    if (!confirm(`Delete ${sideName('away')} at ${sideName('home')} on ${fmtDate(dual.played_on)} from both schedules?${dual.lines.length ? ' This also deletes the draft scores.' : ''}`)) return;
+    busy(true);
+    try {
+      await api(`/api/duals/${dual.id}/discard`, { method: 'POST',
+        body: JSON.stringify({ teamId: team.id, updatedAt: dual.updated_at }) });
+      location.href = `coach.html?team=${team.id}`;
+    } catch (e) { setStatus(document.getElementById('status'), e.message, 'err'); busy(false); }
+  });
   on('save-draft', () => save(true));
   on('submit', () => save(false));
   on('review', sendReview);
@@ -762,7 +814,7 @@ function buildLines(draft = false) {
       sets,
     });
   });
-  if (!out.length) throw new Error('Enter at least one flight.');
+  if ((!draft || dual?.lines.length) && !out.length) throw new Error('Enter at least one flight.');
   return out;
 }
 
@@ -775,38 +827,47 @@ async function save(draft) {
   let body;
   try {
     if (mode === 'new') {
-      if (!opponentId) throw new Error('Choose an opponent.');
-      const playedOn = document.getElementById('played-on').value;
-      if (!playedOn) throw new Error('Enter the date.');
+      if (!opponentId) { document.getElementById('opp-search').focus(); throw new Error('Choose an opponent.'); }
       body = {
-        year: team.year, genderId: Number(team.gender_id), isJv: !!team.is_jv, playedOn,
-        homeSchoolId: Number(team.school_id), awaySchoolId: Number(opponentId),
+        year: team.year, genderId: Number(team.gender_id), isJv: !!team.is_jv,
+        homeSchoolId: Number(sideSchool('home')), awaySchoolId: Number(sideSchool('away')),
         venue: site === 'neutral' ? 'neutral' : 'home',
-        isPostseason: document.getElementById('postseason').checked, draft, lines: buildLines(draft),
+        isPostseason: document.getElementById('postseason').checked, draft, lines: scheduleOnly() ? [] : buildLines(draft),
       };
     } else {
       body = { draft, updatedAt: dual.updated_at, lines: buildLines(draft) };
     }
+    const date = document.getElementById('played-on');
+    if (date) {
+      if (!date.value || !date.reportValidity()) { date.focus(); throw new Error(`Enter a date in ${team.year}.`); }
+      body.playedOn = date.value;
+    }
+    const type = document.getElementById('conference');
+    if (!type.value) { type.focus(); throw new Error('Choose conference or non-conference.'); }
+    body.conference = type.value === 'yes';
+    body.teamId = team.id;
   } catch (e) { setStatus(status, e.message, 'err'); return; }
 
   busy(true);
   try {
     if (mode === 'new') {
       const res = await api('/api/duals', { method: 'POST', body: JSON.stringify(body) });
-      setStatus(status, draft ? 'Draft saved.' : 'Submitted.');
-      setTimeout(() => { location.href = draft ? `coach-dual.html?team=${team.id}&dual=${res.dual.id}` : `coach.html?team=${team.id}`; }, 700);
+      setStatus(status, scheduleOnly() ? 'Match added.' : draft ? 'Draft saved.' : 'Submitted.');
+      setTimeout(() => { location.href = draft && !scheduleOnly() ? `coach-dual.html?team=${team.id}&dual=${res.dual.id}` : `coach.html?team=${team.id}`; }, 700);
     } else {
-      const res = await api(`/api/duals/${dual.id}`, { method: 'PUT', body: JSON.stringify(body) });
+      const move = draft && !dual.lines.length && !body.lines.length;
+      const res = await api(`/api/duals/${dual.id}${move ? '/schedule' : ''}`, {
+        method: move ? 'POST' : 'PUT', body: JSON.stringify(body) });
       dual = res.dual;
-      setStatus(status, draft ? 'Draft saved.' : 'Saved.');
+      setStatus(status, 'Saved.');
       if (mode === 'admin') mode = 'view';
       render();
     }
   } catch (e) {
     if (e.status === 409 && e.body && e.body.dualId) {
-      document.getElementById('banner').innerHTML = `<div class="notice warn">This match is already reported.
+      document.getElementById('banner').innerHTML = `<div class="notice warn">These teams already have a match on that date.
         <a href="coach-dual.html?team=${team.id}&dual=${e.body.dualId}">Open the match</a></div>`;
-      setStatus(status, 'Already reported.', 'err');
+      setStatus(status, 'Match already exists.', 'err');
     } else setStatus(status, e.message, 'err');
   } finally { busy(false); }
 }
@@ -854,42 +915,52 @@ function buildOpponentCombo() {
         || x.school_name.localeCompare(y.school_name));
       return [{ label: '', items: hit.slice(0, 40) }];
     }
-    const mine = pool().filter((o) => o.league && o.league === team.league);
+    const mine = pool().filter((o) => sameLeague(o, schoolById(team.school_id)));
     const rest = pool().filter((o) => !mine.includes(o));
-    return [...(mine.length ? [{ label: team.league, items: mine }] : []), { label: mine.length ? 'Other schools' : '', items: rest }];
+    return [...(mine.length ? [{ label: leagueLabel(mine[0].classification, mine[0].league), items: mine }] : []), { label: mine.length ? 'Other schools' : '', items: rest }];
+  };
+  const expand = (open) => {
+    list.hidden = !open;
+    search.setAttribute('aria-expanded', String(open));
+    if (!open) search.removeAttribute('aria-activedescendant');
   };
   const paint = () => {
     let n = -1;
     list.innerHTML = groups().map((g) => (g.label ? `<div class="combo-head">${escapeHtml(g.label)}</div>` : '')
-      + g.items.map((o) => { n += 1; return `<button type="button" class="combo-item${n === active ? ' on' : ''}" data-id="${o.school_id}">${escapeHtml(o.school_name)}<span class="combo-sub">${escapeHtml(o.league || '')}</span></button>`; }).join('')).join('')
+      + g.items.map((o) => { n += 1; return `<button type="button" role="option" id="school-${n}" aria-selected="${n === active}" tabindex="-1" class="combo-item${n === active ? ' on' : ''}" data-id="${o.school_id}">${escapeHtml(o.school_name)}${sameLeague(o, schoolById(team.school_id)) && !search.value.trim() ? '' : `<span class="combo-sub">${escapeHtml(leagueLabel(o.classification, o.league))}</span>`}</button>`; }).join('')).join('')
       || '<div class="combo-empty">No school found.</div>';
+    if (list.querySelector('#school-' + active)) search.setAttribute('aria-activedescendant', 'school-' + active);
+    else search.removeAttribute('aria-activedescendant');
     list.querySelectorAll('.combo-item').forEach((b) => {
-      b.onmousedown = (e) => { e.preventDefault(); pick(Number(b.dataset.id)); };
+      b.onmousedown = (e) => e.preventDefault();
+      b.onclick = () => pick(Number(b.dataset.id));
     });
   };
   const pick = async (id) => {
+    if (id !== opponentId) choice = null;
     opponentId = id;
-    list.hidden = true;
-    rosters.away = await loadRoster(id);
+    expand(false);
+    if (scoring) rosters.away = await loadRoster(id);
     render();
+    document.querySelector('input[name="where"]:checked').focus();
   };
-  search.oninput = () => { if (opponentId) { opponentId = null; clear.hidden = true; } list.hidden = false; active = -1; paint(); };
-  search.onfocus = () => { list.hidden = false; active = -1; paint(); };
-  search.onblur = () => setTimeout(() => { list.hidden = true; }, 120);
+  search.oninput = () => { if (opponentId) { opponentId = null; choice = null; clear.hidden = true; } expand(true); active = -1; paint(); };
+  search.onfocus = () => { expand(true); active = -1; paint(); };
+  search.onblur = () => setTimeout(() => { expand(false); }, 120);
   search.onkeydown = (e) => {
     const items = [...list.querySelectorAll('.combo-item')];
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      list.hidden = false;
+      expand(true);
       active = Math.max(0, Math.min(items.length - 1, active + (e.key === 'ArrowDown' ? 1 : -1)));
       paint();
       list.querySelectorAll('.combo-item')[active]?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       const choice = items[active] || (items.length === 1 ? items[0] : null);
       if (!list.hidden && choice) { e.preventDefault(); pick(Number(choice.dataset.id)); }
-    } else if (e.key === 'Escape') list.hidden = true;
+    } else if (e.key === 'Escape') expand(false);
   };
-  clear.onclick = () => { opponentId = null; rosters.away = []; render(); document.getElementById('opp-search').focus(); };
+  clear.onclick = () => { opponentId = null; choice = null; rosters.away = []; render(); document.getElementById('opp-search').focus(); };
 }
 
 boot();

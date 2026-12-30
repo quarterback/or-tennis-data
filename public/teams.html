@@ -133,6 +133,7 @@ const H2H_BAND = 0.1;
 function beatsHead(a, b) {
   let n = 0;
   for (const r of a.results || []) {
+    if (sortBy === 'league' && r.league === false) continue;
     if (String(r.opponentId) !== String(b.schoolId)) continue;
     if (r.h2h === 'W') n += 1; else if (r.h2h === 'L') n -= 1;
   }
@@ -140,21 +141,13 @@ function beatsHead(a, b) {
 }
 
 function applyH2H(order, pctOf) {
-  const beat = (a, b) => {
-    let n = 0;
-    for (const r of a.results || []) {
-      if (String(r.opponentId) !== String(b.schoolId)) continue;
-      if (r.h2h === 'W') n += 1; else if (r.h2h === 'L') n -= 1;
-    }
-    return n > 0;
-  };
   for (let guard = 0; guard < 50; guard += 1) {
     let changed = false;
     for (let i = 0; i < order.length - 1; i += 1) {
       const a = order[i];
       const b = order[i + 1];
       if (Math.abs(pctOf(a) - pctOf(b)) > H2H_BAND) continue;
-      if (beat(b, a)) { order[i] = b; order[i + 1] = a; changed = true; }
+      if (beatsHead(b, a)) { order[i] = b; order[i + 1] = a; changed = true; }
     }
     if (!changed) break;
   }
