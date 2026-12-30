@@ -24,6 +24,7 @@ import os
 import sys
 from collections import Counter, defaultdict
 
+from conference import is_conference, season_teams
 from season_duals import box_score, by_date, load_year
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -54,7 +55,7 @@ def build_year(year: int) -> dict:
         print(f"No duals for {year}.")
         return {"dates": 0, "duals": 0}
 
-    meta = load_school_meta()
+    season = season_teams(year, load_school_meta())
     out_dir = os.path.join(OUT_ROOT, str(year))
     os.makedirs(out_dir, exist_ok=True)
 
@@ -88,6 +89,7 @@ def build_year(year: int) -> dict:
             # The feed does not record who hosted, so the two sides are simply
             # "a" and "b" — the winner first. Nothing here invents a home team.
             a_id, b_id = d["winner"]["id"], d["loser"]["id"]
+            meta = season[d["gender"]]
             a_meta = meta.get(a_id, {})
             b_meta = meta.get(b_id, {})
             records.append({
@@ -111,11 +113,7 @@ def build_year(year: int) -> dict:
                       "classification": b_meta.get("classification", ""),
                       "league": b_meta.get("league", ""),
                       "record": record_str(b_id, d["gender"])},
-                # Both sides in the same league is a conference match, which is
-                # the one piece of context a reader wants that the names do not
-                # already carry.
-                "conference": bool(a_meta.get("league")
-                                   and a_meta.get("league") == b_meta.get("league")),
+                "conference": is_conference(d["meet"], a_meta.get("league"), b_meta.get("league")),
                 "flights": box_score(d["meet"], a_id, b_id),
             })
 
@@ -139,7 +137,7 @@ def build_year(year: int) -> dict:
         for side in ("winner", "loser"):
             sid = d[side]["id"]
             if sid not in teams:
-                m = meta.get(sid, {})
+                m = season[d["gender"]].get(sid, {})
                 teams[sid] = {
                     "id": sid, "name": d[side]["name"],
                     "classification": m.get("classification", ""),

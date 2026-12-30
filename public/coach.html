@@ -47,6 +47,15 @@
   .season td { vertical-align: middle; }
   .season td.result { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .season .tag { white-space: normal; }
+  .season .t-muted { font-size: var(--step--1); color: var(--ink-3); }
+  @media (max-width: 35rem) {
+    .season .table { min-width: 0; }
+    .season thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    .season tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--s-2) var(--s-3); border-top: 1px solid var(--rule); }
+    .season .table td { padding: var(--s-1); border: 0; white-space: normal; overflow-wrap: anywhere; }
+    .season td:nth-child(2) { grid-column: 1; grid-row: 2; }
+    .season td:nth-child(n+3) { text-align: right; max-width: 8rem; }
+  }
 
   .foot { margin-top: var(--s-5); color: var(--ink-3); font-size: var(--step--1);
           display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; }
@@ -70,7 +79,7 @@
         <select id="team-picker"></select>
       </label>
       <span class="push"></span>
-      <a class="btn primary" href="#" id="new-dual">Report a match</a>
+      <a class="btn primary" href="#" id="new-dual">Add match</a>
     </div>
 
     <div id="not-open" class="notice warn" style="display:none">
@@ -83,7 +92,7 @@
     </section>
 
     <section class="panel season" aria-labelledby="season-h">
-      <div class="panel-head"><h2 id="season-h">Results</h2></div>
+      <div class="panel-head"><h2 id="season-h">Matches</h2></div>
       <div class="panel-body flush">
         <p id="duals-empty" class="empty">No matches yet.</p>
         <div class="scroll">
@@ -174,6 +183,7 @@ async function selectTeam(id) {
   setSubtitle('');
 
   document.getElementById('not-open').style.display = team.entry_enabled ? 'none' : '';
+  document.getElementById('new-dual').hidden = !team.entry_enabled;
   document.getElementById('new-dual').href = `coach-dual.html?team=${id}`;
   document.getElementById('players-link').href = `coach-roster.html?team=${id}`;
 
@@ -209,13 +219,15 @@ function renderDuals(duals) {
   empty.style.display = duals.length ? 'none' : '';
   body.innerHTML = duals.map((d) => {
     const st = statusFor(d.status, d.is_home ? 'home' : 'away');
+    if (d.status === 'draft' && !Number(d.flight_count)) st.label = 'Scheduled';
     const us = d.is_home ? d.home_flights : d.away_flights;
     const them = d.is_home ? d.away_flights : d.home_flights;
     const result = d.status === 'draft' || us + them === 0 ? '&mdash;'
-      : `${us > them ? 'W' : us < them ? 'L' : 'T'} ${Math.max(us, them)}-${Math.min(us, them)}`;
+      : `${us > them ? '<strong>' + us + '</strong>' : us}–${them > us ? '<strong>' + them + '</strong>' : them}`;
     return `<tr>
       <td>${escapeHtml(fmtDate(d.played_on))}</td>
-      <td><a href="${link(d)}">${escapeHtml(opponentOf(d))}</a></td>
+      <td><a href="${link(d)}">${escapeHtml(opponentOf(d))}</a>
+        ${d.conference == null ? '' : `<div class="t-muted">${d.conference ? 'Conference' : 'Non-conference'}</div>`}</td>
       <td class="result">${result}</td>
       <td><span class="tag ${st.kind}">${escapeHtml(st.label)}</span></td>
     </tr>`;

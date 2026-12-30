@@ -10,7 +10,7 @@ import { SCHEMA_SQL } from './schema-sql.mjs';
 
 // The last table the schema creates. Add a new table to the end of
 // db/schema.sql and name it here, so existing databases pick it up.
-const NEWEST_TABLE = 'playoff_deadline';
+const NEWEST_TABLE = 'roster_return';
 
 /** The schema as single statements, without comments or BEGIN and COMMIT. */
 export function schemaStatements(sql = SCHEMA_SQL) {
@@ -41,6 +41,8 @@ export const DUAL_STATUS_MIGRATION = [
 ];
 
 async function migrate(sql) {
+  const [column] = await sql("SELECT 1 FROM pg_attribute WHERE attrelid = 'dual'::regclass AND attname = 'conference' AND NOT attisdropped");
+  if (!column) await sql("ALTER TABLE dual ADD COLUMN IF NOT EXISTS conference BOOLEAN");
   const rows = await sql(
     "SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint WHERE conname IN ('dual_status_check', 'dual_venue_check')");
   const def = (name) => String((rows.find((r) => r.conname === name) || {}).def || '');

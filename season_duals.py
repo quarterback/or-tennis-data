@@ -144,9 +144,9 @@ def box_score(meet: dict, home_id: int, away_id: int) -> list[dict]:
         home_team = away_team = None
         for team in teams:
             players = team.get("players") or []
-            if any(p.get("schoolId") == home_id for p in players):
+            if team.get("schoolId") == home_id or any(p.get("schoolId") == home_id for p in players):
                 home_team = team
-            elif any(p.get("schoolId") == away_id for p in players):
+            elif team.get("schoolId") == away_id or any(p.get("schoolId") == away_id for p in players):
                 away_team = team
         # A defaulted flight has players on one side only; the empty side is
         # whichever team is left over.

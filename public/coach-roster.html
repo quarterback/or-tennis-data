@@ -36,12 +36,11 @@
       <span class="status push" id="status"></span>
     </div>
 
-    <p>Last season's players are already listed.</p>
-
     <section class="panel">
       <div class="panel-head"><h2>Add a player</h2></div>
       <div class="panel-body">
         <div class="controls" style="margin:0">
+          <label hidden id="return-label">Returning player <select id="returning"></select></label>
           <label>First name <input type="text" id="first" autocomplete="off"></label>
           <label>Last name <input type="text" id="last" autocomplete="off"></label>
           <label>Grade <select id="grade">
@@ -69,7 +68,7 @@
         <div class="scroll">
           <table id="roster-table" style="display:none">
             <thead><tr>
-              <th>Player</th><th class="n">Grade</th><th class="n">Returning</th>
+              <th>Player</th><th class="n">Grade</th>
               <th class="n">Status</th><th></th>
             </tr></thead>
             <tbody id="roster-body"></tbody>
@@ -83,7 +82,7 @@
 <script type="module">
 import {
   api, escapeHtml, lastTeam, renderChrome, requireSession, setStatus, teamLabel,
-  setSubtitle,
+  setSubtitle, isDemo,
 } from './js/coach-common.js';
 
 renderChrome({ title: 'Your roster', subtitle: '' });
@@ -115,7 +114,23 @@ async function load(id) {
   team = teams.find((t) => Number(t.id) === id);
   lastTeam.set(id);
   setSubtitle(teamLabel(team));
-  const res = await api(`/api/roster/${id}`);
+  const picker = document.getElementById('returning');
+  picker.replaceChildren(new Option('New player', ''));
+  picker.parentElement.hidden = true;
+  const [res, earlier] = await Promise.all([
+    api(`/api/roster/${id}`),
+    isDemo() ? {players: []} : api(`/api/roster/${id}/returning`),
+  ]);
+  if (Number(team.id) !== id) return;
+  for (const p of earlier.players) {
+    picker.add(new Option(`${p.last_name}, ${p.first_name} · ${p.year}`, p.id));
+  }
+  picker.parentElement.hidden = !earlier.players.length;
+  picker.onchange = () => {
+    const p = earlier.players.find(p => String(p.id) === picker.value);
+    document.getElementById('first').value = p?.first_name || '';
+    document.getElementById('last').value = p?.last_name || '';
+  };
   players = res.players;
   render();
 }
@@ -136,7 +151,6 @@ function render() {
     <tr${p.active ? '' : ' style="opacity:.55"'}>
       <td>${escapeHtml(p.last_name)}, ${escapeHtml(p.first_name)}</td>
       <td class="n">${p.grade ? escapeHtml(p.grade) : ''}</td>
-      <td class="n">${p.tr_player_id ? 'Yes' : ''}</td>
       <td class="n"><span class="tag ${p.active ? 'ok' : ''}">${p.active ? 'Active' : 'Inactive'}</span></td>
       <td><button class="ghost tiny js-toggle" data-id="${p.id}">
         ${p.active ? 'Deactivate' : 'Reactivate'}</button></td>
@@ -151,11 +165,17 @@ async function addPlayer() {
   const lastName = document.getElementById('last').value.trim();
   if (!firstName || !lastName) return setStatus(status, 'Both names are required.', 'err');
   try {
+    const picker = document.getElementById('returning');
     const res = await api(`/api/roster/${team.id}`, {
       method: 'POST',
-      body: JSON.stringify({ firstName, lastName, grade: document.getElementById('grade').value }),
+      body: JSON.stringify({ previousId: picker.value, firstName, lastName, grade: document.getElementById('grade').value }),
     });
     players = res.players;
+    if (picker.value) {
+      picker.remove(picker.selectedIndex);
+      picker.value = '';
+      picker.parentElement.hidden = picker.length === 1;
+    }
     document.getElementById('first').value = '';
     document.getElementById('last').value = '';
     document.getElementById('first').focus();

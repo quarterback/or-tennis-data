@@ -37,9 +37,6 @@
   .poschip.main { border-color: var(--green); background: var(--green-wash); }
   .poschip.main span { color: var(--green-dark); }
 
-  td.res { font-weight: 700; width: 2rem; }
-  td.res.w { color: var(--win); }
-  td.res.l { color: var(--loss); }
   td.sc { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
   @media (max-width: 40rem) {
@@ -50,7 +47,6 @@
     #log-table tbody tr:last-child { border-bottom: 0; }
     #log-table tbody tr:hover td { background: none; }
     #log-table td { border: 0; padding: 1px 0; }
-    #log-table td.res { position: absolute; top: var(--s-2); right: var(--s-4); width: auto; }
     #log-table td:nth-child(1), #log-table td:nth-child(2) { display: inline-block; width: auto; margin-right: var(--s-2); text-align: left; }
     #log-table td.opp::before { content: 'vs. '; color: var(--muted); }
   }
@@ -80,7 +76,7 @@
       <div class="panel-body flush scroll">
         <table class="table" id="log-table">
           <thead><tr>
-            <th>Date</th><th class="mid">Position</th><th class="mid">Result</th>
+            <th>Date</th><th class="mid">Position</th>
             <th>Score</th><th>Opponent</th><th>Match</th>
           </tr></thead>
           <tbody id="logbody"></tbody>
@@ -93,6 +89,7 @@
 </main>
 
 <script type="module">
+import { publishedSeason } from './js/seasons.js';
 import { applyBrand } from './js/brand.js';
 
 applyBrand('Player', {
@@ -122,9 +119,10 @@ function fmtDate(iso) {
 const params = new URLSearchParams(location.search);
 const teamKey = params.get('t');
 const pid = params.get('p');
-const year = params.get('y') || '2026';
+let year;
 
 async function boot() {
+  year = await publishedSeason('lineups');
   if (!teamKey || !pid) return fail('No player chosen.');
 
   let team;
@@ -193,12 +191,11 @@ function render(team, p) {
     <tr>
       <td>${esc(fmtDate(m.date))}</td>
       <td class="mid"><span class="tag">${esc(SLOT_LABEL[m.slot] || m.slot)}</span></td>
-      <td class="res ${m.won ? 'w' : 'l'}">${m.won ? 'W' : 'L'}</td>
-      <td class="sc">${esc(m.score || '')}</td>
+      <td class="sc"><span class="sr-only">${m.won ? 'Won' : 'Lost'} </span>${m.won ? '<strong>' : ''}${esc(m.score || (m.won ? 'Won' : 'Lost'))}${m.won ? '</strong>' : ''}</td>
       <td class="opp">${esc(m.opp || '')}</td>
       <td class="t-small t-muted">${m.post ? '<span class="tag">Postseason</span> ' : ''}${esc(m.meet || '')}</td>
     </tr>`).join('')
-    || '<tr><td colspan="6" class="empty">No matches.</td></tr>';
+    || '<tr><td colspan="5" class="empty">No matches.</td></tr>';
 }
 
 boot();

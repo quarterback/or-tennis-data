@@ -461,7 +461,7 @@ async function boot() {
   const thisYear = new Date().getFullYear();
   // The demo offers only seasons that have results to try it on.
   const years = chairs ? [...new Set(chairs.map((c) => c.year))]
-    : DEMO ? [2026] : [thisYear + 1, thisYear, thisYear - 1];
+    : DEMO ? (await fetch('data/seasons.json').then(r => r.json())).committee : [thisYear + 1, thisYear, thisYear - 1];
   $('year').innerHTML = years.sort((a, b) => b - a).map((y) => `<option>${y}</option>`).join('');
   const fillClasses = () => {
     const y = Number($('year').value);

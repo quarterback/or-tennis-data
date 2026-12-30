@@ -32,6 +32,7 @@ import os
 import sys
 from collections import defaultdict
 
+from conference import is_conference
 import generate_site as gs
 from scoreline import result_letter, scoreline, sets_and_games, tiebreak
 from season_duals import load_year
@@ -352,6 +353,9 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
             sid = d[side]["id"]
             if sid in by_id:
                 per_team[sid].append((d, d[other]["id"]))
+                if not is_conference(d["meet"], by_id[sid].get("league"),
+                                     statewide.get(d[other]["id"], {}).get("league")):
+                    continue
                 duals_by_pair[(sid, d[other]["id"])].append(
                     {"win": "W", "loss": "L", "tie": "T"}.get(
                         gs.get_meet_result(d["meet"], sid, for_h2h=True), "T"))
@@ -434,10 +438,10 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                 # Null when the feed's set scores contradict its own line
                 # winners (about one dual in eight in 2026), rather than print a
                 # count that disagrees with the result beside it.
-                "sets": list(sets_and_games(meet, sid)[:2]) if _sets_agree(meet) else None,
+                "sets": list(sets_and_games(meet, sid)[:2]) if meet.get("source") != "batch" and _sets_agree(meet) else None,
                 "result": letter,
                 "h2h": {"win": "W", "loss": "L", "tie": "T"}.get(h2h, ""),
-                "league": bool(opp and opp.get("league") == t.get("league")),
+                "league": is_conference(meet, statewide.get(opp_id, {}).get("league"), t.get("league")),
                 "postseason": d["postseason"],
                 "source": d["source"],
                 "tied": d["tied"],

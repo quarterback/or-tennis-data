@@ -22,56 +22,9 @@
 <meta name="theme-color" content="#198754">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/tennis-score.css">
 <style>
-  /* One dual: the two teams and the dual score, then the card, flight by
-     flight. Shared pieces come from css/site.css via css/brand.css. */
-  .back { margin-top: var(--s-5); margin-bottom: 0; }
-  .page-head { padding-top: var(--s-3); }
-
-  /* The score block: winner first, the way a result is reported. */
-  .head .when {
-    display: flex; align-items: center; gap: var(--s-1) var(--s-3); flex-wrap: wrap;
-    padding: var(--s-3) var(--s-4) var(--s-1); font-size: var(--step--1); color: var(--muted);
-  }
-  .head .when .final { color: var(--ink); font-weight: 700; }
-  .side {
-    display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-4);
-    text-decoration: none; color: inherit; transition: background-color 150ms;
-  }
-  .side:hover { background: var(--green-wash); color: inherit; }
-  .side:hover .nm { color: var(--green-dark); text-decoration: underline; }
-  .side .mark { width: 0.75rem; font-size: var(--step--1); }
-  .side .nm { flex: 1; font-weight: 600; font-size: var(--step-1); min-width: 0; }
-  .side .nm .rec { font-weight: 400; color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; margin-left: var(--s-2); }
-  .side .sc { font-size: var(--step-3); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .side.lost .nm, .side.lost .sc { color: var(--muted); }
-  .head .tb { padding: 0 var(--s-4) var(--s-1); text-align: right; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .head .foot { padding: var(--s-2) var(--s-4); font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--line-soft); }
-
-  /* The card, full width. */
-  table.boxscore .slot { font-weight: 700; color: var(--muted); width: 5.5rem; white-space: nowrap; }
-  table.boxscore .w { font-weight: 700; }
-  table.boxscore .l { color: var(--muted); }
-  table.boxscore .sc { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  table.boxscore td a { color: inherit; }
-  table.boxscore td a:hover { color: var(--green-dark); }
-  table.boxscore .fin { font-size: var(--step--1); color: var(--flag); margin-left: var(--s-2); }
-  table.boxscore tr.dline td { border-top: 1px solid var(--line); }
-
-  @media (max-width: 40rem) {
-    .side .nm .rec { display: block; margin-left: 0; }
-    /* A flight becomes a block: the position, both sides and the score. */
-    table.boxscore, table.boxscore tbody, table.boxscore tr, table.boxscore td { display: block; width: 100%; }
-    table.boxscore thead { display: none; }
-    table.boxscore tbody tr { position: relative; padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--line-soft); }
-    table.boxscore tbody tr:last-child { border-bottom: 0; }
-    table.boxscore tbody tr:hover td { background: none; }
-    table.boxscore td { border: 0; padding: 0; }
-    table.boxscore td.slot { margin-bottom: var(--s-1); width: auto; }
-    table.boxscore td.sc { position: absolute; top: var(--s-2); right: var(--s-4); }
-    table.boxscore td:nth-child(2), table.boxscore td:nth-child(3) { padding-right: 7.5rem; }
-    table.boxscore tr.dline td { border-top: 0; }
-  }
+  .back { margin-top: 1rem; }
 </style>
 </head>
 <body>
@@ -81,20 +34,13 @@
   <div id="loading" class="empty">Loading…</div>
   <div id="content" style="display:none">
     <a class="back" id="back" href="scoreboard.html">&larr; Scoreboard</a>
-    <div class="page-head">
-      <h1 id="title"></h1>
-    </div>
-    <div class="panel head" id="head"></div>
-    <div class="panel"><div class="scroll"><table class="table boxscore">
-      <thead><tr>
-        <th>Position</th><th id="th-a">Home</th><th id="th-b">Away</th><th class="sc">Score</th>
-      </tr></thead>
-      <tbody id="card"></tbody>
-    </table></div></div>
+    <div class="dual-final" id="head"></div>
+    <div class="tennis-grid" id="card"></div>
   </div>
 </main>
 
 <script type="module">
+import { tennisScore } from './js/tennis-score.js';
 import { applyBrand, leagueLabel } from './js/brand.js';
 
 applyBrand('Match', {
@@ -154,11 +100,11 @@ async function rosterFor(schoolId, gender) {
 function playerLink(name, roster) {
   const pid = roster && roster.get(String(name).trim().toLowerCase());
   if (!pid) return esc(name);
-  return `<a href="player.html?t=${encodeURIComponent(roster.key)}&p=${encodeURIComponent(pid)}">${esc(name)}</a>`;
+  return `<a href="player.html?y=${year}&t=${encodeURIComponent(roster.key)}&p=${encodeURIComponent(pid)}">${esc(name)}</a>`;
 }
 
 const teamHref = (id, gender) =>
-  `team.html?s=${encodeURIComponent(id)}&g=${encodeURIComponent(gender)}`;
+  `team.html?y=${year}&s=${encodeURIComponent(id)}&g=${encodeURIComponent(gender)}`;
 
 function fail(message) {
   document.getElementById('loading').textContent = message;
@@ -187,7 +133,8 @@ async function boot() {
   if (!d) return fail('No card on record for that match.');
 
   document.title = `${d.a.name} vs. ${d.b.name} — Matchbook`;
-  document.getElementById('title').textContent = `${d.a.name} vs. ${d.b.name}`;
+  document.title = `${d.a.name} ${d.a.score} – ${d.b.score} ${d.b.name} | Matchbook`;
+  document.getElementById('back').href = `scoreboard.html?year=${year}`;
 
   if (fromTeam) {
     const back = document.getElementById('back');
@@ -195,58 +142,23 @@ async function boot() {
     back.textContent = '← Team schedule';
   }
 
-  // The header. Winner leads, the way a tennis result is always reported.
-  const aWon = d.a.score > d.b.score;
-  const bWon = d.b.score > d.a.score;
-  const kind = d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Nonconference');
-  const league = leagueLabel(d.a.classification, d.a.league);
-
-  const sideHtml = (t, won, lost) => `
-    <a class="side ${won ? 'won' : ''} ${lost ? 'lost' : ''}" href="${teamHref(t.id, d.gender)}">
-      <span class="mark">${won ? '▸' : ''}</span>
-      <span class="nm">${esc(t.name)}${t.record ? `<span class="rec">${esc(t.record)}</span>` : ''}</span>
-      <span class="sc">${esc(String(t.score))}</span>
-    </a>`;
-
+  const kind = d.postseason ? 'Postseason' : d.conference
+    ? leagueLabel(d.a.classification, d.a.league) || 'Conference' : 'Nonconference';
+  const school = t => {
+    const won = d.winnerId === t.id;
+    return `<a class="${won ? 'won' : ''}" href="${teamHref(t.id, d.gender)}">${esc(t.name)}${won ? '<span class="sr-only">, winner</span>' : ''}</a>`;
+  };
   document.getElementById('head').innerHTML = `
-    <div class="when">
-      <span class="final">Final</span>
-      <span>${esc(longDate(date))}</span>
-      <span class="tag${kind === 'Conference' ? ' ok' : ''}">${esc(kind)}</span>
-      <span>${esc(d.gender)}</span>
-    </div>
-    ${sideHtml(d.a, aWon, bWon)}
-    ${sideHtml(d.b, bWon, aWon)}
-    ${d.tiebreak ? `<div class="tb">Tiebreak on ${esc(d.tiebreak.basis)}, ${esc(String(d.tiebreak.a ?? d.tiebreak.ours))}–${esc(String(d.tiebreak.b ?? d.tiebreak.theirs))}</div>` : ''}
-    ${league ? `<div class="foot">${esc(league)}</div>` : ''}`;
-
-  document.getElementById('th-a').textContent = d.a.name;
-  document.getElementById('th-b').textContent = d.b.name;
+    <h1>${school(d.a)}<strong>${esc(d.a.score)} <small>Final</small> ${esc(d.b.score)}</strong>${school(d.b)}</h1>
+    <p>${esc(longDate(date))} · ${esc(d.gender)} · ${esc(kind)}</p>
+    ${d.tiebreak ? `<p>Tiebreak on ${esc(d.tiebreak.basis)}, ${esc(d.tiebreak.a ?? d.tiebreak.ours)}–${esc(d.tiebreak.b ?? d.tiebreak.theirs)}</p>` : ''}`;
 
   const [rosterA, rosterB] = await Promise.all([
     rosterFor(d.a.id, d.gender), rosterFor(d.b.id, d.gender),
   ]);
 
-  const names = (arr, roster) => (arr && arr.length
-    ? arr.map((n) => playerLink(n, roster)).join(' / ')
-    : '<span class="t-muted">No player</span>');
-
-  const flights = d.flights || [];
-  document.getElementById('card').innerHTML = flights.map((f, i) => {
-    const score = (f.sets || []).map((s) =>
-      `${s.home}-${s.away}${s.tie != null ? `(${s.tie})` : ''}`).join(', ');
-    const finish = f.finish
-      ? `<span class="fin">${f.finish === 'default' ? 'default' : 'ret.'}</span>` : '';
-    // A rule between the singles and the doubles, the way a card is printed.
-    const prev = flights[i - 1];
-    const breaks = prev && String(prev.slot)[0] !== String(f.slot)[0];
-    return `<tr class="${breaks ? 'dline' : ''}">
-      <td class="slot">${esc(f.label)}</td>
-      <td class="${f.home_won ? 'w' : 'l'}">${names(f.home_players, rosterA)}</td>
-      <td class="${f.away_won ? 'w' : 'l'}">${names(f.away_players, rosterB)}</td>
-      <td class="sc">${esc(score)}${finish}</td>
-    </tr>`;
-  }).join('');
+  document.getElementById('card').innerHTML = tennisScore(d.flights || [], [d.a.name, d.b.name],
+    (name, side) => playerLink(name, side ? rosterB : rosterA));
 
   document.getElementById('loading').style.display = 'none';
   document.getElementById('content').style.display = '';

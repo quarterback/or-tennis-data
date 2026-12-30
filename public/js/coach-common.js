@@ -327,9 +327,9 @@ export function setSubtitle(text) {
  * Resolves to the session when signed in, or null when the prompt was shown.
  */
 export async function requireSession(mountId = 'signin') {
-  if (DEMO === null) DEMO = !(await probeBackend());
+  if (DEMO === null) DEMO = document.body.hasAttribute('data-preview') || !(await probeBackend());
   if (DEMO) {
-    showDemoBanner();
+    if (!document.body.hasAttribute('data-grid')) showDemoBanner();
     return demoApi('/api/auth/me');
   }
 

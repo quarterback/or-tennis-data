@@ -106,7 +106,7 @@
 <body>
 <div class="toolbar no-print">
   <div class="wrap controls">
-    <label>Season <select id="year"><option>2026</option></select></label>
+    <label>Season <select id="year"></select></label>
     <label>Packet <select id="packet-kind">
       <option value="at-large">At-large selection</option>
       <option value="bracket">Bracketing</option>
@@ -122,6 +122,8 @@
 <main id="packet" class="page-print"></main>
 
 <script type="module">
+import { dualScore } from './js/tennis-score.js';
+import { publishedSeason } from './js/seasons.js';
 // Committee packets for the state team tournament, on paper.
 //
 //   At-large selection: the teams competing for at-large bids, with the
@@ -216,8 +218,7 @@ function recordVs(t, ids) {
   return r;
 }
 
-const resultCell = (x) =>
-  `<span class="${x.h2h || x.result}">${esc(x.h2h || x.result)}</span> ${esc(x.scoreline)}`;
+const resultCell = dualScore;
 const gameCell = (g) => (g ? `${esc(g.opponent)} (${rankOf(g.opponentClassRank)}), ${esc(g.scoreline)}` : 'None');
 
 function terms(groupTerm, groupDef) {
@@ -301,12 +302,12 @@ function gridPage(title, teams, extra = '') {
     <tr><th class="rowh"></th>${teams.map((t) => `<th>${rankOf(t.classRank)}</th>`).join('')}</tr>
     ${teams.map((a) => `<tr><td class="rowh">${rankOf(a.classRank)} ${esc(a.name)}</td>${teams.map((b) => {
       if (a === b) return '<td class="self"></td>';
-      return `<td>${meetings(a, b).map((x) => `<span class="m"><span class="${x.h2h || x.result}">${x.h2h || x.result}</span> <span class="s">${esc((x.scoreline || '').split(' ')[0])}</span></span>`).join('')}</td>`;
+      return `<td>${meetings(a, b).map(x => `<span class="m">${dualScore(x)}</span>`).join('')}</td>`;
     }).join('')}</tr>`).join('')}
   </table>`;
   return `<section class="page wide">
     <h1>${esc(title)}</h1>
-    <p class="sub">Read across each row for that team's result against the team in each column. Each meeting gets its own line. A 4-4 dual decided by tiebreak shows as a win or a loss. A blank cell means the teams didn't play. These teams met in ${num(played.size)} of ${num(pairs)} possible pairings.</p>
+    <p class="sub">Read across each row for that team's result against the team in each column. Each meeting gets its own line. Bold type marks the winning side, including a tiebreak at 4-4. A blank cell means the teams didn't play. These teams met in ${num(played.size)} of ${num(pairs)} possible pairings.</p>
     ${grid}
     ${extra}
   </section>`;
@@ -528,7 +529,7 @@ function bracketPacket(data) {
 /* ---------- Page setup ---------- */
 
 async function boot() {
-  const year = params.get('year') || '2026';
+  const year = await publishedSeason('committee', document.getElementById('year'));
   const index = await fetch(`data/committee/${year}/index.json`).then((r) => r.json());
   const classes = [...new Set(index.fields.map((f) => f.classification))];
   const cs = document.getElementById('class');
@@ -536,6 +537,13 @@ async function boot() {
   cs.value = classes.includes(params.get('class')) ? params.get('class') : classes[classes.length - 1];
   const g = document.getElementById('gender');
   if (params.get('gender')) g.value = params.get('gender');
+  const syncGender = () => {
+    const available = index.fields.filter(f => f.classification === cs.value).map(f => f.gender);
+    for (const option of g.options) option.disabled = !available.includes(option.value);
+    if (!available.includes(g.value)) g.value = available[0];
+  };
+  syncGender();
+  cs.addEventListener('change', syncGender);
   const k = document.getElementById('packet-kind');
   if (params.get('packet') === 'bracket') k.value = 'bracket';
   for (const el of [cs, g, k]) el.onchange = () => {

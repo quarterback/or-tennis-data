@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
-"""Merge coach-entered duals over the scraped TennisReporting data.
+"""Publish one season from Matchbook, TennisReporting and gap-filling batches.
 
-Reads the bundle written by `export_entered_meets.py` and rewrites
-`data/<year>/school_<id>_gender_<g>.json` so the entered version of a dual
-replaces the scraped one. After this runs, `generate_site.py` sees a single
-merged season and needs to know nothing about where any of it came from.
-
-Pure function of (scrape directory, bundle) — no database, no network. That is
-deliberate: a Postgres outage during CI degrades to "the site builds from the
-scrape alone" rather than failing the build, and the merge can be tested against
-fixtures without provisioning anything.
+The merge reads local snapshots only. An unavailable reporting database leaves
+the previous export intact. Neither enrollment nor team claims filter the merge.
 
 Usage:
     python merge_entered_data.py --year 2027
@@ -31,11 +24,15 @@ import sys
 from collections import defaultdict
 
 from entered_shape import is_reserved_meet
+from generate_site import dedupe_meets
+from conference import publication_links
+from statewide_inputs import for_publication, read_batches
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(ROOT, "data")
 JV_DATA_DIR = os.path.join(ROOT, "data_jv")
 BUNDLE_DIR = os.path.join(ROOT, "entered")
+BATCH_DIR = os.path.join(ROOT, "batches")
 
 # Scraped meetDateTime values are UTC and a late match can roll past local
 # midnight, so the scraped date for a dual is sometimes one day after the date a
@@ -139,7 +136,7 @@ def _has_reserved_meet(path: str) -> bool:
             doc = json.load(f)
     except (OSError, ValueError):
         return False
-    return any(is_reserved_meet(m) for m in doc.get("meets") or [])
+    return any(is_reserved_meet(m) or m.get("source") == "batch" for m in doc.get("meets") or [])
 
 
 def load_bundle(year: int) -> list[dict]:
@@ -148,14 +145,18 @@ def load_bundle(year: int) -> list[dict]:
         return []
     with open(path, encoding="utf-8") as f:
         bundle = json.load(f)
-    return bundle.get("meets") or []
+    return [m for m in bundle.get("meets") or [] if m.get("status") == "confirmed"]
 
 
 def merge_year(year: int, dry_run: bool = False) -> dict:
     """Merge the year's bundle into the scrape. Returns a summary dict."""
     meets = load_bundle(year)
+    links = publication_links(year)
+    batches = read_batches(year, BATCH_DIR)
     stats = {
         "entered_meets": len(meets),
+        "batch_added": 0,
+        "batch_skipped": 0,
         "files_written": 0,
         "scraped_replaced": 0,
         "date_skew_matches": 0,
@@ -177,6 +178,7 @@ def merge_year(year: int, dry_run: bool = False) -> dict:
         if gender_id is None:
             print(f"  WARNING: meet {meet.get('id')} has no lines; skipped")
             continue
+        meet = for_publication(meet, gender_id, links)
         base = JV_DATA_DIR if meet.get("level") == "jv" else DATA_DIR
         if base is JV_DATA_DIR:
             stats["jv_meets"] += 1
@@ -186,6 +188,37 @@ def merge_year(year: int, dry_run: bool = False) -> dict:
             continue
         for school_id in pair:
             by_file[(base, school_id, gender_id)].append(meet)
+
+    # Check both team files. A feed result reported by just one school must
+    # take precedence over a batch row for BOTH teams. Keep JV separate.
+    supplements = defaultdict(list)
+    feed_index = {}
+    for gender_id, raw in batches:
+        meet = for_publication(raw, gender_id, links)
+        base = JV_DATA_DIR if meet["level"] == "jv" else DATA_DIR
+        pair = dual_pair(meet)
+        keys = [(base, sid, gender_id) for sid in pair]
+        day = meet_date(meet)
+        key = (pair, day)
+        if any(dual_pair(m) == pair and meet_date(m) == day for m in by_file[keys[0]]):
+            stats["batch_skipped"] += 1
+            continue
+        for file_key in keys:
+            if file_key in feed_index:
+                continue
+            path = os.path.join(base, str(year), f"school_{file_key[1]}_gender_{gender_id}.json")
+            feed_index[file_key] = {}
+            if os.path.isfile(path):
+                with open(path, encoding="utf-8") as f:
+                    for item in dedupe_meets(json.load(f).get("meets") or []):
+                        if not is_reserved_meet(item) and item.get("source") != "batch":
+                            feed_index[file_key][dual_pair(item), meet_date(item)] = item
+        feed = next((feed_index[k][key] for k in keys if key in feed_index[k]), None)
+        stats["batch_skipped" if feed else "batch_added"] += 1
+        for k in keys:
+            by_file.setdefault(k, [])
+            if key not in feed_index[k]:
+                supplements[k].append(feed or meet)
 
     # The overlay is fully derived from the bundle, so a file that still carries
     # a compiled meet has to be visited even when the bundle no longer mentions
@@ -206,7 +239,7 @@ def merge_year(year: int, dry_run: bool = False) -> dict:
                 doc = json.load(f)
         else:
             doc = {
-                "school": _school_stub(entered[0], school_id),
+                "school": _school_stub((entered or supplements[(base, school_id, gender_id)])[0], school_id),
                 "coaches": [],
                 "overallRecord": {"win": 0, "loss": 0, "tie": 0},
                 "meets": [],
@@ -218,33 +251,37 @@ def merge_year(year: int, dry_run: bool = False) -> dict:
         # Drop anything we compiled on an earlier run. This is what makes the
         # merge idempotent: our own output is always regenerated from the bundle,
         # never accumulated.
-        existing = [m for m in existing if not is_reserved_meet(m)]
+        existing = dedupe_meets([m for m in existing if not is_reserved_meet(m) and m.get("source") != "batch"])
 
-        wanted = {}
+        wanted = defaultdict(set)
         for meet in entered:
             d = meet_date(meet)
             pair = dual_pair(meet)
             if d and pair:
-                wanted[pair] = d
+                wanted[pair].add(d)
 
+        # Prefer exact matches. A second meeting on an adjacent date must
+        # survive if the matching date for this report is already present.
+        exact = {(dual_pair(m), meet_date(m)) for m in existing}
         kept = []
         for meet in existing:
             pair = dual_pair(meet)
             d = meet_date(meet)
             if pair is not None and pair in wanted and d is not None:
-                delta = abs((d - wanted[pair]).days)
+                candidates = [day for day in wanted[pair] if day == d or (pair, day) not in exact]
+                delta = min((abs((d - day).days) for day in candidates), default=99999)
                 if delta <= DATE_TOLERANCE_DAYS:
                     stats["scraped_replaced"] += 1
                     if delta > 0:
                         stats["date_skew_matches"] += 1
                         print(
                             f"  date skew: school {school_id} vs {pair} — "
-                            f"scraped {d}, entered {wanted[pair]}"
+                            f"scraped {d}, entered {sorted(wanted[pair])}"
                         )
                     continue
             kept.append(meet)
 
-        merged = kept + entered
+        merged = kept + entered + supplements[(base, school_id, gender_id)]
         merged.sort(key=lambda m: ((m.get("meetDateTime") or ""), m.get("id") or 0))
 
         # A dual surviving twice would double-count in every metric, which is the
@@ -283,6 +320,7 @@ def merge_year(year: int, dry_run: bool = False) -> dict:
 
     verb = "would write" if dry_run else "wrote"
     print(
+        f"{stats['batch_added']} batch gaps filled, {stats['batch_skipped']} already covered. "
         f"{year}: {stats['entered_meets']} entered duals, {verb} {stats['files_written']} "
         f"files ({stats['files_created']} new), replaced {stats['scraped_replaced']} "
         f"scraped duals ({stats['date_skew_matches']} matched only via the "

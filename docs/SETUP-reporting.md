@@ -1,4 +1,4 @@
-# Standing up Cheesybook
+# Matchbook setup
 
 Everything on oregontennis.org so far has been static files plus a couple of
 small Netlify functions storing blobs. The reporting system is the first part
@@ -53,22 +53,20 @@ pick them up.
 
 ## 3. Create the tables and load the teams (~2 minutes, one command)
 
-This creates the tables on first run, then fills in the 266 team-seasons, the
-coach email addresses already in the scraped data, and last season's rosters
-carried forward:
+Matchbook assigns school IDs in `leagues_2027.csv`. Each ID stays with its school.
+The seed creates 256 varsity team entries for 2027 and leaves entry closed by default.
+Coaches, roster entries and results come from Matchbook inputs. Administrators
+grant team access through `POST /api/admin/claims`.
 
-```
-export DATABASE_URL="postgresql://…the connection string…"
-pip install "psycopg[binary]"
+```sh
+python scripts/seed_reporting_db.py --year 2027 --dry-run
 python scripts/seed_reporting_db.py --year 2027
 ```
 
-Run `--dry-run` first if you want to see the counts without writing anything.
-Both steps are safe to repeat: the schema is `CREATE … IF NOT EXISTS`
-throughout and the seed is idempotent, so re-running as staff and rosters
-change is the intended way to use it.
-
----
+The write requires `DATABASE_URL` and psycopg. Add `--pilot` once per selected
+league code to open entry. Reruns preserve existing access. The admin team
+entry endpoint can close it. Regenerate the demo directory after catalog edits
+with `python scripts/build_leagues_2027.py`.
 
 ## Optional: emailing the sign-in links
 
@@ -85,24 +83,32 @@ set:
 | `RESEND_API_KEY` | the key from Resend |
 | `AUTH_FROM_EMAIL` | e.g. `Oregon HS Tennis <no-reply@oregontennis.org>` |
 
-## Optional: letting the nightly build read entered results
+## Publishing the 2027 season
 
-The GitHub Action needs its own read-only view of the database to fold coach
-entries into the site. In the repository → **Settings → Secrets and variables
-→ Actions**, add `DATABASE_URL_RO` with the same connection string (or a
-read-only role if you make one).
+Set the GitHub Actions secret `DATABASE_URL_RO` to a read-only database connection.
+The scheduled refresh fetches both TennisReporting divisions and exports Matchbook results
+confirmed by two different coaches. If the database is unavailable, the last successful export stays
+in place. Drafts and voids never enter the export.
 
-Skip this and the site simply builds from the scrape, exactly as it does now —
-that step is deliberately allowed to fail without taking the build down.
+Oregon Tennis uses `oregon_school_links_2027.csv` only when publishing. Each row
+maps a Matchbook ID to an existing public school for that gender. Schools without
+a link publish under their Matchbook ID. Pilot selection has no role in this step.
 
----
+Put supplemental CSVs in `batches/2027/` using [the header](../batches/template.csv).
+Use a unique integer match ID from 1 to 999999, an ISO date, Boys or Girls,
+varsity or jv, both Matchbook school IDs, and each side's flight wins.
+Conference accepts yes, no or blank for the league default. Optional singles
+and doubles columns give the home team's results by position, such as `WW-L`.
+A dash skips a position. Leave both blank for totals only. For a tied score,
+supply home or away if a tiebreak decided the match. Otherwise leave it blank.
+The importer checks all rows before writing anything.
 
-## Opening it to a league
-
-Nothing is enterable until a team is switched on. Sign in at `/coach.html`
-with an address in `ADMIN_EMAILS`, then flip `entry_enabled` for the teams in
-the beta league. That flag is what the beta is: everyone else sees the site
-unchanged.
+`python merge_entered_data.py --year 2027 --dry-run` checks the merge.
+On an overlap for the same day, gender, level and school pair, a confirmed
+Matchbook card wins, then TennisReporting. Batch results fill remaining gaps.
+The feed has a one-day date tolerance for UTC rollover where an exact date is
+missing. JV stays separate. `python generate_site.py` builds varsity ratings,
+standings, seeding packets, the scoreboard and committee data from that season.
 
 ## If something looks wrong
 

@@ -27,6 +27,7 @@ from __future__ import annotations
 import csv
 import glob
 import json
+from conference import season_teams
 import os
 import re
 import sys
@@ -116,7 +117,7 @@ def score_str(sets, my_id, opp_id):
     return ", ".join(parts)
 
 
-def build_team(path, school_id, gender):
+def build_team(path, school_id, gender, directory=None):
     """Aggregate one team-season file into a detail dict, or None if empty."""
     try:
         with open(path, encoding="utf-8") as f:
@@ -240,7 +241,7 @@ def build_team(path, school_id, gender):
             sum(wl[1] for wl in rec_slots.values()),
         ]
 
-    meta = load_master().get(
+    meta = (directory if directory is not None else load_master()).get(
         school_id,
         {"name": school.get("name", ""), "classification": "", "league": ""},
     )
@@ -279,7 +280,7 @@ def build_team(path, school_id, gender):
 
 
 def main(years=None):
-    master = load_master()  # noqa: F841 (loaded per team; warm the file check)
+    master = load_master()
     if not os.path.isdir(DATA_DIR):
         print("no data/ dir at %s" % DATA_DIR, file=sys.stderr)
         return 1
@@ -295,6 +296,7 @@ def main(years=None):
     total_written = 0
 
     for year in all_years:
+        by_gender = season_teams(year, master)
         year_dir = os.path.join(DATA_DIR, year)
         year_out = os.path.join(OUT_DIR, year)
         os.makedirs(year_out, exist_ok=True)
@@ -307,7 +309,7 @@ def main(years=None):
                 gender = int(gen_s)
             except ValueError:
                 continue
-            detail = build_team(path, school_id, gender)
+            detail = build_team(path, school_id, gender, by_gender.get(GENDER_NAME.get(gender)))
             if not detail:
                 continue
             key = "%d%d" % (gender, school_id)  # e.g. 2124656 -> girls Valley Catholic

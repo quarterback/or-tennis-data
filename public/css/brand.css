@@ -26,25 +26,29 @@
   --display-font: var(--font);
   --body-font: var(--font);
 
-  --ink: #212529;
+  --ink: #141d40;
   --ink-2: #343a40;
   --ink-3: #5c636a;
   --ink-4: #adb5bd;
   --rule: #dee2e6;
   --rule-2: #f1f3f5;
   --paper: #ffffff;        /* panels */
-  --paper-2: #f8f9fa;      /* page background */
-  --mast: #198754;
+  --paper-2: #f2f3f8;      /* page background */
+  --mast: #171c46;
+  --green: #343c92;
+  --green-dark: #242c76;
+  --green-wash: #eef0fb;
+  --muted: #485371;
   --mast-fg: #ffffff;
   --mast-dim: rgba(255, 255, 255, 0.85);
   --brand-pop: #ffffff;
-  --accent: #146c43;
-  --accent-2: #0f5c39;
-  --accent-wash: #e8f5ee;
+  --accent: #343c92;
+  --accent-2: #242c76;
+  --accent-wash: #eef0fb;
   --flag: #7a5300;
   --flag-wash: #fff3cd;
-  --win: #146c43;
-  --win-wash: #e8f5ee;
+  --win: #343c92;
+  --win-wash: #eef0fb;
   --loss: #b02a37;
   --loss-wash: #f8d7da;
   --shadow: none;
@@ -53,8 +57,8 @@
 body { background: var(--paper-2); }
 a { color: var(--accent-2); }
 
-/* ── Masthead: the same green bar as the site pages ───────────────────── */
-.mast { background: var(--mast); color: var(--mast-fg); padding-top: env(safe-area-inset-top); }
+/* ── Masthead: Matchbook ───────────────────── */
+.mast { border-bottom: 3px solid #fa965d; background: var(--mast); color: var(--mast-fg); padding-top: env(safe-area-inset-top); }
 .mast-inner {
   max-width: 72rem; margin-inline: auto;
   padding: var(--s-3) clamp(1rem, 0.5rem + 2.5vw, 2rem);
@@ -79,7 +83,8 @@ a { color: var(--accent-2); }
 .mast-link:hover, .mast-link:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.15); }
 .mast-link.current { color: #fff; text-decoration: underline; text-underline-offset: 0.3em; }
 @media (max-width: 39.99rem) {
-  .mast-nav { margin-left: 0; width: 100%; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s-3)); }
+  .mast-link { padding-inline: .42rem; }
+  .mast-nav { margin-left: 0; width: 100%; flex-wrap: wrap; margin-inline: calc(-1 * var(--s-3)); }
 }
 
 /* ── Layout ───────────────────────────────────────────────────────────── */
