@@ -17,7 +17,7 @@
 import { reviewChange } from './review-rules.js';
 
 // Bumped when the sample season changes shape, so an old demo reseeds.
-const KEY = 'cb_demo_state_v5';
+const KEY = 'cb_demo_state_v6';
 
 // Real Oregon schools, so a demo does not show invented ones to coaches who
 // would notice. Two teams, so the team picker has something to pick.
@@ -32,7 +32,7 @@ const NAMES = [
   ['Ada', 'Whitfield', '12'], ['Nora', 'Ellingsen', '12'], ['Priya', 'Raghunathan', '11'],
   ['Signe', 'Halvorsen', '11'], ['Marisol', 'Vega', '10'], ['Juno', 'Kastellanos', '10'],
   ['Beatrix', 'Ahlgren', '9'], ['Wren', 'Okonkwo', '9'], ['Talia', 'Bergström', '11'],
-  ['Cleo', 'Mbeki', '12'],
+  ['Cleo', 'Mbeki', '12'], ['Kira', 'Dahl', '11'], ['Heidi', 'Bell', '10'],
 ];
 
 // Duals already on the books, so the tool opens with a season in it rather
@@ -63,6 +63,7 @@ const SAMPLE = [
 const THEIRS = [
   ['Lena', 'Park'], ['Hazel', 'Ortiz'], ['Mina', 'Sato'], ['Ruth', 'Adeyemi'],
   ['Iris', 'Kowalski'], ['Esme', 'Larsen'], ['Pia', 'Nakamura'], ['Ivy', 'Brennan'],
+  ['Jade', 'Brooks'], ['Kay', 'Singh'], ['Lucia', 'Ruiz'], ['Maya', 'Chen'],
 ];
 
 const CARD = [
@@ -118,12 +119,14 @@ function seed() {
       // Set scores are written from the home side, so flip them when we are away.
       const sets = SCORES[i].map(([a, b], n) => ({
         number: n + 1,
+        tiePoints: a === 7 && b === 6 ? 5 : null,
         homeGames: weWon === sample.home ? a : b,
         awayGames: weWon === sample.home ? b : a,
       }));
-      const pick = (n) => ours[(i * 2 + n) % ours.length];
+      const firstSlot = doubles ? 4 + 2 * (flight - 1) : flight - 1;
+      const pick = (n) => ours[firstSlot + n];
       const theirs = (n) => {
-        const [first, last] = THEIRS[(i * 2 + n) % THEIRS.length];
+        const [first, last] = THEIRS[firstSlot + n];
         return { id: 960000 + i * 2 + n, first_name: first, last_name: last, firstName: first, lastName: last };
       };
       const mine = (n) => ({ ...pick(n), firstName: pick(n).first_name, lastName: pick(n).last_name });
@@ -342,6 +345,16 @@ export async function demoApi(path, options = {}) {
   if (group === 'duals') {
     const id = Number(rest[0]);
 
+    if (rest[1] === 'workspace') {
+      const d = state.duals.find(x => x.id === id);
+      if (!d) throw new Error('Match unavailable');
+      if (method === 'GET') return d.work || { version: 0 };
+      if ((d.work?.version || 0) !== body.version || d.updated_at !== body.base)
+        throw new Error('Worksheet changed');
+      d.work = { ...body, version: body.version + 1 };
+      save(state);
+      return { version: d.work.version };
+    }
     if (method === 'GET' && !rest.length) {
       await loadSchools();
       const tid = Number(url.searchParams.get('team'));

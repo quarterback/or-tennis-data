@@ -540,6 +540,42 @@ async function approveDual(req, id) {
   return json({ ok: true, status: 'confirmed' });
 }
 
+// Private working copy. A partially entered set must never reach the export.
+// Compare both the published card timestamp and the per-coach revision.
+async function workspace(req, id) {
+  const coach = await requireCoach(req);
+  const dual = await loadDual(id);
+  const { home, away } = await teamsOf(dual);
+  const teamId = Number(new URL(req.url).searchParams.get('team'));
+  if (![Number(home.id), Number(away.id)].includes(teamId)) throw new HttpError(403, 'Not your match');
+  await requireClaim(coach, teamId);
+  const sql = db();
+  if (req.method === 'GET') {
+    const [row] = await sql`SELECT version, base_at, cells FROM dual_workspace
+      WHERE dual_id = ${id} AND coach_id = ${coach.id}`;
+    return json({ version: row?.version || 0, cells: row?.cells || null, base: row?.base_at });
+  }
+  const body = await readJson(req);
+  const version = Number(body.version);
+  if (!Number.isInteger(version) || version < 0 || typeof body.cells !== 'object' ||
+      !body.cells || Array.isArray(body.cells) || JSON.stringify(body.cells).length > 32768 ||
+      Object.values(body.cells).some(s => typeof s !== 'string' || s.length > 2000)) {
+    throw new HttpError(400, 'Invalid worksheet');
+  }
+  const stamp = new Date(dual.updated_at);
+  if (new Date(body.base).getTime() !== stamp.getTime()) throw new HttpError(409, 'Match changed');
+  const [row] = await sql`
+    INSERT INTO dual_workspace (dual_id, coach_id, base_at, cells)
+    SELECT id, ${coach.id}, updated_at, ${JSON.stringify(body.cells)}::jsonb FROM dual
+    WHERE id = ${id} AND date_trunc('milliseconds', updated_at) = ${stamp.toISOString()}::timestamptz
+    ON CONFLICT (dual_id, coach_id) DO UPDATE SET cells = EXCLUDED.cells,
+      base_at = EXCLUDED.base_at, version = dual_workspace.version + 1
+    WHERE dual_workspace.version = ${version}
+    RETURNING version`;
+  if (!row) throw new HttpError(409, 'Worksheet changed');
+  return json({ version: row.version });
+}
+
 async function changeSchedule(req, id, discard) {
   const coach = await requireCoach(req);
   const body = await readJson(req);
@@ -650,6 +686,7 @@ export default async function handler(req) {
     if (!Number.isFinite(id)) throw new HttpError(400, 'bad dual id');
     const action = parts[1];
 
+    if (action === 'workspace' && ['GET', 'PUT'].includes(req.method)) return workspace(req, id);
     if (req.method === 'GET' && !action) {
       const dual = await loadDual(id);
       const coach = await currentCoach(req);

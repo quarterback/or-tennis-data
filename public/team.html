@@ -51,11 +51,7 @@
   .g .kind { justify-self: start; }
   .g .opp { font-weight: 600; min-width: 0; }
   .g .opp .rk { font-weight: 400; color: var(--muted); font-size: var(--step--1); margin-right: var(--s-1); }
-  .g .r { font-weight: 700; margin-right: var(--s-1); }
-  .g .r.w { color: var(--win); }
-  .g .r.l { color: var(--loss); }
-  .g .r.t { color: var(--muted); }
-  .g .sc { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+  .g .sc { font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
 
   /* How often the team won each position across the season. */
   .flights { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--s-2); margin: 0; }
@@ -155,6 +151,7 @@
 </main>
 
 <script type="module">
+import { dualScore } from './js/tennis-score.js';
 import { publishedSeason } from './js/seasons.js';
 import { applyBrand, leagueLabel } from './js/brand.js';
 
@@ -283,39 +280,14 @@ const heat = (n) => (n === 0 ? 'z' : n === 1 ? 'h1' : n <= 3 ? 'h2' : n <= 6 ? '
 // reader calls it a conference game.
 const kindOf = (r) => (r.postseason ? 'Postseason' : (r.league ? 'Conference' : 'Nonconference'));
 
-/**
- * A dual scoreline, winner first.
- *
- * Tennis reports the winning side's figure first — never the home team's, and
- * never the page's own team's. The export writes it from this team's side, so a
- * loss arrives as 2-6 and has to be turned round to 6-2. The tiebreak in
- * parentheses turns with it.
- */
-function winnerFirst(scoreline) {
-  return String(scoreline || '').replace(/(\d+)-(\d+)/g, (whole, a, b) => {
-    const x = Number(a);
-    const y = Number(b);
-    return x >= y ? `${x}-${y}` : `${y}-${x}`;
-  });
-}
-
-/* `result` is already asymmetric for a dual decided on a tiebreaker: the team
-   that took it reads W, the team that lost it reads T, and the scoreline
-   carries the figures — Grant 4-4 (7-6) W, Lakeridge 4-4 (6-7) T, one dual.
-   Nothing to compute here. */
-
-// The scoreline already carries the tiebreak in parentheses — "4-4 (7-6)" —
-// which is the convention this site has always used and the one a soccer page
-// uses for PKs. Nothing more is needed on the metadata line.
-
-/** The season as a divided list: result, opponent, score; date and type under. */
+// Keep the selected team's score first throughout the schedule.
 function renderSchedule(t, ourClass) {
   const results = (t.results || []).slice()
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 
   const el = document.getElementById('resbody');
   el.innerHTML = results.map((r, i) => {
-    const cls = r.result === 'W' ? 'w' : (r.result === 'L' ? 'l' : 't');
+    const score = dualScore(r);
     // Rank leads the name, the way a college schedule prints it — No. 10
     // Lakeridge — and only for a ranked opponent. See `ranked`.
     const rank = ranked(r.opponentClassRank) ? `No. ${r.opponentClassRank}` : '';
@@ -327,7 +299,7 @@ function renderSchedule(t, ourClass) {
         <span class="date">${esc(fmtDate(r.date))}</span>
         <span class="opp">${rank ? `<span class="rk">${esc(rank)}</span>` : ''}${esc(r.opponent)}</span>
         <span class="kind"><span class="tag${kind === 'Conference' ? ' ok' : ''}">${esc(kind)}</span></span>
-        <span class="sc"><span class="r ${cls}">${esc(r.result)}</span> ${esc(winnerFirst(r.scoreline))}</span>
+        <span class="sc"><span class="sr-only">${esc(t.name)} first, </span>${score}</span>
       </a>`;
   }).join('');
 }

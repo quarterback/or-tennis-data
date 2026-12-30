@@ -371,5 +371,15 @@ CREATE TABLE IF NOT EXISTS playoff_deadline (
     set_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Incomplete cells and private notes are separate from published results.
+CREATE TABLE IF NOT EXISTS dual_workspace (
+    dual_id  BIGINT NOT NULL REFERENCES dual(id) ON DELETE CASCADE,
+    coach_id BIGINT NOT NULL REFERENCES coach(id) ON DELETE CASCADE,
+    version  INTEGER NOT NULL DEFAULT 1,
+    base_at  TIMESTAMPTZ NOT NULL,
+    cells    JSONB NOT NULL,
+    PRIMARY KEY (dual_id, coach_id)
+);
+
 COMMIT;
 `;

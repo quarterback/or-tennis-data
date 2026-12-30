@@ -117,6 +117,7 @@
 </main>
 
 <script type="module">
+import { dualScore } from './js/tennis-score.js';
 import { publishedSeason } from './js/seasons.js';
 import { applyBrand } from './js/brand.js';
 import { applyState, loadState } from './js/committee-field.js';
@@ -322,9 +323,8 @@ function toggleSheet(id) {
     <td class="muted">${esc(r.date.slice(5))}</td>
     <td>${esc(r.opponent)} ${r.opponentClassRank ? `<span class="muted">No. ${r.opponentClassRank}</span>` : ''}
         ${r.league ? '<span class="chip quiet">League</span>' : ''}</td>
-    <td class="num">${esc(r.scoreline)}</td>
-    <td class="mid"><span class="chip ${r.result === 'W' ? 'win' : r.result === 'L' ? 'loss' : 'quiet'}">${r.result}</span>
-      ${r.result !== r.h2h ? `<span class="tiny muted" title="head to head">h2h ${r.h2h}</span>` : ''}</td>
+    <td class="num">${dualScore(r)}</td>
+    <td class="mid">${r.result === 'T' && r.h2h === 'L' ? 'Tie in standings' : ''}</td>
   </tr>`).join('');
 
   const flights = ['S1', 'S2', 'S3', 'S4', 'D1', 'D2', 'D3', 'D4'].map((s) => {
@@ -392,17 +392,15 @@ function renderComparison() {
   for (const a of teams) {
     for (const r of a.results) {
       const b = teams.find((t) => t.schoolId === r.opponentId);
-      if (b) h2hRows.push(`<tr><td>${esc(a.name)} vs ${esc(b.name)}</td>
-        <td class="muted">${esc(r.date)}</td><td class="num">${esc(r.scoreline)}</td>
-        <td class="mid"><span class="chip ${r.h2h === 'W' ? 'win' : 'loss'}">${esc(a.name)} ${r.h2h}</span></td></tr>`);
+      if (b && a.schoolId < b.schoolId) h2hRows.push(`<tr><td>${esc(a.name)} vs ${esc(b.name)}</td>
+        <td class="muted">${esc(r.date)}</td><td class="num">${dualScore(r)}</td></tr>`);
     }
   }
 
   const commonRows = common.map((id) => {
     const cells = teams.map((t, i) => {
       const r = oppSets[i].get(id);
-      return `<td class="num"><span class="chip ${r.result === 'W' ? 'win' : r.result === 'L' ? 'loss' : 'quiet'}">${r.result}</span>
-        <span class="tiny muted">${esc(r.scoreline)}</span></td>`;
+      return `<td class="num">${dualScore(r)}</td>`;
     }).join('');
     const name = oppSets[0].get(id).opponent;
     const rank = oppSets[0].get(id).opponentClassRank;

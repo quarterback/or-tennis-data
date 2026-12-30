@@ -101,19 +101,18 @@
     display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3) 0;
     font-size: var(--step--1); color: var(--muted);
   }
-  .game-head .final { color: var(--ink); font-weight: 700; }
+  .game-head { background: #28336a; color: white; padding-block: .35rem; }
+  .game-head .final { font-weight: 600; }
   .team-row {
     display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3);
     text-decoration: none; color: inherit; transition: background-color 150ms;
   }
   .team-row:hover { background: var(--green-wash); color: inherit; }
   .team-row:hover .name { color: var(--green-dark); text-decoration: underline; }
-  /* The winner's caret; the column is always there so the rows line up. */
-  .team-row .mark { width: 0.6rem; font-size: 0.7rem; }
   .team-row .name { flex: 1; font-weight: 600; min-width: 0; }
   .team-row .name .rec { font-weight: 400; color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
   .team-row .score { font-size: var(--step-2); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1.5rem; text-align: right; line-height: 1.2; }
-  .team-row.lost .score, .team-row.lost .name { color: var(--muted); }
+  .team-row.lost .score, .team-row.lost .name { color: var(--muted); font-weight: 400; }
   .game-tb { padding: 0 var(--s-3); text-align: right; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
   .game-meta { padding: 0 var(--s-3); font-size: var(--step--1); color: var(--muted); }
   .game-meta:empty { display: none; }
@@ -347,20 +346,17 @@ function teamRow(side, dual) {
   // The whole row is the link: wrapping only the name gives a target a few
   // glyphs wide that looks exactly like the text beside it.
   return `<a class="team-row ${state}" href="team.html?y=${index.year}&s=${encodeURIComponent(t.id)}&g=${esc(String(dual.gender).toLowerCase())}">
-    <span class="mark">${state === 'won' ? '\u25B8' : ''}</span>
+    ${state === 'won' ? '<span class="sr-only">Winner, </span>' : ''}
     <span class="name">${esc(t.name)}${t.record ? ` <span class="rec">${esc(t.record)}</span>` : ''}</span>
     <span class="score">${esc(t.score)}</span>
   </a>`;
 }
 
 function card(d, i) {
-  const tags = [
-    d.source === 'entered' ? '<span class="chip aq">Reported</span>' : '',
-  ].filter(Boolean).join(' ');
   // One metadata line, at the foot, in small type.
   const meta = d.conference ? leagueLabel(d.a.classification, d.a.league) : '';
   return `<div class="game" data-i="${i}">
-    <div class="game-head"><span class="final">Final</span>${d.tied ? '<span class="chip quiet">Tie</span>' : ''}${tags}</div>
+    <div class="game-head"><span class="final">Final</span>${d.tied ? '<span class="chip quiet">Tie</span>' : ''}</div>
     ${teamRow('a', d)}
     ${teamRow('b', d)}
     ${d.tiebreak ? `<div class="game-tb">${esc(TIEBREAK_LABEL[d.tiebreak.basis] || d.tiebreak.basis)} (${esc(d.tiebreak.a)}-${esc(d.tiebreak.b)})</div>` : ''}

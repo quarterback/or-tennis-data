@@ -111,14 +111,10 @@ td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
   input[type="checkbox"] { width: 24px; height: 24px; }
 }
 
-/* Matchbook coach workspace. Keep site.css controls and grid. */
 :root {
-  --mast: #211d2e; --paper-2: #f5efe7; --paper: #fffcf7; --card: var(--paper);
-  --ink: #201931; --ink-2: #362e46; --ink-3: #544d64;
-  --rule: #d8cfc6; --line: var(--rule); --rule-2: #ede7e0;
-  --accent: #50369c; --accent-2: #392179; --accent-wash: #eee7fc;
-  --green: var(--accent); --green-dark: var(--accent-2); --green-wash: var(--accent-wash);
-  --ring: #50369c;
+  --card: var(--paper);
+  --line: var(--rule);
+  --ring: var(--accent);
 }
 .mast :focus-visible { outline-color: #ffe264; }
 button.primary, .btn.primary { background: #8f3612; border-color: #8f3612; color: #fff8ef; }

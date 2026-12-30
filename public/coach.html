@@ -223,7 +223,7 @@ function renderDuals(duals) {
     const us = d.is_home ? d.home_flights : d.away_flights;
     const them = d.is_home ? d.away_flights : d.home_flights;
     const result = d.status === 'draft' || us + them === 0 ? '&mdash;'
-      : `${us > them ? 'W' : us < them ? 'L' : 'T'} ${Math.max(us, them)}-${Math.min(us, them)}`;
+      : `${us > them ? '<strong>' + us + '</strong>' : us}–${them > us ? '<strong>' + them + '</strong>' : them}`;
     return `<tr>
       <td>${escapeHtml(fmtDate(d.played_on))}</td>
       <td><a href="${link(d)}">${escapeHtml(opponentOf(d))}</a>
