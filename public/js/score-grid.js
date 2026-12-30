@@ -228,7 +228,8 @@ function mount(){
     e.preventDefault();focus(e.target.closest('input')||row.querySelector('input'));inspect();
   };
   paint();
-  focus(gridInputs().find(el=>!el.readOnly&&!el.value)||at(key(0,0,'p0')));
+  const first=FLIGHTS.findIndex((_,i)=>!at(key(i,0,0)).readOnly&&!get(key(i,0,0))&&!get(i+'-finish'));
+  focus(first>=0?at(key(first,0,0)):gridInputs().find(el=>!el.readOnly&&!el.value)||at(key(0,0,'p0')));
 }
 
 function closeDrawer(){
@@ -338,9 +339,9 @@ async function post(){
   commit(selected);
   await flush();
   const path='/api/duals/'+dual.id;
-  if(mode==='approve')await send(path+'/approve',{updatedAt:base});
+  if(mode==='approve')await send(path+'/approve',{updatedAt:base,confirm:true});
   else{
-    const body={lines:payload(),teamId:team.id,updatedAt:base,conference:get('conference')==='yes',draft:false};
+    const body={confirm:true,lines:payload(),teamId:team.id,updatedAt:base,conference:get('conference')==='yes',draft:false};
     if(mode==='review')await send(path+'/review',body);
     else await send(path,body,'PUT');
   }
@@ -412,7 +413,7 @@ async function boot(){
   $('matchup').innerHTML=teamName(titles[0])+'<output id="total" aria-live="off"></output>'+teamName(titles[1]);
   if(mode!=='view'){
     $('post').hidden=false;
-    $('post').textContent=({edit:'Post',review:'Review',approve:'Approve',admin:'Update'})[mode];
+    $('post').textContent=({edit:'Confirm',review:'Confirm',approve:'Confirm',admin:'Reopen'})[mode];
     $('post').onclick=guard(post);
   }
   mount();

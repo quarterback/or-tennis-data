@@ -145,7 +145,7 @@ def load_bundle(year: int) -> list[dict]:
         return []
     with open(path, encoding="utf-8") as f:
         bundle = json.load(f)
-    return bundle.get("meets") or []
+    return [m for m in bundle.get("meets") or [] if m.get("status") == "confirmed"]
 
 
 def merge_year(year: int, dry_run: bool = False) -> dict:

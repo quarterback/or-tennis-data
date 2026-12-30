@@ -412,6 +412,8 @@ export async function demoApi(path, options = {}) {
       return { ok: true, dual: d };
     }
 
+    if (['PUT','POST'].includes(method) && !body.draft && !['resolve'].includes(rest[1])
+        && (body.confirm !== true || body.updatedAt !== d.updated_at)) refuse('Confirm the current score');
     if (method === 'PUT') {
       if (d.status === 'confirmed') refuse('this dual is final and can no longer be changed');
       if (d.status === 'returned') refuse('the other coach changed the scores; approve the dual to make it final');

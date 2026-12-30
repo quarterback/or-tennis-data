@@ -379,4 +379,13 @@ CREATE TABLE IF NOT EXISTS dual_workspace (
     PRIMARY KEY (dual_id, coach_id)
 );
 
+CREATE TABLE IF NOT EXISTS dual_confirmation (
+    dual_id BIGINT NOT NULL REFERENCES dual(id) ON DELETE CASCADE,
+    side TEXT NOT NULL CHECK (side IN ('home','away')),
+    coach_id BIGINT NOT NULL REFERENCES coach(id),
+    signed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (dual_id, side),
+    UNIQUE (dual_id, coach_id)
+);
+
 COMMIT;

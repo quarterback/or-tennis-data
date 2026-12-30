@@ -15,12 +15,8 @@ from entered_shape import compile_meet
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BUNDLE_DIR = os.path.join(ROOT, "entered")
-# A dual reaches the site once the home coach files it. Away-team confirmation
-# raises confidence, it does not gate publication — waiting on a coach who never
-# signs in would silently drop the other team's season. A returned dual (the
-# away coach corrected a score and it waits on the home coach's final approval)
-# is published with the corrected card.
-EXPORTED_STATUSES = ("reported", "returned", "confirmed")
+# Only results confirmed by both schools enter statewide reporting.
+EXPORTED_STATUSES = ("confirmed",)
 
 
 def fetch_duals(conn, year: int) -> list[dict]:
@@ -35,6 +31,8 @@ def fetch_duals(conn, year: int) -> list[dict]:
                    (to_jsonb(dual)->>'conference')::boolean
               FROM dual
              WHERE year = %s AND status = ANY(%s)
+               AND (SELECT count(DISTINCT c.coach_id) FROM dual_confirmation c
+                     WHERE c.dual_id = dual.id) = 2
                AND home_school_id BETWEEN 500000000 AND 599999999
                AND away_school_id BETWEEN 500000000 AND 599999999
              ORDER BY played_on, id

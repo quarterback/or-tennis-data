@@ -86,8 +86,8 @@ set:
 ## Publishing the 2027 season
 
 Set the GitHub Actions secret `DATABASE_URL_RO` to a read-only database connection.
-The scheduled refresh fetches both TennisReporting divisions and exports published
-Matchbook results. If the database is unavailable, the last successful export stays
+The scheduled refresh fetches both TennisReporting divisions and exports Matchbook results
+confirmed by two different coaches. If the database is unavailable, the last successful export stays
 in place. Drafts and voids never enter the export.
 
 Oregon Tennis uses `oregon_school_links_2027.csv` only when publishing. Each row
@@ -104,7 +104,7 @@ supply home or away if a tiebreak decided the match. Otherwise leave it blank.
 The importer checks all rows before writing anything.
 
 `python merge_entered_data.py --year 2027 --dry-run` checks the merge.
-On an overlap for the same day, gender, level and school pair, a submitted
+On an overlap for the same day, gender, level and school pair, a confirmed
 Matchbook card wins, then TennisReporting. Batch results fill remaining gaps.
 The feed has a one-day date tolerance for UTC rollover where an exact date is
 missing. JV stays separate. `python generate_site.py` builds varsity ratings,

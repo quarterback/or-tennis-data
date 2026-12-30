@@ -101,3 +101,12 @@ def test_reject_batch_before_merge(tmp_path):
     batch_file(tmp_path, row.replace("WWLL", "WWWL") * 2)
     with pytest.raises(ValueError, match="duplicate"):
         read_batches(2027, tmp_path / "batches")
+
+
+def test_unconfirmed_results_are_not_published(tmp_path, monkeypatch, full_card_dual):
+    from export_entered_meets import EXPORTED_STATUSES
+    assert EXPORTED_STATUSES == ("confirmed",)
+    monkeypatch.setattr(merge, "BUNDLE_DIR", str(tmp_path / "entered"))
+    for status in ("draft", "reported", "returned", "void"):
+        write_bundle(tmp_path, 2027, [dict(full_card_dual, status=status)])
+        assert merge.load_bundle(2027) == []
