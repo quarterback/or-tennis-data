@@ -1,0 +1,2 @@
+# Button
+One button per job, named for the action. Variant `default` is the single primary action in a view: on a scorecard it sits under the total and names the blocker (`Assign 3 slots`) until nothing is missing, then `Post result` or `Approve result`; in a dialog it is `Save flight`. `outline` is Cancel and Close; `ghost` is a quiet action; `link` is inline text; `destructive` only for Delete player, and only when a confirmation dialog follows. No icon buttons: a flight card is itself the button that opens its dialog.

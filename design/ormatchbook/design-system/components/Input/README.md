@@ -1,0 +1,2 @@
+# Input
+A labelled text field. The label sits above and stays visible; help text sits below in `muted`; an error replaces nothing, it appears below in `loss` and sets `aria-invalid`. Say why we ask in the help text when the reason isn't obvious. The consumer provides the label, any help, and validation that produces a sentence a coach can act on.

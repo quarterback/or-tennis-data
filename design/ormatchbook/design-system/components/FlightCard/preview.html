@@ -1,0 +1,7 @@
+<!-- @dsCard group="Scorecard" height=330 -->
+<div id="root" class="mb-root" style="padding: 16px; background: var(--bg);"></div>
+<script>
+(function(){ var M = window.ORMatchbook, h = React.createElement;
+var rows=[{a:'',b:'Park',win:'L',sets:[[3,6],[4,6]]},{a:'Ellingsen',b:'Sato',win:'W',sets:[[6,2],[6,2]]},{a:'Raghunathan',b:'Kowalski',win:'W',sets:[[6,4],[3,6],[10,7]]},{a:'',b:'Nakamura',win:'L',sets:[[6,7],[0,6]],tb:{0:4}}];ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'grid',gridTemplateColumns:'repeat(2, minmax(0,1fr))',gap:'12px',maxWidth:'760px'}},rows.map(function(r,i){return h(M.FlightCard,{key:i,section:'Singles',position:i+1,row:r,homeAbbr:'CG',awayAbbr:'VC'})})));
+})();
+</script>

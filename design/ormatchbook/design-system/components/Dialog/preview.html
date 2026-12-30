@@ -1,0 +1,13 @@
+<!-- @dsCard group="Overlays" height=330 -->
+<div id="root" class="mb-root" style="padding: 16px; background: var(--bg);"></div>
+<script>
+(function(){ var M = window.ORMatchbook, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'16px',flexWrap:'wrap'}},
+ h(M.Dialog,{titleId:'t1'}, h(M.DialogHeader,null,h(M.DialogTitle,{id:'t1'},'Singles No. 4')),
+  h(M.Select,{label:'Catlin Gabel player',options:['Choose a player','Signe Halvorsen','Marisol Vega','Add a player…']}),
+  h(M.Input,{label:'Score, winner first',help:'Example · 4-6, 6-3, 10-8'}),
+  h(M.DialogFooter,null,h(M.Button,{variant:'outline'},'Cancel'),h(M.Button,null,'Save flight'))),
+ h(M.Dialog,{titleId:'t2'}, h(M.DialogHeader,null,h(M.DialogTitle,{id:'t2'},'Archive Ada Whitfield?'),h(M.DialogDescription,null,'She has varsity results this season, so her matches stay on the record. She leaves the player list.')),
+  h(M.DialogFooter,null,h(M.Button,{variant:'outline'},'Cancel'),h(M.Button,null,'Archive player')))));
+})();
+</script>

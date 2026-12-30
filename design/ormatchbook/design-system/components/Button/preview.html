@@ -1,0 +1,11 @@
+<!-- @dsCard group="Actions" height=120 -->
+<div id="root" class="mb-root" style="padding: 16px;"></div>
+<script>
+(function(){ var M = window.ORMatchbook, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},
+ h(M.Button,null,'Save flight'), h(M.Button,{variant:'outline'},'Cancel'), h(M.Button,{variant:'secondary'},'Resume draft'),
+ h(M.Button,{variant:'ghost'},'Report match'), h(M.Button,{variant:'link'},'Not on file yet? Ask to be added'),
+ h(M.Button,{variant:'destructive'},'Delete player'),
+ h(M.Button,{disabled:true},'Post result')));
+})();
+</script>

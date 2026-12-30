@@ -1,0 +1,2 @@
+# Select
+A native select with the same label, help and error treatment as Input. The first option is the prompt ("Choose a player"), never a blank. Where the list is the coach's roster, the last option is "Add a player…", which reveals name and grade fields in place so a new player can be added without leaving the dialog; saving adds them to the roster.

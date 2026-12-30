@@ -1,0 +1,2 @@
+# MatchTotal
+The two schools, each as a 44px abbreviation chip over its name, either side of the total in Barlow Condensed: home total in `link`, away in `action`. The total is calculated from the flight cards and never typed. One meta line sits under it (date · site · status), then the one primary button for the view, which names the blocker while one exists (`Assign 3 slots`, `Finish 5 flights`) and becomes `Post result` or `Approve result` once nothing is missing.
