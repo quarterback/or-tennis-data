@@ -1,0 +1,2 @@
+# Alert
+A sentence the coach needs before acting, placed directly above the action it describes. `warn` for a pending state ("Lakeridge isn't on ORMatchbook yet. Your result posts as reported."); `loss` for a failure that needs a different path ("That link has expired. Ask for a new one."). Plain variant for information.

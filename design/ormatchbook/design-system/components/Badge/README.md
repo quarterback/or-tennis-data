@@ -1,0 +1,2 @@
+# Badge
+A count or a short status. `warn` for things waiting on someone (requests to join, flights needing names); `default` for a neutral count; `outline` for a quiet state word. Never a badge for an action.

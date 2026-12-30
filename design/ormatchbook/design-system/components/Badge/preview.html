@@ -1,0 +1,8 @@
+<!-- @dsCard group="Feedback" height=80 -->
+<div id="root" class="mb-root" style="padding: 16px; background: var(--bg);"></div>
+<script>
+(function(){ var M = window.ORMatchbook, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'flex',gap:'12px',alignItems:'center'}},
+ h(M.Badge,{variant:'warn'},'2'), h(M.Badge,null,'3'), h(M.Badge,{variant:'default'},'Final'), h(M.Badge,{variant:'outline'},'Draft')));
+})();
+</script>

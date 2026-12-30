@@ -1,0 +1,2 @@
+# Logos
+`ormatchbook-mark-light.svg` is the mark: the ball in `action` `#8f3612` with a `#fff8ef` seam. Use at 30px beside the wordmark, 44px alone. No other sizes, no recoloring. `ormatchbook-mark.svg` is the earlier dark theme version, kept for the record.

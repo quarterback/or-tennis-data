@@ -1,0 +1,10 @@
+<!-- @dsCard group="Feedback" height=200 -->
+<div id="root" class="mb-root" style="padding: 16px; background: var(--bg);"></div>
+<script>
+(function(){ var M = window.ORMatchbook, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'grid',gap:'12px',maxWidth:'520px'}},
+ h(M.Alert,null,'The score posts now. Tillamook can add players and approve the result.'),
+ h(M.Alert,{variant:'warn',title:'Lakeridge isn\u2019t on ORMatchbook yet.'},'Your result posts as reported.'),
+ h(M.Alert,{variant:'loss',title:'That link has expired.'},'Ask for a new one from the sign-in page.')));
+})();
+</script>

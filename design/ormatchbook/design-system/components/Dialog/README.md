@@ -1,0 +1,2 @@
+# Dialog
+Every action on a match happens in a dialog over the scorecard: Matches, Report match, a flight, Add player, Archive or Delete player, Post score, Approve result. Parts: `DialogTitle` (the thing, as a question for confirmations: "Archive Ada Whitfield?"), `DialogDescription` (one sentence on the consequence), fields, then `DialogFooter` with Cancel on the left and the one primary action on the right. Focus moves to the first field and returns to the opener on close. The consumer provides open state and the handlers; the bundle draws the surface.

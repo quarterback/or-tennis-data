@@ -1,0 +1,10 @@
+<!-- @dsCard group="Forms" height=300 -->
+<div id="root" class="mb-root" style="padding: 16px; background: var(--bg);"></div>
+<script>
+(function(){ var M = window.ORMatchbook, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div',{style:{display:'grid',gap:'16px',maxWidth:'420px'}},
+ h(M.Input,{label:'Coach email',type:'email',help:'We use it only to send your sign-in link.'}),
+ h(M.Input,{label:'Score, winner first',help:'Example · 4-6, 6-3, 10-8',defaultValue:'6-3, 6-4'}),
+ h(M.Input,{label:'Score, winner first',defaultValue:'6-6, 7-5',error:'Enter the winner first. The winner must take two sets, including the last.'})));
+})();
+</script>
