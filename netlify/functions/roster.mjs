@@ -101,6 +101,49 @@ export async function ensurePlayers(teamSeasonId, people, coachId) {
   ));
 }
 
+// A coach links returning players explicitly. Never join records by name.
+async function returningPlayers(teamId) {
+  return db()`
+    SELECT p.id, p.first_name, p.last_name, old.year
+    FROM team_season t
+    JOIN team_season old ON old.school_id=t.school_id AND old.gender_id=t.gender_id
+      AND old.year<t.year
+    JOIN roster_player p ON p.team_season_id=old.id
+    LEFT JOIN roster_return r ON r.previous_id=p.id
+    WHERE t.id=${teamId} AND r.previous_id IS NULL
+    ORDER BY old.year DESC, p.last_name, p.first_name
+  `;
+}
+
+async function playerResults(id) {
+  return db()`
+    WITH RECURSIVE seasons(id) AS (
+      SELECT id FROM roster_player WHERE id=${id}
+      UNION
+      SELECT r.previous_id FROM roster_return r JOIN seasons s ON s.id=r.player_id
+    )
+    SELECT d.year, to_char(d.played_on,'YYYY-MM-DD') AS date,
+      l.flight || left(l.match_type,1) AS slot,
+      t.school_name AS opponent, lp.side, l.home_won AS "homeWon", l.finish,
+      (SELECT string_agg(p.first_name || ' ' || p.last_name, ' / ' ORDER BY other.position)
+       FROM line_player other JOIN roster_player p ON p.id=other.roster_player_id
+       WHERE other.dual_line_id=l.id AND other.side<>lp.side) AS players,
+      (SELECT p.first_name || ' ' || p.last_name
+       FROM line_player other JOIN roster_player p ON p.id=other.roster_player_id
+       WHERE other.dual_line_id=l.id AND other.side=lp.side AND other.position<>lp.position) AS partner,
+      (SELECT json_agg(json_build_object('homeGames',home_games,'awayGames',away_games,
+        'tiePoints',tie_points) ORDER BY set_number) FROM line_set WHERE dual_line_id=l.id) AS sets
+    FROM seasons s JOIN line_player lp ON lp.roster_player_id=s.id
+    JOIN dual_line l ON l.id=lp.dual_line_id
+    JOIN dual d ON d.id=l.dual_id
+    JOIN team_season t ON t.year=d.year AND t.gender_id=d.gender_id AND t.is_jv=d.is_jv
+      AND t.school_id=CASE WHEN lp.side='home' THEN d.away_school_id ELSE d.home_school_id END
+    WHERE d.status='confirmed' AND d.result_status='completed' AND l.home_won IS NOT NULL
+      AND (SELECT count(*) FROM dual_confirmation c WHERE c.dual_id=d.id)=2
+    ORDER BY d.played_on DESC, d.id DESC
+  `;
+}
+
 export default async function handler(req) {
   return route(async () => {
     const parts = segments(req, 'roster');
@@ -114,6 +157,10 @@ export default async function handler(req) {
     if (parts[0] === 'player') {
       const playerId = Number(parts[1]);
       if (!Number.isFinite(playerId)) throw new HttpError(400, 'bad player id');
+      if (req.method === 'GET' && parts[2] === 'results') {
+        await requireCoach(req);
+        return json({ results: await playerResults(playerId) });
+      }
       if (req.method !== 'PATCH') throw new HttpError(405, 'method not allowed');
 
       const coach = await requireCoach(req);
@@ -161,6 +208,10 @@ export default async function handler(req) {
       `;
       if (!team) throw new HttpError(404, 'team not found');
       const coach = await currentCoach(req);
+      if (parts[1] === 'returning') {
+        await requireClaim(await requireCoach(req), teamSeasonId);
+        return json({ players: await returningPlayers(teamSeasonId) });
+      }
       const players = await listPlayers(teamSeasonId);
       return json({
         team,
@@ -188,9 +239,20 @@ export default async function handler(req) {
       return json({ ok: true, added: lines.length, players: await listPlayers(teamSeasonId) });
     }
 
+    const previous = Number(body.previousId);
+    if (body.previousId && !(await returningPlayers(teamSeasonId)).some(p => Number(p.id) === previous)) {
+      throw new HttpError(409, 'Previous roster entry unavailable');
+    }
     const [id] = await ensurePlayers(teamSeasonId, [{
       firstName: body.firstName, lastName: body.lastName, grade: body.grade,
     }], coach.id);
+    if (previous) {
+      const linked = await sql`
+        INSERT INTO roster_return (player_id, previous_id) VALUES (${id}, ${previous})
+        ON CONFLICT DO NOTHING RETURNING player_id
+      `;
+      if (!linked.length) throw new HttpError(409, 'Roster entry already linked');
+    }
     return json({ ok: true, id, players: await listPlayers(teamSeasonId) });
   });
 }

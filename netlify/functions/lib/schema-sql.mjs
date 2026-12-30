@@ -390,5 +390,12 @@ CREATE TABLE IF NOT EXISTS dual_confirmation (
     UNIQUE (dual_id, coach_id)
 );
 
+-- One season-specific roster entry per link, directed toward an earlier year.
+CREATE TABLE IF NOT EXISTS roster_return (
+    player_id BIGINT PRIMARY KEY REFERENCES roster_player(id) ON DELETE CASCADE,
+    previous_id BIGINT UNIQUE NOT NULL REFERENCES roster_player(id) ON DELETE CASCADE,
+    CHECK (player_id <> previous_id)
+);
+
 COMMIT;
 `;
