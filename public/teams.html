@@ -62,6 +62,7 @@
   </div>
 
   <div class="controls">
+    <label>Season <select id="year"></select></label>
     <label class="find">Find a school
       <input type="search" id="q" autocomplete="off"></label>
     <label>Gender
@@ -81,6 +82,7 @@
 </main>
 
 <script type="module">
+import { publishedSeason } from './js/seasons.js';
 import { applyBrand, leagueKey, leagueLabel } from './js/brand.js';
 
 applyBrand('Teams', {
@@ -96,7 +98,7 @@ applyBrand('Teams', {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const YEAR = 2026;
+let YEAR;
 let index = null;
 let sortBy = 'league';
 const cache = new Map();
@@ -155,6 +157,7 @@ function applyH2H(order, pctOf) {
 }
 
 async function boot() {
+  YEAR = await publishedSeason('committee', document.getElementById('year'));
   index = await fetch(`data/committee/${YEAR}/index.json`).then((r) => r.json());
   const classes = [...new Set(index.fields.map((f) => f.classification))];
   document.getElementById('class').innerHTML =
@@ -269,7 +272,7 @@ async function render() {
       }
       return `<tr class="${qualifies(t) ? '' : 'short'}">
       <td class="pos">${shown}</td>
-      <td class="nm"><a href="team.html?s=${encodeURIComponent(t.schoolId)}&g=${esc(t.gender)}">${esc(t.name)}</a></td>
+      <td class="nm"><a href="team.html?y=${YEAR}&s=${encodeURIComponent(t.schoolId)}&g=${esc(t.gender)}">${esc(t.name)}</a></td>
       <td class="rec ${sortBy === 'league' ? 'lead' : ''}">${esc(t.leagueRecord || '')}</td>
       <td class="rec ${sortBy === 'overall' ? 'lead' : ''}">${esc(t.record || '')}</td>
     </tr>`;

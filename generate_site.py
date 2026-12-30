@@ -574,13 +574,10 @@ def extract_match_results(meet, school_id):
                 is_win = False
                 played = False
                 for team in match_teams:
-                    players = team.get('players', [])
-                    for player in players:
-                        if player.get('schoolId') == school_id:
-                            played = True
-                            is_win = team.get('isWinner', False)
-                            break
-                    if played:
+                    if team.get('schoolId') == school_id or any(
+                            p.get('schoolId') == school_id for p in team.get('players') or []):
+                        played = True
+                        is_win = team.get('isWinner', False)
                         break
                 if played:
                     results.append((opponent_id, match_type, flight, is_win, weight))
@@ -856,13 +853,12 @@ def get_head_to_head_detailed(school1_meets, school1_id, school2_id):
                         match_teams = match.get('matchTeams', [])
                         for team in match_teams:
                             if team.get('isWinner', False):
-                                players = team.get('players', [])
-                                for player in players:
-                                    if player.get('schoolId') == school1_id:
-                                        fws1 += weight
-                                    elif player.get('schoolId') == school2_id:
-                                        fws2 += weight
-                                    break
+                                players = team.get('players') or []
+                                sid = team.get('schoolId') or (players[0].get('schoolId') if players else None)
+                                if sid == school1_id:
+                                    fws1 += weight
+                                elif sid == school2_id:
+                                    fws2 += weight
 
             # Head to head, not the record: a lost tiebreaker is a lost meeting.
             result = get_meet_result(meet, school1_id, for_h2h=True)
@@ -1015,20 +1011,12 @@ def calculate_fws_per_match(data, school_id):
                         my_tid = opp_tid = None
                         my_won = False
                         for team in match_teams:
-                            players = team.get('players', [])
-                            for player in players:
-                                if player.get('schoolId') == school_id:
-                                    my_tid = team.get('id')
-                                    my_won = bool(team.get('isWinner', False))
-                                    break
-                            if my_tid is None:
+                            if team.get('schoolId') == school_id or any(
+                                    p.get('schoolId') == school_id for p in team.get('players') or []):
+                                my_tid = team.get('id')
+                                my_won = bool(team.get('isWinner', False))
+                            else:
                                 opp_tid = team.get('id')
-                        # opp_tid may be set in either order; recover if missed
-                        if opp_tid is None:
-                            for team in match_teams:
-                                if team.get('id') != my_tid:
-                                    opp_tid = team.get('id')
-                                    break
 
                         if my_won:
                             points_earned += weight
@@ -4563,6 +4551,19 @@ def attach_osaa_ranks(rankings):
     return rankings
 
 
+def write_seasons(root):
+    """Publish results as soon as each view has data, independent of pilot access."""
+    manifest = {}
+    for section, field in (("committee", "fields"), ("scoreboard", "dates")):
+        manifest[section] = sorted((
+            int(path.parent.name) for path in (root / section).glob("*/index.json")
+            if path.parent.name.isdigit() and json.loads(path.read_text()).get(field)
+        ), reverse=True)
+    teams = json.loads((root / "lineups/index.json").read_text())["teams"]
+    manifest["lineups"] = sorted((int(y) for y in teams if teams[y]), reverse=True)
+    (root / "seasons.json").write_text(json.dumps(manifest) + "\n")
+
+
 def main():
     script_dir = Path(__file__).parent
     repo_root = script_dir
@@ -4616,41 +4617,19 @@ def main():
                        description=f'{first_h1}: a review of a change to the Oregon Tennis Power Index.')
         print(f"AAR saved to {aar_html}")
 
-    # Build the derived data for the Lineups section (ladder + position matrix).
-    # Kept in a standalone module so it can also be run on its own; failures here
-    # must not sink the main ranking build.
-    print("Building lineup data (ladder + position matrix)...")
-    try:
-        import build_lineup_data
-        build_lineup_data.main(['2026', '2027'])  # seasons with the Lineups tool
-    except Exception as exc:  # noqa: BLE001 - best-effort, don't fail the site build
-        print(f"WARNING: lineup data build failed: {exc}")
-
-    # Seeding packets read processed_rankings.json and the lineup data written
-    # above, so they run last. Best-effort for the same reason as the lineups
-    # build: a formatting failure here must not cost the site its rankings.
-    print("Building league seeding packets...")
-    try:
-        import build_seeding_packet
-        for packet_year in ('2026', '2027'):
-            if (data_dir / packet_year).is_dir():
-                build_seeding_packet.main(['--year', packet_year])
-    except Exception as exc:  # noqa: BLE001 - best-effort
-        print(f"WARNING: seeding packet build failed: {exc}")
-
-    # The scoreboard and the committee board read the merged season the same way
-    # the rankings do, so they run here rather than as separate CI steps. Both
-    # are best-effort for the same reason as the two above.
-    for label, module in (("scoreboard", "build_scoreboard"),
-                          ("committee evaluation data", "build_committee_data")):
-        print(f"Building {label}...")
-        try:
-            mod = __import__(module)
-            for build_year in ('2026', '2027'):
-                if (data_dir / build_year).is_dir():
-                    mod.main(['--year', build_year])
-        except Exception as exc:  # noqa: BLE001 - best-effort
-            print(f"WARNING: {label} build failed: {exc}")
+    # Build every report from the same snapshot. A failed report must not
+    # publish new rankings alongside stale committee or seeding data.
+    import build_lineup_data
+    import build_seeding_packet
+    import build_scoreboard
+    import build_committee_data
+    years = [y for y in ("2026", "2027") if (data_dir / y).is_dir()]
+    build_lineup_data.main(years)
+    for year in years:
+        for module in (build_seeding_packet, build_scoreboard, build_committee_data):
+            if module.main(["--year", year]):
+                raise RuntimeError(f"{module.__name__} failed for {year}")
+    write_seasons(json_output.parent)
 
 
 if __name__ == '__main__':

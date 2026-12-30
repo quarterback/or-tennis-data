@@ -6,11 +6,7 @@
 //   PATCH /api/roster/player/<id>             -> rename / regrade / deactivate
 //   GET   /api/roster/__ping
 //
-// Rosters exist because entered players have no TennisReporting id, and player
-// identity is what makes the ladder, the position matrix and all-state follow a
-// person across matches. `roster_player.id` comes from a sequence in the
-// reserved range so it can be used verbatim as the compiled TR player id.
-//
+// Matchbook assigns the player ID when a coach adds a roster entry.
 // Reading a roster needs no session — the site already publishes who played.
 // Writing needs a claim on the team.
 
@@ -45,7 +41,7 @@ function splitName(line) {
 
 async function listPlayers(teamSeasonId) {
   return db()`
-    SELECT id, first_name, last_name, grade, tr_player_id, active
+    SELECT id, first_name, last_name, grade, active
       FROM roster_player
      WHERE team_season_id = ${teamSeasonId}
      ORDER BY active DESC, lower(last_name), lower(first_name)
@@ -161,7 +157,7 @@ export default async function handler(req) {
       const [team] = await sql`
         SELECT id, year, school_id, school_name, gender_id, is_jv, league,
                classification, entry_enabled
-          FROM team_season WHERE id = ${teamSeasonId}
+          FROM team_season WHERE id = ${teamSeasonId} AND school_id BETWEEN 500000000 AND 599999999
       `;
       if (!team) throw new HttpError(404, 'team not found');
       const coach = await currentCoach(req);

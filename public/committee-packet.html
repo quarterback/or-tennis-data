@@ -106,7 +106,7 @@
 <body>
 <div class="toolbar no-print">
   <div class="wrap controls">
-    <label>Season <select id="year"><option>2026</option></select></label>
+    <label>Season <select id="year"></select></label>
     <label>Packet <select id="packet-kind">
       <option value="at-large">At-large selection</option>
       <option value="bracket">Bracketing</option>
@@ -122,6 +122,7 @@
 <main id="packet" class="page-print"></main>
 
 <script type="module">
+import { publishedSeason } from './js/seasons.js';
 // Committee packets for the state team tournament, on paper.
 //
 //   At-large selection: the teams competing for at-large bids, with the
@@ -528,7 +529,7 @@ function bracketPacket(data) {
 /* ---------- Page setup ---------- */
 
 async function boot() {
-  const year = params.get('year') || '2026';
+  const year = await publishedSeason('committee', document.getElementById('year'));
   const index = await fetch(`data/committee/${year}/index.json`).then((r) => r.json());
   const classes = [...new Set(index.fields.map((f) => f.classification))];
   const cs = document.getElementById('class');
@@ -536,6 +537,13 @@ async function boot() {
   cs.value = classes.includes(params.get('class')) ? params.get('class') : classes[classes.length - 1];
   const g = document.getElementById('gender');
   if (params.get('gender')) g.value = params.get('gender');
+  const syncGender = () => {
+    const available = index.fields.filter(f => f.classification === cs.value).map(f => f.gender);
+    for (const option of g.options) option.disabled = !available.includes(option.value);
+    if (!available.includes(g.value)) g.value = available[0];
+  };
+  syncGender();
+  cs.addEventListener('change', syncGender);
   const k = document.getElementById('packet-kind');
   if (params.get('packet') === 'bracket') k.value = 'bracket';
   for (const el of [cs, g, k]) el.onchange = () => {

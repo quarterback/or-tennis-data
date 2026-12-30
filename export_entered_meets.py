@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""Export coach-entered duals from Postgres into a TR-shaped bundle.
-
-The only script in this repository that talks to the reporting database.
-Everything downstream — `merge_entered_data.py`, `generate_site.py`,
-`build_lineup_data.py` — works from the bundle this writes, so the rest of the
-pipeline stays a pure function of files on disk.
-
-    python export_entered_meets.py --year 2027
-    -> entered/2027/entered_meets.json
-
-Reads DATABASE_URL (a read-only role is sufficient and preferred in CI). Exits 0
-with an empty bundle when the variable is unset, so a build without database
-access still produces a site from the scrape alone.
-"""
+"""Export Matchbook records using only local IDs. The Oregon publisher joins sources."""
 from __future__ import annotations
 
 import argparse
@@ -22,14 +9,12 @@ import os
 import sys
 from collections import defaultdict
 
-from conference import season_teams
+from conference import matchbook_teams
 
 from entered_shape import compile_meet
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BUNDLE_DIR = os.path.join(ROOT, "entered")
-MASTER_CSV = os.path.join(ROOT, "master_school_list.csv")
-
 # A dual reaches the site once the home coach files it. Away-team confirmation
 # raises confidence, it does not gate publication — waiting on a coach who never
 # signs in would silently drop the other team's season. A returned dual (the
@@ -38,24 +23,9 @@ MASTER_CSV = os.path.join(ROOT, "master_school_list.csv")
 EXPORTED_STATUSES = ("reported", "returned", "confirmed")
 
 
-def load_school_names() -> dict[int, str]:
-    import csv
-    names = {}
-    if not os.path.exists(MASTER_CSV):
-        return names
-    with open(MASTER_CSV, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            try:
-                names[int(row["id"])] = (row.get("name") or "").strip()
-            except (KeyError, ValueError):
-                continue
-    return names
-
-
 def fetch_duals(conn, year: int) -> list[dict]:
     """Assemble normalized dual dicts (see entered_shape's module docstring)."""
-    names = load_school_names()
-    teams = season_teams(year, {})
+    teams = matchbook_teams(year)
 
     with conn.cursor() as cur:
         cur.execute(
@@ -65,6 +35,8 @@ def fetch_duals(conn, year: int) -> list[dict]:
                    (to_jsonb(dual)->>'conference')::boolean
               FROM dual
              WHERE year = %s AND status = ANY(%s)
+               AND home_school_id BETWEEN 500000000 AND 599999999
+               AND away_school_id BETWEEN 500000000 AND 599999999
              ORDER BY played_on, id
             """,
             (year, list(EXPORTED_STATUSES)),
@@ -84,8 +56,8 @@ def fetch_duals(conn, year: int) -> list[dict]:
                 "conference": conference,
                 "event_name": event_name,
                 "status": status,
-                "home": {"school_id": home_id, "name": directory.get(home_id, {}).get("name", names.get(home_id, ""))},
-                "away": {"school_id": away_id, "name": directory.get(away_id, {}).get("name", names.get(away_id, ""))},
+                "home": {"school_id": home_id, "name": directory[home_id]["name"]},
+                "away": {"school_id": away_id, "name": directory[away_id]["name"]},
                 "lines": [],
             }
             order.append(did)
@@ -122,7 +94,7 @@ def fetch_duals(conn, year: int) -> list[dict]:
         cur.execute(
             """
             SELECT lp.dual_line_id, lp.side, lp.position,
-                   rp.id, rp.tr_player_id, rp.first_name, rp.last_name, rp.grade
+                   rp.id, rp.first_name, rp.last_name, rp.grade
               FROM line_player lp
               JOIN roster_player rp ON rp.id = lp.roster_player_id
              WHERE lp.dual_line_id = ANY(%s)
@@ -130,13 +102,9 @@ def fetch_duals(conn, year: int) -> list[dict]:
             """,
             (line_ids,),
         )
-        for lid, side, _pos, pid, tr_pid, first, last, grade in cur.fetchall():
+        for lid, side, _pos, pid, first, last, grade in cur.fetchall():
             lines[lid][f"{side}_players"].append({
-                # Prefer the TennisReporting id when the coach has linked this
-                # player to one. That is what keeps an entered 2027 season joined
-                # to the same player's scraped 2026 season for the ladder and
-                # all-state, instead of creating a second person.
-                "id": tr_pid if tr_pid else pid,
+                "id": pid,
                 "first_name": first, "last_name": last, "grade": grade,
             })
 
@@ -181,11 +149,8 @@ def main(argv=None):
 
     url = os.environ.get("DATABASE_URL_RO") or os.environ.get("DATABASE_URL")
     if not url:
-        print("No DATABASE_URL set — writing an empty bundle. "
-              "The site will build from the scrape alone.")
-        path = write_bundle(args.year, [], args.out)
-        print(f"Wrote {path}")
-        return 0
+        print("No reporting database configured. Leaving the last export untouched.", file=sys.stderr)
+        return 1
 
     try:
         import psycopg

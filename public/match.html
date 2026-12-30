@@ -154,11 +154,11 @@ async function rosterFor(schoolId, gender) {
 function playerLink(name, roster) {
   const pid = roster && roster.get(String(name).trim().toLowerCase());
   if (!pid) return esc(name);
-  return `<a href="player.html?t=${encodeURIComponent(roster.key)}&p=${encodeURIComponent(pid)}">${esc(name)}</a>`;
+  return `<a href="player.html?y=${year}&t=${encodeURIComponent(roster.key)}&p=${encodeURIComponent(pid)}">${esc(name)}</a>`;
 }
 
 const teamHref = (id, gender) =>
-  `team.html?s=${encodeURIComponent(id)}&g=${encodeURIComponent(gender)}`;
+  `team.html?y=${year}&s=${encodeURIComponent(id)}&g=${encodeURIComponent(gender)}`;
 
 function fail(message) {
   document.getElementById('loading').textContent = message;

@@ -81,7 +81,7 @@
     <button id="compare" disabled>Compare 0</button>
     <button id="clear" class="no-print">Clear</button>
     <button onclick="window.print()">Print</button>
-    <a class="no-print" href="committee-packet.html">Packets</a>
+    <a class="no-print" id="packets" href="committee-packet.html">Packets</a>
   </div>
 
   <dl class="facts" id="fieldbar"></dl>
@@ -117,6 +117,7 @@
 </main>
 
 <script type="module">
+import { publishedSeason } from './js/seasons.js';
 import { applyBrand } from './js/brand.js';
 import { applyState, loadState } from './js/committee-field.js';
 
@@ -130,7 +131,6 @@ applyBrand('Selection board', {
   ],
 });
 
-const YEARS = [2026];
 let index = null;
 let data = null;
 let sortKey = 'powerIndex';
@@ -144,14 +144,14 @@ const band = (b) => `${b[0]}-${b[1]}${b[2] ? `-${b[2]}` : ''}`;
 
 async function boot() {
   const y = document.getElementById('year');
-  y.innerHTML = YEARS.map((v) => `<option>${v}</option>`).join('');
-  index = await fetch(`data/committee/${YEARS[0]}/index.json`).then((r) => r.json());
+  const year = await publishedSeason('committee', y);
+  index = await fetch(`data/committee/${year}/index.json`).then((r) => r.json());
 
   const classes = [...new Set(index.fields.map((f) => f.classification))];
   document.getElementById('class').innerHTML =
     classes.map((c) => `<option>${esc(c)}</option>`).join('');
 
-  for (const id of ['class', 'gender', 'year']) {
+  for (const id of ['class', 'gender']) {
     document.getElementById(id).onchange = load;
   }
   document.getElementById('clear').onclick = () => { picked.clear(); render(); };
@@ -165,7 +165,13 @@ async function boot() {
 async function load() {
   const year = document.getElementById('year').value;
   const cls = document.getElementById('class').value;
-  const gender = document.getElementById('gender').value;
+  const genderSelect = document.getElementById('gender');
+  const available = index.fields.filter(f => f.classification === cls).map(f => f.gender);
+  for (const option of genderSelect.options) option.disabled = !available.includes(option.value);
+  if (!available.includes(genderSelect.value)) genderSelect.value = available[0];
+  const gender = genderSelect.value;
+  document.getElementById('packets').href = 'committee-packet.html?' +
+    new URLSearchParams({ year, class: cls, gender });
   const slug = cls.replace(/\//g, '').replace(/\s/g, '').toLowerCase();
   data = await fetch(`data/committee/${year}/${slug}-${gender.toLowerCase()}.json`)
     .then((r) => r.json());
@@ -248,7 +254,7 @@ function render() {
     rows.push(`<tr data-id="${t.schoolId}" class="${picked.has(t.schoolId) ? 'selected' : ''}${inField ? '' : ' out'}">
       <td class="mid"><span class="rankbox">${i + 1}</span></td>
       <td class="team js-sheet" style="cursor:pointer">
-        <span class="nm"><a href="team.html?s=${encodeURIComponent(t.schoolId)}&g=${esc(String(data.gender).toLowerCase())}">${esc(t.name)}</a></span>
+        <span class="nm"><a href="team.html?y=${data.year}&s=${encodeURIComponent(t.schoolId)}&g=${esc(String(data.gender).toLowerCase())}">${esc(t.name)}</a></span>
         <span class="lg">${esc(t.league || '')}, class rank
           ${t.classRank ?? 'NR'}</span>
       </td>

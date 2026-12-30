@@ -2,11 +2,8 @@
 
 export const SCHEMA_SQL = `-- Oregon HS Tennis — coach reporting store.
 --
--- This is the write side of oregontennis.org. Coaches report duals here; the
--- compile step (compile_entered.py) renders what lands in these tables back
--- into TennisReporting meet shape under data/<year>/, which is what
--- generate_site.py already reads. Nothing in the ranking pipeline knows this
--- database exists.
+-- Matchbook owns its identifiers. Only the statewide publisher translates
+-- school IDs for the Oregon Tennis archive.
 --
 -- Target: Neon serverless Postgres, reached over HTTP from the Netlify
 -- functions in netlify/functions/. The functions create these tables on first
@@ -19,25 +16,10 @@ export const SCHEMA_SQL = `-- Oregon HS Tennis — coach reporting store.
 BEGIN;
 
 -- ---------------------------------------------------------------------------
--- Reserved ID ranges.
---
--- Compiled meets have to carry integer ids that can never collide with a real
--- TennisReporting id. Observed TR ids are six figures (schools ~74000-125000,
--- players ~140000-190000, meets ~220000, lines ~1560000), so we start our
--- sequences far above them and let the compile step use the primary keys
--- directly. compile_entered.py replaces every meet whose id sits in the
--- reserved meet range on each run, which is what makes compilation idempotent.
---
---   roster_player.id   900,000,000+   -> TR player id
---   dual.id            800,000,000+   -> TR meet id
---   dual_line.id       700,000,000+   -> TR match (line) id
---   matchTeam ids      600,000,000+   -> derived from dual_line.id, not stored
---
--- Keep these in sync with RESERVED_* in compile_entered.py.
+-- School IDs are permanent catalog entries in the 500,000,000 range.
+-- Match sides, flights, duals and players have separate numeric ranges.
 -- ---------------------------------------------------------------------------
 
-
--- ---------------------------------------------------------------------------
 -- People and permissions
 -- ---------------------------------------------------------------------------
 
@@ -47,9 +29,6 @@ CREATE TABLE IF NOT EXISTS coach (
     name          TEXT        NOT NULL DEFAULT '',
     phone         TEXT        NOT NULL DEFAULT '',
     is_admin      BOOLEAN     NOT NULL DEFAULT FALSE,
-    -- Set when the row was seeded from a scraped coaches[] entry rather than
-    -- created by a real sign-in. Lets an admin see who has actually shown up.
-    seeded_from_scrape BOOLEAN NOT NULL DEFAULT FALSE,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
     last_login_at TIMESTAMPTZ
 );
@@ -76,13 +55,11 @@ CREATE INDEX IF NOT EXISTS auth_token_coach_idx ON auth_token (coach_id);
 CREATE INDEX IF NOT EXISTS auth_token_expiry_idx ON auth_token (expires_at);
 
 
--- One row per team-season a coach can report for. Seeded from
--- master_school_list.csv; \`entry_enabled\` is the beta gate, flipped on per
--- league.
+-- All opponents are addressable. Only pilot teams have entry enabled.
 CREATE TABLE IF NOT EXISTS team_season (
     id             BIGSERIAL PRIMARY KEY,
     year           INTEGER  NOT NULL,
-    school_id      BIGINT   NOT NULL,          -- TennisReporting school id
+    school_id      BIGINT   NOT NULL CHECK (school_id BETWEEN 500000000 AND 599999999),
     gender_id      SMALLINT NOT NULL CHECK (gender_id IN (1, 2)),  -- 1 boys, 2 girls
     is_jv          BOOLEAN  NOT NULL DEFAULT FALSE,
     school_name    TEXT     NOT NULL DEFAULT '',
@@ -113,11 +90,7 @@ CREATE INDEX IF NOT EXISTS team_claim_team_idx ON team_claim (team_season_id);
 -- ---------------------------------------------------------------------------
 -- Rosters
 --
--- Entered players have no TennisReporting id, and player identity is what makes
--- the ladder, the position matrix and all-state work across matches. The
--- sequence therefore starts in the reserved player range so roster_player.id
--- can be used verbatim as the compiled TR player id.
--- ---------------------------------------------------------------------------
+-- Player IDs are local to Matchbook and survive roster edits.
 
 CREATE SEQUENCE IF NOT EXISTS roster_player_id_seq START WITH 900000000;
 
@@ -127,9 +100,6 @@ CREATE TABLE IF NOT EXISTS roster_player (
     first_name     TEXT     NOT NULL,
     last_name      TEXT     NOT NULL,
     grade          TEXT     NOT NULL DEFAULT '',
-    -- Set when a coach links an entered player to the TR player the scrape
-    -- already knows, so a mid-season switch to entry keeps one identity.
-    tr_player_id   BIGINT,
     active         BOOLEAN  NOT NULL DEFAULT TRUE,
     created_by     BIGINT   REFERENCES coach(id),
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -217,10 +187,6 @@ CREATE TABLE IF NOT EXISTS dual_line (
     id         BIGINT PRIMARY KEY DEFAULT nextval('dual_line_id_seq'),
     dual_id    BIGINT   NOT NULL REFERENCES dual(id) ON DELETE CASCADE,
     match_type TEXT     NOT NULL CHECK (match_type IN ('Singles', 'Doubles')),
-    -- Oregon's card is 4 singles + 4 doubles, and every league plays all eight.
-    -- (The fourth flights are missing from the imported data because the
-    -- TennisReporting API does not expose who played them — a feed limitation,
-    -- not a format one.)
     flight     SMALLINT NOT NULL CHECK (flight BETWEEN 1 AND 4),
     home_won   BOOLEAN,
     -- How the flight ended:

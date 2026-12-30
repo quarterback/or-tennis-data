@@ -27,8 +27,9 @@ test('either coach can schedule, reschedule and remove an unplayed match in the 
   const find = name => teams.find(t => t.school_name === name);
   assert.equal(sameLeague(find('Catlin Gabel'), find('Scappoose')), true);
   assert.equal(sameLeague(find('Catlin Gabel'), find('Churchill')), false);
+  assert.ok(find('Powder Valley').school_id >= 500000000);
   const post = (path, body) => demoApi('/api/duals' + path, { method: 'POST', body: JSON.stringify(body) });
-  const data = { draft: true, homeSchoolId: 75619, awaySchoolId: 124895, genderId: 2,
+  const data = { draft: true, homeSchoolId: find('Riverdale').school_id, awaySchoolId: find('Catlin Gabel').school_id, genderId: 2,
     playedOn: '2027-03-02', conference: true, lines: [] };
   await post('', data);
   const { dual } = await post('', { ...data, playedOn: '2027-04-02', conference: false });

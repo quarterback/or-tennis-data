@@ -259,34 +259,13 @@ function sideSchool(side) {
 }
 const sideName = (side) => schoolName(sideSchool(side)) || (side === ourSide ? team.school_name : 'Opponent');
 
-/**
- * A school's players: its Matchbook roster if its coach uses Matchbook, else
- * the published ladder (names only), this season or last. Empty means the page
- * asks for names as text.
- */
+// Only the current Matchbook team-season can supply roster suggestions.
 async function loadRoster(schoolId) {
   if (!schoolId) return [];
-  const entry = schoolById(schoolId);
-  const teamSeasonId = Number(schoolId) === Number(team.school_id) ? team.id : (entry && entry.id);
-  if (teamSeasonId) {
-    const res = await api(`/api/roster/${teamSeasonId}`).catch(() => null);
-    const active = ((res && res.players) || []).filter((p) => p.active);
-    if (active.length) return active;
-  }
-  const key = `${Number(team.gender_id) === 1 ? 1 : 2}${schoolId}`;
-  for (const y of [team.year, team.year - 1]) {
-    try {
-      const r = await fetch(`data/lineups/${y}/${key}.json`);
-      if (!r.ok) continue;
-      const ladder = (await r.json()).ladder || [];
-      if (!ladder.length) continue;
-      return ladder.map((pl) => {
-        const parts = String(pl.name).trim().split(/\s+/);
-        return { id: null, first_name: parts.slice(0, -1).join(' '), last_name: parts.at(-1) || String(pl.name), grade: '' };
-      });
-    } catch { /* try last season, then fall back to text */ }
-  }
-  return [];
+  const id = Number(schoolId) === Number(team.school_id) ? team.id : schoolById(schoolId)?.id;
+  if (!id) return [];
+  const result = await api(`/api/roster/${id}`).catch(() => null);
+  return (result?.players || []).filter(p => p.active);
 }
 
 /** Start a new report with the lineup from this team's last dual. */

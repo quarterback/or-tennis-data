@@ -36,8 +36,6 @@
       <span class="status push" id="status"></span>
     </div>
 
-    <p>Last season's players are already listed.</p>
-
     <section class="panel">
       <div class="panel-head"><h2>Add a player</h2></div>
       <div class="panel-body">
@@ -69,7 +67,7 @@
         <div class="scroll">
           <table id="roster-table" style="display:none">
             <thead><tr>
-              <th>Player</th><th class="n">Grade</th><th class="n">Returning</th>
+              <th>Player</th><th class="n">Grade</th>
               <th class="n">Status</th><th></th>
             </tr></thead>
             <tbody id="roster-body"></tbody>
@@ -136,7 +134,6 @@ function render() {
     <tr${p.active ? '' : ' style="opacity:.55"'}>
       <td>${escapeHtml(p.last_name)}, ${escapeHtml(p.first_name)}</td>
       <td class="n">${p.grade ? escapeHtml(p.grade) : ''}</td>
-      <td class="n">${p.tr_player_id ? 'Yes' : ''}</td>
       <td class="n"><span class="tag ${p.active ? 'ok' : ''}">${p.active ? 'Active' : 'Inactive'}</span></td>
       <td><button class="ghost tiny js-toggle" data-id="${p.id}">
         ${p.active ? 'Deactivate' : 'Reactivate'}</button></td>

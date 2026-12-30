@@ -251,7 +251,7 @@ export async function requireClaim(coach, teamSeasonId) {
       FROM team_season ts
       LEFT JOIN team_claim tc
         ON tc.team_season_id = ts.id AND tc.coach_id = ${coach.id}
-     WHERE ts.id = ${teamSeasonId}
+     WHERE ts.id = ${teamSeasonId} AND ts.school_id BETWEEN 500000000 AND 599999999
   `;
   const team = rows[0];
   if (!team) throw new HttpError(404, 'team not found');
@@ -267,14 +267,14 @@ export async function claimedTeams(coach) {
   if (coach.is_admin) {
     return db()`
       SELECT ts.*, 'admin' AS role FROM team_season ts
-       WHERE ts.entry_enabled
+       WHERE ts.entry_enabled AND ts.school_id BETWEEN 500000000 AND 599999999
        ORDER BY ts.year DESC, ts.school_name, ts.gender_id
     `;
   }
   return db()`
     SELECT ts.*, tc.role FROM team_claim tc
       JOIN team_season ts ON ts.id = tc.team_season_id
-     WHERE tc.coach_id = ${coach.id}
+     WHERE tc.coach_id = ${coach.id} AND ts.school_id BETWEEN 500000000 AND 599999999
      ORDER BY ts.year DESC, ts.school_name, ts.gender_id
   `;
 }

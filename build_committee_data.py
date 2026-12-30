@@ -438,7 +438,7 @@ def build(year: int, classification: str, gender: str, entries: list[dict],
                 # Null when the feed's set scores contradict its own line
                 # winners (about one dual in eight in 2026), rather than print a
                 # count that disagrees with the result beside it.
-                "sets": list(sets_and_games(meet, sid)[:2]) if _sets_agree(meet) else None,
+                "sets": list(sets_and_games(meet, sid)[:2]) if meet.get("source") != "batch" and _sets_agree(meet) else None,
                 "result": letter,
                 "h2h": {"win": "W", "loss": "L", "tie": "T"}.get(h2h, ""),
                 "league": is_conference(meet, statewide.get(opp_id, {}).get("league"), t.get("league")),

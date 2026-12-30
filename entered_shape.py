@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render coach-entered duals in TennisReporting meet shape.
+"""Render coach-entered duals for Oregon Tennis publication.
 
 This is the adapter at the centre of the reporting system. Coaches enter duals
 into Postgres; this module turns one of those duals into the exact dict shape
@@ -16,8 +16,8 @@ The input is a normalized "dual dict":
       "dual_id": 800000042, "year": 2027, "gender_id": 2, "is_jv": False,
       "played_on": "2027-04-14", "is_postseason": False, "event_name": None,
       "status": "confirmed",
-      "home": {"school_id": 74614, "name": "Stayton"},
-      "away": {"school_id": 124656, "name": "Valley Catholic School"},
+      "home": {"school_id": 500000111, "name": "Stayton"},
+      "away": {"school_id": 500000123, "name": "Valley Catholic"},
       "lines": [
         {"line_id": 700000001, "match_type": "Singles", "flight": 1,
          "home_won": True, "finish": None,
@@ -208,7 +208,7 @@ def _line(ln: dict, dual: dict) -> dict:
     # field a player is charged with having played and lost it, and neither
     # contributes games. That is the behaviour a forfeit should have.
     home_team = {
-        "id": home_mt,
+        "id": home_mt, "schoolId": dual["home"]["school_id"],
         "isWinner": home_won is True,
         "players": [
             _player(p, dual["home"], gender_id, i + 1)
@@ -216,7 +216,7 @@ def _line(ln: dict, dual: dict) -> dict:
         ],
     }
     away_team = {
-        "id": away_mt,
+        "id": away_mt, "schoolId": dual["away"]["school_id"],
         "isWinner": home_won is False,
         "players": [
             _player(p, dual["away"], gender_id, i + 1)
@@ -244,7 +244,7 @@ def _line(ln: dict, dual: dict) -> dict:
 
 
 def compile_meet(dual: dict) -> dict:
-    """Render one entered dual as a TennisReporting meet."""
+    """Render a Matchbook result with local IDs."""
     home, away = dual["home"], dual["away"]
     home_flights, away_flights = flight_score(dual["lines"])
 

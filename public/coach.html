@@ -183,6 +183,7 @@ async function selectTeam(id) {
   setSubtitle('');
 
   document.getElementById('not-open').style.display = team.entry_enabled ? 'none' : '';
+  document.getElementById('new-dual').hidden = !team.entry_enabled;
   document.getElementById('new-dual').href = `coach-dual.html?team=${id}`;
   document.getElementById('players-link').href = `coach-roster.html?team=${id}`;
 

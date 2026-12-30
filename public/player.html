@@ -93,6 +93,7 @@
 </main>
 
 <script type="module">
+import { publishedSeason } from './js/seasons.js';
 import { applyBrand } from './js/brand.js';
 
 applyBrand('Player', {
@@ -122,9 +123,10 @@ function fmtDate(iso) {
 const params = new URLSearchParams(location.search);
 const teamKey = params.get('t');
 const pid = params.get('p');
-const year = params.get('y') || '2026';
+let year;
 
 async function boot() {
+  year = await publishedSeason('lineups');
   if (!teamKey || !pid) return fail('No player chosen.');
 
   let team;

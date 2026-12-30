@@ -6,12 +6,7 @@
 //   POST /api/auth/logout             -> 204
 //   GET  /api/auth/__ping             -> {ok: true}
 //
-// Why magic links rather than passwords or the per-team access code in
-// lineups.mjs: every scraped school file already carries the team's coach email
-// (`coaches[].email`), so mailing a link to the address TennisReporting has on
-// file for that team IS the claim check — no manual verification, and stronger
-// than a shared code that anyone can pass along. Coaches touch this six weeks a
-// year, so password resets in April are a support cost nobody will absorb.
+// Administrators assign team access explicitly. A school listing never grants access.
 //
 // Tokens are stored only as a SHA-256 hash and consumed atomically, so a link
 // cannot be replayed and a database read yields nothing usable.

@@ -17,14 +17,14 @@
 import { reviewChange } from './review-rules.js';
 
 // Bumped when the sample season changes shape, so an old demo reseeds.
-const KEY = 'cb_demo_state_v4';
+const KEY = 'cb_demo_state_v5';
 
 // Real Oregon schools, so a demo does not show invented ones to coaches who
 // would notice. Two teams, so the team picker has something to pick.
 const TEAMS = [
-  { id: 9001, year: 2027, school_id: 124895, school_name: 'Catlin Gabel', gender_id: 2,
+  { id: 9001, year: 2027, school_id: 500000014, school_name: 'Catlin Gabel', gender_id: 2,
     is_jv: false, league: '4A/3A/2A/1A-SD1 Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
-  { id: 9002, year: 2027, school_id: 124895, school_name: 'Catlin Gabel', gender_id: 1,
+  { id: 9002, year: 2027, school_id: 500000014, school_name: 'Catlin Gabel', gender_id: 1,
     is_jv: false, league: '4A/3A/2A/1A-SD1 Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
 ];
 
@@ -41,19 +41,19 @@ const NAMES = [
 // reported that needs our approval, and one sent back to us for final
 // approval. Real opponents, plausible scores.
 const SAMPLE = [
-  { days: 2, opponent: 124656, home: false, status: 'reported',
+  { days: 2, opponent: 500000123, home: false, status: 'reported',
     // The other coach reported it; our players are not named yet.
     results: [false, true, true, false, true, false, true, true], ourPlayers: false },
-  { days: 9, opponent: 75860, home: true, status: 'returned',
+  { days: 9, opponent: 500000118, home: true, status: 'returned',
     // We reported it; the other coach corrected a score and sent it back.
     results: [true, false, true, true, false, true, true, false] },
-  { days: 21, opponent: 124884, home: true, status: 'confirmed',
+  { days: 21, opponent: 500000077, home: true, status: 'confirmed',
     // 5–3. Won the singles, split the doubles.
     results: [true, true, false, true, true, false, false, true] },
-  { days: 14, opponent: 124656, home: false, status: 'confirmed',
+  { days: 14, opponent: 500000123, home: false, status: 'confirmed',
     // 3–5 the other way.
     results: [false, true, false, false, true, true, false, false] },
-  { days: 5, opponent: 75860, home: true, status: 'draft',
+  { days: 5, opponent: 500000118, home: true, status: 'draft',
     // Half a card typed and not yet submitted, which is the state a coach
     // leaves one in when a match runs late.
     results: [true, true, false, null, null, null, null, null] },
@@ -83,7 +83,7 @@ function seed() {
     for (const [first, last, grade] of NAMES) {
       players.push({
         id: pid++, team_season_id: team.id, first_name: first, last_name: last,
-        grade, tr_player_id: null, active: true,
+        grade, active: true,
       });
     }
   }
@@ -309,7 +309,7 @@ export async function demoApi(path, options = {}) {
       if (exists) return false;
       const id = Math.max(950000, ...state.players.map((p) => p.id)) + 1;
       state.players.push({ id, team_season_id: tid, first_name: first, last_name: last,
-        grade: String(grade || ''), tr_player_id: null, active: true });
+        grade: String(grade || ''), active: true });
       return true;
     };
 

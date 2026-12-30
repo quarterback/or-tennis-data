@@ -116,7 +116,7 @@ export default async function handler(req) {
                    AND (d.home_school_id = ts.school_id OR d.away_school_id = ts.school_id)
                ) AS duals
           FROM team_season ts
-         WHERE ts.year = ${year}
+         WHERE ts.year = ${year} AND ts.school_id BETWEEN 500000000 AND 599999999
            AND (${league}::text IS NULL OR ts.league = ${league})
          ORDER BY ts.league, ts.school_name, ts.gender_id
       `;

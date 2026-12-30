@@ -26,7 +26,7 @@ async function databaseCheck() {
   }
   try {
     await ensureSchema();
-    const [{ n }] = await db()`SELECT count(*)::int AS n FROM team_season`;
+    const [{ n }] = await db()`SELECT count(*)::int AS n FROM team_season WHERE school_id BETWEEN 500000000 AND 599999999`;
     return {
       key: 'Database',
       ok: true,

@@ -172,6 +172,7 @@
 </main>
 
 <script type="module">
+import { publishedSeason } from './js/seasons.js';
 import { applyBrand, leagueKey, leagueLabel } from './js/brand.js';
 
 applyBrand('Scoreboard', {
@@ -184,7 +185,6 @@ applyBrand('Scoreboard', {
   ],
 });
 
-const YEARS = [2026];
 let index = null;
 let day = null;
 let byLeague = new Map();
@@ -237,8 +237,7 @@ function renderActiveFilters() {
 
 async function boot() {
   const yearSel = document.getElementById('year');
-  yearSel.innerHTML = YEARS.map((y) => `<option>${y}</option>`).join('');
-  yearSel.onchange = () => loadYear(Number(yearSel.value));
+  const year = await publishedSeason('scoreboard', yearSel);
 
   // Text search listens on input only. Binding change as well means clicking a
   // result blurs the box, fires change, re-renders the slate, and removes the
@@ -262,7 +261,7 @@ async function boot() {
   document.getElementById('prev').onclick = () => step(1);
   document.getElementById('next').onclick = () => step(-1);
 
-  await loadYear(YEARS[0]);
+  await loadYear(year);
 }
 
 /** Move through the season's dates. Index 0 is the most recent. */
@@ -347,7 +346,7 @@ function teamRow(side, dual) {
 
   // The whole row is the link: wrapping only the name gives a target a few
   // glyphs wide that looks exactly like the text beside it.
-  return `<a class="team-row ${state}" href="team.html?s=${encodeURIComponent(t.id)}&g=${esc(String(dual.gender).toLowerCase())}">
+  return `<a class="team-row ${state}" href="team.html?y=${index.year}&s=${encodeURIComponent(t.id)}&g=${esc(String(dual.gender).toLowerCase())}">
     <span class="mark">${state === 'won' ? '\u25B8' : ''}</span>
     <span class="name">${esc(t.name)}${t.record ? ` <span class="rec">${esc(t.record)}</span>` : ''}</span>
     <span class="score">${esc(t.score)}</span>

@@ -160,7 +160,8 @@ function validateCard(lines) {
 
 async function loadDual(id) {
   const sql = db();
-  const [dual] = await sql`SELECT * FROM dual WHERE id = ${id}`;
+  const [dual] = await sql`SELECT * FROM dual WHERE id = ${id}
+    AND home_school_id BETWEEN 500000000 AND 599999999 AND away_school_id BETWEEN 500000000 AND 599999999`;
   if (!dual) throw new HttpError(404, 'dual not found');
 
   const lines = await sql`
@@ -201,7 +202,7 @@ async function loadDual(id) {
 async function teamSeason({ year, schoolId, genderId, isJv }) {
   const [team] = await db()`
     SELECT * FROM team_season
-     WHERE year = ${year} AND school_id = ${schoolId}
+     WHERE year = ${year} AND school_id = ${schoolId} AND school_id BETWEEN 500000000 AND 599999999
        AND gender_id = ${genderId} AND is_jv = ${!!isJv}
   `;
   if (!team) throw new HttpError(404, `no ${year} team for school ${schoolId}`);
@@ -250,10 +251,19 @@ async function resolvePlayers(lines, homeTeam, awayTeam, coachId) {
     const team = side === 'home' ? homeTeam : awayTeam;
     const field = `${side}Players`;
     const needed = [];
+    const selected = new Set();
     for (const line of lines) {
       for (const p of line[field] || []) {
         if (!p.id) needed.push(p);
+        else selected.add(Number(p.id));
       }
+    }
+    if (selected.size) {
+      const found = await db()`
+        SELECT id FROM roster_player
+         WHERE team_season_id = ${team.id} AND id = ANY(${[...selected]}::bigint[])
+      `;
+      if (found.length !== selected.size) throw new HttpError(400, 'Choose a player on this team’s roster.');
     }
     if (!needed.length) continue;
     const ids = await ensurePlayers(team.id, needed, coachId);
@@ -575,7 +585,7 @@ async function listDuals(req) {
   if (!Number.isFinite(teamSeasonId)) throw new HttpError(400, 'team is required');
   const sql = db();
 
-  const [team] = await sql`SELECT * FROM team_season WHERE id = ${teamSeasonId}`;
+  const [team] = await sql`SELECT * FROM team_season WHERE id = ${teamSeasonId} AND school_id BETWEEN 500000000 AND 599999999`;
   if (!team) throw new HttpError(404, 'team not found');
 
   if (url.searchParams.has('opponents')) {
@@ -583,6 +593,7 @@ async function listDuals(req) {
     const teams = await sql`
       SELECT id, school_id, school_name, classification, league FROM team_season
        WHERE year = ${team.year} AND gender_id = ${team.gender_id} AND is_jv = ${team.is_jv}
+         AND school_id BETWEEN 500000000 AND 599999999
        ORDER BY school_name
     `;
     return json({ teams });
