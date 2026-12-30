@@ -124,10 +124,10 @@ function seed() {
         awayGames: weWon === sample.home ? b : a,
       }));
       const firstSlot = doubles ? 4 + 2 * (flight - 1) : flight - 1;
-      const pick = (n) => ours[firstSlot + n];
+      const pick = (n) => ours[sample.days === 14 && firstSlot < 2 ? 1 - firstSlot : firstSlot + n];
       const theirs = (n) => {
         const [first, last] = THEIRS[firstSlot + n];
-        return { id: 960000 + i * 2 + n, first_name: first, last_name: last, firstName: first, lastName: last };
+        return { id: 960000 + (sample.opponent % 1000) * 30 + i * 2 + n, first_name: first, last_name: last, firstName: first, lastName: last };
       };
       const mine = (n) => ({ ...pick(n), firstName: pick(n).first_name, lastName: pick(n).last_name });
       const side = (who) => [who(0), ...(doubles ? [who(1)] : [])];
@@ -282,6 +282,32 @@ export async function demoApi(path, options = {}) {
   }
 
   if (group === 'roster') {
+    if (rest[0] === 'player' && rest[2] === 'results') {
+      await loadSchools();
+      const id = Number(rest[1]);
+      const results = [];
+      const fullName = p => [p.firstName ?? p.first_name, p.lastName ?? p.last_name].join(' ');
+      for (const d of state.duals.filter(d => d.status === 'confirmed')) {
+        for (const l of d.lines) {
+          const side = ['home','away'].find(s => l[s+'Players'].some(p => +p.id === id));
+          if (!side || l.home_won == null) continue;
+          const other = side === 'home' ? 'away' : 'home';
+          results.push({
+            side, date: d.played_on, year: Number(d.played_on.slice(0,4)),
+            slot: l.flight + l.match_type[0], homeWon: l.home_won, sets: l.sets, finish: l.finish,
+            opponent: SCHOOLS.get(d[other+'_school_id']),
+            players: l[other+'Players'].map(fullName).join(' / '),
+            partner: l[side+'Players'].filter(p => +p.id !== id).map(fullName).join(''),
+          });
+        }
+      }
+      if (id === 950000) results.push({
+        year: 2026, slot: '2S', date: '2026-04-10', side: 'home', opponent: 'Riverdale',
+        homeWon: true, sets: [{homeGames:6,awayGames:3},{homeGames:6,awayGames:4}],
+      });
+      return { results: results.sort((a,b) => b.date.localeCompare(a.date)) };
+    }
+
     if (rest[0] === 'player') {
       const player = state.players.find((p) => Number(p.id) === Number(rest[1]));
       if (!player) throw Object.assign(new Error('player not found'), { status: 404 });
@@ -447,6 +473,7 @@ export async function demoApi(path, options = {}) {
     }
 
     if (method === 'POST' && rest[1] === 'resolve') {
+      if (body.status === 'confirmed') refuse('Two coaches must confirm the result');
       d.status = body.status || d.status;
       save(state);
       return { ok: true };
