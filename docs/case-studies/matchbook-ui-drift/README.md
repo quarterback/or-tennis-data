@@ -2,7 +2,8 @@
 
 A coding agent rebuilt Oregon Matchbook from a detailed redesign spec written by
 another agent. The first build met most of the spec and still looked wrong for
-tennis. A second pass used Scrumptious, run from its `interface-editing` skill.
+tennis. A second pass used `interface-editing`, an early copy of the layout guide
+in [Scrumptious UI](https://www.npmjs.com/package/scrumptious-ui).
 This report compares the two passes on the same data and the same 1440 by 900
 window.
 
@@ -44,6 +45,9 @@ are written (5-4-1), and that the pages had become worse than the ones they
 replaced. The skill was brought in after that review.
 
 ## What the skill changed
+
+The copy used here is older than the first package release. All four rules below
+are also in the layout guide of version 0.3.0.
 
 | Rule in the skill | Change |
 | --- | --- |
@@ -115,6 +119,11 @@ teams.
 
 - The same agent did both passes. The second pass also had the review comments,
   so the skill cannot take credit for the whole difference.
+- This pass did not use the published package. Version 0.3.0 adds guides for
+  navigation, visual design, writing and accessibility, a grid, and a script that
+  checks the layout. None of those were run.
+- The "after" screens would not pass version 0.3.0 as they are. It bans arrow
+  glyphs, and the date buttons and sort headers use them.
 - The skill calls for five screen widths. This pass looked at two, 1440 and 390.
 - "Before" is the agent's first build. It was never released, and it is not the
   site as it stood before the redesign.
