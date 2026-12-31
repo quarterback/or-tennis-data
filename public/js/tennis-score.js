@@ -40,7 +40,7 @@ export function tennisScore(flights, schools, playerLink = esc) {
           ${columns.map(j => games(f.sets[j], side)).join('')}</tr>`;
       }).join('')}</tbody>`).join('')}</table>`;
   });
-  return groups.join('') || '<p>Individual scores unavailable.</p>';
+  return groups.join('') || '<p>Scores for each flight are not on file for this match.</p>';
 }
 
 // Schedules and matrices always read from the row team's perspective.

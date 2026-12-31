@@ -26,6 +26,7 @@
   label.check { display: flex; gap: var(--s-2); align-items: center; cursor: pointer; padding: var(--s-1) 0; }
   input[type="checkbox"] { width: 18px; height: 18px; }
   .done { color: var(--accent); font-weight: 600; }
+  td input.js-inpacket { width: 24px; height: 24px; }
 </style>
 </head>
 <body>
@@ -43,7 +44,7 @@
   <div id="app" style="display:none">
     <div class="controls">
       <label>Season <select id="year"></select></label>
-      <label>Class <select id="class"></select></label>
+      <label>Classification <select id="class"></select></label>
       <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
       <span id="status" class="status"></span>
     </div>
@@ -192,13 +193,13 @@ function qualifiersStep() {
       : c ? 'Projected from standings' : 'No league results';
     return `<tr data-league="${esc(league)}">
       <td>${esc(league)}</td>
-      <td><select class="js-champ" ${locked ? 'disabled' : ''}>
+      <td><select class="js-champ" aria-label="Champion, ${esc(league)}" ${locked ? 'disabled' : ''}>
         ${teams.map((t) => `<option value="${t.schoolId}" ${t.schoolId === current ? 'selected' : ''}>${esc(t.name)} (${esc(t.leagueRecord)} league)</option>`).join('')}
       </select></td>
-      <td><select class="js-how" ${locked ? 'disabled' : ''}>
+      <td><select class="js-how" aria-label="How decided, ${esc(league)}" ${locked ? 'disabled' : ''}>
         ${HOW.map(([v, label]) => `<option value="${v}" ${how === v ? 'selected' : ''}>${label}</option>`).join('')}
       </select></td>
-      <td><input type="text" class="js-note" value="${esc(note)}" placeholder="Optional" ${locked ? 'disabled' : ''}></td>
+      <td><input type="text" class="js-note" aria-label="Note (optional), ${esc(league)}" value="${esc(note)}" ${locked ? 'disabled' : ''}></td>
       <td class="why">${status}${drafts.has(league) ? '<br><b>Not saved</b>' : ''}</td>
       <td><button class="js-confirm" ${locked ? 'disabled' : ''}>${saved ? 'Update' : 'Confirm'}</button>
           ${saved && !locked ? '<button class="ghost js-clear">Clear</button>' : ''}</td>
@@ -397,7 +398,7 @@ async function renderChairs() {
       </table>
     </div>
     <div class="actions form">
-      <label>Class <select id="chair-class">${CLASSES.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>
+      <label>Classification <select id="chair-class">${CLASSES.map((c) => `<option>${esc(c)}</option>`).join('')}</select></label>
       <label>Name <input type="text" id="chair-name"></label>
       <label>Email <input type="email" id="chair-email" autocomplete="off"></label>
       <button class="primary" id="chair-add">Add chair</button>

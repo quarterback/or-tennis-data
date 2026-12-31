@@ -32,16 +32,28 @@
   .tab-content.active { display: block; }
   .tabs { margin-bottom: var(--s-2); }
 
-  #minMatchesFilter { width: 6rem; }
+  /* Filters: one compact bar, label beside each control */
+  .controls { align-items: center; gap: var(--s-2) var(--s-4); margin: var(--s-3) 0; }
+  .controls > label, .ctl-group { flex-direction: row; align-items: center; gap: var(--s-2); color: var(--muted); }
+  .controls select, .controls input { height: 2rem; min-height: 0; padding-block: 0; font-size: var(--step--1); }
+  .controls select { min-width: 4.5rem; }
+  #searchBox { width: 9rem; }
+  #minMatchesFilter { width: 4.5rem; }
+  .ctl-group { display: flex; }
+  .ctl-label { font-size: var(--step--1); font-weight: 600; color: var(--muted); }
+  .sort-toggle { display: flex; gap: var(--s-1); }
+  .sort-toggle .btn { min-height: 2rem; padding-block: 0; font-size: var(--step--1); }
+  .sort-toggle .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (max-width: 39.99rem) {
+    .controls > label { flex: 1 1 9rem; flex-direction: column; align-items: stretch; gap: var(--s-1); }
+    .controls > .ctl-group { flex: 1 1 100%; }
+    .controls select, #searchBox, #minMatchesFilter { width: 100%; }
+  }
 
   /* Table cells */
   #rankingsTable tbody tr { cursor: pointer; }
   #rankingsTable tbody td { background: #fff; }
-  #rankingsTable tbody td:nth-child(2) { white-space: nowrap; }
-  .row-more { width: 1.25rem; margin-right: 2px; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.8125rem; cursor: pointer; }
-  tr.shown .row-more { color: var(--accent-dark); }
-  .school-name a { color: var(--ink); text-decoration: none; }
-  .school-name a:hover { text-decoration: underline; }
+  #rankingsTable tbody tr.odd td { background: var(--paper); }
   #rankingsTable tbody tr:hover td { background: var(--accent-wash); }
   #rankingsTable tbody tr.shown td { background: var(--accent-wash); }
   .table abbr { text-decoration: none; cursor: help; }
@@ -52,6 +64,9 @@
   #rankingsTable { font-size: 0.875rem; }
   #rankingsTable th, #rankingsTable td { padding: 6px var(--s-2); vertical-align: middle; }
   .school-name { font-weight: 600; white-space: nowrap; }
+  .school-name a { color: var(--ink); text-decoration: none; }
+  .school-name a:hover { text-decoration: underline; }
+  #rankingsTable tbody tr:focus-visible { outline: 3px solid var(--ring); outline-offset: -3px; }
   .rank-1, .rank-2, .rank-3 { font-weight: 700; }
   .rank-1 { color: var(--gold); }
   .rank-2 { color: var(--silver); }
@@ -64,7 +79,7 @@
   #rankingsTable th.osaa-group { color: var(--muted); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: 0; cursor: default; }
   #rankingsTable th.osaa-col { font-weight: 600; padding-top: 2px; }
   .power-index { font-weight: 600; color: var(--blue); }
-  .apr-high { font-weight: 600; }
+  .apr-high { color: var(--good); font-weight: 600; }
   .apr-mid { color: var(--ink-2); }
   .apr-low { color: #b02a37; }
   .league-name { color: var(--muted); white-space: nowrap; }
@@ -92,7 +107,7 @@
   }
   .flight-stat-label { font-size: var(--step--1); color: var(--muted); }
   .flight-stat-value { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .flight-stat-value.high { color: var(--accent-dark); }
+  .flight-stat-value.high { color: var(--good); }
   .flight-stat-value.mid { color: var(--ink-2); }
   .flight-stat-value.low { color: #b02a37; }
   .flight-divider { width: 1px; align-self: stretch; background: var(--line); margin: 0 var(--s-1); }
@@ -126,7 +141,7 @@
 <script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-data">
-    <div class="page-head"><h1>Rankings</h1></div>
+    <div class="page-head opi-head"><h1 class="opi">Oregon Tennis Power Index</h1></div>
 
     <!-- Shown only with ?view=analysis or the league analysis link. -->
     <div class="tabs" id="pageTabs" hidden>
@@ -136,8 +151,8 @@
 
     <!-- Rankings Tab -->
     <section id="rankings-tab" class="tab-content active" aria-label="Rankings">
-        <div class="toolbar">
-            <label>Season
+        <div class="controls">
+            <label>Year
                 <select id="yearFilter">
                     <option value="2026">2026</option>
 <option value="2025">2025</option>
@@ -153,17 +168,17 @@
 <option value="Girls">Girls</option>
                 </select>
             </label>
-            <label>Classification
+            <label>Class
                 <select id="classFilter">
-                    <option value="">All classes</option>
+                    <option value="">All</option>
                     <option value="4A/3A/2A/1A">4A/3A/2A/1A</option>
 <option value="5A">5A</option>
 <option value="6A">6A</option>
                 </select>
             </label>
-            <label>Conference
+            <label>League
                 <select id="leagueFilter">
-                    <option value="">All conferences</option>
+                    <option value="">All</option>
                     <option value="5A-1 Northwest Oregon">5A-1 Northwest Oregon</option>
 <option value="5A-2 Midwestern">5A-2 Midwestern</option>
 <option value="5A-3 Mid-Willamette">5A-3 Mid-Willamette</option>
@@ -182,12 +197,20 @@
 <option value="Special District 5">Special District 5</option>
                 </select>
             </label>
-            <label class="find">School
-                <input type="search" id="searchBox" autocomplete="off">
+            <label>Search
+                <input type="text" id="searchBox" placeholder="School name">
             </label>
             <label>Minimum matches
                 <input type="number" id="minMatchesFilter" value="3" min="0" max="20">
             </label>
+            <div class="ctl-group" role="group" aria-labelledby="sortByLabel">
+                <span class="ctl-label" id="sortByLabel">Sort by</span>
+                <div class="sort-toggle">
+                    <button type="button" class="btn sm active" id="sortRank" aria-pressed="true">Rank</button>
+                    <button type="button" class="btn sm" id="sortPowerIndex" aria-pressed="false">Power Index</button>
+                    <button type="button" class="btn sm" id="sortAPR" aria-pressed="false">APR</button>
+                </div>
+            </div>
         </div>
 
         <table id="rankingsTable" class="table">
@@ -199,7 +222,7 @@
                     <th rowspan="2"><span class="tip" id="piTip" tabindex="0" data-tip="This site&#x27;s rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better.">Power Index</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">Conference</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
@@ -456,6 +479,7 @@
             table = $('#rankingsTable').DataTable({
                 data: rankings,
                 autoWidth: false,  // let the columns size to their content
+                createdRow: (tr) => { tr.tabIndex = 0; tr.setAttribute('aria-expanded', 'false'); },
                 columns: [
                     {
                         data: 'rank',
@@ -480,7 +504,7 @@
                             if (t !== 'display') return d;
                             const c = row.classification;
                             const tag = c ? ` <span class="tag class-${c.slice(0, 2).toLowerCase()}">${c}</span>` : '';
-                            return `<button type="button" class="row-more" aria-expanded="false" aria-label="Flight results, ${d}">+</button><span class="school-name"><a href="/team.html?y=${row.year}&amp;s=${row.school_id}&amp;g=${row.gender.toLowerCase()}">${d}</a></span>${tag}`;
+                            return `<span class="school-name"><a href="/team.html?y=${row.year}&amp;s=${row.school_id}&amp;g=${row.gender.toLowerCase()}">${d}</a></span>${tag}`;
                         }
                     },
                     {
@@ -637,14 +661,42 @@
                 pageLength: 50,
                 lengthMenu: [[25, 50, 100, -1], [25, 50, 100, "All"]],
                 // Same pieces as 'lrtip'; the table scrolls inside .scroll on phones.
-                dom: '<"dt-top"i>r<"tablebox"t><"dt-bottom"lp>',
+                dom: '<"dt-top"l>r<"scroll"t><"dt-bottom"ip>',
                 language: {
                     lengthMenu: 'Show _MENU_ teams',
-                    info: '_TOTAL_ teams',
+                    info: '_START_ to _END_ of _TOTAL_ teams',
                     infoEmpty: 'No teams',
                     infoFiltered: '',
                     zeroRecords: 'No teams match these filters.'
                 }
+            });
+
+            // Keep aria-pressed in step with the sort buttons' active class.
+            function syncSortPressed() {
+                $('.sort-toggle .btn').each(function() {
+                    this.setAttribute('aria-pressed', $(this).hasClass('active') ? 'true' : 'false');
+                });
+            }
+            // Delegated, so it runs after the sort handlers below.
+            $(document).on('click', '#sortRank, #sortPowerIndex, #sortAPR', syncSortPressed);
+
+            // Sort toggle buttons
+            $('#sortRank').on('click', function() {
+                $(this).addClass('active');
+                $('#sortPowerIndex, #sortAPR').removeClass('active');
+                table.order([[0, 'asc']]).draw();  // State Rank is column 0
+            });
+
+            $('#sortPowerIndex').on('click', function() {
+                $(this).addClass('active');
+                $('#sortRank, #sortAPR').removeClass('active');
+                table.order([[3, 'desc']]).draw();  // Power Index is column 3
+            });
+
+            $('#sortAPR').on('click', function() {
+                $(this).addClass('active');
+                $('#sortRank, #sortPowerIndex').removeClass('active');
+                table.order([[4, 'desc']]).draw();  // APR is column 4
             });
 
             // Filtering
@@ -665,16 +717,16 @@
                 return true;
             });
 
-            // The conference menu lists only conferences in the chosen season and class.
+            // The league menu lists only leagues in the chosen season and class.
             function syncLeagues() {
                 const [y, g, c, now] = ['#yearFilter', '#genderFilter', '#classFilter', '#leagueFilter'].map(s => $(s).val());
                 const list = [...new Set(rankings.filter(r => r.year == y && r.gender === g && (!c || r.classification === c)).map(r => r.league).filter(Boolean))].sort();
-                $('#leagueFilter').html('<option value="">All conferences</option>' + list.map(l => `<option>${l}</option>`).join('')).val(list.includes(now) ? now : '');
+                $('#leagueFilter').html('<option value="">All</option>' + list.map(l => `<option>${l}</option>`).join('')).val(list.includes(now) ? now : '');
             }
             $('#yearFilter, #genderFilter, #classFilter').on('change', syncLeagues);
 
             $('#yearFilter, #genderFilter, #classFilter, #leagueFilter, #minMatchesFilter').on('change', () => table.draw());
-            $('#searchBox').on('input', function() { table.search(this.value).draw(); });
+            $('#searchBox').on('keyup', function() { table.search(this.value).draw(); });
 
             // The Power Index formula differs by season; keep its description in step.
             const PI_FORMULA = {"2026": {"note": "Power Index = 65% APR + 25% FQI + 10% oGS.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 65%), flight results (FQI, 25%) and share of games won (10%). Higher is better."}, "2025": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2024": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2023": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2022": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}, "2021": {"note": "Power Index = 50% APR + 50% flight win share.", "tip": "This site's rating. It combines schedule-adjusted record (APR, 50%) and the share of flights won (50%). Higher is better."}};
@@ -740,8 +792,8 @@
                 return html;
             }
 
-            $('#rankingsTable tbody').on('click', 'tr', function(e) {
-                if (e.target.closest('a')) return;
+            $('#rankingsTable tbody').on('click keydown', 'tr', function(e) {
+                if (e.target.closest('a') || (e.type === 'keydown' && e.key !== 'Enter')) return;
                 const tr = $(this);
                 const row = table.row(tr);
 
@@ -749,11 +801,11 @@
 
                 if (row.child.isShown()) {
                     row.child.hide();
-                    tr.removeClass('shown').find('.row-more').text('+').attr('aria-expanded', 'false');
+                    tr.removeClass('shown').attr('aria-expanded', 'false');
                 } else {
                     row.child(formatFlightBreakdown(row.data())).show();
                     row.child().addClass('flight-detail-row');
-                    tr.addClass('shown').find('.row-more').text('−').attr('aria-expanded', 'true');
+                    tr.addClass('shown').attr('aria-expanded', 'true');
                 }
             });
 
@@ -2071,8 +2123,8 @@
             // Show PI qualifiers that didn't make it to state
             if (piQualifiersNotAtState.length > 0) {
                 html += `
-                    <div class="comparison-card" style="border-left: 4px solid #343c92;">
-                        <h5 style="color: #343c92;">Teams Rewarded by Power Index (No State Presence)</h5>
+                    <div class="comparison-card" style="border-left: 4px solid #28336a;">
+                        <h5 style="color: #28336a;">Teams Rewarded by Power Index (No State Presence)</h5>
                         <p class="text-muted small">These teams would qualify for playoffs under the Power Index system but had no entries at the individual state tournament:</p>
                 `;
                 piQualifiersNotAtState.slice(0, 10).forEach(team => {
@@ -2083,7 +2135,7 @@
                             <span class="tc-name" style="font-weight: bold;">${team.school_name}</span>
                             <span class="tc-record">${team.record}</span>
                             <span class="tc-apr">PI: ${(team.power_index || team.apr).toFixed(4)}</span>
-                            <span style="color: #343c92;">Full roster depth, no state entries</span>
+                            <span style="color: #28336a;">Full roster depth, no state entries</span>
                         </div>
                     `;
                 });

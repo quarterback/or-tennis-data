@@ -111,13 +111,13 @@ export async function api(path, options = {}) {
     credentials: 'same-origin',
     headers: options.body ? { 'content-type': 'application/json' } : {},
     ...options,
-  });
+  }).catch(() => { throw new Error('The server did not answer. Check your connection, then try again.'); });
   if (res.status === 204) return null;
 
   let body = null;
   try { body = await res.json(); } catch { /* empty or non-JSON */ }
   if (!res.ok) {
-    const err = new Error((body && body.error) || `request failed (${res.status})`);
+    const err = new Error((body && body.error) || 'The server could not finish that. Try again in a few minutes.');
     err.status = res.status;
     err.body = body;
     throw err;
@@ -344,21 +344,21 @@ export async function requireSession(mountId = 'signin') {
             <input type="email" id="signin-email" autocomplete="email" class="grow">
             <button class="primary" id="signin-go">Email me a sign-in link</button>
           </div>
-          <p class="small t-muted" style="margin:var(--s-3) 0 0">Not on file yet? Contact the site administrator to be added.</p>
-          <div id="signin-status" class="status" style="margin-top:var(--s-2)"></div>
+          <p class="small t-muted" style="margin:var(--s-3) 0 0">No account yet? Contact the site administrator to be added.</p>
+          <div id="signin-status" role="status" class="status" style="margin-top:var(--s-2)"></div>
         </div>
       </section>`;
 
     const status = document.getElementById('signin-status');
     const send = async () => {
       const email = document.getElementById('signin-email').value.trim();
-      if (!email.includes('@')) return setStatus(status, 'Enter a valid email.', 'err');
+      if (!email.includes('@')) return setStatus(status, 'Enter a full email address, such as coach@school.org.', 'err');
       document.getElementById('signin-go').disabled = true;
       try {
         await api('/api/auth/request', { method: 'POST', body: JSON.stringify({ email }) });
         // Always the same message: the API deliberately does not reveal whether
         // an address has an account.
-        status.textContent = 'If that email is on file, a sign-in link is on its way.';
+        status.textContent = 'If that email is on file, a sign-in link is on its way. Check your inbox and spam folder.';
         status.className = 'status ok';
       } catch (e) {
         setStatus(status, e.message, 'err');

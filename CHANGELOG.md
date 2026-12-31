@@ -2,6 +2,21 @@
 
 ## 2026-12-31
 
+### Changed: Type, color, wording and accessibility
+
+- The coach dashboard no longer scrolls sideways on a phone.
+- Text uses one scale of seven sizes. Nothing on screen is under 14px except
+  the small tiebreak number beside a set.
+- Interface color is down to two systems. Navy covers text, links and
+  selection. Orange marks the main action.
+- The rankings and weekly rankings have their original tables back:
+  classification, top three and value colors, sort arrows, the head-to-head
+  knot and the Sort by buttons. The rankings title is Oregon Tennis Power
+  Index in Margo and Marcel, with the tennis ball.
+- Weekly rankings and the selection board sort with the keyboard.
+- Messages say what happened and what to do next.
+- After a flight is saved, the keyboard returns to that flight.
+
 ### Changed: One header, one look and one record format
 
 Every page has the same header: Scoreboard, Teams, Standings, Rankings and

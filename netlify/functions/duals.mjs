@@ -57,7 +57,7 @@ const AWARDED = new Set(['default', 'forfeit']);
 
 function validateCard(lines) {
   if (!Array.isArray(lines) || !lines.length) {
-    throw new HttpError(400, 'a dual needs at least one flight');
+    throw new HttpError(400, 'Enter at least one flight before you post.');
   }
   const seen = new Set();
   const players = new Set();
@@ -107,7 +107,7 @@ function validateCard(lines) {
         if (id) {
           // A player cannot be in two flights of the same dual.
           if (players.has(`${side}:${id}`)) {
-            throw new HttpError(400, 'a player appears in two flights of this dual');
+            throw new HttpError(400, 'A player is in two flights of this match. Each player can play one.');
           }
           players.add(`${side}:${id}`);
         }
@@ -149,7 +149,7 @@ async function loadDual(id) {
   const sql = db();
   const [dual] = await sql`SELECT * FROM dual WHERE id = ${id}
     AND home_school_id BETWEEN 500000000 AND 599999999 AND away_school_id BETWEEN 500000000 AND 599999999`;
-  if (!dual) throw new HttpError(404, 'dual not found');
+  if (!dual) throw new HttpError(404, 'This match no longer exists. Go back to the dashboard.');
 
   const lines = await sql`
     SELECT id, match_type, flight, home_won, finish
@@ -284,13 +284,13 @@ function seasonDate(value, year) {
 
 function matchType(choice, home, away) {
   if (choice == null) return sameLeague(home, away);
-  if (typeof choice !== 'boolean') throw new HttpError(400, 'Choose conference or non-conference.');
+  if (typeof choice !== 'boolean') throw new HttpError(400, 'Choose conference or nonconference.');
   return choice;
 }
 
 function duplicateDate(err) {
   if (err.constraint === 'dual_natural_key' || String(err.message).includes('dual_natural_key')) {
-    throw new HttpError(409, 'These teams already have a match on that date.');
+    throw new HttpError(409, 'These teams already have a match on that date. Choose another date, or open that match from the dashboard.');
   }
   throw err;
 }
@@ -298,7 +298,7 @@ function duplicateDate(err) {
 // Lock before touching the lines. A concurrent change makes the subquery
 // return NULL, so the NOT NULL constraint rolls the entire transaction back.
 function sign(dual, coach, side, reset, body) {
-  if (body.confirm !== true || !sameStamp(dual, body)) throw new HttpError(409, 'Confirm the current score');
+  if (body.confirm !== true || !sameStamp(dual, body)) throw new HttpError(409, 'The score changed while you were looking at it. Reload the page and check it again.');
   const sql = db();
   return [
     sql`SELECT id FROM dual WHERE id = ${dual.id} FOR UPDATE`,
@@ -339,7 +339,7 @@ async function createDual(req) {
   const awaySchoolId = Number(body.awaySchoolId);
   const playedOn = seasonDate(body.playedOn, year);
   const venue = body.venue === 'neutral' ? 'neutral' : 'home';
-  if (homeSchoolId === awaySchoolId) throw new HttpError(400, 'a team cannot play itself');
+  if (homeSchoolId === awaySchoolId) throw new HttpError(400, 'Choose an opponent other than your own team.');
 
   const homeTeam = await teamSeason({ year, schoolId: homeSchoolId, genderId, isJv });
   const awayTeam = await teamSeason({ year, schoolId: awaySchoolId, genderId, isJv });
@@ -363,7 +363,7 @@ async function createDual(req) {
   `;
   if (clash) {
     return json({
-      error: 'These teams already have a match on that date.',
+      error: 'These teams already have a match on that date. Choose another date, or open that match from the dashboard.',
       dualId: Number(clash.id), status: clash.status,
     }, 409);
   }
@@ -407,15 +407,15 @@ async function replaceCard(req, id) {
   const sql = db();
 
   const dual = await loadDual(id);
-  if (dual.status === 'void') throw new HttpError(409, 'this dual has been removed');
+  if (dual.status === 'void') throw new HttpError(409, 'The site administrator removed this match.');
   // Once the other coach has responded, coaches cannot change the card. Only an
   // administrator can reopen it, which requires two fresh confirmations.
   const adminEdit = coach.is_admin && (dual.status === 'confirmed' || dual.status === 'returned');
   if (!coach.is_admin && dual.status === 'confirmed') {
-    throw new HttpError(409, 'this dual is final; ask an administrator to change it');
+    throw new HttpError(409, 'This match is final. Contact the site administrator to change it.');
   }
   if (!coach.is_admin && dual.status === 'returned') {
-    throw new HttpError(409, 'the other coach changed the scores; approve the dual to make it final');
+    throw new HttpError(409, 'The other coach changed the scores. Approve the result to make it final.');
   }
 
   const homeTeam = await teamSeason({
@@ -432,7 +432,7 @@ async function replaceCard(req, id) {
     }, 409);
   }
 
-  if (body.draft && dual.status !== 'draft') throw new HttpError(409, 'This match was already submitted.');
+  if (body.draft && dual.status !== 'draft') throw new HttpError(409, 'This match was already posted.');
   const lines = body.lines ?? [];
   if (!body.draft || !Array.isArray(lines) || lines.length || dual.lines.length) validateCard(lines);
 
@@ -442,7 +442,7 @@ async function replaceCard(req, id) {
   });
   const conference = matchType(body.conference ?? dual.conference, homeTeam, awayTeam);
   const playedOn = body.playedOn == null ? null : seasonDate(body.playedOn, dual.year);
-  if (playedOn && dual.status !== 'draft') throw new HttpError(409, 'Only drafts can be rescheduled.');
+  if (playedOn && dual.status !== 'draft') throw new HttpError(409, 'Only a draft can move to another date.');
   await resolvePlayers(lines, homeTeam, awayTeam, coach.id);
 
   const lineIds = await nextIds('dual_line_id_seq', lines.length);
@@ -517,7 +517,7 @@ async function reviewDual(req, id) {
   for (const line of lines) {
     const awayDefaulted = AWARDED.has(line.finish) && line.homeWon === true;
     if (!awayDefaulted && !(line.awayPlayers || []).length) {
-      throw new HttpError(400, `name your player${line.matchType === 'Doubles' ? 's' : ''} at ${line.matchType} ${line.flight}`);
+      throw new HttpError(400, `Add your player${line.matchType === 'Doubles' ? 's' : ''} at No. ${line.flight} ${line.matchType.toLowerCase()}.`);
     }
   }
 
@@ -560,8 +560,8 @@ async function approveDual(req, id) {
 
   if (AWAITING_AWAY.has(dual.status)) await requireClaim(coach, away.id);
   else if (dual.status === 'returned') await requireClaim(coach, home.id);
-  else if (dual.status === 'confirmed') throw new HttpError(409, 'this dual is already final');
-  else throw new HttpError(409, 'this dual is not waiting for approval');
+  else if (dual.status === 'confirmed') throw new HttpError(409, 'This match is already final.');
+  else throw new HttpError(409, 'This match is not waiting for approval.');
 
   const body = await readJson(req);
   await signedTransaction([
@@ -586,7 +586,7 @@ async function workspace(req, id) {
   const dual = await loadDual(id);
   const { home, away } = await teamsOf(dual);
   const teamId = Number(new URL(req.url).searchParams.get('team'));
-  if (![Number(home.id), Number(away.id)].includes(teamId)) throw new HttpError(403, 'Not your match');
+  if (![Number(home.id), Number(away.id)].includes(teamId)) throw new HttpError(403, 'This match belongs to another team.');
   await requireClaim(coach, teamId);
   const sql = db();
   if (req.method === 'GET') {
@@ -602,7 +602,7 @@ async function workspace(req, id) {
     throw new HttpError(400, 'Invalid worksheet');
   }
   const stamp = new Date(dual.updated_at);
-  if (new Date(body.base).getTime() !== stamp.getTime()) throw new HttpError(409, 'Match changed');
+  if (new Date(body.base).getTime() !== stamp.getTime()) throw new HttpError(409, 'Someone else changed this match. Reload the page to see the latest version.');
   const [row] = await sql`
     INSERT INTO dual_workspace (dual_id, coach_id, base_at, cells)
     SELECT id, ${coach.id}, updated_at, ${JSON.stringify(body.cells)}::jsonb FROM dual
@@ -611,7 +611,7 @@ async function workspace(req, id) {
       base_at = EXCLUDED.base_at, version = dual_workspace.version + 1
     WHERE dual_workspace.version = ${version}
     RETURNING version`;
-  if (!row) throw new HttpError(409, 'Worksheet changed');
+  if (!row) throw new HttpError(409, 'Someone else changed this match. Reload the page to see the latest version.');
   return json({ version: row.version });
 }
 
@@ -627,7 +627,7 @@ async function changeSchedule(req, id, discard) {
   }
   const stamp = new Date(dual.updated_at);
   if (!body.updatedAt || new Date(body.updatedAt).getTime() !== stamp.getTime()) {
-    throw new HttpError(409, 'The match changed. Reload before saving.');
+    throw new HttpError(409, 'Someone else changed this match. Reload the page before you save.');
   }
   const sql = db();
   const playedOn = discard ? null : seasonDate(body.playedOn, dual.year);
@@ -650,7 +650,7 @@ async function changeSchedule(req, id, discard) {
             SELECT ${coach.id}, 'dual', id, 'schedule', ${JSON.stringify(dual)}::jsonb, to_jsonb(moved) FROM moved
             RETURNING entity_id`;
   const rows = await update.catch(duplicateDate);
-  if (!rows.length) throw new HttpError(409, 'The match changed. Reload before saving.');
+  if (!rows.length) throw new HttpError(409, 'Someone else changed this match. Reload the page before you save.');
   return json(discard ? { ok: true } : { ok: true, dual: await loadDual(id) });
 }
 

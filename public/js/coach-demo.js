@@ -249,7 +249,7 @@ let SCHOOLS = null;
 function checkDate(state, tid, opponent, day, id) {
   const match = state.duals.find(d => d.id !== id && d.team_season_id === tid
     && d.opponent_school_id === opponent && d.played_on === day && d.status !== 'void');
-  if (match) throw Object.assign(new Error('These teams already have a match on that date.'),
+  if (match) throw Object.assign(new Error('These teams already have a match on that date. Choose another date, or open that match from the dashboard.'),
     { status: 409, body: { dualId: match.id } });
 }
 
@@ -338,7 +338,7 @@ export async function demoApi(path, options = {}) {
 
     if (rest[0] === 'player') {
       const player = state.players.find((p) => Number(p.id) === Number(rest[1]));
-      if (!player) throw Object.assign(new Error('player not found'), { status: 404 });
+      if (!player) throw Object.assign(new Error('This player is no longer on the roster. Reload the page.'), { status: 404 });
       if (method === 'DELETE') {
         const played = state.duals.some((d) => d.lines.some((l) =>
           ['homePlayers', 'awayPlayers'].some((k) => (l[k] || []).some((x) => Number(x.id) === player.id))));
@@ -397,7 +397,7 @@ export async function demoApi(path, options = {}) {
     }
 
     if (!body.firstName || !body.lastName) {
-      throw Object.assign(new Error('both names are required'), { status: 400 });
+      throw Object.assign(new Error('Enter both a first and last name.'), { status: 400 });
     }
     add(body.firstName.trim(), body.lastName.trim(), body.grade);
     save(state);
@@ -409,10 +409,10 @@ export async function demoApi(path, options = {}) {
 
     if (rest[1] === 'workspace') {
       const d = state.duals.find(x => x.id === id);
-      if (!d) throw new Error('Match unavailable');
+      if (!d) throw new Error('This match no longer exists. Go back to the dashboard.');
       if (method === 'GET') return d.work || { version: 0 };
       if ((d.work?.version || 0) !== body.version || d.updated_at !== body.base)
-        throw new Error('Worksheet changed');
+        throw new Error('Someone else changed this match. Reload the page to see the latest version.');
       d.work = { ...body, version: body.version + 1 };
       save(state);
       return { version: d.work.version };
@@ -443,7 +443,7 @@ export async function demoApi(path, options = {}) {
 
     if (method === 'GET') {
       const d = state.duals.find((x) => Number(x.id) === id);
-      if (!d) throw Object.assign(new Error('dual not found'), { status: 404 });
+      if (!d) throw Object.assign(new Error('This match no longer exists. Go back to the dashboard.'), { status: 404 });
       return { dual: d };
     }
 
@@ -456,12 +456,12 @@ export async function demoApi(path, options = {}) {
     }
 
     const d = state.duals.find((x) => Number(x.id) === id);
-    if (!d) throw Object.assign(new Error('dual not found'), { status: 404 });
+    if (!d) throw Object.assign(new Error('This match no longer exists. Go back to the dashboard.'), { status: 404 });
 
     const refuse = (msg) => { throw Object.assign(new Error(msg), { status: 409 }); };
 
     if (method === 'POST' && ['schedule', 'discard'].includes(rest[1])) {
-      if (d.status !== 'draft' || d.updated_at !== body.updatedAt) refuse('The match changed. Reload before saving.');
+      if (d.status !== 'draft' || d.updated_at !== body.updatedAt) refuse('Someone else changed this match. Reload the page before you save.');
       if (rest[1] === 'discard') {
         state.duals = state.duals.filter(x => x.id !== d.id);
       } else {
@@ -475,10 +475,10 @@ export async function demoApi(path, options = {}) {
     }
 
     if (['PUT','POST'].includes(method) && !body.draft && !['resolve'].includes(rest[1])
-        && (body.confirm !== true || body.updatedAt !== d.updated_at)) refuse('Confirm the current score');
+        && (body.confirm !== true || body.updatedAt !== d.updated_at)) refuse('The score changed while you were looking at it. Reload the page and check it again.');
     if (method === 'PUT') {
       if (d.status === 'confirmed') refuse('this dual is final and can no longer be changed');
-      if (d.status === 'returned') refuse('the other coach changed the scores; approve the dual to make it final');
+      if (d.status === 'returned') refuse('The other coach changed the scores. Approve the result to make it final.');
       applyPayload(d, body, state);
       save(state);
       return { dual: d };
@@ -502,7 +502,7 @@ export async function demoApi(path, options = {}) {
     }
 
     if (method === 'POST' && ['approve', 'confirm'].includes(rest[1])) {
-      if (!['reported', 'returned'].includes(d.status)) refuse('this dual is not waiting for approval');
+      if (!['reported', 'returned'].includes(d.status)) refuse('This match is not waiting for approval.');
       d.status = 'confirmed';
       d.updated_at = new Date().toISOString();
       save(state);

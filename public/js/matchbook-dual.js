@@ -116,7 +116,7 @@ function payload() {
       });
     });
     if (!touched(i)) return [];
-    if (winner === null || partial) throw new Error(f.label + ': the score is not complete.');
+    if (winner === null || partial) throw new Error(f.label + ': the score is not complete. Open that flight to finish it.');
     return [{ matchType: f.matchType, flight: f.flight, homeWon: winner === 0, sets, finish, homePlayers: players[0], awayPlayers: players[1] }];
   });
 }
@@ -197,7 +197,7 @@ function status(i) {
 function setCell(i, s, j) {
   const v = get(key(i, s, j)), o = get(key(i, 1 - s, j)), tb = get(i + '-tb' + j);
   if (!v && !o) return '<td class="mb-set"></td>';
-  if (!v) return '<td class="mb-set"><span class="mb-uf">UF</span></td>';
+  if (!v) return '<td class="mb-set"><abbr class="mb-uf" title="Unfinished">UF</abbr></td>';
   let sup = '';
   if (tb !== '' && o) sup = '<sup>' + esc(+v > +o ? String(Math.max(7, +tb + 2)) : tb) + '</sup>';
   return '<td class="mb-set">' + esc(v) + sup + '</td>';
@@ -292,7 +292,7 @@ function render() {
 }
 
 function showTab(which) {
-  document.querySelectorAll('.mb-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === which)));
+  document.querySelectorAll('.mb-tab').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === which)));
   document.querySelectorAll('.mb-sec').forEach((s) => s.classList.toggle('mb-on', s.dataset.sec === which));
 }
 
@@ -301,12 +301,12 @@ function showTab(which) {
 function playerField(i, s, c, fieldId) {
   const current = get(key(i, s, c));
   const locked = !canName(i, s);
-  const label = titles[s] + (i < 4 ? '' : c === 'p0' ? ' · first player' : ' · partner');
+  const label = titles[s] + (i < 4 ? '' : c === 'p0' ? ', first player' : ', partner');
   if (!rosters[s].length) {
     return (
       '<label class="mb-field"><span class="mb-label">' + esc(label) + '</span>' +
       '<input type="text" id="' + fieldId + '" maxlength="110" autocomplete="off" value="' + esc(current) + '"' + (locked ? ' readonly' : '') + '>' +
-      (locked ? '' : '<span class="mb-help">' + esc(titles[s]) + ' has no roster on Matchbook yet, so type the name.</span>') + '</label>'
+      (locked ? '' : '<span class="mb-help">' + esc(titles[s]) + ' has no roster yet. Enter the player\'s first and last name.</span>') + '</label>'
     );
   }
   const names = [...new Set(rosters[s].map(name))];
@@ -318,9 +318,9 @@ function playerField(i, s, c, fieldId) {
     '<option value="">' + (current ? 'No one' : 'Choose a player') + '</option>' + options +
     (locked ? '' : '<option value="__new">Add a player…</option>') + '</select>' +
     '<div class="mb-new" id="' + fieldId + '-new" hidden>' +
-    '<input type="text" aria-label="First name" placeholder="First name" autocomplete="off">' +
-    '<input type="text" aria-label="Last name" placeholder="Last name" autocomplete="off">' +
-    '<input type="text" aria-label="Grade" placeholder="Grade" inputmode="numeric" maxlength="2"></div>' +
+    '<label class="mb-field"><span class="mb-help">First name</span><input type="text" autocomplete="off"></label>' +
+    '<label class="mb-field"><span class="mb-help">Last name</span><input type="text" autocomplete="off"></label>' +
+    '<label class="mb-field"><span class="mb-help">Grade</span><input type="text" autocomplete="off" inputmode="numeric" maxlength="2"></label></div>' +
     '<span class="mb-error" id="' + fieldId + '-err"></span></div>'
   );
 }
@@ -329,10 +329,10 @@ async function addPlayer(s, fieldId) {
   const box = $(fieldId + '-new');
   const [first, last, grade] = [...box.querySelectorAll('input')].map((el) => el.value.trim());
   const err = $(fieldId + '-err');
-  if (!first || !last) { err.textContent = 'Enter the first and last name.'; return null; }
+  if (!first || !last) { err.textContent = 'Enter both a first and last name.'; return null; }
   const t = s === own ? team : schools.find((x) => +x.school_id === +[dual.home_school_id, dual.away_school_id][s]);
   const teamId = s === own ? team.id : t?.id;
-  if (!teamId) { err.textContent = 'That team has no roster on Matchbook.'; return null; }
+  if (!teamId) { err.textContent = 'That team has no roster yet, so you can\'t add a player to it.'; return null; }
   const r = await api('/api/roster/' + teamId, { method: 'POST', body: JSON.stringify({ firstName: first, lastName: last, grade }) });
   rosters[s] = (r.players || []).filter((p) => p.active !== false);
   err.textContent = '';
@@ -359,13 +359,13 @@ function openFlight(i) {
     '<span class="mb-error mb-seterr" id="seterr' + j + '" role="alert"></span>';
   dlg.innerHTML =
     '<form method="dialog" id="flightForm">' +
-    '<h2>No. ' + f.flight + ' ' + f.matchType.toLowerCase() + '</h2>' +
+    '<h2 id="dlg-h">No. ' + f.flight + ' ' + f.matchType.toLowerCase() + '</h2>' +
     order.map((s) =>
       i < 4 ? playerField(i, s, 'p0', 'pl' + s + '0') : '<div class="mb-two">' + playerField(i, s, 'p0', 'pl' + s + '0') + playerField(i, s, 'p1', 'pl' + s + '1') + '</div>',
     ).join('') +
-    '<div class="mb-sets"><span></span><span class="mb-colhead">' + esc(code(titles[order[0]])) + '</span><span class="mb-colhead">' + esc(code(titles[order[1]])) + '</span><span class="mb-colhead">TB<span class="mb-sr">, loser\'s points</span></span>' +
+    '<div class="mb-sets"><span></span><span class="mb-colhead">' + esc(code(titles[order[0]])) + '</span><span class="mb-colhead">' + esc(code(titles[order[1]])) + '</span><span class="mb-colhead">Tiebreak</span>' +
     [0, 1, 2].map(setRow).join('') + '</div>' +
-    '<span class="mb-help">Games for each side. For a 7–6 set, put the loser\'s tiebreak points under TB.</span>' +
+    '<span class="mb-help">Games for each side. For a 7-6 set, enter the loser\'s points under Tiebreak.</span>' +
     '<label class="mb-field"><span class="mb-label">How it ended</span><select id="finish"><option value="">Completed</option>' + finishOptions + '</select></label>' +
     '<label class="mb-field"><span class="mb-label">Note <span class="mb-opt">(optional)</span></span><textarea id="note" maxlength="2000" rows="2">' + esc(get(i + '-note')) + '</textarea></label>' +
     '<span class="mb-error" id="flightErr" role="alert"></span>' +
@@ -432,6 +432,8 @@ function openFlight(i) {
       render();
     })();
   };
+  // The card is redrawn on save, so put the keyboard back where it was.
+  dlg.onclose = () => document.querySelector('[data-flight="' + i + '"]')?.focus();
   dlg.showModal();
 }
 
@@ -442,13 +444,14 @@ function fixture() {
   const canMove = dual.status === 'draft' && !dual.lines.length;
   const canType = canMove || mode === 'edit' || mode === 'admin';
   dlg.innerHTML =
-    '<form method="dialog" id="fixtureForm"><h2>Match details</h2>' +
+    '<form method="dialog" id="fixtureForm"><h2 id="dlg-h">Match details</h2>' +
     '<label class="mb-field"><span class="mb-label">Date</span><input type="date" id="date" required min="' + team.year + '-01-01" max="' + team.year + '-12-31" value="' + esc(day(dual.played_on)) + '"' + (canMove ? '' : ' disabled') + '></label>' +
-    (canMove ? '' : '<span class="mb-help">The date is set once a flight is entered. Contact the site administrator to move a reported match.</span>') +
+    (canMove ? '' : '<span class="mb-help">The date is set once a flight is entered. To move this match, contact the site administrator.</span>') +
     '<label class="mb-field"><span class="mb-label">Type</span><select id="conference"' + (canType ? '' : ' disabled') + '><option value="yes"' + (get('conference') !== 'no' ? ' selected' : '') + '>Conference</option><option value="no"' + (get('conference') === 'no' ? ' selected' : '') + '>Nonconference</option></select></label>' +
     '<div class="mb-dialog-footer">' +
     (dual.status === 'draft' && (canMove || mode === 'edit') ? '<button type="button" class="mb-btn-destructive mb-left" id="discard">Delete match</button>' : '') +
-    '<button type="submit" class="mb-btn-default">Done</button></div></form>';
+    '<button type="submit" class="mb-btn-default">' + (canType ? 'Save details' : 'Close') + '</button></div></form>';
+  dlg.onclose = () => $('fixture')?.focus();
   $('fixtureForm').onsubmit = (e) => {
     e.preventDefault();
     guard(async () => {
@@ -532,7 +535,7 @@ function createForm() {
     '<div class="mb-two"><label class="mb-field"><span class="mb-label">Site</span><select id="site"><option>Home</option><option>Away</option><option>Neutral</option></select></label>' +
     '<label class="mb-field"><span class="mb-label">Date</span><input type="date" id="date" required min="' + team.year + '-01-01" max="' + team.year + '-12-31" value="' + (today.startsWith(String(team.year)) ? today : '') + '"></label></div>' +
     '<label class="mb-field"><span class="mb-label">Type</span><select id="conference"><option value="yes">Conference</option><option value="no">Nonconference</option></select></label>' +
-    '<label class="mb-check"><input type="checkbox" id="postseason"> Postseason</label>' +
+    '<label class="mb-check"><input type="checkbox" id="postseason"> Postseason match</label>' +
     '<div class="mb-dialog-footer"><a class="mb-btn mb-btn-outline" href="coach.html?team=' + team.id + '">Cancel</a><button type="submit" class="mb-btn-default">Start scorecard</button></div>' +
     '</form></div><div id="fault" class="mb-alert mb-alert-loss" role="alert" hidden></div>';
   $('opp').onchange = () => {
@@ -567,7 +570,7 @@ async function boot() {
   if (!session) return;
   const wanted = Number(params.get('team'));
   team = session.teams.find((t) => +t.id === wanted) || session.teams.find((t) => +t.id === lastTeam.get()) || session.teams[0];
-  if (!team) throw new Error('No team');
+  if (!team) throw new Error('No team is linked to your email yet. Contact the site administrator.');
   lastTeam.set(team.id);
   const path = '/api/duals?team=' + team.id;
   const [directory, schedule] = await Promise.all([api(path + '&opponents=1'), api(path)]);
@@ -579,7 +582,7 @@ async function boot() {
   dual = (await api('/api/duals/' + id)).dual;
   base = dual.updated_at;
   const ids = [dual.home_school_id, dual.away_school_id];
-  if (!ids.some((x) => +x === +team.school_id)) throw new Error('Match unavailable');
+  if (!ids.some((x) => +x === +team.school_id)) throw new Error('This match belongs to another team. Go back to the dashboard and choose one of yours.');
   const home = +dual.home_school_id === +team.school_id;
   own = home ? 0 : 1;
   const teams = ids.map((sid) => (+sid === +team.school_id ? team : schools.find((t) => +t.school_id === +sid) || { school_name: 'Opponent' }));
@@ -609,7 +612,7 @@ async function boot() {
     Object.assign(cells, pending.cells);
     queue();
   }
-  document.title = titles[own] + ' vs. ' + titles[1 - own] + ' · ORMatchbook' + (isDemo() ? ' · Demo' : '');
+  document.title = titles[own] + ' vs. ' + titles[1 - own] + ' — ORMatchbook' + (isDemo() ? ' demo' : '');
   $('crumbs').innerHTML =
     '<a href="coach.html?team=' + team.id + '">Coach dashboard</a><a href="coach-roster.html?team=' + team.id + '">Roster</a>' +
     '<span class="mb-push">' + esc(team.school_name) + (team.gender_id === 2 ? ' girls' : ' boys') + ' ' + esc(String(team.year)) + '</span>';

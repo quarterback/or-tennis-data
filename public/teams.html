@@ -127,7 +127,7 @@ async function render() {
   const list = all.filter((t) => (!cls || t.classification === cls) && (!conf || t.conf === conf) && (!q || t.name.toLowerCase().includes(q)));
   $('cls').classList.toggle('set', !!cls); $('conf').classList.toggle('set', !!conf); $('q').classList.toggle('set', !!q);
   $('clear').hidden = !(cls || conf || q);
-  $('count').innerHTML = cls || conf || q ? `<strong>${list.length}</strong> of ${all.length} teams` : `<strong>${list.length}</strong> teams`;
+  $('count').innerHTML = (cls || conf || q ? `<strong>${list.length}</strong> of ${all.length} teams` : `<strong>${list.length}</strong> teams`);
   if (!list.length) {
     $('list').innerHTML = '<div class="emptystate"><h2>No teams match these filters</h2><p>Check the spelling, or clear the filters.</p><button type="button" class="btn" id="act">Clear all filters</button></div>';
     $('act').onclick = () => $('clear').onclick();

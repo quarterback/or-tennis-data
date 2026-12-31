@@ -169,7 +169,7 @@ export default async function handler(req) {
         SELECT id, team_season_id, first_name, last_name, grade, active
           FROM roster_player WHERE id = ${playerId}
       `;
-      if (!player) throw new HttpError(404, 'player not found');
+      if (!player) throw new HttpError(404, 'This player is no longer on the roster. Reload the page.');
       await requireClaim(coach, player.team_season_id);
 
       // DELETE /api/roster/player/<id>: only a player with no results. One who
@@ -246,7 +246,7 @@ export default async function handler(req) {
     if (parts[1] === 'import') {
       const lines = String(body.text || '').split('\n')
         .map(splitName).filter(Boolean).slice(0, MAX_IMPORT_LINES);
-      if (!lines.length) throw new HttpError(400, 'no names recognised');
+      if (!lines.length) throw new HttpError(400, 'No names were recognized. Enter one player per line, as First Last.');
       await ensurePlayers(
         teamSeasonId,
         lines.map((n) => ({ firstName: n.first, lastName: n.last, grade: '' })),

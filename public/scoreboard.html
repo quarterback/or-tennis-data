@@ -26,15 +26,16 @@
   /* The date toolbar, its calendar and the result groups. Result rows, the
      filter toolbar and the empty state are in css/site.css. */
   .datebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-4); }
-  .datebar button { min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); font: 600 0.875rem/1.1 var(--font); cursor: pointer; }
+  .datebar button { min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); font: 600 var(--step--1)/1.1 var(--font); cursor: pointer; }
   .datebar button:hover:not(:disabled) { background: var(--accent-wash); }
   .datebar button:disabled { opacity: .45; cursor: default; }
-  .datebar .arrow { width: 40px; padding: 0; font-size: 1.15rem; }
+  
+  .datebar .arrow { width: 40px; padding: 0; font-size: var(--step-1); }
   .days { display: flex; gap: 0; }
   .days button { min-width: 4.6rem; margin-left: -1px; border-radius: 0; font-variant-numeric: tabular-nums; }
   .days button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; } .days button:last-child { border-radius: 0 6px 6px 0; }
   .days button[aria-current] { position: relative; background: var(--navy); border-color: var(--navy); color: #fff; }
-  .days small { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .days small { display: block; font-size: var(--step--1); font-weight: 600; color: var(--muted); margin-bottom: 2px; }
   .days button[aria-current] small { color: rgba(255, 255, 255, .85); }
   .calwrap { position: relative; flex: none; }
   .cal { display: inline-flex; align-items: center; justify-content: center; }
@@ -54,7 +55,7 @@
     padding: 0; height: 34px; min-height: 0; font-size: var(--step--1); font-weight: 400;
     font-variant-numeric: tabular-nums; border: 0; border-radius: 6px; background: none; color: var(--line);
   }
-  .cal-grid span.day { color: #adb5bd; }
+  .cal-grid span.day { color: var(--muted); }
   .datebar .cal-grid .day.has { color: var(--ink); font-weight: 600; cursor: pointer; background: var(--line-soft); }
   .cal-grid .day.has:hover { background: var(--accent-wash); color: var(--accent-dark); }
   .cal-grid .day.on, .cal-grid .day.on:hover { background: var(--accent); color: #fff; }
@@ -70,9 +71,9 @@
   .grp { margin: 0 0 var(--s-6); }
   .grp > h2 { margin: 0 0 var(--s-2); }
   .cls { margin: 0 0 var(--s-5); }
-  .cls > h3 { margin: 0 0 var(--s-2); font-size: 1.0625rem; }
+  .cls > h3 { margin: 0 0 var(--s-2); font-size: var(--step-1); }
   .confs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--s-4); align-items: start; }
-  .confs h4 { margin: 0 0 var(--s-1); font-size: 0.875rem; color: var(--ink-2); }
+  .confs h4 { margin: 0 0 var(--s-1); font-size: var(--step--1); color: var(--ink-2); }
 
   @media (max-width: 63.99rem) { .days .far2 { display: none; } }
   @media (max-width: 45rem) {
@@ -223,7 +224,7 @@ async function load() {
       const day = await fetch(`data/scoreboard/${index.year}/${wanted}.json`).then((r) => { if (!r.ok) throw new Error(); return r.json(); });
       if (wanted !== state.date) return;
       duals = day.duals;
-    } catch { return fail('Check your connection.'); }
+    } catch { return fail('Check your connection, then try again.'); }
   } else duals = [];
   dateBar();
   show();
@@ -275,7 +276,7 @@ function show() {
 
 function empty(filtered) {
   $('slate').innerHTML = filtered
-    ? '<div class="emptystate"><h2>No matches match these filters</h2><p>There are other results on this date.</p><button type="button" class="btn" id="act">Clear all filters</button></div>'
+    ? '<div class="emptystate"><h2>No matches match these filters</h2><p>Other matches were played on this date. Clear the filters to see them.</p><button type="button" class="btn" id="act">Clear all filters</button></div>'
     : '<div class="emptystate"><h2>No matches reported for this date</h2><p>Pick another date, or go to the most recent results.</p><button type="button" class="btn" id="act">Go to latest results</button></div>';
   $('act').onclick = () => (filtered ? clearFilters() : go(latest()));
 }

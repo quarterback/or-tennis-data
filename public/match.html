@@ -100,11 +100,11 @@ const teamHref = (id, gender) =>
   `team.html?y=${year}&s=${encodeURIComponent(id)}&g=${encodeURIComponent(gender)}`;
 
 function fail(message) {
-  document.getElementById('loading').textContent = message;
+  document.getElementById('loading').innerHTML = `${esc(message)} <a href="scoreboard.html">Go to the scoreboard</a>`;
 }
 
 async function boot() {
-  if (!date || (!dualId && !(pairA && pairB))) return fail('No match given.');
+  if (!date || (!dualId && !(pairA && pairB))) return fail('This link does not name a match.');
 
   let day;
   try {
@@ -112,7 +112,7 @@ async function boot() {
       if (!r.ok) throw new Error('missing');
       return r.json();
     });
-  } catch { return fail('No results published for that date.'); }
+  } catch { return fail('No results are published for that date.'); }
 
   const same = (x, y) => String(x) === String(y);
   const hits = (day.duals || []).filter((x) => (dualId
@@ -123,11 +123,10 @@ async function boot() {
   // page passes its gender, so prefer that one.
   const d = hits.find((x) => fromGender
     && String(x.gender).toLowerCase() === fromGender.toLowerCase()) || hits[0];
-  if (!d) return fail('No card on record for that match.');
+  if (!d) return fail('No box score is on file for that match.');
 
-  document.title = `${d.a.name} vs. ${d.b.name} — ORMatchbook`;
-  document.title = `${d.a.name} ${d.a.score} – ${d.b.score} ${d.b.name} | ORMatchbook`;
-  document.getElementById('back').href = `scoreboard.html?year=${year}`;
+  document.title = `${d.a.name} ${d.a.score}, ${d.b.name} ${d.b.score} — ORMatchbook`;
+  document.getElementById('back').href = `scoreboard.html?date=${encodeURIComponent(date)}`;
 
   if (fromTeam) {
     const back = document.getElementById('back');
@@ -135,15 +134,15 @@ async function boot() {
     back.textContent = '← Team schedule';
   }
 
-  const kind = d.postseason ? 'Postseason' : d.conference
-    ? leagueLabel(d.a.classification, d.a.league) || 'Conference' : 'Nonconference';
+  const kind = d.postseason ? 'postseason' : d.conference
+    ? leagueLabel(d.a.classification, d.a.league) || 'conference' : 'nonconference';
   const school = t => {
     const won = d.winnerId === t.id;
     return `<a class="${won ? 'won' : ''}" href="${teamHref(t.id, d.gender)}">${esc(t.name)}${won ? '<span class="sr-only">, winner</span>' : ''}</a>`;
   };
   document.getElementById('head').innerHTML = `
     <h1>${school(d.a)}<strong>${esc(d.a.score)} <small>Final</small> ${esc(d.b.score)}</strong>${school(d.b)}</h1>
-    <p>${esc(longDate(date))} · ${esc(d.gender)} · ${esc(kind)}</p>
+    <p>${esc(longDate(date))}. ${esc(d.gender)}, ${esc(kind)}</p>
     ${d.tiebreak ? `<p>Tiebreak on ${esc(d.tiebreak.basis)}, ${esc(d.tiebreak.a ?? d.tiebreak.ours)}–${esc(d.tiebreak.b ?? d.tiebreak.theirs)}</p>` : ''}`;
 
   const [rosterA, rosterB] = await Promise.all([

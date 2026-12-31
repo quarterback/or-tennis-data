@@ -59,7 +59,7 @@ async function sendMagicLink(email, link) {
   });
   if (!res.ok) {
     console.error(`[auth] Resend ${res.status}: ${await res.text()}`);
-    throw new HttpError(502, 'could not send the sign-in email');
+    throw new HttpError(502, 'The sign-in email did not send. Try again in a few minutes.');
   }
 }
 

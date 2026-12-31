@@ -39,9 +39,9 @@
     <section id="flow" class="mb-flow" aria-label="Where this match is"></section>
     <div id="fault" class="mb-alert mb-alert-loss" role="alert" hidden></div>
 
-    <div class="mb-tabs mb-sec-tabs" role="tablist" aria-label="Section">
-      <button type="button" class="mb-tab" role="tab" data-tab="Singles" aria-selected="true">Singles</button>
-      <button type="button" class="mb-tab" role="tab" data-tab="Doubles" aria-selected="false">Doubles</button>
+    <div class="mb-tabs mb-sec-tabs" role="group" aria-label="Section">
+      <button type="button" class="mb-tab" data-tab="Singles" aria-pressed="true">Singles</button>
+      <button type="button" class="mb-tab" data-tab="Doubles" aria-pressed="false">Doubles</button>
     </div>
 
     <div class="mb-sections">
@@ -56,7 +56,7 @@
     </div>
   </div>
 
-  <dialog id="flight" class="mb-dialog"></dialog>
+  <dialog id="flight" class="mb-dialog" aria-labelledby="dlg-h"></dialog>
 </main>
 </body>
 </html>
