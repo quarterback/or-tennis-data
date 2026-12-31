@@ -19,203 +19,247 @@
 <meta name="twitter:title" content="Your roster — Matchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/coach.css">
+<link rel="stylesheet" href="css/matchbook.css">
 </head>
-<body>
+<body class="mb-page">
 <header class="mast"></header>
 
-<main class="wrap page-tool">
-  <div class="pagehead"></div>
+<main class="wrap mb-root">
+  <div class="pagehead" hidden></div>
   <div id="signin" style="display:none"></div>
-  <div id="app" style="display:none">
-    <div class="controls">
-      <label>Team <select id="team-picker"></select></label>
-      <span class="status push" id="status"></span>
+
+  <div id="app" hidden>
+    <nav class="mb-crumbs" aria-label="Breadcrumb"><a id="matches-link" href="coach.html">Matches</a><span id="team-sub"></span></nav>
+
+    <div class="mb-bar">
+      <h1>Roster</h1>
+      <label id="team-field" hidden><span class="mb-sr">Team</span><select id="team-picker"></select></label>
+      <span class="mb-push"></span>
+      <button type="button" id="open-add" class="mb-btn-default">Add player</button>
     </div>
 
-    <section class="panel">
-      <div class="panel-head"><h2>Add a player</h2></div>
-      <div class="panel-body">
-        <div class="controls" style="margin:0">
-          <label hidden id="return-label">Returning player <select id="returning"></select></label>
-          <label>First name <input type="text" id="first" autocomplete="off"></label>
-          <label>Last name <input type="text" id="last" autocomplete="off"></label>
-          <label>Grade <select id="grade">
-            <option value="">None</option>
-            <option>9</option><option>10</option><option>11</option><option>12</option>
-          </select></label>
-          <button class="primary" id="add">Add</button>
-        </div>
-        <details style="margin-top:var(--s-4)">
-          <summary style="cursor:pointer">Paste a whole roster</summary>
-          <label for="bulk" class="small t-muted" style="display:block;margin:var(--s-2) 0">One
-          per line: First Last, or Last, First</label>
-          <textarea id="bulk"></textarea>
-          <button class="ghost" id="import" style="margin-top:var(--s-2)">Add these players</button>
-        </details>
-      </div>
-    </section>
+    <div id="status" class="mb-status" role="status" aria-live="polite"></div>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Roster</h2>
-      </div>
-      <div class="panel-body flush">
-        <div id="roster-empty" class="empty">No players yet.</div>
-        <div class="scroll">
-          <table id="roster-table" style="display:none">
-            <thead><tr>
-              <th>Player</th><th class="n">Grade</th>
-              <th class="n">Status</th><th></th>
-            </tr></thead>
-            <tbody id="roster-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+    <div class="mb-tabs" role="tablist" aria-label="Players">
+      <button type="button" class="mb-tab" role="tab" data-tab="active" aria-selected="true">Players <span id="n-active"></span></button>
+      <button type="button" class="mb-tab" role="tab" data-tab="archived" aria-selected="false">Archived <span id="n-archived"></span></button>
+    </div>
+
+    <div class="mb-table-wrap">
+      <p id="roster-empty" class="mb-empty" style="margin:0"></p>
+      <table id="roster-table" class="mb-table" hidden>
+        <thead><tr>
+          <th>Player</th><th class="mb-num">Grade</th><th class="mb-act"><span class="mb-sr">Actions</span></th>
+        </tr></thead>
+        <tbody id="roster-body"></tbody>
+      </table>
+    </div>
+
+    <p class="mb-help" style="margin-top:12px">A player with varsity results can be archived, never deleted. Their matches stay on the record. Archived players leave the list on the scorecard.</p>
   </div>
+
+  <dialog id="add" class="mb-dialog">
+    <form id="add-form">
+      <h2>Add a player</h2>
+      <label class="mb-field" id="return-label" hidden><span class="mb-label">Returning player</span>
+        <select id="returning"><option value="">New player</option></select>
+        <span class="mb-help">Picking last season's record links this year's results to it.</span></label>
+      <div class="mb-two">
+        <label class="mb-field"><span class="mb-label">First name</span><input type="text" id="first" autocomplete="off" required></label>
+        <label class="mb-field"><span class="mb-label">Last name</span><input type="text" id="last" autocomplete="off" required></label>
+      </div>
+      <label class="mb-field"><span class="mb-label">Grade <span class="mb-opt">(optional)</span></span>
+        <select id="grade"><option value="">None</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
+      <details>
+        <summary>Paste a whole roster instead</summary>
+        <label class="mb-field" style="margin-top:8px"><span class="mb-help">One per line: First Last, or Last, First</span><textarea id="bulk" rows="5"></textarea></label>
+        <button type="button" id="import" class="mb-btn-outline" style="margin-top:8px">Add these players</button>
+      </details>
+      <span class="mb-error" id="add-err" role="alert"></span>
+      <div class="mb-dialog-footer">
+        <button type="button" class="mb-btn-outline" id="add-cancel">Cancel</button>
+        <button type="submit" class="mb-btn-default">Add player</button>
+      </div>
+    </form>
+  </dialog>
 </main>
 
 <script type="module">
 import {
-  api, escapeHtml, lastTeam, renderChrome, requireSession, setStatus, teamLabel,
-  setSubtitle, isDemo,
+  api, escapeHtml, lastTeam, renderChrome, requireSession, setStatus, teamLabel, isDemo,
 } from './js/coach-common.js';
 
 renderChrome({ title: 'Your roster', subtitle: '' });
 
+const $ = (id) => document.getElementById(id);
 let teams = [];
 let team = null;
 let players = [];
+let tab = 'active';
 
 async function boot() {
   const s = await requireSession();
   if (!s) return;
   teams = s.teams || [];
-  if (!teams.length) return;
+  if (!teams.length) {
+    $('app').hidden = false;
+    $('app').innerHTML = '<div class="mb-alert mb-alert-warn">No team is linked to your email yet. Contact the site administrator.</div>';
+    return;
+  }
 
-  document.getElementById('app').style.display = '';
-  const picker = document.getElementById('team-picker');
+  $('app').hidden = false;
+  const picker = $('team-picker');
   picker.innerHTML = teams.map((t) =>
     `<option value="${t.id}">${escapeHtml(teamLabel(t))}</option>`).join('');
-  const remembered = lastTeam.get();
+  $('team-field').hidden = teams.length < 2;
+  const wanted = Number(new URLSearchParams(location.search).get('team'));
+  const remembered = teams.some((t) => Number(t.id) === wanted) ? wanted : lastTeam.get();
   if (remembered && teams.some((t) => Number(t.id) === remembered)) picker.value = remembered;
   picker.onchange = () => load(Number(picker.value));
 
-  document.getElementById('add').onclick = addPlayer;
-  document.getElementById('import').onclick = importRoster;
+  $('open-add').onclick = () => { $('add-err').textContent = ''; $('add').showModal(); $('first').focus(); };
+  $('add-cancel').onclick = () => $('add').close();
+  $('add-form').onsubmit = (e) => { e.preventDefault(); addPlayer(); };
+  $('import').onclick = importRoster;
+  document.querySelectorAll('.mb-tab').forEach((t) => { t.onclick = () => { tab = t.dataset.tab; render(); }; });
   await load(Number(picker.value));
 }
 
 async function load(id) {
   team = teams.find((t) => Number(t.id) === id);
   lastTeam.set(id);
-  setSubtitle(teamLabel(team));
-  const picker = document.getElementById('returning');
+  $('team-sub').textContent = teamLabel(team);
+  $('matches-link').href = `coach.html?team=${id}`;
+  document.title = `Roster · ${teamLabel(team)} — Matchbook`;
+  const picker = $('returning');
   picker.replaceChildren(new Option('New player', ''));
-  picker.parentElement.hidden = true;
+  $('return-label').hidden = true;
   const [res, earlier] = await Promise.all([
     api(`/api/roster/${id}`),
-    isDemo() ? {players: []} : api(`/api/roster/${id}/returning`),
+    isDemo() ? { players: [] } : api(`/api/roster/${id}/returning`).catch(() => ({ players: [] })),
   ]);
   if (Number(team.id) !== id) return;
   for (const p of earlier.players) {
     picker.add(new Option(`${p.last_name}, ${p.first_name} · ${p.year}`, p.id));
   }
-  picker.parentElement.hidden = !earlier.players.length;
+  $('return-label').hidden = !earlier.players.length;
   picker.onchange = () => {
-    const p = earlier.players.find(p => String(p.id) === picker.value);
-    document.getElementById('first').value = p?.first_name || '';
-    document.getElementById('last').value = p?.last_name || '';
+    const p = earlier.players.find((x) => String(x.id) === picker.value);
+    $('first').value = p?.first_name || '';
+    $('last').value = p?.last_name || '';
   };
   players = res.players;
   render();
 }
 
 function render() {
+  const active = players.filter((p) => p.active);
+  const archived = players.filter((p) => !p.active);
+  $('n-active').textContent = active.length ? `(${active.length})` : '';
+  $('n-archived').textContent = archived.length ? `(${archived.length})` : '';
+  document.querySelectorAll('.mb-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
+  const list = tab === 'active' ? active : archived;
+  const table = $('roster-table');
+  const empty = $('roster-empty');
+  table.hidden = !list.length;
+  empty.hidden = !!list.length;
+  empty.textContent = tab === 'active' ? 'No players yet. Add them one at a time or paste the whole roster.' : 'No archived players.';
 
-  const table = document.getElementById('roster-table');
-  const empty = document.getElementById('roster-empty');
-  if (!players.length) {
-    table.style.display = 'none';
-    empty.style.display = '';
-    return;
-  }
-  table.style.display = '';
-  empty.style.display = 'none';
-
-  document.getElementById('roster-body').innerHTML = players.map((p) => `
-    <tr${p.active ? '' : ' style="opacity:.55"'}>
+  $('roster-body').innerHTML = list.map((p) => `
+    <tr class="${p.active ? '' : 'mb-archived'}" data-id="${p.id}">
       <td>${escapeHtml(p.last_name)}, ${escapeHtml(p.first_name)}</td>
-      <td class="n">${p.grade ? escapeHtml(p.grade) : ''}</td>
-      <td class="n"><span class="tag ${p.active ? 'ok' : ''}">${p.active ? 'Active' : 'Inactive'}</span></td>
-      <td><button class="ghost tiny js-toggle" data-id="${p.id}">
-        ${p.active ? 'Deactivate' : 'Reactivate'}</button></td>
+      <td class="mb-num">${p.grade ? escapeHtml(p.grade) : ''}</td>
+      <td class="mb-act">
+        <button type="button" class="js-toggle">${p.active ? 'Archive' : 'Restore'}</button>
+        ${p.active ? '' : '<button type="button" class="js-delete mb-btn-destructive">Delete</button>'}
+      </td>
     </tr>`).join('');
 
   document.querySelectorAll('.js-toggle').forEach((b) => { b.onclick = toggle; });
+  document.querySelectorAll('.js-delete').forEach((b) => { b.onclick = remove; });
 }
 
 async function addPlayer() {
-  const status = document.getElementById('status');
-  const firstName = document.getElementById('first').value.trim();
-  const lastName = document.getElementById('last').value.trim();
-  if (!firstName || !lastName) return setStatus(status, 'Both names are required.', 'err');
+  const err = $('add-err');
+  const firstName = $('first').value.trim();
+  const lastName = $('last').value.trim();
+  if (!firstName || !lastName) { err.textContent = 'Enter the first and last name.'; return; }
   try {
-    const picker = document.getElementById('returning');
+    const picker = $('returning');
     const res = await api(`/api/roster/${team.id}`, {
       method: 'POST',
-      body: JSON.stringify({ previousId: picker.value, firstName, lastName, grade: document.getElementById('grade').value }),
+      body: JSON.stringify({ previousId: picker.value, firstName, lastName, grade: $('grade').value }),
     });
     players = res.players;
     if (picker.value) {
       picker.remove(picker.selectedIndex);
       picker.value = '';
-      picker.parentElement.hidden = picker.length === 1;
+      $('return-label').hidden = picker.length === 1;
     }
-    document.getElementById('first').value = '';
-    document.getElementById('last').value = '';
-    document.getElementById('first').focus();
+    $('first').value = '';
+    $('last').value = '';
+    $('grade').value = '';
+    tab = 'active';
     render();
-    setStatus(status, `${firstName} ${lastName} added.`);
+    $('add').close();
+    setStatus($('status'), `${firstName} ${lastName} added.`);
   } catch (e) {
-    setStatus(status, e.message, 'err');
+    err.textContent = e.message;
   }
 }
 
 async function importRoster() {
-  const status = document.getElementById('status');
-  const text = document.getElementById('bulk').value;
-  if (!text.trim()) return setStatus(status, 'Paste some names first.', 'err');
+  const err = $('add-err');
+  const text = $('bulk').value;
+  if (!text.trim()) { err.textContent = 'Paste some names first.'; return; }
   try {
-    const res = await api(`/api/roster/${team.id}/import`, {
-      method: 'POST', body: JSON.stringify({ text }),
-    });
+    const res = await api(`/api/roster/${team.id}/import`, { method: 'POST', body: JSON.stringify({ text }) });
     players = res.players;
-    document.getElementById('bulk').value = '';
+    $('bulk').value = '';
+    tab = 'active';
     render();
-    setStatus(status, `${res.added} name${res.added === 1 ? '' : 's'} added.`);
+    $('add').close();
+    setStatus($('status'), `${res.added} player${res.added === 1 ? '' : 's'} added.`);
   } catch (e) {
-    setStatus(status, e.message, 'err');
+    err.textContent = e.message;
   }
 }
 
 async function toggle(e) {
-  const id = Number(e.target.dataset.id);
+  const id = Number(e.target.closest('tr').dataset.id);
   const player = players.find((p) => Number(p.id) === id);
-  const status = document.getElementById('status');
+  const status = $('status');
   try {
-    await api(`/api/roster/player/${id}`, {
-      method: 'PATCH', body: JSON.stringify({ active: !player.active }),
-    });
-    // Deactivating never deletes: a player who leaves the team mid-season still
+    await api(`/api/roster/player/${id}`, { method: 'PATCH', body: JSON.stringify({ active: !player.active }) });
+    // Archiving never deletes: a player who leaves the team mid-season still
     // played the matches they played, and those records point at this row.
     player.active = !player.active;
     render();
-    setStatus(status, 'Roster updated.');
+    setStatus(status, `${player.first_name} ${player.last_name} ${player.active ? 'restored' : 'archived'}.`);
+  } catch (err) {
+    setStatus(status, err.message, 'err');
+  }
+}
+
+async function remove(e) {
+  const id = Number(e.target.closest('tr').dataset.id);
+  const player = players.find((p) => Number(p.id) === id);
+  const status = $('status');
+  if (!confirm(`Delete ${player.first_name} ${player.last_name}? This only works for a player with no results.`)) return;
+  try {
+    const res = await api(`/api/roster/player/${id}`, { method: 'DELETE' });
+    players = res.players || players.filter((p) => Number(p.id) !== id);
+    render();
+    setStatus(status, `${player.first_name} ${player.last_name} deleted.`);
   } catch (err) {
     setStatus(status, err.message, 'err');
   }

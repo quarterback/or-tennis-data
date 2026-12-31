@@ -31,9 +31,18 @@ design from `design/ormatchbook/`.
 - Adding a player in the dialog reduced the blocker count and put the player
   on the roster page; the saved flight survived a reload.
 
+## Second pass
+
+- `coach.html` and `coach-roster.html` restyled on the same stylesheet; the
+  roster gained Players and Archived tabs, an Add player dialog and Delete
+  for players with no results, backed by a new `DELETE /api/roster/player/<id>`
+  in `netlify/functions/roster.mjs` and the demo.
+- The demo seeds a random school from `data/leagues-2027.json` with three
+  league opponents, so no one school fronts the tool. Demo state key bumped
+  to v7 so existing demos reseed.
+- Sign-in copy says why the email is asked for and how long the link lasts.
+
 ## Open
 
 - The pilot backend is still not stood up (`/api/setup` reports not ready).
-- The roster page and the coach home page keep the older site styling; the
-  design system covers the match page only for now.
 - The player results panel the grid offered (F2) is not on this page.

@@ -68,7 +68,7 @@
 .mb-sec .mb-section { display: none; }
 .mb-cards { display: grid; gap: var(--space-3); }
 @media (min-width: 860px) {
-  .mb-tabs { display: none; }
+  .mb-tabs.mb-sec-tabs { display: none; }
   .mb-sections { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: start; }
   .mb-sec, .mb-sec .mb-section { display: block; }
 }
@@ -141,3 +141,59 @@
 
 @media (prefers-reduced-motion: reduce) { .mb-root * { transition: none; } }
 @media (forced-colors: active) { .mb-btn-default, .mb-flight.mb-needs { outline: 2px solid Highlight; } }
+
+/* ---------- the coach home and roster pages ---------- */
+.mb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-bottom: var(--space-5); }
+.mb-bar .mb-push { margin-left: auto; }
+.mb-bar h1 { margin: 0; font: 800 34px/1 var(--font-display); text-transform: uppercase; letter-spacing: .01em; }
+.mb-bar select { min-height: var(--control); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); font: 600 16px/1.3 var(--font-sans); }
+.mb-h2 { margin: var(--space-5) 0 10px; font: 800 22px/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; }
+.mb-h2::after { content: ""; display: block; width: 48px; height: 3px; margin-top: 6px; background: var(--action); }
+.mb-todo { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--warn); border-radius: var(--radius-md); overflow: clip; }
+.mb-todo li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); box-shadow: inset 3px 0 var(--warn); }
+.mb-todo li:first-child { border-top: 0; }
+.mb-todo .mb-what { flex: 1 1 16rem; font-size: 15px; }
+.mb-todo .mb-what strong { display: block; font-weight: 650; }
+.mb-todo .mb-what span { color: var(--muted); }
+.mb-table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: clip; }
+.mb-root .mb-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.mb-root .mb-table th, .mb-root .mb-table td { padding: 0 var(--space-3); height: var(--row-flight); vertical-align: middle; text-align: left; border: 0; font: 400 15px/1.3 var(--font-sans); background: none; position: static; }
+.mb-root .mb-table thead th { height: 34px; background: var(--low); font: 600 13px/1 var(--font-sans); text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+.mb-root .mb-table tbody td { border-top: 1px solid var(--line); }
+.mb-root .mb-table tbody tr:first-child td { border-top: 0; }
+.mb-root .mb-table tbody tr:hover td { background: none; }
+.mb-root .mb-table td.mb-num, .mb-root .mb-table th.mb-num { text-align: center; }
+.mb-root .mb-table td.mb-act { text-align: right; white-space: nowrap; }
+.mb-root .mb-table td.mb-act button { min-height: 34px; padding: 0 var(--space-2); font-size: 14px; }
+.mb-root .mb-table .mb-sub { display: block; font-size: 13px; color: var(--muted); }
+.mb-root .mb-table tr.mb-archived td { color: var(--muted); }
+.mb-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--radius-sm); font: 600 13px/1 var(--font-sans); background: var(--low); color: var(--text); white-space: nowrap; }
+.mb-tag-warn { background: var(--tint); color: var(--warn); }
+.mb-tag-ok { background: var(--chosen); color: var(--link); }
+.mb-tag-loss { background: #f6d9df; color: var(--loss); }
+.mb-empty { padding: var(--space-4); color: var(--muted); font-size: 15px; }
+.mb-foot { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; font-size: 14px; color: var(--muted); }
+.mb-root .mb-foot button { min-height: 36px; padding: 0 var(--space-2); font-size: 14px; }
+.mb-status { font-size: 14px; color: var(--muted); }
+.mb-status.err { color: var(--loss); font-weight: 600; }
+.mb-root details summary { cursor: pointer; font: 600 15px/1.3 var(--font-sans); color: var(--link); }
+@media (max-width: 36rem) {
+  .mb-root .mb-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .mb-root .mb-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-2) var(--space-3); border-top: 1px solid var(--line); }
+  .mb-root .mb-table tr:first-child { border-top: 0; }
+  .mb-root .mb-table td { height: auto; padding: 2px 0; border: 0 !important; white-space: normal; overflow-wrap: anywhere; }
+  .mb-root .mb-table td:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .mb-root .mb-table td:nth-child(n+3) { text-align: right; }
+  .mb-root .mb-table td.mb-act { grid-column: 1 / -1; text-align: left; padding-top: var(--space-1); }
+}
+
+/* The sign-in prompt coach-common.js renders */
+.mb-root #signin .panel { max-width: 34rem; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.mb-root #signin .panel-head { padding: var(--space-4) var(--space-4) 0; background: none; border: 0; }
+.mb-root #signin .panel-head h2 { margin: 0; font: 600 24px/1.15 var(--font-sans); letter-spacing: -.03em; color: var(--text); }
+.mb-root #signin .panel-body { padding: var(--space-3) var(--space-4) var(--space-4); }
+.mb-root #signin input { min-height: var(--control); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: 5px; background: var(--bg); font: 400 16px/1.3 var(--font-sans); }
+.mb-root #signin button.primary { background: var(--action); border-color: var(--action); color: var(--on-action); border-radius: var(--radius-md); font-weight: 700; }
+.mb-root .notice { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--border); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: 15px; margin-bottom: var(--space-4); }
+.mb-root .notice.warn { border-color: var(--warn); background: var(--tint); }
+.mb-root .notice.error { border-color: var(--loss); }

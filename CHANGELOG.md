@@ -2,6 +2,17 @@
 
 ## 2026-12-30
 
+### Changed: The coach home and roster pages match the match page
+
+Same type, colors and tables as the scorecard. The roster has Players and
+Archived tabs and an Add player dialog with the returning player link and
+the paste a whole roster option inside it. Archive replaces Deactivate; a
+player with no results can also be deleted (new `DELETE
+/api/roster/player/<id>`, refused with a sentence when the player has
+results). The demo team is drawn at random from the statewide directory the
+first time the demo seeds on a device, with opponents from the same league,
+instead of one fixed school.
+
 ### Changed: The match page is a box score
 
 The match page shows the two schools and the total, then one card per flight

@@ -17,16 +17,31 @@
 import { reviewChange } from './review-rules.js';
 
 // Bumped when the sample season changes shape, so an old demo reseeds.
-const KEY = 'cb_demo_state_v6';
+const KEY = 'cb_demo_state_v7';
 
 // Real Oregon schools, so a demo does not show invented ones to coaches who
-// would notice. Two teams, so the team picker has something to pick.
+// would notice. The sample team is drawn at random from the statewide
+// directory the first time the demo seeds on a device, and its opponents come
+// from the same league. Two teams, so the team picker has something to pick.
 const TEAMS = [
-  { id: 9001, year: 2027, school_id: 500000014, school_name: 'Catlin Gabel', gender_id: 2,
-    is_jv: false, league: '4A/3A/2A/1A-SD1 Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
-  { id: 9002, year: 2027, school_id: 500000014, school_name: 'Catlin Gabel', gender_id: 1,
-    is_jv: false, league: '4A/3A/2A/1A-SD1 Special District 1', classification: '4A/3A/2A/1A', entry_enabled: true },
+  { id: 9001, year: 2027, school_id: 0, school_name: '', gender_id: 2, is_jv: false, league: '', classification: '', entry_enabled: true },
+  { id: 9002, year: 2027, school_id: 0, school_name: '', gender_id: 1, is_jv: false, league: '', classification: '', entry_enabled: true },
 ];
+
+function applyTeam(school) {
+  for (const t of TEAMS) Object.assign(t, { school_id: school.school_id, school_name: school.school_name, league: school.league, classification: school.league.split('-')[0] });
+}
+
+/** A random school with at least three league mates, from the girls' directory. */
+function pickSchool() {
+  const leagues = Object.entries(directory.Girls)
+    .map(([league, schools]) => [league, schools.filter(([id]) => id)])
+    .filter(([, schools]) => schools.length >= 4);
+  const [league, schools] = leagues[Math.floor(Math.random() * leagues.length)];
+  const pool = [...schools].sort(() => Math.random() - 0.5);
+  const [[school_id, school_name], ...rest] = pool;
+  return { school_id, school_name, league, opponents: rest.slice(0, 3).map(([id]) => id) };
+}
 
 const NAMES = [
   ['Ada', 'Whitfield', '12'], ['Nora', 'Ellingsen', '12'], ['Priya', 'Raghunathan', '11'],
@@ -41,19 +56,19 @@ const NAMES = [
 // reported that needs our approval, and one sent back to us for final
 // approval. Real opponents, plausible scores.
 const SAMPLE = [
-  { days: 2, opponent: 500000123, home: false, status: 'reported',
+  { days: 2, opponent: 0, home: false, status: 'reported',
     // The other coach reported it; our players are not named yet.
     results: [false, true, true, false, true, false, true, true], ourPlayers: false },
-  { days: 9, opponent: 500000118, home: true, status: 'returned',
+  { days: 9, opponent: 1, home: true, status: 'returned',
     // We reported it; the other coach corrected a score and sent it back.
     results: [true, false, true, true, false, true, true, false] },
-  { days: 21, opponent: 500000077, home: true, status: 'confirmed',
+  { days: 21, opponent: 2, home: true, status: 'confirmed',
     // 5–3. Won the singles, split the doubles.
     results: [true, true, false, true, true, false, false, true] },
-  { days: 14, opponent: 500000123, home: false, status: 'confirmed',
+  { days: 14, opponent: 0, home: false, status: 'confirmed',
     // 3–5 the other way.
     results: [false, true, false, false, true, true, false, false] },
-  { days: 5, opponent: 500000118, home: true, status: 'draft',
+  { days: 5, opponent: 1, home: true, status: 'draft',
     // Half a card typed and not yet submitted, which is the state a coach
     // leaves one in when a match runs late.
     results: [true, true, false, null, null, null, null, null] },
@@ -77,7 +92,8 @@ const SCORES = [
   [[6, 4], [6, 4]], [[7, 6], [6, 3]],
 ];
 
-function seed() {
+function seed(school) {
+  applyTeam(school);
   const players = [];
   let pid = 950000;
   for (const team of TEAMS) {
@@ -100,7 +116,7 @@ function seed() {
   let lineId = 700001;
   let dualId = 8001;
 
-  const duals = SAMPLE.map((sample) => ({
+  const duals = SAMPLE.map((pattern) => ({ ...pattern, opponent: school.opponents[pattern.opponent] })).map((sample) => ({
     id: dualId++,
     team_season_id: girls.id,
     home_school_id: sample.home ? girls.school_id : sample.opponent,
@@ -145,15 +161,19 @@ function seed() {
     }).filter(Boolean),
   }));
 
-  return { players, duals, nextDualId: dualId, nextLineId: lineId };
+  return { school, players, duals, nextDualId: dualId, nextLineId: lineId };
 }
 
-function load() {
+async function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const state = JSON.parse(raw);
+      if (state.school) { applyTeam(state.school); return state; }
+    }
   } catch { /* corrupt or unavailable — start over */ }
-  const fresh = seed();
+  await loadSchools();
+  const fresh = seed(pickSchool());
   save(fresh);
   return fresh;
 }
@@ -266,7 +286,7 @@ function summarise(state, d) {
  * the pages need no demo-specific branches beyond choosing this transport.
  */
 export async function demoApi(path, options = {}) {
-  const state = load();
+  const state = await load();
   const method = (options.method || 'GET').toUpperCase();
   const body = options.body ? JSON.parse(options.body) : {};
   const url = new URL(path, location.origin);
@@ -311,6 +331,14 @@ export async function demoApi(path, options = {}) {
     if (rest[0] === 'player') {
       const player = state.players.find((p) => Number(p.id) === Number(rest[1]));
       if (!player) throw Object.assign(new Error('player not found'), { status: 404 });
+      if (method === 'DELETE') {
+        const played = state.duals.some((d) => d.lines.some((l) =>
+          ['homePlayers', 'awayPlayers'].some((k) => (l[k] || []).some((x) => Number(x.id) === player.id))));
+        if (played) throw Object.assign(new Error('This player has results, so they can be archived but not deleted.'), { status: 409 });
+        state.players = state.players.filter((p) => p.id !== player.id);
+        save(state);
+        return { ok: true, players: state.players.filter((p) => p.team_season_id === player.team_season_id) };
+      }
       if (body.firstName !== undefined) player.first_name = body.firstName;
       if (body.lastName !== undefined) player.last_name = body.lastName;
       if (body.grade !== undefined) player.grade = String(body.grade);

@@ -3,7 +3,8 @@
 //   GET   /api/roster/<teamSeasonId>          -> {team, players}   (public)
 //   POST  /api/roster/<teamSeasonId>          -> add one player
 //   POST  /api/roster/<teamSeasonId>/import   -> bulk add, one name per line
-//   PATCH /api/roster/player/<id>             -> rename / regrade / deactivate
+//   PATCH /api/roster/player/<id>             -> rename / regrade / archive
+//   DELETE /api/roster/player/<id>            -> remove a player with no results
 //   GET   /api/roster/__ping
 //
 // Matchbook assigns the player ID when a coach adds a roster entry.
@@ -161,7 +162,7 @@ export default async function handler(req) {
         await requireCoach(req);
         return json({ results: await playerResults(playerId) });
       }
-      if (req.method !== 'PATCH') throw new HttpError(405, 'method not allowed');
+      if (!['PATCH', 'DELETE'].includes(req.method)) throw new HttpError(405, 'method not allowed');
 
       const coach = await requireCoach(req);
       const [player] = await sql`
@@ -170,6 +171,21 @@ export default async function handler(req) {
       `;
       if (!player) throw new HttpError(404, 'player not found');
       await requireClaim(coach, player.team_season_id);
+
+      // DELETE /api/roster/player/<id>: only a player with no results. One who
+      // has played stays on the record and can only be archived.
+      if (req.method === 'DELETE') {
+        const [{ n }] = await sql`SELECT count(*)::int AS n FROM line_player WHERE roster_player_id = ${playerId}`;
+        if (n > 0) throw new HttpError(409, 'This player has results, so they can be archived but not deleted.');
+        await tx([
+          sql`DELETE FROM roster_player WHERE id = ${playerId}`,
+          sql`
+            INSERT INTO audit_log (actor_coach_id, entity, entity_id, action, before, after)
+            VALUES (${coach.id}, 'roster_player', ${playerId}, 'delete', ${JSON.stringify(player)}::jsonb, NULL)
+          `,
+        ]);
+        return json({ ok: true, players: await listPlayers(player.team_season_id) });
+      }
 
       const body = await readJson(req);
       const next = {
