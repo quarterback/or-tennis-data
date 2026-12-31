@@ -10,14 +10,16 @@
 // identity lives.
 
 export const BRAND = {
-  // The wordmark. Rendered in --brand-font wherever `.wordmark` is used.
-  name: 'Matchbook',
+  // The product is Oregon Matchbook; the interface calls it ORMatchbook.
+  // Rendered in --brand-font, uppercase, wherever `.wordmark` is used.
+  name: 'ORMatchbook',
+  fullName: 'Oregon Matchbook',
 
   // Shown on printed artifacts, where a reader has no URL bar.
   host: 'oregontennis.org',
 
   // Suffix for <title>. Keep it short — it is the browser tab.
-  titleSuffix: 'Matchbook',
+  titleSuffix: 'ORMatchbook',
 };
 
 /** `document.title` for a page, e.g. "Selection Board — Matchbook". */

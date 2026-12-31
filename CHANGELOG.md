@@ -2,6 +2,14 @@
 
 ## 2026-12-30
 
+### Changed: ORMatchbook on every page
+
+The wordmark on every Matchbook page is now ORMatchbook, set in Barlow
+Condensed from the Oregon Matchbook design system, with the design system's
+mark beside it. Page titles, link previews and the home screen app name say
+ORMatchbook; the full name, Oregon Matchbook, is the site name in link
+previews. The Heilo wordmark and the candle mark are retired.
+
 ### Changed: Scoreboard filters in view
 
 Gender, classification and conference are dropdowns under the date strip

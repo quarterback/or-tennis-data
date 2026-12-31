@@ -13,11 +13,12 @@
  * color. There is one palette; the data-palette switch is gone.
  */
 
-/* The Matchbook wordmark face. Swap the file here to change the wordmark;
- * nothing else names it. */
+/* The ORMatchbook wordmark face, from the Oregon Matchbook design system
+ * (design/ormatchbook/design-system). Nothing else names the file. */
 @font-face {
   font-family: 'Matchbook Wordmark';
-  src: url('../fonts/Heilo-Champion-Slant.otf') format('opentype');
+  font-weight: 800; font-style: italic;
+  src: url('../fonts/matchbook/BarlowCondensed-ExtraBoldItalic.woff2') format('woff2');
   font-display: swap;
 }
 
@@ -65,14 +66,15 @@ a { color: var(--accent-2); }
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
 }
 .wordmark {
-  color: #fff; font-family: var(--brand-font); font-weight: 400; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
-  line-height: 1; letter-spacing: 0.02em; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 0.35em;
+  color: #fff; font-family: var(--brand-font); font-weight: 800; font-style: italic; text-transform: uppercase;
+  font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem);
+  line-height: 1; letter-spacing: 0.01em; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 0.3em;
 }
-/* The candle ball: a lit tennis ball, Matchbook's own mark. */
+/* The mark: the ball in the design system's action color on the navy masthead. */
 .wordmark::before {
-  content: ""; flex: none; width: 0.62em; height: 1.4em;
-  background: url('../icons/matchbook-mark.png') center / contain no-repeat;
+  content: ""; flex: none; width: 1.05em; height: 1.05em;
+  background: url('../icons/ormatchbook-mark.svg') center / contain no-repeat;
 }
 .wordmark:hover { color: #fff; }
 .mast-nav { margin-left: auto; display: flex; gap: 2px; }
