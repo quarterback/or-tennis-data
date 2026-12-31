@@ -2,6 +2,15 @@
 
 ## 2026-12-30
 
+### Changed: Scoreboard filters in view
+
+Gender, classification and conference are dropdowns under the date strip
+instead of a Filters button that hid them. The conference list follows the
+classification: pick 4A/3A/2A/1A and it shows the five special districts;
+with no classification picked it lists every conference grouped by
+classification. A conference that no longer fits the classification clears
+itself.
+
 ### Changed: The coach home and roster pages match the match page
 
 Same type, colors and tables as the scorecard. The roster has Players and

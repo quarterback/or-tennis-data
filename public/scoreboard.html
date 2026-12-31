@@ -41,7 +41,7 @@
   .daystrip::-webkit-scrollbar { height: 0; }
   .daystrip button { white-space: nowrap; flex: none; font-weight: 600; }
   .daystrip button.today { border-color: var(--green); }
-  .daystrip button.on, .filters-toggle.on, .daynav.cal[aria-expanded="true"] {
+  .daystrip button.on, .daynav.cal[aria-expanded="true"] {
     background: var(--green-wash); border-color: var(--green); color: var(--green-dark);
   }
 
@@ -71,20 +71,14 @@
   .cal-grid .pad { height: 34px; }
   .cal-foot { margin-top: var(--s-2); display: flex; }
   .cal-foot button { flex: 1; }
-  .filters-toggle { flex: none; }
 
   /* The filters. `display` beats the hidden attribute, so say so. */
-  .drawer[hidden] { display: none; }
-  .drawer { margin: var(--s-3) 0 0; }
+  .drawer { margin: var(--s-3) 0 0; align-items: end; }
+  .drawer select { min-width: 10rem; }
   .drawer label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
   .drawer .find { flex: 1 1 12rem; }
   .drawer .find input { width: 100%; }
 
-  /* What a collapsed drawer is hiding, one button per filter to clear it. */
-  .activefilters { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-3); }
-  .activefilters:empty { display: none; }
-  .activefilters button.chip { min-height: 30px; border: 1px solid #ffe08a; padding: 0 var(--s-2); font-size: var(--step--1); }
-  .activefilters button.chip:hover { background: #ffe8a3; }
 
   .page-head { padding-top: var(--s-5); }
 
@@ -147,20 +141,19 @@
         <div class="cal-foot"><button id="cal-latest" class="sm">Latest results</button></div>
       </div>
     </div>
-    <button id="filters-toggle" class="filters-toggle">Filters</button>
   </div>
 
-  <div class="drawer controls" id="drawer" hidden>
+  <!-- The filters stay in view: classification, gender and conference are how
+       a coach or a parent narrows a day to their corner of the state. -->
+  <div class="drawer controls" id="drawer">
     <label>Season <select id="year"></select></label>
     <label>Gender <select id="gender">
-      <option value="">Both</option><option>Boys</option><option>Girls</option></select></label>
-    <label>Classification <select id="class"><option value="">All</option></select></label>
-    <label>League <select id="league"><option value="">All</option></select></label>
-    <label class="find">School <input type="search" id="q"></label>
+      <option value="">Girls and boys</option><option>Girls</option><option>Boys</option></select></label>
+    <label>Classification <select id="class"><option value="">All classifications</option></select></label>
+    <label>Conference <select id="league"><option value="">All conferences</option></select></label>
+    <label class="find">School <input type="search" id="q" placeholder="Name"></label>
     <button id="drawer-clear">Clear</button>
   </div>
-
-  <div id="active-filters" class="activefilters"></div>
 
   <div class="page-head">
     <h1 id="dayhead"></h1>
@@ -211,25 +204,21 @@ const F = ['gender', 'class', 'league', 'q'];
 const val = (id) => document.getElementById(id).value.trim();
 const anyFilter = () => F.some((id) => val(id));
 
-function renderActiveFilters() {
-  // A collapsed drawer must still say what it is hiding, or a filtered board
-  // looks like a day with no matches.
-  const on = F.filter((id) => val(id)).map((id) => {
-    const el = document.getElementById(id);
-    const shown = el.tagName === 'SELECT' && el.selectedOptions.length
-      ? el.selectedOptions[0].textContent : val(id);
-    return `<button type="button" class="chip flag" data-clear="${id}" aria-label="Clear filter: ${esc(shown)}">${esc(shown)} &times;</button>`;
-  });
-  const el = document.getElementById('active-filters');
-  el.innerHTML = on.join('');
-  el.querySelectorAll('[data-clear]').forEach((c) => {
-    c.onclick = () => {
-      document.getElementById(c.dataset.clear).value = '';
-      renderActiveFilters();
-      render();
-    };
-  });
-  document.getElementById('filters-toggle').classList.toggle('on', anyFilter());
+let leaguesByClass = new Map();
+
+/** Conference options for the chosen classification, or every conference grouped by classification. */
+function renderConferences() {
+  const sel = document.getElementById('league');
+  const cls = val('class');
+  const keep = sel.value;
+  const opts = (c, set) => [...set].sort().map((l) =>
+    `<option value="${esc(leagueKey(c, l))}">${esc(leagueLabel(c, l))}</option>`).join('');
+  sel.innerHTML = '<option value="">All conferences</option>' + (cls && leaguesByClass.has(cls)
+    ? opts(cls, leaguesByClass.get(cls))
+    : [...leaguesByClass.entries()].sort().map(([c, set]) =>
+      `<optgroup label="${esc(c)}">${opts(c, set)}</optgroup>`).join(''));
+  // A conference from another classification no longer applies.
+  sel.value = [...sel.options].some((o) => o.value === keep) ? keep : '';
 }
 
 // ---------------------------------------------------------------- boot
@@ -241,20 +230,16 @@ async function boot() {
   // Text search listens on input only. Binding change as well means clicking a
   // result blurs the box, fires change, re-renders the slate, and removes the
   // link under the cursor before the click lands — so nothing navigates.
-  const refresh = () => { renderActiveFilters(); render(); };
+  const refresh = () => render();
   document.getElementById('q').oninput = refresh;
-  for (const id of ['gender', 'class', 'league']) {
+  for (const id of ['gender', 'league']) {
     document.getElementById(id).onchange = refresh;
   }
+  document.getElementById('class').onchange = () => { renderConferences(); render(); };
   document.getElementById('drawer-clear').onclick = () => {
     F.forEach((id) => { document.getElementById(id).value = ''; });
-    renderActiveFilters();
+    renderConferences();
     render();
-  };
-  const toggle = document.getElementById('filters-toggle');
-  toggle.onclick = () => {
-    const d = document.getElementById('drawer');
-    d.hidden = !d.hidden;
   };
 
   document.getElementById('prev').onclick = () => step(1);
@@ -275,7 +260,7 @@ async function loadYear(year) {
 
   const classes = [...new Set(index.teams.map((t) => t.classification).filter(Boolean))].sort();
   document.getElementById('class').innerHTML =
-    '<option value="">All</option>' + classes.map((c) => `<option>${esc(c)}</option>`).join('');
+    '<option value="">All classifications</option>' + classes.map((c) => `<option>${esc(c)}</option>`).join('');
 
   byLeague = new Map();
   const leagues = new Map();
@@ -285,12 +270,8 @@ async function loadYear(year) {
     if (!leagues.has(t.classification)) leagues.set(t.classification, new Set());
     leagues.get(t.classification).add(t.league);
   }
-  document.getElementById('league').innerHTML = '<option value="">All</option>'
-    + [...leagues.entries()].sort().map(([cls, set]) =>
-      `<optgroup label="${esc(cls)}">`
-      + [...set].sort().map((l) =>
-        `<option value="${esc(leagueKey(cls, l))}">${esc(leagueLabel(cls, l))}</option>`).join('')
-      + '</optgroup>').join('');
+  leaguesByClass = leagues;
+  renderConferences();
 
   // The strip runs oldest to newest so it reads like a calendar, even though
   // the index is newest first.
