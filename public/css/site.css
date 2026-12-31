@@ -115,10 +115,16 @@ License: 	The WebFont(s) listed in this document must follow the YouWorkForThem
   --warn: #7a4700;
   --warn-wash: #fff1d6;
   --card: #fff;
-  --blue: #141d40;
-  --gold: var(--ink);
-  --silver: var(--ink);
-  --bronze: var(--ink);
+  /* Data colors on the rankings: classification labels, Power Index, high and
+     low values, and the top three. They carry meaning, so they stay. */
+  --blue: #0d6efd;
+  --purple: #6f42c1;
+  --teal: #0b6b62;
+  --good: #146c43;
+  --good-wash: #e8f5ee;
+  --gold: #d99a00;
+  --silver: #6c757d;
+  --bronze: #b5651d;
 
   /* Type. Display (step-4), h1, h2, h3, body, small. Every piece of text uses
      one of these; weights are 400, 600 and 700. */
@@ -328,6 +334,11 @@ p { margin: 0 0 var(--s-4); max-width: var(--measure); }
 .page-article .prose, .page-print { max-width: 46rem; }
 .page-head { padding-block: var(--s-5) var(--s-4); }
 .page-head h1 { margin: 0; }
+/* The rankings carry their own name, set in Margo and Marcel with the ball. */
+.opi-head { padding-block: var(--s-4) var(--s-2); }
+.opi { display: inline-flex; align-items: center; gap: 0.45em; font-family: 'Margo and Marcel', var(--font); font-weight: 500; font-size: var(--step-2); letter-spacing: 0.04em; line-height: 1.1; }
+.opi::before { content: ""; flex: none; width: 1.5em; height: 1.5em; border-radius: 5px; background: url('../icons/site-touch-icon.png') center / contain no-repeat; }
+.opi.plain::before { display: none; }
 .page-head .t-lede, .page-head p { margin: var(--s-2) 0 0; }
 .back { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--step--1); }
 
@@ -371,10 +382,9 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); outline
 .th-sort { display: inline-flex; align-items: center; justify-content: inherit; gap: 0.3em; width: 100%; min-height: 40px; padding: 0 var(--s-3); border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .num .th-sort { justify-content: flex-end; }
 .th-sort:hover { color: var(--accent-dark); text-decoration: underline; }
-/* A column that sorts has a dotted underline; the one in use has a solid line.
-   The page says which column and direction in words above the table. */
-.th-sort { text-decoration: underline dotted 1px; text-underline-offset: 0.3em; }
-[aria-sort="descending"] .th-sort, [aria-sort="ascending"] .th-sort { color: var(--ink); text-decoration: underline solid 2px; }
+.th-sort::after { content: "\2195"; color: var(--edge); font-size: 0.85em; }
+[aria-sort="descending"] .th-sort::after { content: "\2193"; color: var(--accent); }
+[aria-sort="ascending"] .th-sort::after { content: "\2191"; color: var(--accent); }
 .table .num, .num { text-align: right; font-variant-numeric: tabular-nums; }
 .table .mid { text-align: center; }
 
@@ -385,7 +395,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); outline
 .facts dd { margin: 0; font-size: var(--step-2); line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: var(--step--1); font-weight: 600; line-height: 1.6; white-space: nowrap; background: var(--line-soft); color: var(--ink-2); }
-.tag.ok { background: var(--accent-wash); color: var(--accent-dark); }
+.tag.ok { background: var(--good-wash); color: var(--good); }
 /* A short explanation that opens above its label on hover, keyboard focus or tap.
    <span class="tip" tabindex="0" data-tip="...">Label</span> */
 .tip { position: relative; cursor: help; border-bottom: 1px dotted currentColor; }
@@ -414,7 +424,9 @@ select:focus, input:focus, textarea:focus { border-color: var(--accent); outline
 .tip-box.bar { left: var(--s-4); right: var(--s-4); bottom: var(--s-4); max-width: none; }
 
 /* Classification labels keep one color each across the site. */
-.tag[class*=" class-"] { padding: 0; background: none; color: var(--muted); font-weight: 400; }
+.tag.class-6a { background: var(--blue); color: #fff; }
+.tag.class-5a { background: var(--purple); color: #fff; }
+.tag.class-4a { background: var(--teal); color: #fff; }
 .tag.warn { background: var(--warn-wash); color: var(--warn); }
 .tag.error { background: #f9dfe2; color: #a3222f; }
 

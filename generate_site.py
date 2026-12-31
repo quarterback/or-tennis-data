@@ -2141,16 +2141,28 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .tab-content.active {{ display: block; }}
   .tabs {{ margin-bottom: var(--s-2); }}
 
-  #minMatchesFilter {{ width: 6rem; }}
+  /* Filters: one compact bar, label beside each control */
+  .controls {{ align-items: center; gap: var(--s-2) var(--s-4); margin: var(--s-3) 0; }}
+  .controls > label, .ctl-group {{ flex-direction: row; align-items: center; gap: var(--s-2); color: var(--muted); }}
+  .controls select, .controls input {{ height: 2rem; min-height: 0; padding-block: 0; font-size: var(--step--1); }}
+  .controls select {{ min-width: 4.5rem; }}
+  #searchBox {{ width: 9rem; }}
+  #minMatchesFilter {{ width: 4.5rem; }}
+  .ctl-group {{ display: flex; }}
+  .ctl-label {{ font-size: var(--step--1); font-weight: 600; color: var(--muted); }}
+  .sort-toggle {{ display: flex; gap: var(--s-1); }}
+  .sort-toggle .btn {{ min-height: 2rem; padding-block: 0; font-size: var(--step--1); }}
+  .sort-toggle .btn.active {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+  @media (max-width: 39.99rem) {{
+    .controls > label {{ flex: 1 1 9rem; flex-direction: column; align-items: stretch; gap: var(--s-1); }}
+    .controls > .ctl-group {{ flex: 1 1 100%; }}
+    .controls select, #searchBox, #minMatchesFilter {{ width: 100%; }}
+  }}
 
   /* Table cells */
   #rankingsTable tbody tr {{ cursor: pointer; }}
   #rankingsTable tbody td {{ background: #fff; }}
-  #rankingsTable tbody td:nth-child(2) {{ white-space: nowrap; }}
-  .row-more {{ width: 1.5rem; height: 1.5rem; margin-right: 2px; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--step--1); cursor: pointer; }}
-  tr.shown .row-more {{ color: var(--accent-dark); }}
-  .school-name a {{ color: var(--ink); text-decoration: none; }}
-  .school-name a:hover {{ text-decoration: underline; }}
+  #rankingsTable tbody tr.odd td {{ background: var(--paper); }}
   #rankingsTable tbody tr:hover td {{ background: var(--accent-wash); }}
   #rankingsTable tbody tr.shown td {{ background: var(--accent-wash); }}
   .table abbr {{ text-decoration: none; cursor: help; }}
@@ -2161,6 +2173,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   #rankingsTable {{ font-size: 0.875rem; }}
   #rankingsTable th, #rankingsTable td {{ padding: 6px var(--s-2); vertical-align: middle; }}
   .school-name {{ font-weight: 600; white-space: nowrap; }}
+  .school-name a {{ color: var(--ink); text-decoration: none; }}
+  .school-name a:hover {{ text-decoration: underline; }}
+  #rankingsTable tbody tr:focus-visible {{ outline: 3px solid var(--ring); outline-offset: -3px; }}
   .rank-1, .rank-2, .rank-3 {{ font-weight: 700; }}
   .rank-1 {{ color: var(--gold); }}
   .rank-2 {{ color: var(--silver); }}
@@ -2173,9 +2188,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   #rankingsTable th.osaa-group {{ color: var(--muted); font-weight: 600; text-align: center; border-bottom: 0; padding-bottom: 0; cursor: default; }}
   #rankingsTable th.osaa-col {{ font-weight: 600; padding-top: 2px; }}
   .power-index {{ font-weight: 600; color: var(--blue); }}
-  .apr-high {{ font-weight: 600; }}
+  .apr-high {{ color: var(--good); font-weight: 600; }}
   .apr-mid {{ color: var(--ink-2); }}
-  .apr-low {{ color: #a3222f; }}
+  .apr-low {{ color: #b02a37; }}
   .league-name {{ color: var(--muted); white-space: nowrap; }}
   #rankingsTable td.t-num, #rankingsTable td.h2h {{ white-space: nowrap; }}
 
@@ -2188,7 +2203,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
     box-shadow: 0 2px 8px rgba(0,0,0,.08);
   }}
   .h2h-tooltip:hover .h2h-content, .h2h-tooltip:focus-within .h2h-content {{ display: block; }}
-  .h2h-boost {{ margin-left: var(--s-1); cursor: help; font-size: var(--step--1); font-weight: 600; }}
+  .h2h-boost {{ margin-left: var(--s-1); cursor: help; }}
 
   /* Row expansion: win percentage at each flight */
   tr.flight-detail-row > td {{ background: var(--paper); padding: var(--s-3) var(--s-4); }}
@@ -2201,9 +2216,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   }}
   .flight-stat-label {{ font-size: var(--step--1); color: var(--muted); }}
   .flight-stat-value {{ font-weight: 700; font-variant-numeric: tabular-nums; }}
-  .flight-stat-value.high {{ color: var(--accent-dark); }}
+  .flight-stat-value.high {{ color: var(--good); }}
   .flight-stat-value.mid {{ color: var(--ink-2); }}
-  .flight-stat-value.low {{ color: #a3222f; }}
+  .flight-stat-value.low {{ color: #b02a37; }}
   .flight-divider {{ width: 1px; align-self: stretch; background: var(--line); margin: 0 var(--s-1); }}
 
   /* DataTables pieces */
@@ -2212,8 +2227,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .dt-top {{ margin: var(--s-2) 0; }}
   .dataTables_processing {{ display: none !important; }}
   .table th.sorting, .table th.sorting_asc, .table th.sorting_desc {{ cursor: pointer; }}
-  .table th.sorting, .table th.sorting_asc, .table th.sorting_desc {{ text-decoration: underline dotted 1px; text-underline-offset: 0.3em; }}
-  .table th.sorting_asc, .table th.sorting_desc {{ color: var(--ink); text-decoration: underline solid 2px; }}
+  .table th.sorting_asc::after {{ content: " \\2191"; color: var(--accent); }}
+  .table th.sorting_desc::after {{ content: " \\2193"; color: var(--accent); }}
   .dataTables_paginate {{ display: flex; flex-wrap: wrap; gap: var(--s-1); }}
   .dataTables_paginate span {{ display: contents; }}
   .dataTables_paginate .paginate_button {{
@@ -2235,7 +2250,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 <script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-data">
-    <div class="page-head"><h1>Rankings</h1></div>
+    <div class="page-head opi-head"><h1 class="opi">Oregon Tennis Power Index</h1></div>
 
     <!-- Shown only with ?view=analysis or the league analysis link. -->
     <div class="tabs" id="pageTabs" hidden>
@@ -2245,8 +2260,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
     <!-- Rankings Tab -->
     <section id="rankings-tab" class="tab-content active" aria-label="Rankings">
-        <div class="toolbar">
-            <label>Season
+        <div class="controls">
+            <label>Year
                 <select id="yearFilter">
                     {chr(10).join(f'<option value="{y}">{y}</option>' for y in years)}
                 </select>
@@ -2256,24 +2271,32 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     {chr(10).join(f'<option value="{g}">{g}</option>' for g in genders)}
                 </select>
             </label>
-            <label>Classification
+            <label>Class
                 <select id="classFilter">
-                    <option value="">All classes</option>
+                    <option value="">All</option>
                     {chr(10).join(f'<option value="{c}">{c}</option>' for c in classifications)}
                 </select>
             </label>
-            <label>Conference
+            <label>League
                 <select id="leagueFilter">
-                    <option value="">All conferences</option>
+                    <option value="">All</option>
                     {chr(10).join(f'<option value="{l}">{l}</option>' for l in leagues)}
                 </select>
             </label>
-            <label class="find">School
-                <input type="search" id="searchBox" autocomplete="off">
+            <label>Search
+                <input type="text" id="searchBox" placeholder="School name">
             </label>
             <label>Minimum matches
                 <input type="number" id="minMatchesFilter" value="3" min="0" max="20">
             </label>
+            <div class="ctl-group" role="group" aria-labelledby="sortByLabel">
+                <span class="ctl-label" id="sortByLabel">Sort by</span>
+                <div class="sort-toggle">
+                    <button type="button" class="btn sm active" id="sortRank" aria-pressed="true">Rank</button>
+                    <button type="button" class="btn sm" id="sortPowerIndex" aria-pressed="false">Power Index</button>
+                    <button type="button" class="btn sm" id="sortAPR" aria-pressed="false">APR</button>
+                </div>
+            </div>
         </div>
 
         <table id="rankingsTable" class="table">
@@ -2285,9 +2308,9 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <th rowspan="2"><span class="tip" id="piTip" tabindex="0" data-tip="{html_escape(power_index_formula(years[0])['tip'])}">Power Index</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Adjusted Power Rating. It combines a team's winning percentage (25%), its opponents' (50%) and their opponents' (25%).">APR</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
-                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">Conference</span></th>
+                    <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">League</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
-                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. “Up” means the team moved up for beating one of them.">Head-to-head</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Our best guess at how strong the team is right now. Early in the season it leans on last season's rating, which counts like three duals and fades as the team plays more. It doesn't change Power rank or seeding.">Projected rank</span></th>
                     <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="How the OSAA's method rates each team. These numbers don't change this site's ranks.">OSAA rank</span></th>
@@ -2520,6 +2543,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             table = $('#rankingsTable').DataTable({{
                 data: rankings,
                 autoWidth: false,  // let the columns size to their content
+                createdRow: (tr) => {{ tr.tabIndex = 0; tr.setAttribute('aria-expanded', 'false'); }},
                 columns: [
                     {{
                         data: 'rank',
@@ -2544,7 +2568,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             if (t !== 'display') return d;
                             const c = row.classification;
                             const tag = c ? ` <span class="tag class-${{c.slice(0, 2).toLowerCase()}}">${{c}}</span>` : '';
-                            return `<button type="button" class="row-more" aria-expanded="false" aria-label="Flight results, ${{d}}">+</button><span class="school-name"><a href="/team.html?y=${{row.year}}&amp;s=${{row.school_id}}&amp;g=${{row.gender.toLowerCase()}}">${{d}}</a></span>${{tag}}`;
+                            return `<span class="school-name"><a href="/team.html?y=${{row.year}}&amp;s=${{row.school_id}}&amp;g=${{row.gender.toLowerCase()}}">${{d}}</a></span>${{tag}}`;
                         }}
                     }},
                     {{
@@ -2622,7 +2646,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                                 return `${{h.opponent_name}}: ${{h.wins}}-${{h.losses}}${{tieStr}}`;
                             }}).join('<br>');
 
-                            // “Up” marks a rank moved by a head-to-head win; its tooltip
+                            // 🪢 marks a rank moved by a head-to-head win; its tooltip
                             // says why, in the terms methodology.html uses.
                             let boostBadge = '';
                             if (row.h2h_boosted) {{
@@ -2635,7 +2659,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                                     : row.h2h_boost_reason === 'Both'
                                     ? 'Moved up for head-to-head wins over a nearby league rival and over the team ranked just above it statewide.'
                                     : 'Moved up for a head-to-head win.';
-                                boostBadge = `<span class="h2h-boost" role="img" aria-label="${{why}}" title="${{why}}">Up</span>`;
+                                boostBadge = `<span class="h2h-boost" role="img" aria-label="${{why}}" title="${{why}}">🪢</span>`;
                             }}
 
                             // Format record with ties if present
@@ -2701,20 +2725,42 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 pageLength: 50,
                 lengthMenu: [[25, 50, 100, -1], [25, 50, 100, "All"]],
                 // Same pieces as 'lrtip'; the table scrolls inside .scroll on phones.
-                dom: '<"dt-top"i>r<"tablebox"t><"dt-bottom"lp>',
+                dom: '<"dt-top"l>r<"scroll"t><"dt-bottom"ip>',
                 language: {{
                     lengthMenu: 'Show _MENU_ teams',
+                    info: '_START_ to _END_ of _TOTAL_ teams',
                     infoEmpty: 'No teams',
                     infoFiltered: '',
-                    zeroRecords: 'No teams match these filters. Try another classification or conference.'
-                }},
-                // The count, then the column and direction in words.
-                infoCallback: (settings, start, end, max, total) => {{
-                    const [col, dir] = settings.aaSorting[0] || [0, 'asc'];
-                    const name = settings.aoColumns[col].nTh.textContent.trim();
-                    const how = [1, 6].includes(col) ? (dir === 'asc' ? 'A to Z' : 'Z to A') : [0, 2, 10, 11].includes(col) ? (dir === 'asc' ? 'best first' : 'worst first') : (dir === 'asc' ? 'lowest first' : 'highest first');
-                    return total ? `${{total}} teams. Sorted by ${{name}}, ${{how}}.` : 'No teams';
+                    zeroRecords: 'No teams match these filters.'
                 }}
+            }});
+
+            // Keep aria-pressed in step with the sort buttons' active class.
+            function syncSortPressed() {{
+                $('.sort-toggle .btn').each(function() {{
+                    this.setAttribute('aria-pressed', $(this).hasClass('active') ? 'true' : 'false');
+                }});
+            }}
+            // Delegated, so it runs after the sort handlers below.
+            $(document).on('click', '#sortRank, #sortPowerIndex, #sortAPR', syncSortPressed);
+
+            // Sort toggle buttons
+            $('#sortRank').on('click', function() {{
+                $(this).addClass('active');
+                $('#sortPowerIndex, #sortAPR').removeClass('active');
+                table.order([[0, 'asc']]).draw();  // State Rank is column 0
+            }});
+
+            $('#sortPowerIndex').on('click', function() {{
+                $(this).addClass('active');
+                $('#sortRank, #sortAPR').removeClass('active');
+                table.order([[3, 'desc']]).draw();  // Power Index is column 3
+            }});
+
+            $('#sortAPR').on('click', function() {{
+                $(this).addClass('active');
+                $('#sortRank, #sortPowerIndex').removeClass('active');
+                table.order([[4, 'desc']]).draw();  // APR is column 4
             }});
 
             // Filtering
@@ -2735,16 +2781,16 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 return true;
             }});
 
-            // The conference menu lists only conferences in the chosen season and class.
+            // The league menu lists only leagues in the chosen season and class.
             function syncLeagues() {{
                 const [y, g, c, now] = ['#yearFilter', '#genderFilter', '#classFilter', '#leagueFilter'].map(s => $(s).val());
                 const list = [...new Set(rankings.filter(r => r.year == y && r.gender === g && (!c || r.classification === c)).map(r => r.league).filter(Boolean))].sort();
-                $('#leagueFilter').html('<option value="">All conferences</option>' + list.map(l => `<option>${{l}}</option>`).join('')).val(list.includes(now) ? now : '');
+                $('#leagueFilter').html('<option value="">All</option>' + list.map(l => `<option>${{l}}</option>`).join('')).val(list.includes(now) ? now : '');
             }}
             $('#yearFilter, #genderFilter, #classFilter').on('change', syncLeagues);
 
             $('#yearFilter, #genderFilter, #classFilter, #leagueFilter, #minMatchesFilter').on('change', () => table.draw());
-            $('#searchBox').on('input', function() {{ table.search(this.value).draw(); }});
+            $('#searchBox').on('keyup', function() {{ table.search(this.value).draw(); }});
 
             // The Power Index formula differs by season; keep its description in step.
             const PI_FORMULA = {json.dumps({str(y): power_index_formula(y) for y in years})};
@@ -2810,8 +2856,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 return html;
             }}
 
-            $('#rankingsTable tbody').on('click', 'tr', function(e) {{
-                if (e.target.closest('a')) return;
+            $('#rankingsTable tbody').on('click keydown', 'tr', function(e) {{
+                if (e.target.closest('a') || (e.type === 'keydown' && e.key !== 'Enter')) return;
                 const tr = $(this);
                 const row = table.row(tr);
 
@@ -2819,11 +2865,11 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
 
                 if (row.child.isShown()) {{
                     row.child.hide();
-                    tr.removeClass('shown').find('.row-more').text('+').attr('aria-expanded', 'false');
+                    tr.removeClass('shown').attr('aria-expanded', 'false');
                 }} else {{
                     row.child(formatFlightBreakdown(row.data())).show();
                     row.child().addClass('flight-detail-row');
-                    tr.addClass('shown').find('.row-more').text('−').attr('aria-expanded', 'true');
+                    tr.addClass('shown').attr('aria-expanded', 'true');
                 }}
             }});
 
@@ -2934,7 +2980,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     let h2hIndicator = '';
                     let h2hTitle = '';
                     if (team.h2h_boosted && (team.h2h_boost_reason === 'League' || team.h2h_boost_reason === 'Both')) {{
-                        h2hIndicator = ' (moved up)';
+                        h2hIndicator = ' 🪢';
                         h2hTitle = 'Moved up for beating a league rival within two spots of it in the league standings.';
                     }}
 
@@ -3638,7 +3684,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 html += `
                     <div class="alert alert-info mt-2">
                         <strong>🏠 OSAA Home Game Adjustments:</strong><br>
-                        ${{adjustedSeeds.map(a => `No. ${{a.from}} to No. ${{a.to}}: ${{a.team}}`).join('<br>')}}
+                        ${{adjustedSeeds.map(a => `#${{a.from}} → #${{a.to}}: ${{a.team}}`).join('<br>')}}
                     </div>
                 `;
             }}
@@ -3749,7 +3795,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             <span class="matchup-seed">#${{i + 1}}</span>
                             <strong>${{byeTeam.school_name}}</strong>
                             <span class="badge bg-secondary ms-1">BYE</span>
-                            <span class="text-muted mx-2">Quarterfinal vs.</span>
+                            <span class="text-muted mx-2">→ QF vs</span>
                             <span class="text-muted">
                                 ${{chalkOpponent ? `#${{chalkOpponent.seed}} ${{chalkOpponent.team?.school_name}}` : '?'}}
                                 <small>(if chalk)</small>

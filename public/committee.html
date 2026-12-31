@@ -289,7 +289,7 @@ function render() {
   // tiebreakers move teams in the official table — so both are shown rather than
   // letting them look like the same number disagreeing with itself.
   document.getElementById('boardnote').textContent =
-    `Sorted by ${sortKey === 'owp' ? "opponents' winning percentage" : 'Power Index'}, highest first`;
+    `Sorted by ${sortKey === 'owp' ? "opponents' winning percentage" : 'Power Index'}`;
 
   document.querySelectorAll('.js-pick').forEach((cb) => {
     cb.onclick = (e) => {

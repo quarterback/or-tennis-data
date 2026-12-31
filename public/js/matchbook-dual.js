@@ -223,7 +223,7 @@ function card(i) {
     const cellsHtml = [...Array(n).keys()].map((j) => setCell(i, s, j)).join('');
     return (
       '<tr class="' + (won ? 'mb-won' : '') + (k ? ' mb-bottom' : '') + '">' +
-      '<th scope="row" class="mb-name"><span>' +
+      '<th scope="row" class="mb-name"><span><span class="mb-tri" aria-hidden="true"></span>' +
       '<span class="mb-abbr">' + esc(code(titles[s])) + '</span>' +
       '<span class="mb-nm">' + who + '</span>' +
       (won ? '<span class="mb-sr">, winner</span>' : '') + '</span></th>' + cellsHtml + '</tr>'

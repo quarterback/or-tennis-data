@@ -30,6 +30,7 @@
   .datebar button:hover:not(:disabled) { background: var(--accent-wash); }
   .datebar button:disabled { opacity: .45; cursor: default; }
   
+  .datebar .arrow { width: 40px; padding: 0; font-size: var(--step-1); }
   .days { display: flex; gap: 0; }
   .days button { min-width: 4.6rem; margin-left: -1px; border-radius: 0; font-variant-numeric: tabular-nums; }
   .days button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; } .days button:last-child { border-radius: 0 6px 6px 0; }
@@ -76,11 +77,11 @@
 
   @media (max-width: 63.99rem) { .days .far2 { display: none; } }
   @media (max-width: 45rem) {
-    .datebar { gap: var(--s-2); } .datebar > button, .datebar .extra button { padding: 0 var(--s-2); } .datebar .cal svg { display: none; }
-    .datebar button { min-height: 44px; }
+    .datebar { display: grid; grid-template-columns: 44px 1fr 44px; }
+    .datebar button { min-height: 44px; } .datebar .arrow { width: 44px; }
     .days button { flex: 1; min-width: 0; padding: 0 var(--s-1); } .days .far1 { display: none; }
-    .days { order: -1; width: 100%; } .datebar > button { flex: 1; }
-    .datebar .extra { flex: 2; } .datebar .extra > * { flex: 1 1 auto; } .datebar .cal { white-space: nowrap; } .datebar .cal { width: 100%; justify-content: center; }
+    .datebar #next { grid-column: 3; grid-row: 1; } .days { grid-column: 2; grid-row: 1; }
+    .datebar .extra { grid-column: 1 / -1; display: flex; gap: var(--s-2); } .datebar .extra > * { flex: 1; } .datebar .cal { width: 100%; justify-content: center; }
     .calpop { left: auto; right: 0; } .datebar .cal-grid .day.has, .cal-grid .day, .cal-grid .pad { height: 40px; min-height: 40px; }
     .calpop { width: min(20rem, calc(100vw - 2rem)); }
   }
@@ -97,9 +98,9 @@
   </div>
 
   <div class="datebar" role="group" aria-label="Date">
-    <button type="button" class="step" id="prev">Previous<span class="sr-only"> match day</span></button>
+    <button type="button" class="arrow" id="prev" aria-label="Previous match day">&lsaquo;</button>
     <div class="days" id="days"></div>
-    <button type="button" class="step" id="next">Next<span class="sr-only"> match day</span></button>
+    <button type="button" class="arrow" id="next" aria-label="Next match day">&rsaquo;</button>
     <div class="extra">
       <button type="button" id="today">Today</button>
       <div class="calwrap">
@@ -112,9 +113,9 @@
         </button>
         <div class="calpop" id="calpop" role="group" aria-label="Calendar of match days" hidden>
           <div class="cal-head">
-            <button type="button" id="cal-prev" class="sm">Previous<span class="sr-only"> month</span></button>
+            <button type="button" id="cal-prev" class="sm" aria-label="Previous month">&lsaquo;</button>
             <span id="cal-title" aria-live="polite"></span>
-            <button type="button" id="cal-next" class="sm">Next<span class="sr-only"> month</span></button>
+            <button type="button" id="cal-next" class="sm" aria-label="Next month">&rsaquo;</button>
           </div>
           <div class="cal-grid" id="cal-grid"></div>
           <div class="cal-foot"><button type="button" id="cal-latest" class="sm">Latest results</button></div>

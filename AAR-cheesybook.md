@@ -3,7 +3,7 @@
 **What this is:** the reporting and reading side of oregontennis.org, built as
 its own product. Coaches enter their dual matches; scoreboard, team pages,
 player cards and the selection board are all built from what they enter, folded
-in over the scraped feed. [Open it](cheesybook.html)
+in over the scraped feed. [Open it →](cheesybook.html)
 
 ---
 

@@ -852,7 +852,7 @@ function renderCheck() {
   document.getElementById('avail-list').innerHTML = workingOrder.map((pid, i) => {
     const p = playerByPid(pid); if (!p) return '';
     const gone = absent.has(pid), r = ranks.get(pid);
-    const moved = !gone && r !== i + 1 ? ` <span class="dr">moves to No. ${r}</span>` : '';
+    const moved = !gone && r !== i + 1 ? ` <span class="dr">→ No. ${r}</span>` : '';
     return `<label><span class="lr">No. ${i+1}</span><input type="checkbox" data-pid="${pid}"${gone?' checked':''}>` +
       `<span class="${gone?'gone':''}">${escapeHtml(p.name)}</span>${gone?' <span class="t-small t-muted">Absent</span>':''}${moved}</label>`;
   }).join('');

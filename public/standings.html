@@ -141,7 +141,7 @@ async function render() {
     $('act').onclick = () => $('clear').onclick();
     return;
   }
-  $('count').innerHTML = `<strong>${shown.length}</strong> ${shown.length === 1 ? 'conference' : 'conferences'}, <strong>${shown.reduce((n, [, ts]) => n + ts.length, 0)}</strong> teams. Sorted by ${by} record, best first.`;
+  $('count').innerHTML = `<strong>${shown.length}</strong> ${shown.length === 1 ? 'conference' : 'conferences'}, <strong>${shown.reduce((n, [, ts]) => n + ts.length, 0)}</strong> teams`;
   const th = (key, label) => `<th scope="col" class="num rec sortable-col"${by === key ? ' aria-sort="descending"' : ''}><button type="button" class="th-sort" data-sort="${key}">${label}</button></th>`;
   $('list').innerHTML = shown.map(([, ts]) => `<section class="lg">
     <h2>${esc(ts[0].confLabel)} <small>${esc(ts[0].classification)} ${ts[0].gender.toLowerCase()}</small></h2>

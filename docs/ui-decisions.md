@@ -20,7 +20,13 @@ In place, awaiting review
 
 In place, awaiting review
 - Navy and orange stay as the brand. No generated palette or fonts.
+- The data colors, icons and arrows on the rankings carry meaning. Keep them.
+- Margo and Marcel sets the rankings titles.
 - Seven text sizes, set in `public/css/site.css`. Small text is 14px. The
   tiebreak superscript is 12px.
-- Indigo, purple, gold, silver and bronze are gone.
-- No arrow glyphs. Controls and sort order are written in words.
+
+Rejected
+- Replacing arrows and icons with words, on any page.
+- A sentence above a table that says how it is sorted.
+- Dotted underlines on sortable headers.
+- Removing the classification, top three and value colors from the rankings.

@@ -83,6 +83,8 @@
 .mb-flight .mb-set { width: 40px; min-width: 40px; height: var(--row-flight); text-align: center; padding: 0; font: 400 var(--step-0)/1.3 var(--font-sans); white-space: nowrap; }
 .mb-flight .mb-won td, .mb-flight .mb-won th { background: var(--winner-row); font-weight: 700; }
 .mb-flight .mb-bottom td, .mb-flight .mb-bottom th { border-top: 1px solid var(--line); }
+.mb-flight .mb-tri { flex: none; width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 6px solid transparent; }
+.mb-flight .mb-won .mb-tri { border-left-color: var(--link); }
 .mb-flight sup { font-size: 0.75rem; line-height: 0; vertical-align: super; margin-left: 1px; font-weight: 400; color: var(--muted); }
 .mb-flight .mb-uf { font: 600 var(--step--1)/1 var(--font-sans); color: var(--muted); }
 .mb-slot { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border: 1px dashed var(--warn); border-radius: var(--radius-sm); background: var(--tint); color: var(--warn); font: 600 var(--step--1)/1 var(--font-sans); white-space: nowrap; }

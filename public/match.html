@@ -34,7 +34,7 @@
 <main class="wrap page-profile">
   <div id="loading" class="empty">Loading…</div>
   <div id="content" style="display:none">
-    <a class="back" id="back" href="scoreboard.html">Back to scoreboard</a>
+    <a class="back" id="back" href="scoreboard.html">&larr; Scoreboard</a>
     <div class="dual-final" id="head"></div>
     <div class="tennis-grid" id="card"></div>
   </div>
@@ -131,7 +131,7 @@ async function boot() {
   if (fromTeam) {
     const back = document.getElementById('back');
     back.href = teamHref(fromTeam, fromGender || d.gender);
-    back.textContent = 'Back to team schedule';
+    back.textContent = '← Team schedule';
   }
 
   const kind = d.postseason ? 'postseason' : d.conference
