@@ -1,24 +1,61 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Matchbook</title>
-    <link rel="stylesheet" href="css/score-grid.css" />
-    <script type="module" src="js/score-grid.js"></script>
-  </head>
-  <body data-grid>
-    <div id="signin" style="display: none"></div>
-    <header id="bar" hidden>
-      <button id="matches" aria-controls="drawer" aria-label="Matches">Matches</button>
-      <h1 id="matchup"></h1>
-      <button id="fixture" aria-controls="drawer"></button>
-      <button id="inspect" aria-controls="drawer" aria-keyshortcuts="F4">Flight</button>
-      <button id="post" hidden></button>
-    </header>
-    <main id="sheet"></main>
-    <aside id="drawer" hidden></aside>
-    <div id="choices" role="listbox" hidden></div>
-    <div id="fault" role="alert" hidden></div>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Match — Matchbook</title>
+<meta name="description" content="Match recordkeeping for Oregon high school tennis.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#171c46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Report">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="coach.webmanifest">
+<link rel="stylesheet" href="css/brand.css">
+<link rel="stylesheet" href="css/coach.css">
+<link rel="stylesheet" href="css/matchbook.css">
+<script type="module" src="js/matchbook-dual.js"></script>
+</head>
+<body class="mb-page">
+<header class="mast"></header>
+
+<main class="wrap mb-root">
+  <div class="pagehead"></div>
+  <div id="signin" style="display:none"></div>
+
+  <div id="app" hidden>
+    <nav class="mb-crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+
+    <div class="mb-total-wrap">
+      <h1 class="mb-total" id="total"></h1>
+      <p class="mb-total-meta" id="meta"></p>
+      <div class="mb-total-action" id="action"></div>
+    </div>
+
+    <div id="notice" class="mb-alert"></div>
+    <div id="fault" class="mb-alert mb-alert-loss" role="alert" hidden></div>
+
+    <div class="mb-tabs" role="tablist" aria-label="Section">
+      <button type="button" class="mb-tab" role="tab" data-tab="Singles" aria-selected="true">Singles</button>
+      <button type="button" class="mb-tab" role="tab" data-tab="Doubles" aria-selected="false">Doubles</button>
+    </div>
+
+    <div class="mb-sections">
+      <section class="mb-sec mb-on" data-sec="Singles" aria-label="Singles">
+        <h2 class="mb-section">Singles</h2>
+        <div class="mb-cards" id="singles"></div>
+      </section>
+      <section class="mb-sec" data-sec="Doubles" aria-label="Doubles">
+        <h2 class="mb-section">Doubles</h2>
+        <div class="mb-cards" id="doubles"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="flight" class="mb-dialog"></dialog>
+</main>
+</body>
 </html>

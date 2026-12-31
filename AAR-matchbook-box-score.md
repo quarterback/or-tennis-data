@@ -1,0 +1,39 @@
+# AAR: Matchbook match page as a box score
+
+Replaces the scoring grid on `public/coach-dual.html` with the box score
+design from `design/ormatchbook/`.
+
+## What was done
+
+- New `public/js/matchbook-dual.js`: the match page module. Keeps the grid's
+  data layer (worksheet cells, autosave to `/api/duals/<id>/workspace`, the
+  edit / review / approve / admin modes, the payload sent on post, the
+  schedule and discard calls) and replaces the interface: total with school
+  chips, a blocker button, Singles and Doubles as tabs on a phone and two
+  columns on a desktop, one card per flight, a flight dialog, a match details
+  dialog, an add match form when the page opens without a match.
+- New `public/css/matchbook.css`: the design system tokens and `mb-` classes
+  for the page, alongside the site masthead from `brand.css`.
+- Fonts added under `public/fonts/matchbook/`: Barlow Condensed 800 (normal
+  and italic), IBM Plex Sans variable.
+- Removed `public/js/score-grid.js` and `public/css/score-grid.css`.
+- Adding a player from the flight dialog posts to `/api/roster/<team>` and
+  rereads the roster, so the new player is selectable at once and appears on
+  the roster page.
+
+## Checks
+
+- Demo mode in a local static server: review match (away coach), draft
+  match (home coach), new match form, phone width. No script errors.
+- Saving a flight with a tiebreak shows `7⁷ 6⁵`; an even score without a
+  finish is refused in the dialog with a sentence; a half entered set is
+  refused.
+- Adding a player in the dialog reduced the blocker count and put the player
+  on the roster page; the saved flight survived a reload.
+
+## Open
+
+- The pilot backend is still not stood up (`/api/setup` reports not ready).
+- The roster page and the coach home page keep the older site styling; the
+  design system covers the match page only for now.
+- The player results panel the grid offered (F2) is not on this page.

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-30
+
+### Changed: The match page is a box score
+
+The match page shows the two schools and the total, then one card per flight
+in the layout college athletics sites use for a dual: set numbers as column
+heads, the winner's row tinted with a triangle, tiebreak points as
+superscripts, UF for an unfinished set. The coach's own team is the top line
+of every card. Tapping a card opens its dialog: the players, the games in
+each set, how it ended, a note. A player who is not on the roster can be
+added from that dialog and joins the roster when the flight is saved.
+
+One primary button sits under the total. While something is missing it
+names what: Finish 5 flights, Assign 3 slots. Pressing it opens the first
+flight that needs attention. Once nothing is missing it reads Post result or
+Approve result. The team total is calculated from the flights.
+
+Every change saves to the match's worksheet at once; the line under the
+total says Saving, Saved or Not saved. The scoring grid this replaces, its
+keyboard entry and its stylesheet are removed. Drafts saved in it still open,
+since both pages use the same worksheet cells.
+
 ## 2026-12-17
 
 ### Changed: Less repetition in Matchbook and the methodology
