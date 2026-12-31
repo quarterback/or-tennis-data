@@ -343,7 +343,7 @@ export async function requireSession(mountId = 'signin') {
       <section class="panel">
         <div class="panel-head"><h2>Coach sign-in</h2></div>
         <div class="panel-body">
-          <p>Enter your coach email. We use it only to send your sign-in link. The link works once and expires in 30 minutes.</p>
+          <p>Enter your coach email. We use it only to send your sign-in link. The link works once and expires in 15 minutes.</p>
           <label for="signin-email" class="t-strong">Email</label>
           <div class="row" style="margin-top:var(--s-1)">
             <input type="email" id="signin-email" autocomplete="email" class="grow">
