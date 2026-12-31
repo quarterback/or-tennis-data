@@ -8,7 +8,7 @@ The wordmark on every Matchbook page is now ORMatchbook, set in Barlow
 Condensed from the Oregon Matchbook design system, with the design system's
 mark beside it. Page titles, link previews and the home screen app name say
 ORMatchbook; the full name, Oregon Matchbook, is the site name in link
-previews. The Heilo wordmark and the candle mark are retired.
+previews. The lit tennis ball stays as the mark; the Heilo wordmark is retired.
 
 ### Changed: Scoreboard filters in view
 

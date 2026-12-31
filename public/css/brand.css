@@ -71,10 +71,10 @@ a { color: var(--accent-2); }
   line-height: 1; letter-spacing: 0.01em; text-decoration: none;
   display: inline-flex; align-items: center; gap: 0.3em;
 }
-/* The mark: the ball in the design system's action color on the navy masthead. */
+/* The mark: the lit tennis ball. A matchbook strikes a light. */
 .wordmark::before {
-  content: ""; flex: none; width: 1.05em; height: 1.05em;
-  background: url('../icons/ormatchbook-mark.svg') center / contain no-repeat;
+  content: ""; flex: none; width: 0.7em; height: 1.45em;
+  background: url('../icons/matchbook-mark.png') center / contain no-repeat;
 }
 .wordmark:hover { color: #fff; }
 .mast-nav { margin-left: auto; display: flex; gap: 2px; }
