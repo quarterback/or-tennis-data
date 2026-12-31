@@ -2147,7 +2147,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   #rankingsTable tbody tr {{ cursor: pointer; }}
   #rankingsTable tbody td {{ background: #fff; }}
   #rankingsTable tbody td:nth-child(2) {{ white-space: nowrap; }}
-  .row-more {{ width: 1.25rem; margin-right: 2px; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: 0.8125rem; cursor: pointer; }}
+  .row-more {{ width: 1.5rem; height: 1.5rem; margin-right: 2px; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--step--1); cursor: pointer; }}
   tr.shown .row-more {{ color: var(--accent-dark); }}
   .school-name a {{ color: var(--ink); text-decoration: none; }}
   .school-name a:hover {{ text-decoration: underline; }}
@@ -2175,7 +2175,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .power-index {{ font-weight: 600; color: var(--blue); }}
   .apr-high {{ font-weight: 600; }}
   .apr-mid {{ color: var(--ink-2); }}
-  .apr-low {{ color: #b02a37; }}
+  .apr-low {{ color: #a3222f; }}
   .league-name {{ color: var(--muted); white-space: nowrap; }}
   #rankingsTable td.t-num, #rankingsTable td.h2h {{ white-space: nowrap; }}
 
@@ -2188,7 +2188,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
     box-shadow: 0 2px 8px rgba(0,0,0,.08);
   }}
   .h2h-tooltip:hover .h2h-content, .h2h-tooltip:focus-within .h2h-content {{ display: block; }}
-  .h2h-boost {{ margin-left: var(--s-1); cursor: help; }}
+  .h2h-boost {{ margin-left: var(--s-1); cursor: help; font-size: var(--step--1); font-weight: 600; }}
 
   /* Row expansion: win percentage at each flight */
   tr.flight-detail-row > td {{ background: var(--paper); padding: var(--s-3) var(--s-4); }}
@@ -2203,7 +2203,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .flight-stat-value {{ font-weight: 700; font-variant-numeric: tabular-nums; }}
   .flight-stat-value.high {{ color: var(--accent-dark); }}
   .flight-stat-value.mid {{ color: var(--ink-2); }}
-  .flight-stat-value.low {{ color: #b02a37; }}
+  .flight-stat-value.low {{ color: #a3222f; }}
   .flight-divider {{ width: 1px; align-self: stretch; background: var(--line); margin: 0 var(--s-1); }}
 
   /* DataTables pieces */
@@ -2212,8 +2212,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
   .dt-top {{ margin: var(--s-2) 0; }}
   .dataTables_processing {{ display: none !important; }}
   .table th.sorting, .table th.sorting_asc, .table th.sorting_desc {{ cursor: pointer; }}
-  .table th.sorting_asc::after {{ content: " \\2191"; color: var(--accent); }}
-  .table th.sorting_desc::after {{ content: " \\2193"; color: var(--accent); }}
+  .table th.sorting, .table th.sorting_asc, .table th.sorting_desc {{ text-decoration: underline dotted 1px; text-underline-offset: 0.3em; }}
+  .table th.sorting_asc, .table th.sorting_desc {{ color: var(--ink); text-decoration: underline solid 2px; }}
   .dataTables_paginate {{ display: flex; flex-wrap: wrap; gap: var(--s-1); }}
   .dataTables_paginate span {{ display: contents; }}
   .dataTables_paginate .paginate_button {{
@@ -2287,7 +2287,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="Flight Quality Index. It measures results at each flight, weighted by how strong the opponent is.">FQI</span></th>
                     <th rowspan="2"><span class="tip" tabindex="0" data-tip="The team's league or special district.">Conference</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in dual matches.">Record</span></th>
-                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. 🪢 means the team moved up for beating one of them.">Head-to-head</span></th>
+                    <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Record against teams ranked nearby. “Up” means the team moved up for beating one of them.">Head-to-head</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Wins, losses and ties in league dual matches.">League record</span></th>
                     <th rowspan="2"><span class="tip end" tabindex="0" data-tip="Our best guess at how strong the team is right now. Early in the season it leans on last season's rating, which counts like three duals and fades as the team plays more. It doesn't change Power rank or seeding.">Projected rank</span></th>
                     <th colspan="3" class="osaa-group"><span class="tip end" tabindex="0" data-tip="How the OSAA's method rates each team. These numbers don't change this site's ranks.">OSAA rank</span></th>
@@ -2622,7 +2622,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                                 return `${{h.opponent_name}}: ${{h.wins}}-${{h.losses}}${{tieStr}}`;
                             }}).join('<br>');
 
-                            // 🪢 marks a rank moved by a head-to-head win; its tooltip
+                            // “Up” marks a rank moved by a head-to-head win; its tooltip
                             // says why, in the terms methodology.html uses.
                             let boostBadge = '';
                             if (row.h2h_boosted) {{
@@ -2635,7 +2635,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                                     : row.h2h_boost_reason === 'Both'
                                     ? 'Moved up for head-to-head wins over a nearby league rival and over the team ranked just above it statewide.'
                                     : 'Moved up for a head-to-head win.';
-                                boostBadge = `<span class="h2h-boost" role="img" aria-label="${{why}}" title="${{why}}">🪢</span>`;
+                                boostBadge = `<span class="h2h-boost" role="img" aria-label="${{why}}" title="${{why}}">Up</span>`;
                             }}
 
                             // Format record with ties if present
@@ -2704,10 +2704,16 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 dom: '<"dt-top"i>r<"tablebox"t><"dt-bottom"lp>',
                 language: {{
                     lengthMenu: 'Show _MENU_ teams',
-                    info: '_TOTAL_ teams',
                     infoEmpty: 'No teams',
                     infoFiltered: '',
-                    zeroRecords: 'No teams match these filters.'
+                    zeroRecords: 'No teams match these filters. Try another classification or conference.'
+                }},
+                // The count, then the column and direction in words.
+                infoCallback: (settings, start, end, max, total) => {{
+                    const [col, dir] = settings.aaSorting[0] || [0, 'asc'];
+                    const name = settings.aoColumns[col].nTh.textContent.trim();
+                    const how = [1, 6].includes(col) ? (dir === 'asc' ? 'A to Z' : 'Z to A') : [0, 2, 10, 11].includes(col) ? (dir === 'asc' ? 'best first' : 'worst first') : (dir === 'asc' ? 'lowest first' : 'highest first');
+                    return total ? `${{total}} teams. Sorted by ${{name}}, ${{how}}.` : 'No teams';
                 }}
             }});
 
@@ -2928,7 +2934,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                     let h2hIndicator = '';
                     let h2hTitle = '';
                     if (team.h2h_boosted && (team.h2h_boost_reason === 'League' || team.h2h_boost_reason === 'Both')) {{
-                        h2hIndicator = ' 🪢';
+                        h2hIndicator = ' (moved up)';
                         h2hTitle = 'Moved up for beating a league rival within two spots of it in the league standings.';
                     }}
 
@@ -3632,7 +3638,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                 html += `
                     <div class="alert alert-info mt-2">
                         <strong>🏠 OSAA Home Game Adjustments:</strong><br>
-                        ${{adjustedSeeds.map(a => `#${{a.from}} → #${{a.to}}: ${{a.team}}`).join('<br>')}}
+                        ${{adjustedSeeds.map(a => `No. ${{a.from}} to No. ${{a.to}}: ${{a.team}}`).join('<br>')}}
                     </div>
                 `;
             }}
@@ -3743,7 +3749,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             <span class="matchup-seed">#${{i + 1}}</span>
                             <strong>${{byeTeam.school_name}}</strong>
                             <span class="badge bg-secondary ms-1">BYE</span>
-                            <span class="text-muted mx-2">→ QF vs</span>
+                            <span class="text-muted mx-2">Quarterfinal vs.</span>
                             <span class="text-muted">
                                 ${{chalkOpponent ? `#${{chalkOpponent.seed}} ${{chalkOpponent.team?.school_name}}` : '?'}}
                                 <small>(if chalk)</small>
@@ -4136,8 +4142,8 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
             // Show PI qualifiers that didn't make it to state
             if (piQualifiersNotAtState.length > 0) {{
                 html += `
-                    <div class="comparison-card" style="border-left: 4px solid #343c92;">
-                        <h5 style="color: #343c92;">Teams Rewarded by Power Index (No State Presence)</h5>
+                    <div class="comparison-card" style="border-left: 4px solid #28336a;">
+                        <h5 style="color: #28336a;">Teams Rewarded by Power Index (No State Presence)</h5>
                         <p class="text-muted small">These teams would qualify for playoffs under the Power Index system but had no entries at the individual state tournament:</p>
                 `;
                 piQualifiersNotAtState.slice(0, 10).forEach(team => {{
@@ -4148,7 +4154,7 @@ def generate_html(rankings, school_data, raw_data_cache, school_info, state_resu
                             <span class="tc-name" style="font-weight: bold;">${{team.school_name}}</span>
                             <span class="tc-record">${{team.record}}</span>
                             <span class="tc-apr">PI: ${{(team.power_index || team.apr).toFixed(4)}}</span>
-                            <span style="color: #343c92;">Full roster depth, no state entries</span>
+                            <span style="color: #28336a;">Full roster depth, no state entries</span>
                         </div>
                     `;
                 }});

@@ -35,7 +35,7 @@
      css/brand.css; what is here only a lineup page needs. */
 
   /* Shading for how often a player appeared at a position: a green ramp. */
-  :root { --heat1: #eef0fb; --heat2: #ccd1ef; --heat3: #98a1dc; --heat4: #343c92; }
+  :root { --heat1: #e8ebf4; --heat2: #c9cfe2; --heat3: #97a1c4; --heat4: #28336a; }
 
   /* Wide tables scroll inside their panel instead of widening the page. */
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -852,7 +852,7 @@ function renderCheck() {
   document.getElementById('avail-list').innerHTML = workingOrder.map((pid, i) => {
     const p = playerByPid(pid); if (!p) return '';
     const gone = absent.has(pid), r = ranks.get(pid);
-    const moved = !gone && r !== i + 1 ? ` <span class="dr">→ No. ${r}</span>` : '';
+    const moved = !gone && r !== i + 1 ? ` <span class="dr">moves to No. ${r}</span>` : '';
     return `<label><span class="lr">No. ${i+1}</span><input type="checkbox" data-pid="${pid}"${gone?' checked':''}>` +
       `<span class="${gone?'gone':''}">${escapeHtml(p.name)}</span>${gone?' <span class="t-small t-muted">Absent</span>':''}${moved}</label>`;
   }).join('');

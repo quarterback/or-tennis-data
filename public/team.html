@@ -31,7 +31,7 @@
   .tabs { margin-top: var(--s-5); overflow-x: auto; scrollbar-width: none; }
   .tabs button { flex: none; white-space: nowrap; }
   .tabs button:hover { background: none; }
-  [role="tabpanel"] { margin-top: var(--s-2); }
+  .tabpane { margin-top: var(--s-2); }
 
   /* The season as a divided list: date, opponent, match type, result. */
   .sched { display: flex; flex-direction: column; }
@@ -70,10 +70,10 @@
 
   /* Where each player appeared, shaded by how often. */
   .matrix td.slot, .matrix th.slot { text-align: center; font-variant-numeric: tabular-nums; }
-  .matrix tbody tr td.h1 { background: #eef0fb; }
-  .matrix tbody tr td.h2 { background: #ccd1ef; }
-  .matrix tbody tr td.h3 { background: #98a1dc; }
-  .matrix tbody tr td.h4 { background: #343c92; color: #fff; }
+  .matrix tbody tr td.h1 { background: #e8ebf4; }
+  .matrix tbody tr td.h2 { background: #c9cfe2; }
+  .matrix tbody tr td.h3 { background: #97a1c4; }
+  .matrix tbody tr td.h4 { background: #28336a; color: #fff; }
 
   @media (max-width: 40rem) {
     .flights { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -107,11 +107,11 @@
       <button type="button" data-tab="byposition" aria-pressed="false">Flights</button>
     </div>
 
-    <section id="tab-results" role="tabpanel" aria-label="Results">
+    <section id="tab-results" class="tabpane" aria-label="Results">
       <div id="resbody" class="sched"></div>
     </section>
 
-    <section id="tab-ladder" role="tabpanel" hidden>
+    <section id="tab-ladder" class="tabpane" hidden>
       <div class="panel">
         <div class="panel-head"><h2>Ladder</h2>
           <span class="tag ok" id="laddermark" hidden></span>
@@ -128,7 +128,7 @@
       </div>
     </section>
 
-    <section id="tab-matrix" role="tabpanel" hidden>
+    <section id="tab-matrix" class="tabpane" hidden>
       <div class="panel" id="matrix-panel" style="display:none">
         <div class="panel-head"><h2>Who played where</h2></div>
         <div class="panel-body flush scroll">
@@ -140,7 +140,7 @@
       </div>
     </section>
 
-    <section id="tab-byposition" role="tabpanel" hidden>
+    <section id="tab-byposition" class="tabpane" hidden>
       <div class="panel">
         <div class="panel-head"><h2>Results by position</h2></div>
         <div class="panel-body"><dl class="flights" id="flights"></dl></div>
@@ -188,7 +188,7 @@ let year;
 
 async function boot() {
   year = await publishedSeason('committee');
-  if (!schoolId) return fail('No team chosen.');
+  if (!schoolId) return fail('This link does not name a team.');
 
   // The committee export is per classification, and a school's classification
   // is not in the URL, so find the team by walking the season's fields. There
@@ -197,7 +197,7 @@ async function boot() {
   try {
     index = await fetch(`data/committee/${year}/index.json`).then((r) => r.json());
   } catch {
-    return fail('No season data published yet.');
+    return fail('No season is published yet.');
   }
 
   // The index names each field's file, so use it rather than rebuilding the
@@ -215,14 +215,14 @@ async function boot() {
       return render(team, data);
     }
   }
-  fail('No season published for this team.');
+  fail('No season is published for this team.');
 }
 
 function fail(message) {
   document.getElementById('loading').style.display = 'none';
   const el = document.getElementById('missing');
   el.style.display = '';
-  el.textContent = message;
+  el.innerHTML = `${esc(message)} <a href="teams.html">See all teams</a>`;
 }
 
 function render(t, field) {

@@ -127,7 +127,10 @@ async function render() {
   const list = all.filter((t) => (!cls || t.classification === cls) && (!conf || t.conf === conf) && (!q || t.name.toLowerCase().includes(q)));
   $('cls').classList.toggle('set', !!cls); $('conf').classList.toggle('set', !!conf); $('q').classList.toggle('set', !!q);
   $('clear').hidden = !(cls || conf || q);
-  $('count').innerHTML = cls || conf || q ? `<strong>${list.length}</strong> of ${all.length} teams` : `<strong>${list.length}</strong> teams`;
+  const best = ['league', 'overall'].includes(sort.key);
+  const words = best ? ['worst first', 'best first'] : sort.key === 'class' ? ['smallest first', 'largest first'] : ['A to Z', 'Z to A'];
+  const sorted = `. Sorted by ${{ name: 'team', city: 'city', class: 'classification', conf: 'conference', league: 'league record', overall: 'overall record' }[sort.key]}, ${words[sort.dir > 0 ? 0 : 1]}.`;
+  $('count').innerHTML = (cls || conf || q ? `<strong>${list.length}</strong> of ${all.length} teams` : `<strong>${list.length}</strong> teams`) + (list.length ? sorted : '');
   if (!list.length) {
     $('list').innerHTML = '<div class="emptystate"><h2>No teams match these filters</h2><p>Check the spelling, or clear the filters.</p><button type="button" class="btn" id="act">Clear all filters</button></div>';
     $('act').onclick = () => $('clear').onclick();

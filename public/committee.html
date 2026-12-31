@@ -64,6 +64,9 @@
     td .js-pick { width: 26px; height: 26px; }
     #board td, #board th { padding: 10px 8px; }
   }
+  #board td a { display: inline-block; min-height: 24px; line-height: 24px; }
+  .linkbtn.sheet-btn { min-height: 28px; padding: 0; font-size: var(--step--1); font-weight: 400; }
+  td .js-pick { width: 24px; height: 24px; }
 </style>
 </head>
 <body>
@@ -77,10 +80,10 @@
 
   <div class="controls no-print">
     <label>Season <select id="year"></select></label>
-    <label>Class <select id="class"></select></label>
+    <label>Classification <select id="class"></select></label>
     <label>Gender <select id="gender"><option>Boys</option><option>Girls</option></select></label>
-    <button id="compare" disabled>Compare 0</button>
-    <button id="clear" class="no-print">Clear</button>
+    <button id="compare" disabled>Compare 0 teams</button>
+    <button id="clear" class="no-print">Clear picks</button>
     <button onclick="window.print()">Print</button>
     <a class="no-print" id="packets" href="committee-packet.html">Packets</a>
   </div>
@@ -99,13 +102,13 @@
     <div class="panel-body flush scroll">
       <table id="board">
         <thead><tr>
-          <th class="mid">#</th>
+          <th class="mid"><span class="sr-only">Order</span></th>
           <th>Team</th>
           <th class="mid">Bid</th>
           <th>Record</th>
           <th>League</th>
-          <th class="num sortable" data-k="powerIndex">Power Index<span class="arrow">▾</span></th>
-          <th class="num sortable" data-k="owp"><abbr title="Opponents' winning percentage">OWP</abbr><span class="arrow">▾</span></th>
+          <th class="num sortable" data-k="powerIndex"><button type="button" class="th-sort">Power Index</button></th>
+          <th class="num sortable" data-k="owp"><button type="button" class="th-sort" title="Opponents' winning percentage">OWP</button></th>
           <th class="mid"><abbr title="Record against the top teams in the class, as many as the field holds">Vs. top</abbr></th>
           <th>Best win</th>
           <th>Worst loss</th>
@@ -151,9 +154,12 @@ async function boot() {
   }
   document.getElementById('clear').onclick = () => { picked.clear(); render(); };
   document.getElementById('compare').onclick = renderComparison;
-  document.querySelectorAll('th.sortable').forEach((th) => {
-    th.onclick = () => { sortKey = th.dataset.k; render(); };
+  const sortHeads = document.querySelectorAll('th.sortable');
+  const markSort = () => sortHeads.forEach((th) => (th.dataset.k === sortKey ? th.setAttribute('aria-sort', 'descending') : th.removeAttribute('aria-sort')));
+  sortHeads.forEach((th) => {
+    th.querySelector('button').onclick = () => { sortKey = th.dataset.k; markSort(); render(); };
   });
+  markSort();
   await load();
 }
 
@@ -248,10 +254,11 @@ function render() {
 
     rows.push(`<tr data-id="${t.schoolId}" class="${picked.has(t.schoolId) ? 'selected' : ''}${inField ? '' : ' out'}">
       <td class="mid"><span class="rankbox">${i + 1}</span></td>
-      <td class="team js-sheet" style="cursor:pointer">
+      <td class="team">
         <span class="nm"><a href="team.html?y=${data.year}&s=${encodeURIComponent(t.schoolId)}&g=${esc(String(data.gender).toLowerCase())}">${esc(t.name)}</a></span>
         <span class="lg">${esc(t.league || '')}, class rank
-          ${t.classRank ?? 'NR'}</span>
+          ${t.classRank ?? 'not ranked'}</span>
+        <button type="button" class="linkbtn sheet-btn" aria-expanded="false" aria-controls="sheet-${t.schoolId}">Season details<span class="sr-only">, ${esc(t.name)}</span></button>
       </td>
       <td class="mid">${t.autoBid
         ? `<span class="chip aq" title="${esc(t.league)} champion: ${esc(t.autoBidBasis)}${
@@ -259,13 +266,13 @@ function render() {
           }">Auto${t.autoBidDerived ? '*' : ''}</span>`
         : (inField ? '<span class="chip quiet">At large</span>' : '')}</td>
       <td class="num">${esc(recordText(t.record))}</td>
-      <td class="num">${esc(t.leagueRecord)}</td>
+      <td class="num">${esc(recordText(t.leagueRecord))}</td>
       <td class="num">${n4(t.powerIndex)}</td>
       <td class="num">${t.owp === null || t.owp === undefined ? '—' : (Number(t.owp) * 100).toFixed(1) + '%'}</td>
       <td class="mid">${band(t.bands.field)}</td>
       <td>${res(t.bestWin)}</td>
       <td>${res(t.worstLoss)}</td>
-      <td class="mid"><input type="checkbox" class="js-pick" data-id="${t.schoolId}"
+      <td class="mid"><input type="checkbox" class="js-pick" data-id="${t.schoolId}" aria-label="Pick ${esc(t.name)}"
             ${picked.has(t.schoolId) ? 'checked' : ''}></td>
     </tr>
     <tr class="sheet" id="sheet-${t.schoolId}" style="display:none"><td colspan="11"></td></tr>`);
@@ -282,7 +289,7 @@ function render() {
   // tiebreakers move teams in the official table — so both are shown rather than
   // letting them look like the same number disagreeing with itself.
   document.getElementById('boardnote').textContent =
-    `Sorted by ${sortKey === 'owp' ? 'OWP' : 'Power Index'}`;
+    `Sorted by ${sortKey === 'owp' ? "opponents' winning percentage" : 'Power Index'}, highest first`;
 
   document.querySelectorAll('.js-pick').forEach((cb) => {
     cb.onclick = (e) => {
@@ -293,15 +300,18 @@ function render() {
       document.querySelector(`tr[data-id="${id}"]`).classList.toggle('selected', cb.checked);
     };
   });
-  document.querySelectorAll('.js-sheet').forEach((td) => {
-    td.onclick = () => toggleSheet(Number(td.closest('tr').dataset.id));
+  document.querySelectorAll('.sheet-btn').forEach((b) => {
+    b.onclick = () => {
+      toggleSheet(Number(b.closest('tr').dataset.id));
+      b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'));
+    };
   });
   updateCompareButton();
 }
 
 function updateCompareButton() {
   const b = document.getElementById('compare');
-  b.textContent = `Compare ${picked.size}`;
+  b.textContent = `Compare ${picked.size} ${picked.size === 1 ? 'team' : 'teams'}`;
   b.disabled = picked.size < 2;
   b.classList.toggle('primary', picked.size >= 2);
 }

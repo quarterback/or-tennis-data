@@ -38,10 +38,10 @@
   .gender-tab { display: none; }
   .gender-tab.active { display: block; }
   .report { max-width: 46rem; margin: var(--s-4) 0; }
-  .report h2 { margin: 0 0 var(--s-2); font-size: 1.0625rem; }
-  .report p { margin: 0; max-width: none; font-size: 0.9375rem; }
+  .report h2 { margin: 0 0 var(--s-2); font-size: var(--step-1); }
+  .report p { margin: 0; max-width: none; font-size: var(--step-0); }
   .gender-tab .controls { margin: var(--s-3) 0; }
-    .sortable { font-size: 0.875rem; }
+    .sortable { font-size: var(--step--1); }
   .sortable th, .sortable td { padding: 6px var(--s-2); }
   .rk.rank-1 { color: var(--gold); }
   .rk.rank-2 { color: var(--silver); }
@@ -77,7 +77,7 @@
 </div>
 
 <section id="boys-tab" class="gender-tab active" aria-label="Boys">
-<div class="report"><h2>Boys week 2 report</h2><p><strong>Grant</strong> (5-0) takes over the top spot in the boys composite after entering the week at No. 10. Rounding out the top of the rankings: No. 2 Lincoln (4-0), No. 3 Roseburg (6-1-1), No. 4 Caldera (5-1-1), No. 5 Crescent Valley (6-1), No. 6 Jesuit (3-0). Also inside the top 10: No. 7 McDaniel (8-0), No. 8 South Eugene (5-1), No. 9 Henley (5-0), No. 10 Newberg (7-0). <strong>Still unbeaten (12):</strong> Grant, Lincoln, Jesuit, McDaniel, Henley, Newberg, Baker, Oregon Episcopal plus 4 more. <strong>On the rise:</strong> Sprague (No. 62 → No. 23); Caldera (No. 34 → No. 4); Bend (No. 29 → No. 16). <strong>New to the top 25:</strong> No. 6 Jesuit (3-0), No. 15 Oregon Episcopal (3-0), No. 21 Summit (3-1). <strong>Classification leaders:</strong> 6A Grant (No. 1, 5-0), 5A Caldera (No. 4, 5-1-1), 4A/3A/2A/1A Henley (No. 9, 5-0). <strong>Quality-win leaders:</strong> Roseburg (3), Wells (3), Grant (2), Caldera (2).</p></div>
+<div class="report"><h2>Boys week 2 report</h2><p><strong>Grant</strong> (5-0) takes over the top spot in the boys composite after entering the week at No. 10. Rounding out the top of the rankings: No. 2 Lincoln (4-0), No. 3 Roseburg (6-1-1), No. 4 Caldera (5-1-1), No. 5 Crescent Valley (6-1), No. 6 Jesuit (3-0). Also inside the top 10: No. 7 McDaniel (8-0), No. 8 South Eugene (5-1), No. 9 Henley (5-0), No. 10 Newberg (7-0). <strong>Still unbeaten (12):</strong> Grant, Lincoln, Jesuit, McDaniel, Henley, Newberg, Baker, Oregon Episcopal plus 4 more. <strong>On the rise:</strong> Sprague (from No. 62 to No. 23); Caldera (from No. 34 to No. 4); Bend (from No. 29 to No. 16). <strong>New to the top 25:</strong> No. 6 Jesuit (3-0), No. 15 Oregon Episcopal (3-0), No. 21 Summit (3-1). <strong>Classification leaders:</strong> 6A Grant (No. 1, 5-0), 5A Caldera (No. 4, 5-1-1), 4A/3A/2A/1A Henley (No. 9, 5-0). <strong>Quality-win leaders:</strong> Roseburg (3), Wells (3), Grant (2), Caldera (2).</p></div>
 <div class="toolbar">
     <label>Classification
     <select id="boys-cf" onchange="filterRows('boys')">
@@ -220,7 +220,7 @@
 </section>
 
 <section id="girls-tab" class="gender-tab" aria-label="Girls">
-<div class="report"><h2>Girls week 2 report</h2><p><strong>Jesuit</strong> (7-0) takes over the top spot in the girls composite after entering the week at No. 10. Rounding out the top of the rankings: No. 2 Sunset (9-1), No. 3 Redmond (8-1-1), No. 4 Grant (6-1), No. 5 Westview (6-1), No. 6 Crescent Valley (7-0). Also inside the top 10: No. 7 McMinnville (6-1), No. 8 Hood River Valley (7-0-1), No. 9 Wells (8-1), No. 10 Sheldon (5-1-2). <strong>Still unbeaten (9):</strong> Jesuit, Crescent Valley, Vale, Franklin, Madras, Scappoose, Oregon Episcopal, Ione-Heppner plus 1 more. <strong>On the rise:</strong> Mountainside (No. 57 → No. 22); McMinnville (No. 24 → No. 7); Valley Catholic (No. 36 → No. 19). <strong>New to the top 25:</strong> No. 4 Grant (6-1), No. 20 Bend (6-2). <strong>Classification leaders:</strong> 6A Jesuit (No. 1, 7-0), 5A Redmond (No. 3, 8-1-1), 4A/3A/2A/1A Catlin Gabel (No. 13, 5-1). <strong>Quality-win leaders:</strong> Jesuit (4), Westview (3), Sunset (2), Redmond (2).</p></div>
+<div class="report"><h2>Girls week 2 report</h2><p><strong>Jesuit</strong> (7-0) takes over the top spot in the girls composite after entering the week at No. 10. Rounding out the top of the rankings: No. 2 Sunset (9-1), No. 3 Redmond (8-1-1), No. 4 Grant (6-1), No. 5 Westview (6-1), No. 6 Crescent Valley (7-0). Also inside the top 10: No. 7 McMinnville (6-1), No. 8 Hood River Valley (7-0-1), No. 9 Wells (8-1), No. 10 Sheldon (5-1-2). <strong>Still unbeaten (9):</strong> Jesuit, Crescent Valley, Vale, Franklin, Madras, Scappoose, Oregon Episcopal, Ione-Heppner plus 1 more. <strong>On the rise:</strong> Mountainside (from No. 57 to No. 22); McMinnville (from No. 24 to No. 7); Valley Catholic (from No. 36 to No. 19). <strong>New to the top 25:</strong> No. 4 Grant (6-1), No. 20 Bend (6-2). <strong>Classification leaders:</strong> 6A Jesuit (No. 1, 7-0), 5A Redmond (No. 3, 8-1-1), 4A/3A/2A/1A Catlin Gabel (No. 13, 5-1). <strong>Quality-win leaders:</strong> Jesuit (4), Westview (3), Sunset (2), Redmond (2).</p></div>
 <div class="toolbar">
     <label>Classification
     <select id="girls-cf" onchange="filterRows('girls')">
@@ -368,6 +368,7 @@
 </div>
 </section>
 
+<p class="note" id="sorted" role="status"></p>
 <p class="note">Composite = average rank across five systems. Minimum three dual matches. <a href="../methodology.html#weekly">How it works</a></p>
 
 </main>
@@ -399,10 +400,14 @@ function filterRows(g) {
 }
 document.querySelectorAll('table').forEach(table => {
     table.querySelectorAll('thead th').forEach((th, ci) => {
-        th.addEventListener('click', function() {
+        const label = th.textContent.trim();
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'th-sort';
+        button.append(...th.childNodes); th.append(button); th.classList.add('sortable-col');
+        button.addEventListener('click', () => {
             const tbody = table.querySelector('tbody');
             const rows = Array.from(tbody.querySelectorAll('tr'));
-            const dir = this.dataset.sd === 'd' ? 'a' : 'd';
+            const dir = th.dataset.sd === 'd' ? 'a' : 'd';
             rows.sort((a, b) => {
                 let av = a.querySelectorAll('td')[ci].textContent.trim();
                 let bv = b.querySelectorAll('td')[ci].textContent.trim();
@@ -411,7 +416,10 @@ document.querySelectorAll('table').forEach(table => {
                 return dir === 'a' ? av.localeCompare(bv) : bv.localeCompare(av);
             });
             rows.forEach((r, i) => { tbody.appendChild(r); r.querySelectorAll('td')[0].textContent = i + 1; });
-            this.dataset.sd = dir;
+            th.dataset.sd = dir;
+            table.querySelectorAll('thead th').forEach(x => x.removeAttribute('aria-sort'));
+            th.setAttribute('aria-sort', dir === 'a' ? 'ascending' : 'descending');
+            document.getElementById('sorted').textContent = 'Sorted by ' + label + (dir === 'a' ? ', lowest first.' : ', highest first.');
         });
     });
 });

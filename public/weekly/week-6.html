@@ -38,10 +38,10 @@
   .gender-tab { display: none; }
   .gender-tab.active { display: block; }
   .report { max-width: 46rem; margin: var(--s-4) 0; }
-  .report h2 { margin: 0 0 var(--s-2); font-size: 1.0625rem; }
-  .report p { margin: 0; max-width: none; font-size: 0.9375rem; }
+  .report h2 { margin: 0 0 var(--s-2); font-size: var(--step-1); }
+  .report p { margin: 0; max-width: none; font-size: var(--step-0); }
   .gender-tab .controls { margin: var(--s-3) 0; }
-    .sortable { font-size: 0.875rem; }
+    .sortable { font-size: var(--step--1); }
   .sortable th, .sortable td { padding: 6px var(--s-2); }
   .rk.rank-1 { color: var(--gold); }
   .rk.rank-2 { color: var(--silver); }
@@ -77,7 +77,7 @@
 </div>
 
 <section id="boys-tab" class="gender-tab active" aria-label="Boys">
-<div class="report"><h2>Boys week 6 report</h2><p><strong>Grant</strong> (16-0) holds at No. 1 in the boys composite for a second straight week. Rounding out the top of the rankings: No. 2 Lincoln (15-1), No. 3 Lake Oswego (11-1), No. 4 Caldera (16-1-1), No. 5 Jesuit (12-0), No. 6 Crescent Valley (12-1). Also inside the top 10: No. 7 Corvallis (15-2), No. 8 La Salle Prep (12-5), No. 9 Oregon Episcopal (13-1), No. 10 Newberg (16-0). <strong>Still unbeaten (3):</strong> Grant, Jesuit, Newberg. <strong>On the rise:</strong> Oregon Episcopal (No. 14 → No. 9); Canby (No. 27 → No. 22). <strong>Classification leaders:</strong> 6A Grant (No. 1, 16-0), 5A Caldera (No. 4, 16-1-1), 4A/3A/2A/1A Oregon Episcopal (No. 9, 13-1). <strong>Quality-win leaders:</strong> Grant (10), Lincoln (6), Lake Oswego (5), Caldera (5).</p></div>
+<div class="report"><h2>Boys week 6 report</h2><p><strong>Grant</strong> (16-0) holds at No. 1 in the boys composite for a second straight week. Rounding out the top of the rankings: No. 2 Lincoln (15-1), No. 3 Lake Oswego (11-1), No. 4 Caldera (16-1-1), No. 5 Jesuit (12-0), No. 6 Crescent Valley (12-1). Also inside the top 10: No. 7 Corvallis (15-2), No. 8 La Salle Prep (12-5), No. 9 Oregon Episcopal (13-1), No. 10 Newberg (16-0). <strong>Still unbeaten (3):</strong> Grant, Jesuit, Newberg. <strong>On the rise:</strong> Oregon Episcopal (from No. 14 to No. 9); Canby (from No. 27 to No. 22). <strong>Classification leaders:</strong> 6A Grant (No. 1, 16-0), 5A Caldera (No. 4, 16-1-1), 4A/3A/2A/1A Oregon Episcopal (No. 9, 13-1). <strong>Quality-win leaders:</strong> Grant (10), Lincoln (6), Lake Oswego (5), Caldera (5).</p></div>
 <div class="toolbar">
     <label>Classification
     <select id="boys-cf" onchange="filterRows('boys')">
@@ -221,7 +221,7 @@
 </section>
 
 <section id="girls-tab" class="gender-tab" aria-label="Girls">
-<div class="report"><h2>Girls week 6 report</h2><p><strong>Jesuit</strong> (16-0) holds at No. 1 in the girls composite for a second straight week. Rounding out the top of the rankings: No. 2 Grant (13-1), No. 3 Crescent Valley (15-0), No. 4 Westview (14-2), No. 5 Lake Oswego (13-3), No. 6 South Medford (13-0-3). Also inside the top 10: No. 7 Sprague (14-5-1), No. 8 McMinnville (15-1), No. 9 Redmond (14-3-1), No. 10 Catlin Gabel (14-3-1). <strong>On the rise:</strong> Summit (No. 28 → No. 13); Sheldon (No. 22 → No. 15); Lincoln (No. 25 → No. 19). <strong>Classification leaders:</strong> 6A Jesuit (No. 1, 16-0), 5A Crescent Valley (No. 3, 15-0), 4A/3A/2A/1A Catlin Gabel (No. 10, 14-3-1). <strong>Quality-win leaders:</strong> Jesuit (7), Grant (6), Crescent Valley (5), Lake Oswego (5).</p></div>
+<div class="report"><h2>Girls week 6 report</h2><p><strong>Jesuit</strong> (16-0) holds at No. 1 in the girls composite for a second straight week. Rounding out the top of the rankings: No. 2 Grant (13-1), No. 3 Crescent Valley (15-0), No. 4 Westview (14-2), No. 5 Lake Oswego (13-3), No. 6 South Medford (13-0-3). Also inside the top 10: No. 7 Sprague (14-5-1), No. 8 McMinnville (15-1), No. 9 Redmond (14-3-1), No. 10 Catlin Gabel (14-3-1). <strong>On the rise:</strong> Summit (from No. 28 to No. 13); Sheldon (from No. 22 to No. 15); Lincoln (from No. 25 to No. 19). <strong>Classification leaders:</strong> 6A Jesuit (No. 1, 16-0), 5A Crescent Valley (No. 3, 15-0), 4A/3A/2A/1A Catlin Gabel (No. 10, 14-3-1). <strong>Quality-win leaders:</strong> Jesuit (7), Grant (6), Crescent Valley (5), Lake Oswego (5).</p></div>
 <div class="toolbar">
     <label>Classification
     <select id="girls-cf" onchange="filterRows('girls')">
@@ -371,6 +371,7 @@
 </div>
 </section>
 
+<p class="note" id="sorted" role="status"></p>
 <p class="note">Composite = average rank across five systems. Minimum three dual matches. <a href="../methodology.html#weekly">How it works</a></p>
 
 </main>
@@ -402,10 +403,14 @@ function filterRows(g) {
 }
 document.querySelectorAll('table').forEach(table => {
     table.querySelectorAll('thead th').forEach((th, ci) => {
-        th.addEventListener('click', function() {
+        const label = th.textContent.trim();
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'th-sort';
+        button.append(...th.childNodes); th.append(button); th.classList.add('sortable-col');
+        button.addEventListener('click', () => {
             const tbody = table.querySelector('tbody');
             const rows = Array.from(tbody.querySelectorAll('tr'));
-            const dir = this.dataset.sd === 'd' ? 'a' : 'd';
+            const dir = th.dataset.sd === 'd' ? 'a' : 'd';
             rows.sort((a, b) => {
                 let av = a.querySelectorAll('td')[ci].textContent.trim();
                 let bv = b.querySelectorAll('td')[ci].textContent.trim();
@@ -414,7 +419,10 @@ document.querySelectorAll('table').forEach(table => {
                 return dir === 'a' ? av.localeCompare(bv) : bv.localeCompare(av);
             });
             rows.forEach((r, i) => { tbody.appendChild(r); r.querySelectorAll('td')[0].textContent = i + 1; });
-            this.dataset.sd = dir;
+            th.dataset.sd = dir;
+            table.querySelectorAll('thead th').forEach(x => x.removeAttribute('aria-sort'));
+            th.setAttribute('aria-sort', dir === 'a' ? 'ascending' : 'descending');
+            document.getElementById('sorted').textContent = 'Sorted by ' + label + (dir === 'a' ? ', lowest first.' : ', highest first.');
         });
     });
 });

@@ -50,9 +50,9 @@
 
     <div id="status" class="mb-status" role="status" aria-live="polite"></div>
 
-    <div class="mb-tabs" role="tablist" aria-label="Players">
-      <button type="button" class="mb-tab" role="tab" data-tab="active" aria-selected="true">Players <span id="n-active"></span></button>
-      <button type="button" class="mb-tab" role="tab" data-tab="archived" aria-selected="false">Archived <span id="n-archived"></span></button>
+    <div class="mb-tabs" role="group" aria-label="Players">
+      <button type="button" class="mb-tab" data-tab="active" aria-pressed="true">Players <span id="n-active"></span></button>
+      <button type="button" class="mb-tab" data-tab="archived" aria-pressed="false">Archived <span id="n-archived"></span></button>
     </div>
 
     <div class="mb-table-wrap">
@@ -65,15 +65,15 @@
       </table>
     </div>
 
-    <p class="mb-help" style="margin-top:12px">A player with varsity results can be archived, never deleted. Their matches stay on the record. Archived players leave the list on the scorecard.</p>
+    <p class="mb-help" style="margin-top:12px">Archive a player who has left the team. Their matches stay on the record, and you can restore them any time.</p>
   </div>
 
-  <dialog id="add" class="mb-dialog">
+  <dialog id="add" class="mb-dialog" aria-labelledby="dlg-h">
     <form id="add-form">
-      <h2>Add a player</h2>
+      <h2 id="dlg-h">Add a player</h2>
       <label class="mb-field" id="return-label" hidden><span class="mb-label">Returning player</span>
         <select id="returning"><option value="">New player</option></select>
-        <span class="mb-help">Picking last season's record links this year's results to it.</span></label>
+        <span class="mb-help">Choose a player from last season to keep their results together.</span></label>
       <div class="mb-two">
         <label class="mb-field"><span class="mb-label">First name</span><input type="text" id="first" autocomplete="off" required></label>
         <label class="mb-field"><span class="mb-label">Last name</span><input type="text" id="last" autocomplete="off" required></label>
@@ -82,7 +82,7 @@
         <select id="grade"><option value="">None</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label>
       <details>
         <summary>Paste a whole roster instead</summary>
-        <label class="mb-field" style="margin-top:8px"><span class="mb-help">One per line: First Last, or Last, First</span><textarea id="bulk" rows="5"></textarea></label>
+        <label class="mb-field" style="margin-top:8px"><span class="mb-help">Enter one player per line, as First Last or Last, First.</span><textarea id="bulk" rows="5"></textarea></label>
         <button type="button" id="import" class="mb-btn-outline" style="margin-top:8px">Add these players</button>
       </details>
       <span class="mb-error" id="add-err" role="alert"></span>
@@ -140,7 +140,7 @@ async function load(id) {
   lastTeam.set(id);
   $('team-sub').textContent = teamLabel(team);
   $('matches-link').href = `coach.html?team=${id}`;
-  document.title = `Roster · ${teamLabel(team)} — ORMatchbook`;
+  document.title = `Roster, ${teamLabel(team)} — ORMatchbook`;
   const picker = $('returning');
   picker.replaceChildren(new Option('New player', ''));
   $('return-label').hidden = true;
@@ -150,7 +150,7 @@ async function load(id) {
   ]);
   if (Number(team.id) !== id) return;
   for (const p of earlier.players) {
-    picker.add(new Option(`${p.last_name}, ${p.first_name} · ${p.year}`, p.id));
+    picker.add(new Option(`${p.last_name}, ${p.first_name} , ${p.year}`, p.id));
   }
   $('return-label').hidden = !earlier.players.length;
   picker.onchange = () => {
@@ -167,7 +167,7 @@ function render() {
   const archived = players.filter((p) => !p.active);
   $('n-active').textContent = active.length ? `(${active.length})` : '';
   $('n-archived').textContent = archived.length ? `(${archived.length})` : '';
-  document.querySelectorAll('.mb-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === tab)));
+  document.querySelectorAll('.mb-tab').forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === tab)));
   const list = tab === 'active' ? active : archived;
   const table = $('roster-table');
   const empty = $('roster-empty');
@@ -178,10 +178,10 @@ function render() {
   $('roster-body').innerHTML = list.map((p) => `
     <tr class="${p.active ? '' : 'mb-archived'}" data-id="${p.id}">
       <td>${escapeHtml(p.last_name)}, ${escapeHtml(p.first_name)}</td>
-      <td class="mb-num">${p.grade ? escapeHtml(p.grade) : ''}</td>
+      <td class="mb-num grade">${p.grade ? escapeHtml(p.grade) : ''}</td>
       <td class="mb-act">
-        <button type="button" class="js-toggle">${p.active ? 'Archive' : 'Restore'}</button>
-        ${p.active ? '' : '<button type="button" class="js-delete mb-btn-destructive">Delete</button>'}
+        <button type="button" class="js-toggle">${p.active ? 'Archive' : 'Restore'}<span class="mb-sr"> ${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</span></button>
+        ${p.active ? '' : '<button type="button" class="js-delete mb-btn-destructive">Delete<span class="mb-sr"> ${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</span></button>'}
       </td>
     </tr>`).join('');
 
@@ -193,7 +193,7 @@ async function addPlayer() {
   const err = $('add-err');
   const firstName = $('first').value.trim();
   const lastName = $('last').value.trim();
-  if (!firstName || !lastName) { err.textContent = 'Enter the first and last name.'; return; }
+  if (!firstName || !lastName) { err.textContent = 'Enter both a first and last name.'; return; }
   try {
     const picker = $('returning');
     const res = await api(`/api/roster/${team.id}`, {
@@ -221,7 +221,7 @@ async function addPlayer() {
 async function importRoster() {
   const err = $('add-err');
   const text = $('bulk').value;
-  if (!text.trim()) { err.textContent = 'Paste some names first.'; return; }
+  if (!text.trim()) { err.textContent = 'Paste at least one name, then add them.'; return; }
   try {
     const res = await api(`/api/roster/${team.id}/import`, { method: 'POST', body: JSON.stringify({ text }) });
     players = res.players;

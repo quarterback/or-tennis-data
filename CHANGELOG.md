@@ -2,6 +2,20 @@
 
 ## 2026-12-31
 
+### Changed: Type, color, wording and accessibility
+
+- The coach dashboard no longer scrolls sideways on a phone.
+- Text uses one scale of seven sizes. Nothing on screen is under 14px except
+  the small tiebreak number beside a set.
+- Color is down to two systems. Navy covers text, links and selection. Orange
+  marks the main action.
+- Previous and Next replace the arrows on the date bar and calendar. A sorted
+  table says its column and direction in words, such as "Sorted by league
+  record, best first."
+- Weekly rankings and the selection board sort with the keyboard.
+- Messages say what happened and what to do next.
+- After a flight is saved, the keyboard returns to that flight.
+
 ### Changed: One header, one look and one record format
 
 Every page has the same header: Scoreboard, Teams, Standings, Rankings and

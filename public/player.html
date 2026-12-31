@@ -117,7 +117,7 @@ let year;
 
 async function boot() {
   year = await publishedSeason('lineups');
-  if (!teamKey || !pid) return fail('No player chosen.');
+  if (!teamKey || !pid) return fail('This link does not name a player.');
 
   let team;
   try {
@@ -126,7 +126,7 @@ async function boot() {
       return r.json();
     });
   } catch {
-    return fail('No lineup data for this team.');
+    return fail('No lineups are published for this team.');
   }
 
   const p = (team.ladder || []).find((x) => String(x.pid) === String(pid));
@@ -141,7 +141,7 @@ function fail(message) {
   document.getElementById('loading').style.display = 'none';
   const el = document.getElementById('missing');
   el.style.display = '';
-  el.textContent = message;
+  el.innerHTML = `${esc(message)} <a href="teams.html">See all teams</a>`;
 }
 
 function render(team, p) {

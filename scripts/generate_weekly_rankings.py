@@ -556,7 +556,7 @@ def generate_narrative(teams, prev_teams, gender_label, week_num):
         risers.sort(key=lambda x: -x[1])
         if risers:
             top_risers = risers[:3]
-            parts = [f"{cn(t['school_name'])} (No. {old_rank} → No. {t['rank']})"
+            parts = [f"{cn(t['school_name'])} (from No. {old_rank} to No. {t['rank']})"
                      for t, delta, old_rank in top_risers]
             lines.append(f"<strong>On the rise:</strong> {'; '.join(parts)}.")
 
@@ -711,10 +711,10 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
   .gender-tab {{ display: none; }}
   .gender-tab.active {{ display: block; }}
   .report {{ max-width: 46rem; margin: var(--s-4) 0; }}
-  .report h2 {{ margin: 0 0 var(--s-2); font-size: 1.0625rem; }}
-  .report p {{ margin: 0; max-width: none; font-size: 0.9375rem; }}
+  .report h2 {{ margin: 0 0 var(--s-2); font-size: var(--step-1); }}
+  .report p {{ margin: 0; max-width: none; font-size: var(--step-0); }}
   .gender-tab .controls {{ margin: var(--s-3) 0; }}
-    .sortable {{ font-size: 0.875rem; }}
+    .sortable {{ font-size: var(--step--1); }}
   .sortable th, .sortable td {{ padding: 6px var(--s-2); }}
   .rk.rank-1 {{ color: var(--gold); }}
   .rk.rank-2 {{ color: var(--silver); }}
@@ -753,6 +753,7 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 
 {gender_section('girls', 'Girls', girls_rows, girls_narrative, False)}
 
+<p class="note" id="sorted" role="status"></p>
 <p class="note">Composite = average rank across five systems. Minimum {min_matches_word} dual matches. <a href="{prefix}methodology.html#weekly">How it works</a></p>
 
 </main>
@@ -784,10 +785,14 @@ function filterRows(g) {{
 }}
 document.querySelectorAll('table').forEach(table => {{
     table.querySelectorAll('thead th').forEach((th, ci) => {{
-        th.addEventListener('click', function() {{
+        const label = th.textContent.trim();
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'th-sort';
+        button.append(...th.childNodes); th.append(button); th.classList.add('sortable-col');
+        button.addEventListener('click', () => {{
             const tbody = table.querySelector('tbody');
             const rows = Array.from(tbody.querySelectorAll('tr'));
-            const dir = this.dataset.sd === 'd' ? 'a' : 'd';
+            const dir = th.dataset.sd === 'd' ? 'a' : 'd';
             rows.sort((a, b) => {{
                 let av = a.querySelectorAll('td')[ci].textContent.trim();
                 let bv = b.querySelectorAll('td')[ci].textContent.trim();
@@ -796,7 +801,10 @@ document.querySelectorAll('table').forEach(table => {{
                 return dir === 'a' ? av.localeCompare(bv) : bv.localeCompare(av);
             }});
             rows.forEach((r, i) => {{ tbody.appendChild(r); r.querySelectorAll('td')[0].textContent = i + 1; }});
-            this.dataset.sd = dir;
+            th.dataset.sd = dir;
+            table.querySelectorAll('thead th').forEach(x => x.removeAttribute('aria-sort'));
+            th.setAttribute('aria-sort', dir === 'a' ? 'ascending' : 'descending');
+            document.getElementById('sorted').textContent = 'Sorted by ' + label + (dir === 'a' ? ', lowest first.' : ', highest first.');
         }});
     }});
 }});

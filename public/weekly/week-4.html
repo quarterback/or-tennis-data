@@ -38,10 +38,10 @@
   .gender-tab { display: none; }
   .gender-tab.active { display: block; }
   .report { max-width: 46rem; margin: var(--s-4) 0; }
-  .report h2 { margin: 0 0 var(--s-2); font-size: 1.0625rem; }
-  .report p { margin: 0; max-width: none; font-size: 0.9375rem; }
+  .report h2 { margin: 0 0 var(--s-2); font-size: var(--step-1); }
+  .report p { margin: 0; max-width: none; font-size: var(--step-0); }
   .gender-tab .controls { margin: var(--s-3) 0; }
-    .sortable { font-size: 0.875rem; }
+    .sortable { font-size: var(--step--1); }
   .sortable th, .sortable td { padding: 6px var(--s-2); }
   .rk.rank-1 { color: var(--gold); }
   .rk.rank-2 { color: var(--silver); }
@@ -77,7 +77,7 @@
 </div>
 
 <section id="boys-tab" class="gender-tab active" aria-label="Boys">
-<div class="report"><h2>Boys week 4 report</h2><p><strong>Grant</strong> (9-0) takes over the top spot in the boys composite after entering the week at No. 3. Rounding out the top of the rankings: No. 2 Lincoln (9-1), No. 3 Corvallis (13-1), No. 4 Caldera (12-1-1), No. 5 Lake Oswego (8-1), No. 6 Jesuit (7-0). Also inside the top 10: No. 7 Crescent Valley (9-1), No. 8 Westview (11-1), No. 9 Roseburg (11-3-2), No. 10 Grants Pass (12-3-1). <strong>Still unbeaten (5):</strong> Grant, Jesuit, Newberg, Oregon Episcopal, Henley. <strong>On the rise:</strong> La Salle Prep (No. 30 → No. 21); Ridgeview (No. 22 → No. 15); Lakeridge (No. 18 → No. 12). <strong>Classification leaders:</strong> 6A Grant (No. 1, 9-0), 5A Corvallis (No. 3, 13-1), 4A/3A/2A/1A Oregon Episcopal (No. 16, 6-0). <strong>Quality-win leaders:</strong> Grant (5), Caldera (5), Roseburg (5), Ridgeview (5).</p></div>
+<div class="report"><h2>Boys week 4 report</h2><p><strong>Grant</strong> (9-0) takes over the top spot in the boys composite after entering the week at No. 3. Rounding out the top of the rankings: No. 2 Lincoln (9-1), No. 3 Corvallis (13-1), No. 4 Caldera (12-1-1), No. 5 Lake Oswego (8-1), No. 6 Jesuit (7-0). Also inside the top 10: No. 7 Crescent Valley (9-1), No. 8 Westview (11-1), No. 9 Roseburg (11-3-2), No. 10 Grants Pass (12-3-1). <strong>Still unbeaten (5):</strong> Grant, Jesuit, Newberg, Oregon Episcopal, Henley. <strong>On the rise:</strong> La Salle Prep (from No. 30 to No. 21); Ridgeview (from No. 22 to No. 15); Lakeridge (from No. 18 to No. 12). <strong>Classification leaders:</strong> 6A Grant (No. 1, 9-0), 5A Corvallis (No. 3, 13-1), 4A/3A/2A/1A Oregon Episcopal (No. 16, 6-0). <strong>Quality-win leaders:</strong> Grant (5), Caldera (5), Roseburg (5), Ridgeview (5).</p></div>
 <div class="toolbar">
     <label>Classification
     <select id="boys-cf" onchange="filterRows('boys')">
@@ -221,7 +221,7 @@
 </section>
 
 <section id="girls-tab" class="gender-tab" aria-label="Girls">
-<div class="report"><h2>Girls week 4 report</h2><p><strong>Jesuit</strong> (11-0) holds at No. 1 in the girls composite for a second straight week. Rounding out the top of the rankings: No. 2 Westview (11-1), No. 3 Grant (9-1), No. 4 Lake Oswego (11-3), No. 5 Redmond (12-1-1), No. 6 Crescent Valley (11-0). Also inside the top 10: No. 7 Sunset (12-2), No. 8 McMinnville (10-1), No. 9 South Medford (9-0-3), No. 10 Lakeridge (9-2). <strong>Still unbeaten (3):</strong> Jesuit, Crescent Valley, Madras. <strong>On the rise:</strong> Catlin Gabel (No. 31 → No. 14); Lake Oswego (No. 18 → No. 4); Pendleton (No. 30 → No. 21). <strong>Classification leaders:</strong> 6A Jesuit (No. 1, 11-0), 5A Redmond (No. 5, 12-1-1), 4A/3A/2A/1A Catlin Gabel (No. 14, 10-3). <strong>Quality-win leaders:</strong> Jesuit (6), Lake Oswego (6), Westview (5), Grant (5).</p></div>
+<div class="report"><h2>Girls week 4 report</h2><p><strong>Jesuit</strong> (11-0) holds at No. 1 in the girls composite for a second straight week. Rounding out the top of the rankings: No. 2 Westview (11-1), No. 3 Grant (9-1), No. 4 Lake Oswego (11-3), No. 5 Redmond (12-1-1), No. 6 Crescent Valley (11-0). Also inside the top 10: No. 7 Sunset (12-2), No. 8 McMinnville (10-1), No. 9 South Medford (9-0-3), No. 10 Lakeridge (9-2). <strong>Still unbeaten (3):</strong> Jesuit, Crescent Valley, Madras. <strong>On the rise:</strong> Catlin Gabel (from No. 31 to No. 14); Lake Oswego (from No. 18 to No. 4); Pendleton (from No. 30 to No. 21). <strong>Classification leaders:</strong> 6A Jesuit (No. 1, 11-0), 5A Redmond (No. 5, 12-1-1), 4A/3A/2A/1A Catlin Gabel (No. 14, 10-3). <strong>Quality-win leaders:</strong> Jesuit (6), Lake Oswego (6), Westview (5), Grant (5).</p></div>
 <div class="toolbar">
     <label>Classification
     <select id="girls-cf" onchange="filterRows('girls')">
@@ -370,6 +370,7 @@
 </div>
 </section>
 
+<p class="note" id="sorted" role="status"></p>
 <p class="note">Composite = average rank across five systems. Minimum three dual matches. <a href="../methodology.html#weekly">How it works</a></p>
 
 </main>
@@ -401,10 +402,14 @@ function filterRows(g) {
 }
 document.querySelectorAll('table').forEach(table => {
     table.querySelectorAll('thead th').forEach((th, ci) => {
-        th.addEventListener('click', function() {
+        const label = th.textContent.trim();
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'th-sort';
+        button.append(...th.childNodes); th.append(button); th.classList.add('sortable-col');
+        button.addEventListener('click', () => {
             const tbody = table.querySelector('tbody');
             const rows = Array.from(tbody.querySelectorAll('tr'));
-            const dir = this.dataset.sd === 'd' ? 'a' : 'd';
+            const dir = th.dataset.sd === 'd' ? 'a' : 'd';
             rows.sort((a, b) => {
                 let av = a.querySelectorAll('td')[ci].textContent.trim();
                 let bv = b.querySelectorAll('td')[ci].textContent.trim();
@@ -413,7 +418,10 @@ document.querySelectorAll('table').forEach(table => {
                 return dir === 'a' ? av.localeCompare(bv) : bv.localeCompare(av);
             });
             rows.forEach((r, i) => { tbody.appendChild(r); r.querySelectorAll('td')[0].textContent = i + 1; });
-            this.dataset.sd = dir;
+            th.dataset.sd = dir;
+            table.querySelectorAll('thead th').forEach(x => x.removeAttribute('aria-sort'));
+            th.setAttribute('aria-sort', dir === 'a' ? 'ascending' : 'descending');
+            document.getElementById('sorted').textContent = 'Sorted by ' + label + (dir === 'a' ? ', lowest first.' : ', highest first.');
         });
     });
 });
