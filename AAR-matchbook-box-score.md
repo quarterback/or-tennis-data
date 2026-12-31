@@ -42,6 +42,17 @@ design from `design/ormatchbook/`.
   to v7 so existing demos reseed.
 - Sign-in copy says why the email is asked for and how long the link lasts.
 
+## Brand and scoreboard pass
+
+- The masthead wordmark is Oregon Matchbook. In all capitals the short form
+  loses the capitals that make it readable, so ORMatchbook is kept for tab
+  titles, the app name and running text. Checked at 1280, 390 and 320 wide
+  with no overflow.
+- The lit tennis ball is the mark. The drawn ball is removed from the site
+  and the design system.
+- Scoreboard filters moved out from behind a button into a visible row, with
+  the conference list following the classification.
+
 ## Open
 
 - The pilot backend is still not stood up (`/api/setup` reports not ready).

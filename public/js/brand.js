@@ -10,8 +10,9 @@
 // identity lives.
 
 export const BRAND = {
-  // The product is Oregon Matchbook; the interface calls it ORMatchbook.
-  // Rendered in --brand-font, uppercase, wherever `.wordmark` is used.
+  // The wordmark is the full name, Oregon Matchbook, set in --brand-font and
+  // uppercase. ORMatchbook is the short form for running text, tab titles and
+  // the app name, where its capitals show.
   name: 'ORMatchbook',
   fullName: 'Oregon Matchbook',
 
@@ -39,7 +40,7 @@ export function masthead({ links = [], current = '' } = {}) {
   ).join('');
   return `
     <div class="mast-inner">
-      <a class="wordmark" href="matchbook.html">${BRAND.name}</a>
+      <a class="wordmark" href="matchbook.html">${BRAND.fullName}</a>
       <nav class="mast-nav">${nav}</nav>
     </div>`;
 }

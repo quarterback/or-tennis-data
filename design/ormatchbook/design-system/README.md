@@ -1,6 +1,8 @@
 # Oregon Matchbook
 
-Oregon Matchbook is the match reporting tool on oregontennis.org. A coach reports a dual, the other coach adds their players and approves it, and the result posts to the public scoreboard. In the interface the product is called **ORMatchbook**: the wordmark, the browser title and the word in sentences. The full name is for the first mention on a page that explains the product and for anything printed.
+Oregon Matchbook is the match reporting tool on oregontennis.org. A coach reports a dual, the other coach adds their players and approves it, and the result posts to the public scoreboard. The wordmark is the full name, **Oregon Matchbook**. The short form, **ORMatchbook**, is for sentences in the interface, browser titles and the home screen app name. Never set the short form in all capitals, because its capitals are what make it readable. Use the full name for the first mention on a page that explains the product and for anything printed.
+
+The mark is the lit tennis ball. It sits to the left of the wordmark.
 
 The scorecard takes its shape from the box scores on college athletics sites and the Grand Slam scoreboards: one card per flight with the set numbers as column heads, the winner's row tinted with a triangle at its left, tiebreak points as superscripts, UF for an unfinished set. Nothing marks a winner with a letter. Anyone who follows tennis reads the card without a key.
 
@@ -31,7 +33,7 @@ Two families. Barlow Condensed 800 is the display face: the total, the wordmark 
 
 ## Layout
 
-- **Top bar**: mark and wordmark left, Matches / Roster (and Pilot for admins) right, 56px, `panel` on a `line` border.
+- **Top bar**: lit ball and wordmark left, Matches / Roster (and Pilot for admins) right, 56px, `panel` on a `line` border.
 - **Total**: chips and school names either side of the display numerals, meta line, primary button. Centered.
 - **Phone**: Singles and Doubles as tabs with counts; four cards in a column, 12px apart.
 - **Desktop**: Singles and Doubles as section heads; cards in a two column grid, 1120px max width.

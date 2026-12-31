@@ -78,6 +78,6 @@
       p.action ? h("div", { className: "mb-total-action" }, h(Button, { onClick: p.onAction }, p.action)) : null);
   }
   function SectionHead(p) { return h("h2", { className: "mb-section" }, p.children); }
-  function Wordmark(p) { return h("span", { className: "mb-wordmark" }, p.mark ? h("img", { src: p.mark, alt: "", width: 30, height: 30 }) : null, "ORMatchbook"); }
+  function Wordmark(p) { return h("span", { className: "mb-wordmark" }, p.mark ? h("img", { src: p.mark, alt: "", width: 17, height: 38 }) : null, "Oregon Matchbook"); }
   window.ORMatchbook = { Button: Button, Input: Input, Select: Select, Dialog: Dialog, DialogHeader: DialogHeader, DialogTitle: DialogTitle, DialogDescription: DialogDescription, DialogFooter: DialogFooter, Badge: Badge, Alert: Alert, Tabs: Tabs, FlightCard: FlightCard, SectionHead: SectionHead, Abbr: Abbr, MatchTotal: MatchTotal, Wordmark: Wordmark, Icon: Icon };
 })();

@@ -1,2 +1,2 @@
 # Wordmark
-ORMatchbook in Barlow Condensed 800 italic, uppercase, with the mark at 30px to its left. Top bar only.
+Oregon Matchbook in Barlow Condensed 800 italic, uppercase, with the lit ball at 38px tall to its left. Top bar only. Never set the short form, ORMatchbook, as the wordmark.
