@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scoreboard — ORMatchbook</title>
-<meta name="description" content="Match recordkeeping for Oregon high school tennis.">
+<meta name="description" content="Scores from Oregon high school tennis dual matches, by date, school and conference.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oregon Matchbook">
 <meta property="og:title" content="Scoreboard — ORMatchbook">
-<meta property="og:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta property="og:description" content="Scores from Oregon high school tennis dual matches, by date, school and conference.">
 <meta property="og:url" content="https://oregontennis.org/scoreboard.html">
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
@@ -17,37 +17,27 @@
 <meta property="og:image:alt" content="Oregon Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Scoreboard — ORMatchbook">
-<meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta name="twitter:description" content="Scores from Oregon high school tennis dual matches, by date, school and conference.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <style>
-  /* A day's results, with date navigation above them and the filters folded
-     away. Shared pieces come from css/site.css via css/brand.css. */
-
-  /* Date navigation leads and sticks. */
-  .datebar {
-    display: flex; gap: var(--s-2); align-items: center;
-    position: sticky; top: 0; z-index: 30;
-    background: var(--paper-2); padding: var(--s-3) 0 var(--s-2);
-    border-bottom: 1px solid var(--line);
-  }
-  .daynav { flex: none; width: 36px; padding: 0; font-size: var(--step-1); line-height: 1; }
-  .daystrip {
-    display: flex; gap: var(--s-1); overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; flex: 1; min-width: 0;
-  }
-  .daystrip::-webkit-scrollbar { height: 0; }
-  .daystrip button { white-space: nowrap; flex: none; font-weight: 600; }
-  .daystrip button.today { border-color: var(--green); }
-  .daystrip button.on, .daynav.cal[aria-expanded="true"] {
-    background: var(--green-wash); border-color: var(--green); color: var(--green-dark);
-  }
-
-  /* A month calendar for jumping to a date; only days with results are buttons. */
+  /* The date toolbar, its calendar and the result groups. Result rows, the
+     filter toolbar and the empty state are in css/site.css. */
+  .datebar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-4); }
+  .datebar button { min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); font: 600 0.875rem/1.1 var(--font); cursor: pointer; }
+  .datebar button:hover:not(:disabled) { background: var(--accent-wash); }
+  .datebar button:disabled { opacity: .45; cursor: default; }
+  .datebar .arrow { width: 40px; padding: 0; font-size: 1.15rem; }
+  .days { display: flex; gap: 0; }
+  .days button { min-width: 4.6rem; margin-left: -1px; border-radius: 0; font-variant-numeric: tabular-nums; }
+  .days button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; } .days button:last-child { border-radius: 0 6px 6px 0; }
+  .days button[aria-current] { position: relative; background: var(--navy); border-color: var(--navy); color: #fff; }
+  .days small { display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .days button[aria-current] small { color: rgba(255, 255, 255, .85); }
   .calwrap { position: relative; flex: none; }
-  .daynav.cal { display: inline-flex; align-items: center; justify-content: center; }
+  .cal { display: inline-flex; align-items: center; justify-content: center; }
   .calpop[hidden] { display: none; }
   .calpop {
     position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
@@ -65,360 +55,241 @@
     font-variant-numeric: tabular-nums; border: 0; border-radius: 6px; background: none; color: var(--line);
   }
   .cal-grid span.day { color: #adb5bd; }
-  .cal-grid .day.has { color: var(--ink); font-weight: 600; cursor: pointer; background: var(--line-soft); }
-  .cal-grid .day.has:hover { background: var(--green-wash); color: var(--green-dark); }
-  .cal-grid .day.on, .cal-grid .day.on:hover { background: var(--green); color: #fff; }
+  .datebar .cal-grid .day.has { color: var(--ink); font-weight: 600; cursor: pointer; background: var(--line-soft); }
+  .cal-grid .day.has:hover { background: var(--accent-wash); color: var(--accent-dark); }
+  .cal-grid .day.on, .cal-grid .day.on:hover { background: var(--accent); color: #fff; }
   .cal-grid .pad { height: 34px; }
   .cal-foot { margin-top: var(--s-2); display: flex; }
   .cal-foot button { flex: 1; }
 
-  /* The filters. `display` beats the hidden attribute, so say so. */
-  .drawer { margin: var(--s-3) 0 0; align-items: end; }
-  .drawer select { min-width: 10rem; }
-  .drawer label { flex-direction: column; align-items: stretch; gap: var(--s-1); font-weight: 600; color: var(--ink-2); }
-  .drawer .find { flex: 1 1 12rem; }
-  .drawer .find input { width: 100%; }
+  .datebar .cal { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .datebar .cal-grid .day.has { min-height: 34px; padding: 0; border: 0; }
+  .datebar .cal-grid .day.on, .datebar .cal-grid .day.on:hover { background: var(--navy); color: #fff; }
+  .cal-grid span.day { color: var(--muted); }
 
-
-  .page-head { padding-top: var(--s-5); }
-
-  /* Girls, then boys; inside each, how the dual counted. */
   .grp { margin: 0 0 var(--s-6); }
-  .grp > h2 { margin: 0 0 var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
-  .sub-grp { margin: 0 0 var(--s-4); }
-  .sub-grp > h3 { font-size: var(--step-0); color: var(--ink-2); margin: var(--s-4) 0 var(--s-2); }
+  .grp > h2 { margin: 0 0 var(--s-2); }
+  .cls { margin: 0 0 var(--s-5); }
+  .cls > h3 { margin: 0 0 var(--s-2); font-size: 1.0625rem; }
+  .confs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--s-4); align-items: start; }
+  .confs h4 { margin: 0 0 var(--s-1); font-size: 0.875rem; color: var(--ink-2); }
 
-  /* align-items:start so one tall card does not stretch its row. */
-  .slate { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 272px), 1fr)); gap: var(--s-3); align-items: start; }
-  .game { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-  .game-head {
-    display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3) 0;
-    font-size: var(--step--1); color: var(--muted);
+  @media (max-width: 63.99rem) { .days .far2 { display: none; } }
+  @media (max-width: 45rem) {
+    .datebar { display: grid; grid-template-columns: 44px 1fr 44px; }
+    .datebar button { min-height: 44px; } .datebar .arrow { width: 44px; }
+    .days button { flex: 1; min-width: 0; padding: 0 var(--s-1); } .days .far1 { display: none; }
+    .datebar #next { grid-column: 3; grid-row: 1; } .days { grid-column: 2; grid-row: 1; }
+    .datebar .extra { grid-column: 1 / -1; display: flex; gap: var(--s-2); } .datebar .extra > * { flex: 1; } .datebar .cal { width: 100%; justify-content: center; }
+    .calpop { left: auto; right: 0; } .datebar .cal-grid .day.has, .cal-grid .day, .cal-grid .pad { height: 40px; min-height: 40px; }
+    .calpop { width: min(20rem, calc(100vw - 2rem)); }
   }
-  .game-head { background: #28336a; color: white; padding-block: .35rem; }
-  .game-head .final { font-weight: 600; }
-  .team-row {
-    display: flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-3);
-    text-decoration: none; color: inherit; transition: background-color 150ms;
-  }
-  .team-row:hover { background: var(--green-wash); color: inherit; }
-  .team-row:hover .name { color: var(--green-dark); text-decoration: underline; }
-  .team-row .name { flex: 1; font-weight: 600; min-width: 0; }
-  .team-row .name .rec { font-weight: 400; color: var(--muted); font-size: var(--step--1); font-variant-numeric: tabular-nums; }
-  .team-row .score { font-size: var(--step-2); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 1.5rem; text-align: right; line-height: 1.2; }
-  .team-row.lost .score, .team-row.lost .name { color: var(--muted); font-weight: 400; }
-  .game-tb { padding: 0 var(--s-3); text-align: right; font-size: var(--step--1); color: var(--muted); font-variant-numeric: tabular-nums; }
-  .game-meta { padding: 0 var(--s-3); font-size: var(--step--1); color: var(--muted); }
-  .game-meta:empty { display: none; }
-  .game-foot { padding: var(--s-1) var(--s-3) var(--s-2); display: flex; font-size: var(--step--1); }
-  .game-foot .boxlink { margin-left: auto; font-weight: 600; }
+  .datebar .extra { display: flex; gap: var(--s-2); }
 </style>
 </head>
 <body>
-<header class="mast"></header>
+<header class="mast" data-current="Scoreboard"></header>
+<script type="module" src="/js/shell.js"></script>
 
-<main class="wrap page-data">
-  <!-- Date navigation is the page's primary control, so it leads and it
-       sticks. Everything else lives behind Filters. -->
-  <div class="datebar">
-    <button class="daynav" id="prev" aria-label="Previous day">&lsaquo;</button>
-    <div class="daystrip" id="daystrip"></div>
-    <button class="daynav" id="next" aria-label="Next day">&rsaquo;</button>
-    <div class="calwrap">
-      <button class="daynav cal" id="cal-toggle" aria-label="Choose a date" aria-expanded="false">
-        <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-          <rect x="2.5" y="4" width="15" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
-          <path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        </svg>
-      </button>
-      <div class="calpop" id="calpop" hidden>
-        <div class="cal-head">
-          <button id="cal-prev" class="sm" aria-label="Previous month">&lsaquo;</button>
-          <span id="cal-title"></span>
-          <button id="cal-next" class="sm" aria-label="Next month">&rsaquo;</button>
+<main class="wrap">
+  <div class="page-head">
+    <h1><span class="sr-only">Scoreboard, </span><span id="dayhead">Scoreboard</span></h1>
+  </div>
+
+  <div class="datebar" role="group" aria-label="Date">
+    <button type="button" class="arrow" id="prev" aria-label="Previous match day">&lsaquo;</button>
+    <div class="days" id="days"></div>
+    <button type="button" class="arrow" id="next" aria-label="Next match day">&rsaquo;</button>
+    <div class="extra">
+      <button type="button" id="today">Today</button>
+      <div class="calwrap">
+        <button type="button" class="cal" id="cal-toggle" aria-expanded="false" aria-controls="calpop">
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
+            <rect x="2.5" y="4" width="15" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M2.5 8h15M6.5 2.5v3M13.5 2.5v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          Pick a date
+        </button>
+        <div class="calpop" id="calpop" role="group" aria-label="Calendar of match days" hidden>
+          <div class="cal-head">
+            <button type="button" id="cal-prev" class="sm" aria-label="Previous month">&lsaquo;</button>
+            <span id="cal-title" aria-live="polite"></span>
+            <button type="button" id="cal-next" class="sm" aria-label="Next month">&rsaquo;</button>
+          </div>
+          <div class="cal-grid" id="cal-grid"></div>
+          <div class="cal-foot"><button type="button" id="cal-latest" class="sm">Latest results</button></div>
         </div>
-        <div class="cal-grid" id="cal-grid"></div>
-        <div class="cal-foot"><button id="cal-latest" class="sm">Latest results</button></div>
       </div>
     </div>
   </div>
 
-  <!-- The filters stay in view: classification, gender and conference are how
-       a coach or a parent narrows a day to their corner of the state. -->
-  <div class="drawer controls" id="drawer">
+  <div class="toolbar" role="group" aria-label="Filter results">
     <label>Season <select id="year"></select></label>
-    <label>Gender <select id="gender">
-      <option value="">Girls and boys</option><option>Girls</option><option>Boys</option></select></label>
-    <label>Classification <select id="class"><option value="">All classifications</option></select></label>
-    <label>Conference <select id="league"><option value="">All conferences</option></select></label>
-    <label class="find">School <input type="search" id="q" placeholder="Name"></label>
-    <button id="drawer-clear">Clear</button>
+    <label>Gender <select id="gender"><option value="">Girls and boys</option><option>Girls</option><option>Boys</option></select></label>
+    <label>Classification <select id="cls"><option value="">All classes</option></select></label>
+    <label>Conference <select id="conf"><option value="">All conferences</option></select></label>
+    <label class="find">School <input type="search" id="q" autocomplete="off"></label>
   </div>
+  <div class="resultline"><span id="count" role="status"></span><span id="active"></span></div>
 
-  <div class="page-head">
-    <h1 id="dayhead"></h1>
-  </div>
-
-  <div id="slate"></div>
-  <div id="empty" class="empty" style="display:none"></div>
+  <div id="slate"><p class="empty">Loading results…</p></div>
 </main>
 
 <script type="module">
 import { publishedSeason } from './js/seasons.js';
-import { applyBrand, leagueKey, leagueLabel } from './js/brand.js';
-
-applyBrand('Scoreboard', {
-  current: 'Scoreboard',
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
-
-let index = null;
-let day = null;
-let byLeague = new Map();
+import { leagueKey, leagueLabel } from './js/brand.js';
+import {
+  filterDuals, groupDuals, nearbyDates, readState, resultRow, stepDate, writeState,
+} from './js/scoreboard-view.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (id) => document.getElementById(id);
+const asDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+const longDate = (iso) => asDate(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const FILTERS = ['gender', 'cls', 'conf', 'q'];
 
-const TIEBREAK_LABEL = { sets: 'Sets', games: 'Games' };
+let state = readState(location.search);
+let index = null;      // the season: its match days and its teams
+let dates = [];
+let duals = [];        // the selected day
+const latest = () => [...dates].sort().at(-1);
 
-const parts = (iso) => String(iso).split('-').map(Number);
-function longDate(iso) {
-  const [y, m, d] = parts(iso);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined,
-    { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+function fail(message) {
+  $('slate').innerHTML = `<div class="emptystate" role="alert"><h2>Results did not load</h2><p>${esc(message)}</p><button type="button" class="btn" id="retry">Try again</button></div>`;
+  $('retry').onclick = () => location.reload();
 }
-function shortDate(iso) {
-  const [y, m, d] = parts(iso);
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'numeric', day: 'numeric' });
-}
-const todayIso = () => new Date().toISOString().slice(0, 10);
-
-// ---------------------------------------------------------------- filters
-
-const F = ['gender', 'class', 'league', 'q'];
-const val = (id) => document.getElementById(id).value.trim();
-const anyFilter = () => F.some((id) => val(id));
-
-let leaguesByClass = new Map();
-
-/** Conference options for the chosen classification, or every conference grouped by classification. */
-function renderConferences() {
-  const sel = document.getElementById('league');
-  const cls = val('class');
-  const keep = sel.value;
-  const opts = (c, set) => [...set].sort().map((l) =>
-    `<option value="${esc(leagueKey(c, l))}">${esc(leagueLabel(c, l))}</option>`).join('');
-  sel.innerHTML = '<option value="">All conferences</option>' + (cls && leaguesByClass.has(cls)
-    ? opts(cls, leaguesByClass.get(cls))
-    : [...leaguesByClass.entries()].sort().map(([c, set]) =>
-      `<optgroup label="${esc(c)}">${opts(c, set)}</optgroup>`).join(''));
-  // A conference from another classification no longer applies.
-  sel.value = [...sel.options].some((o) => o.value === keep) ? keep : '';
-}
-
-// ---------------------------------------------------------------- boot
 
 async function boot() {
-  const yearSel = document.getElementById('year');
-  const year = await publishedSeason('scoreboard', yearSel);
+  // A shared link may carry only a date; its year picks the season.
+  const p = new URLSearchParams(location.search);
+  if (state.date && !p.get('year')) { p.set('year', state.date.slice(0, 4)); history.replaceState(null, '', `?${p}`); }
+  const year = await publishedSeason('scoreboard', $('year'));
+  index = await fetch(`data/scoreboard/${year}/index.json`).then((r) => { if (!r.ok) throw new Error('The season file is missing.'); return r.json(); });
+  dates = index.dates.map((d) => d.date);
 
-  // Text search listens on input only. Binding change as well means clicking a
-  // result blurs the box, fires change, re-renders the slate, and removes the
-  // link under the cursor before the click lands — so nothing navigates.
-  const refresh = () => render();
-  document.getElementById('q').oninput = refresh;
-  for (const id of ['gender', 'league']) {
-    document.getElementById(id).onchange = refresh;
-  }
-  document.getElementById('class').onchange = () => { renderConferences(); render(); };
-  document.getElementById('drawer-clear').onclick = () => {
-    F.forEach((id) => { document.getElementById(id).value = ''; });
-    renderConferences();
-    render();
-  };
+  const classes = [...new Set(index.teams.map((t) => t.classification).filter(Boolean))].sort().reverse();
+  $('cls').innerHTML += classes.map((c) => `<option>${esc(c)}</option>`).join('');
+  // No date in the address, or one from another season: open on the latest results.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(state.date) || Number(state.date.slice(0, 4)) !== Number(year)) state.date = latest();
+  syncControls();
 
-  document.getElementById('prev').onclick = () => step(1);
-  document.getElementById('next').onclick = () => step(-1);
-
-  await loadYear(year);
-}
-
-/** Move through the season's dates. Index 0 is the most recent. */
-function step(delta) {
-  const i = index.dates.findIndex((d) => d.date === day.date);
-  const next = index.dates[i + delta];
-  if (next) loadDate(next.date);
-}
-
-async function loadYear(year) {
-  index = await fetch(`data/scoreboard/${year}/index.json`).then((r) => r.json());
-
-  const classes = [...new Set(index.teams.map((t) => t.classification).filter(Boolean))].sort();
-  document.getElementById('class').innerHTML =
-    '<option value="">All classifications</option>' + classes.map((c) => `<option>${esc(c)}</option>`).join('');
-
-  byLeague = new Map();
-  const leagues = new Map();
-  for (const t of index.teams) {
-    if (!t.league) continue;
-    byLeague.set(t.id, leagueKey(t.classification, t.league));
-    if (!leagues.has(t.classification)) leagues.set(t.classification, new Set());
-    leagues.get(t.classification).add(t.league);
-  }
-  leaguesByClass = leagues;
-  renderConferences();
-
-  // The strip runs oldest to newest so it reads like a calendar, even though
-  // the index is newest first.
-  const strip = [...index.dates].reverse();
-  const today = todayIso();
-  document.getElementById('daystrip').innerHTML = strip.map((d) =>
-    `<button data-date="${d.date}" class="${d.date === today ? 'today' : ''}">${shortDate(d.date)}</button>`
-  ).join('');
-  document.querySelectorAll('#daystrip button').forEach((b) => {
-    b.onclick = () => loadDate(b.dataset.date);
-  });
-
+  // The search box listens on input only. With change as well, clicking a
+  // result blurs the box and re-renders the list before the click lands.
+  $('q').oninput = () => { state.q = $('q').value; show(); };
+  for (const id of ['gender', 'conf']) $(id).onchange = () => { state[id] = $(id).value; show(); };
+  $('cls').onchange = () => { state.cls = $('cls').value; conferences(); show(); };
+  $('prev').onclick = () => go(stepDate(dates, state.date, -1));
+  $('next').onclick = () => go(stepDate(dates, state.date, 1));
+  $('today').onclick = () => go(new Date().toLocaleDateString('sv-SE'));
+  window.addEventListener('popstate', () => { state = { ...readState(location.search) }; if (!state.date) state.date = latest(); syncControls(); load(); });
   wireCalendar();
-
-  // Open on the most recent day with results — "what happened today".
-  await loadDate(index.dates[0].date);
+  await load();
 }
 
-async function loadDate(date) {
-  day = await fetch(`data/scoreboard/${index.year}/${date}.json`).then((r) => r.json());
-  renderCalendar(date.slice(0, 7));
-  document.querySelectorAll('#daystrip button').forEach((b) => {
-    b.classList.toggle('on', b.dataset.date === date);
-    if (b.dataset.date === date) b.scrollIntoView({ block: 'nearest', inline: 'center' });
-  });
-  const i = index.dates.findIndex((d) => d.date === date);
-  document.getElementById('prev').disabled = i >= index.dates.length - 1;
-  document.getElementById('next').disabled = i <= 0;
-  render();
+function syncControls() {
+  $('gender').value = state.gender; $('cls').value = state.cls; $('q').value = state.q;
+  conferences();
 }
 
-// ---------------------------------------------------------------- render
-
-function visible() {
-  const gender = val('gender');
-  const cls = val('class');
-  const league = val('league');
-  const q = val('q').toLowerCase();
-  return day.duals.filter((d) => {
-    if (gender && d.gender !== gender) return false;
-    if (cls && d.a.classification !== cls && d.b.classification !== cls) return false;
-    if (league && d.a.league !== league && d.b.league !== league
-        && byLeague.get(d.a.id) !== league && byLeague.get(d.b.id) !== league) return false;
-    if (q && !`${d.a.name} ${d.b.name}`.toLowerCase().includes(q)) return false;
-    return true;
-  });
-}
-
-function teamRow(side, dual) {
-  const t = dual[side];
-  const state = dual.tied ? '' : (dual.winnerId === t.id ? 'won' : 'lost');
-
-  // The whole row is the link: wrapping only the name gives a target a few
-  // glyphs wide that looks exactly like the text beside it.
-  return `<a class="team-row ${state}" href="team.html?y=${index.year}&s=${encodeURIComponent(t.id)}&g=${esc(String(dual.gender).toLowerCase())}">
-    ${state === 'won' ? '<span class="sr-only">Winner, </span>' : ''}
-    <span class="name">${esc(t.name)}${t.record ? ` <span class="rec">${esc(t.record)}</span>` : ''}</span>
-    <span class="score">${esc(t.score)}</span>
-  </a>`;
-}
-
-function card(d, i) {
-  // One metadata line, at the foot, in small type.
-  const meta = d.conference ? leagueLabel(d.a.classification, d.a.league) : '';
-  return `<div class="game" data-i="${i}">
-    <div class="game-head"><span class="final">Final</span>${d.tied ? '<span class="chip quiet">Tie</span>' : ''}</div>
-    ${teamRow('a', d)}
-    ${teamRow('b', d)}
-    ${d.tiebreak ? `<div class="game-tb">${esc(TIEBREAK_LABEL[d.tiebreak.basis] || d.tiebreak.basis)} (${esc(d.tiebreak.a)}-${esc(d.tiebreak.b)})</div>` : ''}
-    <div class="game-meta">${esc(meta)}</div>
-    <div class="game-foot"><a class="boxlink" href="match.html?d=${encodeURIComponent(day.date)}&amp;id=${encodeURIComponent(d.id)}">Box score</a></div>
-  </div>`;
-}
-
-/** Girls then Boys, and inside each: conference, non-league, postseason. */
-function group(list) {
-  const kind = (d) => (d.postseason ? 'Postseason' : (d.conference ? 'Conference' : 'Nonconference'));
-  const out = [];
-  for (const gender of ['Girls', 'Boys']) {
-    const mine = list.filter((d) => d.gender === gender);
-    if (!mine.length) continue;
-    const subs = [];
-    for (const k of ['Conference', 'Nonconference', 'Postseason']) {
-      const got = mine.filter((d) => kind(d) === k);
-      if (got.length) subs.push([k, got]);
-    }
-    out.push([gender, subs]);
+/** Conferences in the chosen classification, or all of them grouped by classification. */
+function conferences() {
+  const by = new Map();
+  for (const t of index.teams) {
+    if (!t.league || (state.cls && t.classification !== state.cls)) continue;
+    if (!by.has(t.classification)) by.set(t.classification, new Map());
+    by.get(t.classification).set(leagueKey(t.classification, t.league), leagueLabel(t.classification, t.league));
   }
-  return out;
+  const options = (m) => [...m].sort((a, b) => a[1].localeCompare(b[1], 'en', { numeric: true }))
+    .map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
+  $('conf').innerHTML = '<option value="">All conferences</option>' + (by.size === 1 ? options([...by.values()][0])
+    : [...by].sort().reverse().map(([c, m]) => `<optgroup label="${esc(c)}">${options(m)}</optgroup>`).join(''));
+  $('conf').value = state.conf;
+  // A conference from another classification no longer applies.
+  if ($('conf').value !== state.conf) { state.conf = ''; $('conf').value = ''; }
 }
 
-function render() {
-  const list = visible();
-  const slate = document.getElementById('slate');
-  const empty = document.getElementById('empty');
-
-  document.getElementById('dayhead').textContent = longDate(day.date);
-
-  if (!list.length) {
-    slate.innerHTML = '';
-    empty.style.display = '';
-    empty.textContent = anyFilter()
-      ? 'No duals match.'
-      : 'No duals on this date.';
-    return;
-  }
-  empty.style.display = 'none';
-
-  // Index against the filtered list so the box-score toggle stays aligned.
-  let i = -1;
-  slate.innerHTML = group(list).map(([gender, subs]) => `
-    <section class="grp">
-      <h2>${esc(gender)}</h2>
-      ${subs.map(([kind, games]) => `
-        <div class="sub-grp">
-          <h3>${esc(kind)}</h3>
-          <div class="slate">${games.map((d) => { i += 1; return card(d, i); }).join('')}</div>
-        </div>`).join('')}
-    </section>`).join('');
-
-  // Flatten in the same order the cards were emitted.
-  const flat = [];
-  for (const [, subs] of group(list)) for (const [, games] of subs) flat.push(...games);
+function go(date) {
+  if (!date || date === state.date) return;
+  state.date = date;
+  history.pushState(null, '', location.pathname + writeState(location.search, state));
+  load();
 }
 
-// A team's lineup file, keyed the way the export names it: gender digit then
-// school id. Computed rather than indexed, so no new export is needed to turn
-// box-score names into links.
+async function load() {
+  const wanted = state.date;
+  if (dates.includes(wanted)) {
+    try {
+      const day = await fetch(`data/scoreboard/${index.year}/${wanted}.json`).then((r) => { if (!r.ok) throw new Error(); return r.json(); });
+      if (wanted !== state.date) return;
+      duals = day.duals;
+    } catch { return fail('Check your connection.'); }
+  } else duals = [];
+  dateBar();
+  show();
+}
 
+function dateBar() {
+  $('dayhead').textContent = longDate(state.date);
+  document.title = `Scoreboard, ${asDate(state.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} — ORMatchbook`;
+  const near = nearbyDates(dates, state.date, 7);
+  let at = near.indexOf(state.date);
+  if (at < 0) at = Math.max(0, near.findIndex((d) => d > state.date));
+  // On narrow screens keep five days, then three, with the selected one in view.
+  const keep = (n) => { const s = Math.max(0, Math.min(at - Math.floor(n / 2), near.length - n)); return (i) => i >= s && i < s + n; };
+  const [five, three] = [keep(5), keep(3)];
+  $('days').innerHTML = near.map((d, i) => {
+    const day = asDate(d);
+    return `<button type="button" data-date="${d}" class="${five(i) ? '' : 'far2'} ${three(i) ? '' : 'far1'}"${d === state.date ? ' aria-current="date"' : ''} aria-label="${esc(longDate(d))}">
+      <small>${day.toLocaleDateString('en-US', { weekday: 'short' })}</small>${day.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</button>`;
+  }).join('');
+  document.querySelectorAll('#days button').forEach((b) => { b.onclick = () => go(b.dataset.date); });
+  $('prev').disabled = !stepDate(dates, state.date, -1);
+  $('next').disabled = !stepDate(dates, state.date, 1);
+}
 
+function clearFilters(names = FILTERS) {
+  for (const f of names) state[f] = '';
+  syncControls();
+  show();
+}
 
-// ── Calendar ──────────────────────────────────────────────────────────────
-//
-// The strip answers "yesterday and tomorrow". Reaching a date three weeks back
-// through it is a dozen taps, so the calendar answers "the 14th" directly.
-// Only days with published results are clickable — an empty April 3rd is not a
-// destination, and greying it out says so without a word of copy.
+function show() {
+  history.replaceState(null, '', location.pathname + writeState(location.search, state));
+  const list = filterDuals(duals, state);
+  const on = FILTERS.filter((f) => state[f].trim());
+  for (const f of FILTERS) $(f).classList.toggle('set', on.includes(f));
+  $('count').innerHTML = on.length ? `<strong>${list.length}</strong> of ${duals.length} matches` : `<strong>${list.length}</strong> ${list.length === 1 ? 'match' : 'matches'}`;
+  const text = (f) => (f === 'q' ? `“${state.q.trim()}”` : $(f).selectedOptions[0].textContent);
+  $('active').innerHTML = on.map((f) => `<button type="button" class="filterchip" data-f="${f}"><span class="sr-only">Remove filter: </span>${esc(text(f))} <span aria-hidden="true">&times;</span></button>`).join(' ')
+    + (on.length ? ' <button type="button" class="clearall">Clear all</button>' : '');
+  $('active').querySelectorAll('[data-f]').forEach((b) => { b.onclick = () => clearFilters([b.dataset.f]); });
+  if (on.length) $('active').querySelector('.clearall').onclick = () => clearFilters();
 
+  if (!list.length) return empty(on.length > 0 && duals.length > 0);
+  $('slate').innerHTML = groupDuals(list).map((g) => `<section class="grp"><h2>${g.gender}</h2>
+    ${g.classes.map((c) => `<section class="cls"><h3>${esc(c.name)}</h3><div class="confs">
+      ${c.groups.map((x) => `<section><h4>${esc(x.name)}</h4><ul class="results">${x.duals.map((d) => resultRow(d, state.date, index.year)).join('')}</ul></section>`).join('')}
+    </div></section>`).join('')}</section>`).join('');
+}
+
+function empty(filtered) {
+  $('slate').innerHTML = filtered
+    ? '<div class="emptystate"><h2>No matches match these filters</h2><p>There are other results on this date.</p><button type="button" class="btn" id="act">Clear all filters</button></div>'
+    : '<div class="emptystate"><h2>No matches reported for this date</h2><p>Pick another date, or go to the most recent results.</p><button type="button" class="btn" id="act">Go to latest results</button></div>';
+  $('act').onclick = () => (filtered ? clearFilters() : go(latest()));
+}
+
+// ── Calendar: jump straight to a date. Only days with results are buttons.
 let calMonth = '';
 
-const withDay = () => new Set(index.dates.map((d) => d.date));
+const withDay = () => new Set(dates);
 
 function renderCalendar(month) {
   calMonth = month;
   const [y, m] = month.split('-').map(Number);
   const has = withDay();
-  const selected = day && day.date;
+  const selected = state.date;
 
   document.getElementById('cal-title').textContent =
     new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
@@ -433,13 +304,13 @@ function renderCalendar(month) {
     const on = iso === selected;
     const live = has.has(iso);
     cells.push(live
-      ? `<button class="day has${on ? ' on' : ''}" data-date="${iso}"${on ? ' aria-current="date"' : ''}>${d}</button>`
+      ? `<button type="button" class="day has${on ? ' on' : ''}" data-date="${iso}" aria-label="${esc(longDate(iso))}"${on ? ' aria-current="date"' : ''}>${d}</button>`
       : `<span class="day">${d}</span>`);
   }
   const grid = document.getElementById('cal-grid');
   grid.innerHTML = cells.join('');
   grid.querySelectorAll('.day.has').forEach((b) => {
-    b.onclick = () => { closeCalendar(); loadDate(b.dataset.date); };
+    b.onclick = () => { closeCalendar(); go(b.dataset.date); };
   });
 
   // Months with nothing in them are not worth paging into.
@@ -467,13 +338,13 @@ function wireCalendar() {
     const open = pop.hidden;
     pop.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    if (open && day) renderCalendar(day.date.slice(0, 7));
+    if (open) renderCalendar(state.date.slice(0, 7));
   };
   document.getElementById('cal-prev').onclick = () => renderCalendar(shiftMonth(calMonth, -1));
   document.getElementById('cal-next').onclick = () => renderCalendar(shiftMonth(calMonth, 1));
   document.getElementById('cal-latest').onclick = () => {
     closeCalendar();
-    loadDate(index.dates[0].date);
+    go(latest());
   };
   // Click-away and Escape, the way a popover is expected to close.
   document.addEventListener('click', (e) => {
@@ -484,7 +355,7 @@ function wireCalendar() {
   });
 }
 
-boot();
+boot().catch((e) => fail(e.message));
 </script>
 </body>
 </html>

@@ -27,6 +27,8 @@ import {
   escapeHtml as esc,
 } from './coach-common.js';
 import { sameLeague } from './brand.js';
+import { changedFlights, workflow } from './coach-queue.js';
+import { statusFor } from './review-rules.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -44,6 +46,7 @@ const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 const rosters = [[], []];
 const titles = [];
 const cells = Object.create(null);
+let changed = new Map();
 let team, session, schools, duals, dual, mode, endpoint, base, localKey;
 let version = 0, dirty = false, saving, timer, own = 0;
 
@@ -160,7 +163,7 @@ async function flush() {
         const r = await send(endpoint, { version, base, cells }, 'PUT');
         version = r.version;
         if (dirty) storeLocal(); else localStorage.removeItem(localKey);
-        setSync('Saved');
+        setSync('Draft saved');
       } catch (e) {
         dirty = true;
         setSync('Not saved');
@@ -231,22 +234,17 @@ function card(i) {
   const missing = open && needs().flights.includes(i);
   return (
     '<button type="button" class="mb-flight' + (missing ? ' mb-needs' : '') + '" data-flight="' + i + '"' +
-    (open ? '' : ' disabled') + ' aria-label="No. ' + f.flight + ' ' + f.matchType.toLowerCase() + '">' +
+    (open ? '' : ' disabled') + '>' + (open ? '<span class="mb-sr">Edit </span>' : '') +
     '<table><thead><tr><th scope="col" colspan="' + (n + 1) + '" class="mb-head">No. ' + f.flight + ' ' + f.matchType + '</th></tr>' +
     '<tr><th scope="col" class="mb-status' + (quiet ? ' mb-dim' : '') + '">' + text + '</th>' + heads + '</tr></thead>' +
-    '<tbody>' + rows.join('') + '</tbody></table></button>'
+    '<tbody>' + rows.join('') + '</tbody></table>' +
+    (changed.has(f.matchType + f.flight) ? '<span class="mb-changed">Score changed. First reported, ' + esc(titles[0]) + ' first: ' + esc(changed.get(f.matchType + f.flight)) + '</span>' : '') +
+    '</button>'
   );
 }
 
 function statusWord() {
-  const home = own === 0;
-  return {
-    draft: 'Draft',
-    reported: home ? 'Waiting on ' + titles[1] : 'Review',
-    returned: home ? 'Check change' : 'Waiting on ' + titles[0],
-    confirmed: 'Final',
-    void: 'Removed',
-  }[dual.status] || dual.status;
+  return statusFor(dual.status, own === 0 ? 'home' : 'away').label;
 }
 
 function actionLabel() {
@@ -254,9 +252,15 @@ function actionLabel() {
   if (mode === 'approve') return 'Approve result';
   if (mode === 'admin') return 'Reopen';
   const n = needs();
-  if (n.slots) return 'Assign ' + plural(n.slots, 'slot');
+  if (mode === 'review' && !n.slots && reviewChanges()) return 'Send change to ' + titles[0];
+  if (n.slots) return 'Add ' + plural(n.slots, 'player');
   if (n.unfinished) return 'Finish ' + plural(n.unfinished, 'flight');
   return mode === 'review' ? 'Approve result' : 'Post result';
+}
+
+/** True when this review changes a score, so it goes back to the home coach. */
+function reviewChanges() {
+  try { return changedFlights(dual.lines, payload()).size > 0; } catch { return false; }
 }
 
 function render() {
@@ -269,32 +273,19 @@ function render() {
     '<strong class="mb-num"><span class="mb-home">' + total[order[0]] + '</span>–<span class="mb-away">' + total[order[1]] + '</span></strong>' +
     side(order[1]);
   $('total').setAttribute('aria-label', titles[order[0]] + ' ' + total[order[0]] + ', ' + titles[order[1]] + ' ' + total[order[1]]);
-  const where = dual.venue === 'neutral' ? 'Neutral site' : own === 0 ? 'Home' : 'at ' + titles[0];
+  const where = dual.venue === 'neutral' ? 'neutral site' : own === 0 ? 'home' : 'at ' + titles[0];
   $('meta').innerHTML =
-    '<button type="button" id="fixture">' + esc(fmtDate(day(dual.played_on))) + '</button> · ' + esc(where) + ' · ' +
-    (get('conference') === 'no' ? 'Nonconference' : 'Conference') + ' · ' + esc(statusWord()) +
-    (editable() ? ' · <span id="sync">Saved</span>' : '');
+    '<button type="button" id="fixture">' + esc(fmtDate(day(dual.played_on))) + '</button>, ' + esc(where) + ', ' +
+    (get('conference') === 'no' ? 'nonconference' : 'conference') + '. ' + esc(statusWord()) + '.' +
+    (editable() ? ' <span id="sync" role="status">Changes save as you go</span>' : '');
   $('fixture').onclick = fixture;
   const label = actionLabel();
-  $('action').innerHTML = label ? '<button type="button" id="post" class="mb-btn-default">' + esc(label) + '</button>' : '';
+  const flow = workflow(dual.status, own === 0 ? 'home' : 'away', titles[1 - own]);
+  $('flow').innerHTML = '<ol>' + flow.steps.map((t, k) =>
+    '<li class="' + (k < flow.step ? 'done' : '') + '"' + (k === flow.step ? ' aria-current="step"' : '') + '><span>' + t + '</span></li>').join('') + '</ol>' +
+    '<p><strong>' + esc(flow.who) + '.</strong> ' + esc(flow.next) + '</p>' +
+    '<div class="mb-total-action">' + (label ? '<button type="button" id="post" class="mb-btn-default">' + esc(label) + '</button>' : '') + '</div>';
   if (label) $('post').onclick = guard(primary);
-  const notice = $('notice');
-  if (mode === 'review') {
-    notice.className = 'mb-alert mb-alert-warn';
-    notice.innerHTML = '<span><b>' + esc(titles[1 - own]) + ' reported this match.</b> Add your players and check the scores. Approving makes the result final; changing a score sends it back to them.</span>';
-  } else if (mode === 'approve') {
-    notice.className = 'mb-alert mb-alert-warn';
-    notice.innerHTML = '<span><b>' + esc(titles[1 - own]) + ' changed a score.</b> Check the cards, then approve to make the result final.</span>';
-  } else if (dual.status === 'reported' && mode === 'edit') {
-    notice.className = 'mb-alert';
-    notice.innerHTML = '<span>Sent to ' + esc(titles[1 - own]) + '. They add their players and approve the result. You can still fix a score; posting again sends it back to them.</span>';
-  } else if (mode === 'view' && dual.status === 'confirmed') {
-    notice.className = 'mb-alert';
-    notice.innerHTML = '<span>This result is final. To change it, contact the site administrator.</span>';
-  } else {
-    notice.className = 'mb-alert';
-    notice.innerHTML = '';
-  }
   $('singles').innerHTML = [0, 1, 2, 3].map(card).join('');
   $('doubles').innerHTML = [4, 5, 6, 7].map(card).join('');
   document.querySelectorAll('.mb-flight').forEach((b) => { b.onclick = () => openFlight(+b.dataset.flight); });
@@ -364,7 +355,8 @@ function openFlight(i) {
   const setRow = (j) =>
     '<div class="mb-rowhead">Set ' + (j + 1) + (j === 2 ? '<span class="mb-opt"> or 10-point tiebreak</span>' : '') + '</div>' +
     order.map((s) => '<input type="text" inputmode="numeric" maxlength="2" id="g' + s + j + '" aria-label="Set ' + (j + 1) + ' games, ' + esc(titles[s]) + '" value="' + esc(get(key(i, s, j))) + '">').join('') +
-    '<input type="text" inputmode="numeric" maxlength="2" id="tb' + j + '" aria-label="Set ' + (j + 1) + ' tiebreak, loser\'s points" value="' + esc(get(i + '-tb' + j)) + '">';
+    '<input type="text" inputmode="numeric" maxlength="2" id="tb' + j + '" aria-label="Set ' + (j + 1) + ' tiebreak, loser\'s points" value="' + esc(get(i + '-tb' + j)) + '">' +
+    '<span class="mb-error mb-seterr" id="seterr' + j + '" role="alert"></span>';
   dlg.innerHTML =
     '<form method="dialog" id="flightForm">' +
     '<h2>No. ' + f.flight + ' ' + f.matchType.toLowerCase() + '</h2>' +
@@ -390,12 +382,15 @@ function openFlight(i) {
   }));
   $('cancel').onclick = () => dlg.close();
   if ($('clear')) $('clear').onclick = () => {
+    if (!confirm('Clear the players, score and note for No. ' + f.flight + ' ' + f.matchType.toLowerCase() + '?')) return;
     for (const k of Object.keys(cells)) if (k.startsWith(i + '-')) mutate(k, '');
     dlg.close();
     render();
   };
   $('flightForm').onsubmit = (e) => {
     e.preventDefault();
+    dlg.querySelectorAll('.mb-seterr').forEach((el) => { el.textContent = ''; });
+    dlg.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
     guard(async () => {
       const values = {};
       for (const s of order) {
@@ -422,7 +417,14 @@ function openFlight(i) {
       if (any && (partial || (winner === null && !how))) {
         for (const k of Object.keys(cells)) delete cells[k];
         Object.assign(cells, saved);
-        $('flightErr').textContent = partial ? 'Each set needs games for both sides.' : 'The sets are even. Add the deciding set or say how it ended.';
+        // Say which set, next to that set, and leave everything the coach typed.
+        const bad = [0, 1, 2].filter((j) => !!games(0, j).value.trim() !== !!games(1, j).value.trim());
+        for (const j of partial ? bad : []) {
+          $('seterr' + j).textContent = 'Enter games for both teams in set ' + (j + 1) + '.';
+          for (const s of [0, 1]) if (!games(s, j).value.trim()) { games(s, j).setAttribute('aria-invalid', 'true'); games(s, j).setAttribute('aria-describedby', 'seterr' + j); }
+        }
+        if (!partial) $('seterr2').textContent = 'The sets are even. Add the deciding set, or say how the match ended.';
+        (dlg.querySelector('[aria-invalid="true"]') || games(order[0], 2)).focus();
         return;
       }
       queue();
@@ -477,7 +479,11 @@ async function primary() {
   await flush();
   const lines = payload();
   const path = '/api/duals/' + dual.id;
-  if (mode === 'review' && !confirm('Approve this result? It becomes final unless a score changed, in which case it goes back to ' + titles[1 - own] + '.')) return;
+  const sending = mode === 'review' && reviewChanges();
+  if (mode === 'review' && !confirm(sending
+    ? 'Send your score change to ' + titles[0] + '? The home coach approves it before the result is final.'
+    : 'Approve this result? It becomes final.')) return;
+  if (mode === 'approve' && !confirm('Approve the changed score? The result becomes final.')) return;
   if (mode === 'edit' && !confirm('Post this result to ' + titles[1 - own] + '? They add their players and approve it.')) return;
   if (mode === 'approve') await send(path + '/approve', { updatedAt: base, confirm: true });
   else {
@@ -485,6 +491,10 @@ async function primary() {
     if (mode === 'review') await send(path + '/review', body);
     else await send(path, body, 'PUT');
   }
+  const done = mode === 'edit' ? 'Result posted. ' + titles[1] + ' reviews it next.'
+    : mode === 'admin' ? 'Match reopened.'
+    : sending ? 'Change sent. ' + titles[0] + ' approves it next.' : 'Result approved. This match is final.';
+  try { sessionStorage.setItem('mb_flash', done); } catch { /* the status line still shows the new step */ }
   location.reload();
 }
 
@@ -515,8 +525,8 @@ function createForm() {
   const opponents = schools.filter((t) => Number(t.school_id) !== Number(team.school_id));
   const today = new Date().toLocaleDateString('sv-SE');
   $('app').innerHTML =
-    '<nav class="mb-crumbs"><a href="coach.html?team=' + team.id + '">Matches</a><span>' + esc(team.school_name) + '</span></nav>' +
-    '<div class="mb-add"><form id="createForm"><h2>Add match</h2>' +
+    '<nav class="mb-crumbs"><a href="coach.html?team=' + team.id + '">Coach dashboard</a><span>' + esc(team.school_name) + '</span></nav>' +
+    '<div class="mb-add"><form id="createForm"><h1>Report a match</h1>' +
     '<label class="mb-field"><span class="mb-label">Opponent</span><select id="opp" required><option value="">Choose a school</option>' +
     opponents.map((t) => '<option value="' + t.school_id + '">' + esc(t.school_name) + '</option>').join('') + '</select></label>' +
     '<div class="mb-two"><label class="mb-field"><span class="mb-label">Site</span><select id="site"><option>Home</option><option>Away</option><option>Neutral</option></select></label>' +
@@ -551,7 +561,7 @@ function createForm() {
 /* ---------- boot ---------- */
 
 async function boot() {
-  renderChrome({ title: 'Matchbook' });
+  renderChrome({ title: 'Match' });
   document.querySelector('.pagehead')?.remove();
   session = await requireSession();
   if (!session) return;
@@ -589,6 +599,7 @@ async function boot() {
     }),
   ]).then((x) => x[0]);
   loadCells();
+  if (dual.status === 'returned') changed = changedFlights(dual.reported_lines, dual.lines);
   version = work.version;
   for (const [k, v] of Object.entries(work.cells || {})) {
     if ((editable() && sameTime(base, work.base)) || k.endsWith('-note')) cells[k] = v;
@@ -598,13 +609,18 @@ async function boot() {
     Object.assign(cells, pending.cells);
     queue();
   }
-  document.title = titles[own] + ' vs. ' + titles[1 - own] + ' · Matchbook' + (isDemo() ? ' · Demo' : '');
+  document.title = titles[own] + ' vs. ' + titles[1 - own] + ' · ORMatchbook' + (isDemo() ? ' · Demo' : '');
   $('crumbs').innerHTML =
-    '<a href="coach.html?team=' + team.id + '">Matches</a><a href="coach-roster.html?team=' + team.id + '">Roster</a>' +
+    '<a href="coach.html?team=' + team.id + '">Coach dashboard</a><a href="coach-roster.html?team=' + team.id + '">Roster</a>' +
     '<span class="mb-push">' + esc(team.school_name) + (team.gender_id === 2 ? ' girls' : ' boys') + ' ' + esc(String(team.year)) + '</span>';
   document.querySelectorAll('.mb-tab').forEach((t) => { t.onclick = () => showTab(t.dataset.tab); });
   showTab('Singles');
   render();
+  try {
+    const flash = sessionStorage.getItem('mb_flash');
+    sessionStorage.removeItem('mb_flash');
+    if (flash) { $('flash').textContent = flash; $('flash').hidden = false; }
+  } catch { /* nothing to show */ }
 }
 
 window.addEventListener('online', () => flush().catch(showError));

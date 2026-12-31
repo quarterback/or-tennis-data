@@ -20,7 +20,7 @@
 <meta name="twitter:description" content="Check a lineup against the rules for the OSAA state team tennis playoffs.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
 <!-- PWA / installable home-screen app -->
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,7 +35,7 @@
      css/brand.css; what is here only a lineup page needs. */
 
   /* Shading for how often a player appeared at a position: a green ramp. */
-  :root { --heat1: #e8f5ee; --heat2: #c3e3d1; --heat3: #8cc7a7; --heat4: #198754; }
+  :root { --heat1: #eef0fb; --heat2: #ccd1ef; --heat3: #98a1dc; --heat4: #343c92; }
 
   /* Wide tables scroll inside their panel instead of widening the page. */
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -60,7 +60,7 @@
     border: 1px solid var(--line); border-radius: 4px; background: var(--card);
     padding: 0 6px; font-size: var(--step--1); margin: 1px var(--s-1) 1px 0; white-space: nowrap;
   }
-  .poschip.primary { border-color: var(--green); background: var(--green-wash); }
+  .poschip.primary { border-color: var(--accent); background: var(--accent-wash); }
   .poschip b { font-weight: 700; }
 
   /* Ladder: a drag handle and a position box on every row. Both insert
@@ -79,8 +79,8 @@
   .pname { font-weight: 600; }
   .pgrade { font-size: var(--step--1); color: var(--muted); margin-left: var(--s-2); }
   .ladder-row.dragging td { opacity: 0.45; }
-  .ladder-row.drop-before td { box-shadow: inset 0 2px 0 var(--green); }
-  .ladder-row.drop-after td { box-shadow: inset 0 -2px 0 var(--green); }
+  .ladder-row.drop-before td { box-shadow: inset 0 2px 0 var(--accent); }
+  .ladder-row.drop-after td { box-shadow: inset 0 -2px 0 var(--accent); }
   body.ladder-dragging, body.ladder-dragging * { cursor: grabbing !important; user-select: none; }
   #order-panel textarea { width: 100%; min-height: 260px; line-height: var(--lh-body); }
   #order-panel .order-msgs { font-size: var(--step--1); margin-top: var(--s-2); }
@@ -143,7 +143,7 @@
   .avail { columns: 2 220px; column-gap: var(--s-5); }
   .avail label { display: flex; gap: var(--s-2); align-items: baseline; padding: 3px 0; font-size: var(--step--1); break-inside: avoid; }
   .avail .lr { width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); flex: none; }
-  .avail .dr { font-size: var(--step--1); color: var(--green-dark); font-weight: 700; }
+  .avail .dr { font-size: var(--step--1); color: var(--accent-dark); font-weight: 700; }
   .avail .gone { text-decoration: line-through; color: var(--muted); }
   .check-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); }
   .check-grid > .panel { margin: 0; }
@@ -195,6 +195,7 @@
 <body>
 
 <header class="mast"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-tool">
   <div class="page-head">
@@ -366,16 +367,7 @@
 
 <script type="module">
 import { applyBrand } from './js/brand.js';
-applyBrand('Lineups', {
-  current: 'Lineups',
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'lineups.html', label: 'Lineups' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Lineups');
 </script>
 
 <script>
@@ -672,7 +664,7 @@ function renderMatrix() {
   document.getElementById('matrix-team-name').textContent =
     `${detail.name} ${String(detail.gender).toLowerCase()}${detail.classification ? ', ' + detail.classification : ''}`;
   document.getElementById('matrix-summary').textContent =
-    `${detail.record.win}-${detail.record.loss}${detail.record.tie?'-'+detail.record.tie:''}`;
+    `(${detail.record.win}-${detail.record.loss}${detail.record.tie?'-'+detail.record.tie:''})`;
   const body = document.getElementById('matrix-body');
   body.innerHTML = '';
   detail.ladder.forEach((p, idx) => {

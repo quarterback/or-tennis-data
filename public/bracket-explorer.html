@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bracket permutation explorer - Oregon Tennis Power Index</title>
+<title>Bracket permutation explorer — ORMatchbook</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/site-touch-icon.png">
 <meta name="description" content="Compare possible Oregon high school tennis playoff brackets and the matchups each one produces.">
@@ -33,14 +33,14 @@
 
   .table td.q, .table th.q { text-align: center; font-variant-numeric: tabular-nums; min-width: 3.5rem; }
   .table .seedrow td { background: #fff8e1; }
-  .table .dcrow td { background: var(--green-wash); }
+  .table .dcrow td { background: var(--accent-wash); }
   /* Heat: share of sampled brackets, light to dark green */
   .table td.heat-0 { background: var(--card); }
   .table td.heat-1 { background: #f3faf6; }
   .table td.heat-2 { background: #d7efe1; }
   .table td.heat-3 { background: #a3d9bb; }
   .table td.heat-4 { background: #5fb98a; color: var(--ink); }
-  .table td.heat-5 { background: var(--green); color: #fff; }
+  .table td.heat-5 { background: var(--accent); color: #fff; }
 
   .counts { list-style: none; padding: 0; margin: 0 0 var(--s-3); }
   .counts li { padding: var(--s-1) 0; }
@@ -49,25 +49,16 @@
   .bracket-list { overflow-x: auto; }
   .bracket-list .bye td { color: var(--muted); }
   .bracket-list .seed td { color: #7a5300; font-weight: 600; }
-  .bracket-list .dc td { color: var(--green-dark); font-weight: 600; }
+  .bracket-list .dc td { color: var(--accent-dark); font-weight: 600; }
   .bracket-list .q-divider td { border-top: 2px solid var(--line); }
   .bracket-list td { white-space: nowrap; }
 </style>
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="/">Oregon Tennis Power Index</a>
-    <nav aria-label="Main">
-      <a href="/">Rankings</a>
-      <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="methodology.html">Methodology</a>
-      <a href="/matchbook">Matchbook</a>
-      <a href="/tools">Tools</a>
-    </nav>
-  </div>
-</header>
+<header class="mast"></header>
+<script type="module" src="/js/shell.js"></script>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-tool">
 

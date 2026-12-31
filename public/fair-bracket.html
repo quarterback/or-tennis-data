@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fair bracket generator - Oregon Tennis Power Index</title>
+<title>Fair bracket generator — ORMatchbook</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/site-touch-icon.png">
 <meta name="description" content="A playoff bracket for Oregon high school tennis with byes given by merit, within the OSAA rules.">
@@ -36,16 +36,16 @@
   .inline-group { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3); max-width: 100%; }
 
   .table .seedrow td { background: #fff8e1; }
-  .table .champrow td { background: var(--green-wash); }
+  .table .champrow td { background: var(--accent-wash); }
   .table .cutline td { border-bottom: 2px solid #b02a37; }
-  .delta-pos { color: var(--green-dark); }
+  .delta-pos { color: var(--accent-dark); }
   .delta-neg { color: #8a1c27; }
 
   .bracket-list { font-size: var(--step--1); line-height: 1.5; }
   .bracket-list .pair { padding: var(--s-1) 0; border-bottom: 1px solid var(--line-soft); }
   .bracket-list .bye { color: var(--muted); }
   .bracket-list .seed { color: #7a5300; font-weight: 600; }
-  .bracket-list .champ { color: var(--green-dark); font-weight: 600; }
+  .bracket-list .champ { color: var(--accent-dark); font-weight: 600; }
   .bracket-list .qdiv { margin: var(--s-3) 0 var(--s-1); padding-top: var(--s-2); border-top: 2px solid var(--line); font-weight: 600; color: var(--ink-2); }
   .bracket-list .qdiv:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
   .bracket-list .matchnum { color: var(--muted); }
@@ -55,18 +55,9 @@
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="/">Oregon Tennis Power Index</a>
-    <nav aria-label="Main">
-      <a href="/">Rankings</a>
-      <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="methodology.html">Methodology</a>
-      <a href="/matchbook">Matchbook</a>
-      <a href="/tools">Tools</a>
-    </nav>
-  </div>
-</header>
+<header class="mast"></header>
+<script type="module" src="/js/shell.js"></script>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-tool">
 

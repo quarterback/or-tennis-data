@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="Match — ORMatchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/tennis-score.css">
@@ -28,7 +28,8 @@
 </style>
 </head>
 <body>
-<header class="mast"></header>
+<header class="mast" data-current="Scoreboard"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-profile">
   <div id="loading" class="empty">Loading…</div>
@@ -43,15 +44,7 @@
 import { tennisScore } from './js/tennis-score.js';
 import { applyBrand, leagueLabel } from './js/brand.js';
 
-applyBrand('Match', {
-  current: 'Scoreboard',
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Match');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

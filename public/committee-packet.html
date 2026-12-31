@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Committee packets — Matchbook</title>
+<title>Committee packets — ORMatchbook</title>
 <meta name="description" content="Printable selection packet for the Oregon state team tennis tournament committee.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Matchbook">
@@ -18,7 +18,7 @@
 <meta name="twitter:title" content="Committee packets — Matchbook">
 <meta name="twitter:description" content="Printable selection packet for the Oregon state team tennis tournament committee.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/site.css">
 <style>
@@ -27,7 +27,7 @@
   /* Site tokens (css/site.css) plus the few marks only the packet uses. */
   :root {
     --ink-3: var(--muted); --rule: var(--line); --wash: var(--line-soft);
-    --win: #146c43; --loss: #b02a37; --tie: #7a5300; --aq: var(--green-dark); --aq-wash: var(--green-wash);
+    --win: #146c43; --loss: #b02a37; --tie: #7a5300; --aq: var(--accent-dark); --aq-wash: var(--accent-wash);
   }
   body { font-size: 10.5pt; line-height: 1.35; }
 
@@ -122,6 +122,7 @@
 <main id="packet" class="page-print"></main>
 
 <script type="module">
+import { recordText } from './js/standings.js';
 import { dualScore } from './js/tennis-score.js';
 import { publishedSeason } from './js/seasons.js';
 // Committee packets for the state team tournament, on paper.
@@ -270,7 +271,7 @@ function comparisonPage(data, title, teams, groupIds, groupHeader, tagFor, note)
   const rows = teams.map((t) => `<tr class="${t.autoBid ? 'isaq' : ''}">
       <td class="num">${t.classRank ?? 'Unranked'}</td>
       <td><b>${esc(t.name)}</b> ${tagFor(t)}<span class="lg">${esc(t.league)}</span></td>
-      <td class="mid">${esc(t.record)}</td>
+      <td class="mid">${esc(recordText(t.record))}</td>
       <td class="mid">${esc(t.leagueRecord)}</td>
       <td class="num">${f3(t.powerIndex)}</td>
       <td class="num">${f3(t.owp)}</td>
@@ -365,7 +366,7 @@ function teamPage(data, t, { groups, mark, extraLines = [] }) {
       </div>
     </div>
     <div class="kpis">
-      <div><div class="k">Record</div><div class="v">${esc(t.record)}</div></div>
+      <div><div class="k">Record</div><div class="v">${esc(recordText(t.record))}</div></div>
       <div><div class="k">Class rank</div><div class="v">${t.classRank ?? 'Unranked'}</div></div>
       <div><div class="k">OSAA rank</div><div class="v">${t.osaaRank ?? 'Unranked'}</div></div>
       <div><div class="k">Power Index</div><div class="v">${f3(t.powerIndex)}</div></div>
@@ -508,7 +509,7 @@ function bracketPacket(data) {
     <table>
       <tr><th class="num">Rank</th><th>Team</th><th>How it qualified</th><th>League</th><th>City</th><th class="mid">Record</th></tr>
       ${teams.map((t) => `<tr class="${t.autoBid ? 'isaq' : ''}"><td class="num">${t.classRank ?? 'Unranked'}</td><td><b>${esc(t.name)}</b></td>
-        <td>${t.autoBid ? 'Automatic bid' : 'At large'}</td><td>${esc(t.league)}</td><td>${esc(city(t.city))}</td><td class="mid">${esc(t.record)}</td></tr>`).join('')}
+        <td>${t.autoBid ? 'Automatic bid' : 'At large'}</td><td>${esc(t.league)}</td><td>${esc(city(t.city))}</td><td class="mid">${esc(recordText(t.record))}</td></tr>`).join('')}
     </table>
     ${terms('Against the field', 'Record against every other team in the field.')}
   </section>`;

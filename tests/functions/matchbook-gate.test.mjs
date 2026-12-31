@@ -22,7 +22,7 @@ describe('matchbook gate', () => {
     const res = await run(new Request(PAGE));
     assert.equal(res.status, 401);
     const body = await res.text();
-    assert.match(body, /Password required - Matchbook/);
+    assert.match(body, /Password required - ORMatchbook/);
     assert.match(body, /class="wordmark"/);
   });
 

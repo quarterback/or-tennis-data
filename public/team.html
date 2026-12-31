@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="Team — ORMatchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <style>
@@ -46,7 +46,7 @@
   }
   .g:last-of-type { border-bottom: 0; }
   .g:hover { background: var(--card); color: inherit; }
-  .g:hover .opp { color: var(--green-dark); text-decoration: underline; }
+  .g:hover .opp { color: var(--accent-dark); text-decoration: underline; }
   .g .date { font-size: var(--step--1); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
   .g .kind { justify-self: start; }
   .g .opp { font-weight: 600; min-width: 0; }
@@ -66,14 +66,14 @@
     padding: 0 6px; font-size: var(--step--1); margin: 1px var(--s-1) 1px 0; white-space: nowrap;
   }
   .poschip b { font-weight: 700; }
-  .poschip.primary { border-color: var(--green); background: var(--green-wash); }
+  .poschip.primary { border-color: var(--accent); background: var(--accent-wash); }
 
   /* Where each player appeared, shaded by how often. */
   .matrix td.slot, .matrix th.slot { text-align: center; font-variant-numeric: tabular-nums; }
-  .matrix tbody tr td.h1 { background: #e8f5ee; }
-  .matrix tbody tr td.h2 { background: #c3e3d1; }
-  .matrix tbody tr td.h3 { background: #8cc7a7; }
-  .matrix tbody tr td.h4 { background: #198754; color: #fff; }
+  .matrix tbody tr td.h1 { background: #eef0fb; }
+  .matrix tbody tr td.h2 { background: #ccd1ef; }
+  .matrix tbody tr td.h3 { background: #98a1dc; }
+  .matrix tbody tr td.h4 { background: #343c92; color: #fff; }
 
   @media (max-width: 40rem) {
     .flights { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -87,7 +87,8 @@
 </style>
 </head>
 <body>
-<header class="mast"></header>
+<header class="mast" data-current="Teams"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-profile">
   <div id="loading" class="empty">Loading…</div>
@@ -151,18 +152,12 @@
 </main>
 
 <script type="module">
+import { recordText } from './js/standings.js';
 import { dualScore } from './js/tennis-score.js';
 import { publishedSeason } from './js/seasons.js';
 import { applyBrand, leagueLabel } from './js/brand.js';
 
-applyBrand('Team', {
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Team');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -239,8 +234,8 @@ function render(t, field) {
   ].filter(Boolean).join(', ');
 
   document.getElementById('tlines').innerHTML = [
-    [t.record, 'Record'],
-    [t.leagueRecord, 'League'],
+    [recordText(t.record), 'Record'],
+    [recordText(t.leagueRecord), 'League'],
     [t.powerIndex === null ? '—' : Number(t.powerIndex).toFixed(4), 'Power Index'],
     ranked(t.classRank) ? [`No. ${t.classRank}`, 'Class rank'] : null,
     [t.owp === null ? '—' : (Number(t.owp) * 100).toFixed(1) + '%', "Opponents' win %"],
@@ -263,7 +258,7 @@ function render(t, field) {
       <td class="js-nm" data-name="${esc(p.name)}">${esc(p.name)}</td>
       <td class="mid">${esc(p.grade || '')}</td>
       <td class="mid">${p.primary ? `<span class="tag">${esc(SLOT_LABEL[p.primary] || p.primary)}</span>` : ''}</td>
-      <td class="num">${p.record ? `${p.record[0]}–${p.record[1]}` : '—'}</td>
+      <td class="num">${p.record ? `(${p.record[0]}-${p.record[1]})` : '—'}</td>
     </tr>`).join('')
     || '<tr><td colspan="5" class="empty">No roster published.</td></tr>';
 

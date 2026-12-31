@@ -1,97 +1,36 @@
 @import url("site.css");
 
-/* Matchbook pages.
+/* Older class vocabulary for the Matchbook, committee and lineup pages.
  *
- * These pages share the rankings site's look: css/site.css supplies the
- * type, grid, color and components, and this file loads it first. What stays
- * here is the Matchbook class vocabulary (.mast, .panel, .chip, .controls and
- * the rest) so the pages and their scripts keep working, mapped onto the
- * same tokens. The product name, "Matchbook," lives in js/brand.js.
- *
- * The token names below (--ink-3, --rule, --accent, --flag, --win, --loss)
- * are the ones page-level styles already use. Each one points at a site
- * color. There is one palette; the data-palette switch is gone.
+ * Color, type, the header and the shared components are in css/site.css. The
+ * names below are the ones page scripts already use, each pointed at a site
+ * token. There is one palette.
  */
-
-/* The ORMatchbook wordmark face, from the Oregon Matchbook design system
- * (design/ormatchbook/design-system). Nothing else names the file. */
-@font-face {
-  font-family: 'Matchbook Wordmark';
-  font-weight: 800; font-style: italic;
-  src: url('../fonts/matchbook/BarlowCondensed-ExtraBoldItalic.woff2') format('woff2');
-  font-display: swap;
-}
-
 :root {
-  --brand-font: 'Matchbook Wordmark', var(--font);
+  --brand-font: 'Matchbook Wordmark', 'Arial Narrow', var(--font);
   --display-font: var(--font);
   --body-font: var(--font);
-
-  --ink: #141d40;
-  --ink-2: #343a40;
-  --ink-3: #5c636a;
-  --ink-4: #adb5bd;
-  --rule: #dee2e6;
-  --rule-2: #f1f3f5;
-  --paper: #ffffff;        /* panels */
-  --paper-2: #f2f3f8;      /* page background */
-  --mast: #171c46;
-  --green: #343c92;
-  --green-dark: #242c76;
-  --green-wash: #eef0fb;
-  --muted: #485371;
-  --mast-fg: #ffffff;
-  --mast-dim: rgba(255, 255, 255, 0.85);
-  --brand-pop: #ffffff;
-  --accent: #343c92;
-  --accent-2: #242c76;
-  --accent-wash: #eef0fb;
-  --flag: #7a5300;
-  --flag-wash: #fff3cd;
-  --win: #343c92;
-  --win-wash: #eef0fb;
-  --loss: #b02a37;
-  --loss-wash: #f8d7da;
+  --ink-3: var(--muted);
+  --ink-4: #a4abc0;
+  --rule: var(--line);
+  --rule-2: var(--line-soft);
+  --paper: #fff;           /* panels */
+  --paper-2: var(--bg);    /* page background */
+  --accent-2: var(--accent-dark);
+  --flag: var(--warn);
+  --flag-wash: var(--warn-wash);
+  --win: var(--accent);
+  --win-wash: var(--accent-wash);
+  --loss: #a3222f;
+  --loss-wash: #f9dfe2;
   --shadow: none;
 }
 
-body { background: var(--paper-2); }
 a { color: var(--accent-2); }
-
-/* ── Masthead: Matchbook ───────────────────── */
-.mast { border-bottom: 3px solid #fa965d; background: var(--mast); color: var(--mast-fg); padding-top: env(safe-area-inset-top); }
-.mast-inner {
-  max-width: 72rem; margin-inline: auto;
-  padding: var(--s-3) clamp(1rem, 0.5rem + 2.5vw, 2rem);
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
-}
-.wordmark {
-  color: #fff; font-family: var(--brand-font); font-weight: 800; font-style: italic; text-transform: uppercase;
-  font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem);
-  line-height: 1; letter-spacing: 0.01em; text-decoration: none;
-  display: inline-flex; align-items: center; gap: 0.3em;
-}
-/* The mark: the lit tennis ball. A matchbook strikes a light. */
-.wordmark::before {
-  content: ""; flex: none; width: 0.7em; height: 1.45em;
-  background: url('../icons/matchbook-mark.png') center / contain no-repeat;
-}
-.wordmark:hover { color: #fff; }
-.mast-nav { margin-left: auto; display: flex; gap: 2px; }
-.mast-link {
-  color: var(--mast-dim); text-decoration: none; white-space: nowrap;
-  padding: var(--s-2) var(--s-3); border-radius: 6px; font-size: var(--step--1);
-}
-.mast-link:hover, .mast-link:focus-visible { color: #fff; background: rgba(255, 255, 255, 0.15); }
-.mast-link.current { color: #fff; text-decoration: underline; text-underline-offset: 0.3em; }
-@media (max-width: 39.99rem) {
-  .mast-link { padding-inline: .42rem; }
-  .mast-nav { margin-left: 0; width: 100%; flex-wrap: wrap; margin-inline: calc(-1 * var(--s-3)); }
-}
 
 /* ── Layout ───────────────────────────────────────────────────────────── */
 .wrap { padding-bottom: var(--s-7); }
-.pagehead { padding-block: var(--s-6) var(--s-4); }
+.pagehead { padding-block: var(--s-5) var(--s-4); }
 .pagehead h1 { margin: 0; }
 .pagehead .sub { color: var(--ink-3); margin: var(--s-2) 0 0; max-width: var(--measure); }
 
@@ -102,12 +41,12 @@ a { color: var(--accent-2); }
 button {
   font: inherit; font-size: var(--step--1); font-weight: 600;
   padding: var(--s-2) var(--s-3); min-height: 36px; border-radius: 6px;
-  border: 1px solid #ced4da; background: #fff; color: var(--ink); cursor: pointer;
+  border: 1px solid var(--edge); background: #fff; color: var(--ink); cursor: pointer;
 }
 button:hover { background: var(--rule-2); }
 .tabs button:hover { background: none; }
-button.primary { background: var(--green); border-color: var(--green); color: #fff; }
-button.primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+button.primary { background: var(--action); border-color: var(--action); color: #fff; }
+button.primary:hover { background: var(--action-dark); border-color: var(--action-dark); }
 button.sm { min-height: 30px; padding: 2px var(--s-2); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -148,12 +87,12 @@ tr.cutline-label td { background: var(--flag-wash); color: var(--flag); font-siz
 .form i.l { background: var(--loss); }
 .form i.t { background: var(--ink-4); }
 .meter { position: relative; height: 5px; background: var(--rule-2); border-radius: 3px; min-width: 52px; }
-.meter > span { position: absolute; inset: 0 auto 0 0; background: var(--green); border-radius: 3px; }
+.meter > span { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
 
 .muted { color: var(--ink-3); }
 .tiny { font-size: var(--step--1); }
-.note { border-left: 3px solid var(--rule); padding-left: var(--s-3); }
-.note.flag { border-color: var(--flag); color: var(--flag); }
+.note { max-width: 44rem; }
+.note.flag { color: var(--flag); }
 
 @media print {
   body { font-size: 10px; }

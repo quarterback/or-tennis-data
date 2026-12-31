@@ -5,14 +5,11 @@
 // product — so it can be pointed at another state, or stand on its own domain,
 // without a rename.
 //
-// The wordmark face is set in the @font-face block in css/brand.css and picked
-// up by --brand-font; this file and that block are the only two places the
-// identity lives.
+// The wordmark and its face are in js/shell.js and css/site.css.
 
 export const BRAND = {
-  // The wordmark is the full name, Oregon Matchbook, set in --brand-font and
-  // uppercase. ORMatchbook is the short form for running text, tab titles and
-  // the app name, where its capitals show.
+  // The short form is for running text, tab titles and the app name. The
+  // wordmark is always the full name.
   name: 'ORMatchbook',
   fullName: 'Oregon Matchbook',
 
@@ -28,32 +25,11 @@ export function pageTitle(page) {
   return page ? `${page} — ${BRAND.titleSuffix}` : BRAND.titleSuffix;
 }
 
-/**
- * The masthead used across the branded pages.
- *
- * `links` is an array of {href, label}. The wordmark leads; the rankings site is
- * always reachable, because this product sits inside it for now.
- */
-export function masthead({ links = [], current = '' } = {}) {
-  const nav = links.map((l) =>
-    `<a class="mast-link${l.label === current ? ' current' : ''}" href="${l.href}">${l.label}</a>`
-  ).join('');
-  return `
-    <div class="mast-inner">
-      <a class="wordmark" href="matchbook.html">${BRAND.fullName}</a>
-      <nav class="mast-nav">${nav}</nav>
-    </div>`;
-}
-
-/** Apply the brand to a page: title, masthead, and the document language. */
-export function applyBrand(page, { links, current } = {}) {
+/** Set the browser tab title. js/shell.js draws the header. */
+export function applyBrand(page) {
   document.title = pageTitle(page);
-  const mast = document.querySelector('.mast');
-  if (mast) mast.innerHTML = masthead({ links, current });
 }
 
-
-/** Use OSAA names for leagues and qualify only numbered special districts. */
 export function leagueLabel(classification, league) {
   const name = String(league || '').trim();
   const district = name.match(/^(?:(.+?)[ -])?(?:SD|Special District\s*)(\d+)(?: Special District \d+)?$/i);

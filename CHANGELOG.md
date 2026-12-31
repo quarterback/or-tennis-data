@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-31
+
+### Changed: One header, one look and one record format
+
+Every page has the same header: Scoreboard, Teams, Standings, Rankings and
+Report a match. The rankings home page uses it too.
+
+- Records print as (5-4-1), or (5-4) with no ties, everywhere.
+- The scoreboard shows stacked score boxes in a column per conference. The
+  date and filters are in the address, so a view can be shared.
+- Standings are their own page, with every conference side by side. Teams with
+  equal records share a place, marked T.
+- Teams is a sortable directory.
+- The coach page is the Coach dashboard: Needs action, All matches and Match
+  history, with the next step named on each match.
+- The match page shows which step the match is on, who acts next and what
+  happens after. A score the away coach changed is marked with the score first
+  reported.
+- The rankings page links each school to its team page, and the conference
+  menu follows the classification.
+
 ## 2026-12-30
 
 ### Changed: Oregon Matchbook on every page

@@ -17,15 +17,18 @@
 const COOKIE = 'ort_tools';
 const MAX_AGE = 90 * 24 * 60 * 60;
 
+// Only the wordmark: someone at a password page has nowhere to go yet.
+export const MAST = `<header class="mast">
+  <div class="mast-inner">
+    <a class="wordmark" href="/matchbook">Oregon Matchbook</a>
+  </div>
+</header>`;
+
 // The rankings-site look for the password page. Other gates pass their own.
 const SITE = {
-  title: 'Oregon Tennis Power Index',
+  title: 'ORMatchbook',
   stylesheet: '/css/site.css',
-  header: `<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="/">Oregon Tennis Power Index</a>
-  </div>
-</header>`,
+  header: MAST,
 };
 
 async function token(password, cookie = COOKIE) {
@@ -72,7 +75,7 @@ ${look.header}
         <input type="password" id="password" name="password" autocomplete="current-password" required autofocus style="flex:1 1 12rem">
         <button type="submit" class="btn primary">Open</button>
       </div>
-      ${wrong ? '<p class="note" role="alert" style="color:#b02a37;margin:var(--s-3) 0 0">That password is not right.</p>' : ''}
+      ${wrong ? '<p class="note" role="alert" style="color:#a3222f;margin:var(--s-3) 0 0">That password is not right.</p>' : ''}
     </div>
   </form>
 </main>
