@@ -186,6 +186,16 @@ async function loadDual(id) {
   return { ...dual, lines: [...byLine.values()] };
 }
 
+/** The card as the home coach first reported it, so a change can be shown. */
+async function reportedLines(id) {
+  const [row] = await db()`
+    SELECT before FROM audit_log
+     WHERE entity = 'dual' AND entity_id = ${id} AND action = 'review'
+     ORDER BY id DESC LIMIT 1
+  `;
+  return row?.before?.lines || null;
+}
+
 async function teamSeason({ year, schoolId, genderId, isJv }) {
   const [team] = await db()`
     SELECT * FROM team_season
@@ -718,6 +728,7 @@ export default async function handler(req) {
     if (action === 'workspace' && ['GET', 'PUT'].includes(req.method)) return workspace(req, id);
     if (req.method === 'GET' && !action) {
       const dual = await loadDual(id);
+      if (dual?.status === 'returned') dual.reported_lines = await reportedLines(id);
       const coach = await currentCoach(req);
       return json({ dual, signedIn: !!coach });
     }

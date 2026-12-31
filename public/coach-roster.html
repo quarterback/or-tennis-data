@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Your roster — ORMatchbook</title>
+<title>Roster — ORMatchbook</title>
 <meta name="description" content="Match recordkeeping for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oregon Matchbook">
-<meta property="og:title" content="Your roster — ORMatchbook">
+<meta property="og:title" content="Roster — ORMatchbook">
 <meta property="og:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/coach-roster.html">
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
@@ -16,7 +16,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Oregon Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Your roster — ORMatchbook">
+<meta name="twitter:title" content="Roster — ORMatchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
 <meta name="theme-color" content="#171c46">
@@ -31,14 +31,15 @@
 <link rel="stylesheet" href="css/matchbook.css">
 </head>
 <body class="mb-page">
-<header class="mast"></header>
+<header class="mast" data-current="Coach"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap mb-root">
   <div class="pagehead" hidden></div>
   <div id="signin" style="display:none"></div>
 
   <div id="app" hidden>
-    <nav class="mb-crumbs" aria-label="Breadcrumb"><a id="matches-link" href="coach.html">Matches</a><span id="team-sub"></span></nav>
+    <nav class="mb-crumbs" aria-label="Breadcrumb"><a id="matches-link" href="coach.html">Coach dashboard</a><span id="team-sub" hidden></span></nav>
 
     <div class="mb-bar">
       <h1>Roster</h1>
@@ -139,7 +140,7 @@ async function load(id) {
   lastTeam.set(id);
   $('team-sub').textContent = teamLabel(team);
   $('matches-link').href = `coach.html?team=${id}`;
-  document.title = `Roster · ${teamLabel(team)} — Matchbook`;
+  document.title = `Roster · ${teamLabel(team)} — ORMatchbook`;
   const picker = $('returning');
   picker.replaceChildren(new Option('New player', ''));
   $('return-label').hidden = true;

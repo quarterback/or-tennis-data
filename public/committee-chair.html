@@ -6,7 +6,7 @@
 <title>Chair tools — ORMatchbook</title>
 <meta name="description" content="Tools for the state team tennis tournament committee chairs.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/coach.css">
@@ -25,11 +25,12 @@
   .problems:empty { display: none; }
   label.check { display: flex; gap: var(--s-2); align-items: center; cursor: pointer; padding: var(--s-1) 0; }
   input[type="checkbox"] { width: 18px; height: 18px; }
-  .done { color: var(--green); font-weight: 600; }
+  .done { color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
 <header class="mast"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-tool">
   <div class="pagehead">
@@ -63,6 +64,7 @@
 //
 // Copy follows the 18F content guide and AP style.
 
+import { recordText } from './js/standings.js';
 import { applyBrand } from './js/brand.js';
 import { api, escapeHtml as esc, setStatus } from './js/coach-common.js';
 import {
@@ -75,14 +77,7 @@ let DEMO = false;
 const call = (path, options) => (DEMO && path.startsWith('/api/committee/')
   ? committeeDemoApi(path, options) : api(path, options));
 
-applyBrand('Chair tools', {
-  current: 'Selection',
-  links: [
-    { href: 'committee.html', label: 'Selection' },
-    { href: 'committee-packet.html', label: 'Packets' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Chair tools');
 
 const CLASSES = ['6A', '5A', '4A/3A/2A/1A'];
 const HOW = [
@@ -248,7 +243,7 @@ function packetStep() {
         <thead><tr><th>In packet</th><th class="num">Rank</th><th>Team</th><th>Record</th><th>Why</th><th></th></tr></thead>
         <tbody>${teams.map((t) => `<tr data-id="${t.schoolId}">
           <td><input type="checkbox" class="js-inpacket" ${inPacket.has(t.schoolId) ? 'checked' : ''} aria-label="${esc(t.name)} in packet"></td>
-          <td class="num">${t.classRank ?? 'Unranked'}</td><td>${esc(t.name)}</td><td>${esc(t.record)}</td>
+          <td class="num">${t.classRank ?? 'Unranked'}</td><td>${esc(t.name)}</td><td>${esc(recordText(t.record))}</td>
           <td class="why">${why(t)}</td>
           <td>${changes.has(t.schoolId) ? '<button class="ghost tiny js-reset">Undo change</button>' : ''}</td>
         </tr>`).join('')}</tbody>
@@ -269,7 +264,7 @@ function picksStep() {
     <div class="panel-body">
       ${pool.map(({ team: t }) => `<label class="check">
         <input type="checkbox" class="js-pick" value="${t.schoolId}" ${picks.has(t.schoolId) ? 'checked' : ''} ${locked ? 'disabled' : ''}>
-        ${esc(t.name)} <span class="muted">${rankOf(t.classRank)}, ${esc(t.record)}</span></label>`).join('')}
+        ${esc(t.name)} <span class="muted">${rankOf(t.classRank)}, ${esc(recordText(t.record))}</span></label>`).join('')}
     </div>
     <div class="actions"><button class="primary" id="save-picks" ${locked ? 'disabled' : ''}>Save picks</button>
       <span class="small muted">Picks stay private until the field is final.</span></div>

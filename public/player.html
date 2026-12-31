@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="Player — ORMatchbook">
 <meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <style>
@@ -34,8 +34,8 @@
   }
   .poschip b { font-weight: 700; }
   .poschip span { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .poschip.main { border-color: var(--green); background: var(--green-wash); }
-  .poschip.main span { color: var(--green-dark); }
+  .poschip.main { border-color: var(--accent); background: var(--accent-wash); }
+  .poschip.main span { color: var(--accent-dark); }
 
   td.sc { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
@@ -53,7 +53,8 @@
 </style>
 </head>
 <body>
-<header class="mast"></header>
+<header class="mast" data-current="Teams"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-profile">
   <div id="loading" class="empty">Loading…</div>
@@ -92,14 +93,7 @@
 import { publishedSeason } from './js/seasons.js';
 import { applyBrand } from './js/brand.js';
 
-applyBrand('Player', {
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Player');
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

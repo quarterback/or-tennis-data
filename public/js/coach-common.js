@@ -1,4 +1,5 @@
 import { applyBrand } from './brand.js';
+import { markSignedIn } from './shell.js';
 import { demoApi, probeBackend, resetDemo } from './coach-demo.js';
 
 // Session handling and fetch wrappers shared by the coach-* pages.
@@ -136,6 +137,7 @@ export async function session() {
 export async function signOut() {
   if (DEMO) { resetDemo(); location.reload(); return; }
   await api('/api/auth/logout', { method: 'POST' });
+  markSignedIn(false);
   location.href = 'coach.html';
 }
 
@@ -168,13 +170,16 @@ function showDemoBanner() {
   if (document.getElementById('demo-banner')) return;
   const bar = document.createElement('div');
   bar.id = 'demo-banner';
-  bar.className = 'notice warn row';
-  bar.innerHTML = '<span class="grow"><strong>This is a demo.</strong> Sign-in is off, and '
-    + 'anything you enter is saved only on this device.</span>'
-    + '<button class="ghost tiny" id="demo-reset">Clear demo data</button>';
-  const host = document.querySelector('.wrap');
+  bar.className = 'demo-note';
+  bar.innerHTML = '<span><strong>Demo mode.</strong> Changes stay on this device.</span>'
+    + '<button type="button" id="demo-reset">Clear demo data</button>';
+  const host = document.querySelector('main.wrap') || document.querySelector('.wrap');
   if (host) host.prepend(bar);
-  document.getElementById('demo-reset').onclick = () => { resetDemo(); location.reload(); };
+  document.getElementById('demo-reset').onclick = () => {
+    if (!confirm('Clear the demo? This removes every match and player you entered on this device.')) return;
+    resetDemo();
+    location.reload();
+  };
 }
 
 export function setStatus(el, message, kind = 'ok') {
@@ -287,21 +292,10 @@ export function cardScore(lines) {
 }
 
 /**
- * Render the page's chrome: the site masthead, then its heading.
- *
- * Same masthead as every other Matchbook page, from js/brand.js — these are
- * not a separate tool a coach visits, they are part of the site.
+ * Set the tab title and the page heading. js/shell.js draws the header.
  */
 export function renderChrome({ title, subtitle }) {
-  applyBrand(title, {
-    current: 'Report',
-    links: [
-      { href: 'scoreboard.html', label: 'Scoreboard' },
-      { href: 'teams.html', label: 'Teams' },
-      { href: 'coach.html', label: 'Report' },
-      { href: 'rankings.html', label: 'Rankings' },
-    ],
-  });
+  applyBrand(title);
   const head = document.querySelector('.pagehead');
   if (head) {
     // The subtitle is always rendered, empty or not: pages fill it in with the
@@ -334,6 +328,7 @@ export async function requireSession(mountId = 'signin') {
   }
 
   const s = await session();
+  markSignedIn(!!s.coach);
   if (s.coach) return s;
 
   const mount = document.getElementById(mountId);

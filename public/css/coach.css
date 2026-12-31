@@ -54,7 +54,7 @@ td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
   background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius);
   transition: border-color 150ms;
 }
-.tile:hover { border-color: var(--green); color: inherit; }
+.tile:hover { border-color: var(--accent); color: inherit; }
 .tile .n { font-size: var(--step-2); font-weight: 700; line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
 .tile .label { font-size: var(--step--1); color: var(--ink-3); margin-top: var(--s-1); }
 .tile.alert .n { color: var(--loss); }
@@ -112,14 +112,9 @@ td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; }
 }
 
 :root {
-  --card: var(--paper);
-  --line: var(--rule);
-  --ring: var(--accent);
+  --card: #fff;
 }
-.mast :focus-visible { outline-color: #ffe264; }
-button.primary, .btn.primary { background: #8f3612; border-color: #8f3612; color: #fff8ef; }
-button.primary:hover, .btn.primary:hover { background: #70280e; border-color: #70280e; }
 input:not([type=radio]):not([type=checkbox]), select, textarea, button:not(.primary, .ghost, .combo-item, .combo-clear) {
-  border-color: #80768a;
+  border-color: var(--edge);
 }
 [hidden] { display: none !important; }

@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="Selection board — ORMatchbook">
 <meta name="twitter:description" content="Selection board for the Oregon state team tennis tournament committee.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <style>
@@ -68,6 +68,7 @@
 </head>
 <body>
 <header class="mast"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-tool">
   <div class="pagehead">
@@ -117,20 +118,13 @@
 </main>
 
 <script type="module">
+import { recordText } from './js/standings.js';
 import { dualScore } from './js/tennis-score.js';
 import { publishedSeason } from './js/seasons.js';
 import { applyBrand } from './js/brand.js';
 import { applyState, loadState } from './js/committee-field.js';
 
-applyBrand('Selection board', {
-  current: 'Selection',
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Selection board');
 
 let index = null;
 let data = null;
@@ -264,7 +258,7 @@ function render() {
             t.autoBidTiedWith.length ? `; level with ${esc(t.autoBidTiedWith.join(', '))}` : ''
           }">Auto${t.autoBidDerived ? '*' : ''}</span>`
         : (inField ? '<span class="chip quiet">At large</span>' : '')}</td>
-      <td class="num">${esc(t.record)}</td>
+      <td class="num">${esc(recordText(t.record))}</td>
       <td class="num">${esc(t.leagueRecord)}</td>
       <td class="num">${n4(t.powerIndex)}</td>
       <td class="num">${t.owp === null || t.owp === undefined ? '—' : (Number(t.owp) * 100).toFixed(1) + '%'}</td>
@@ -337,7 +331,7 @@ function toggleSheet(id) {
     ? `<table><tbody>${t.ladder.map((p, i) => `<tr>
         <td class="muted">${i + 1}</td><td>${esc(p.name)}</td>
         <td class="muted">${esc(p.grade)}</td>
-        <td class="num">${p.record ? `${p.record[0]}-${p.record[1]}` : ''}</td></tr>`).join('')}</tbody></table>`
+        <td class="num">${p.record ? `(${p.record[0]}-${p.record[1]})` : ''}</td></tr>`).join('')}</tbody></table>`
     : '<p class="tiny muted">No ladder on file.</p>';
 
   row.querySelector('td').innerHTML = `<div class="sheet-inner">
@@ -376,7 +370,7 @@ function renderComparison() {
     <h3>${esc(t.name)} ${t.autoBid ? '<span class="chip aq">Auto</span>' : ''}</h3>
     <div class="tiny muted">${esc(t.league || '')}, class rank ${t.classRank ?? 'NR'}</div>
     <dl>
-      <dt>Record</dt><dd>${esc(t.record)}</dd>
+      <dt>Record</dt><dd>${esc(recordText(t.record))}</dd>
       <dt>League</dt><dd>${esc(t.leagueRecord)}</dd>
       <dt>Power Index</dt><dd>${n4(t.powerIndex)}</dd>
       <dt>APR</dt><dd>${n4(t.apr)}</dd>

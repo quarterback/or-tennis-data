@@ -37,6 +37,12 @@ SATURDAY_LAST_PUBLISH = datetime(2026, 4, 18)
 SUNDAY_FIRST_PUBLISH = datetime(2026, 4, 26)
 
 
+def short_record(record):
+    """A W-L-T record without a zero tie: 5-4-1 stays, 5-4-0 becomes 5-4."""
+    w, l, *t = record.split('-')
+    return f'{w}-{l}-{t[0]}' if t and t[0] != '0' else f'{w}-{l}'
+
+
 def first_saturday():
     d = SEASON_START
     while d.weekday() != 5:
@@ -503,18 +509,18 @@ def generate_narrative(teams, prev_teams, gender_label, week_num):
     top = teams[0]
     top_name = cn(top['school_name'])
     if week_num == 1 or not prev_teams:
-        lines.append(f"<strong>{top_name}</strong> ({top['record']}) opens the season at No. 1 in the "
+        lines.append(f"<strong>{top_name}</strong> ({short_record(top['record'])}) opens the season at No. 1 in the "
                      f"inaugural {gender_label} computer composite, a {top['classification']} program "
                      f"out of {top['league']}.")
     else:
         prev = prev_lookup.get(top['school_id'])
         if prev and prev['rank'] == 1:
-            lines.append(f"<strong>{top_name}</strong> ({top['record']}) holds at No. 1 in the "
+            lines.append(f"<strong>{top_name}</strong> ({short_record(top['record'])}) holds at No. 1 in the "
                          f"{gender_label} composite for a second straight week.")
         else:
             old_rank = prev['rank'] if prev else None
             from_text = f" after entering the week at No. {old_rank}" if old_rank else ""
-            lines.append(f"<strong>{top_name}</strong> ({top['record']}) takes over the top spot in the "
+            lines.append(f"<strong>{top_name}</strong> ({short_record(top['record'])}) takes over the top spot in the "
                          f"{gender_label} composite{from_text}.")
 
     # --- Top-10 spotlight ---
@@ -522,13 +528,13 @@ def generate_narrative(teams, prev_teams, gender_label, week_num):
     if len(top10) >= 5:
         spotlight_parts = []
         for t in top10[1:6]:  # #2-#6
-            spotlight_parts.append(f"No. {t['rank']} {cn(t['school_name'])} ({t['record']})")
+            spotlight_parts.append(f"No. {t['rank']} {cn(t['school_name'])} ({short_record(t['record'])})")
         lines.append(f"Rounding out the top of the rankings: {', '.join(spotlight_parts)}.")
 
         if len(top10) >= 10:
             tail_parts = []
             for t in top10[6:10]:  # #7-#10
-                tail_parts.append(f"No. {t['rank']} {cn(t['school_name'])} ({t['record']})")
+                tail_parts.append(f"No. {t['rank']} {cn(t['school_name'])} ({short_record(t['record'])})")
             lines.append(f"Also inside the top 10: {', '.join(tail_parts)}.")
 
     # --- Undefeated teams ---
@@ -557,7 +563,7 @@ def generate_narrative(teams, prev_teams, gender_label, week_num):
         # --- New entries to top 25 ---
         new_entries = [t for t in teams[:25] if t['school_id'] not in prev_lookup]
         if new_entries:
-            parts = [f"No. {t['rank']} {cn(t['school_name'])} ({t['record']})" for t in new_entries[:3]]
+            parts = [f"No. {t['rank']} {cn(t['school_name'])} ({short_record(t['record'])})" for t in new_entries[:3]]
             lines.append(f"<strong>New to the top 25:</strong> {', '.join(parts)}.")
 
     # --- Classification leaders ---
@@ -571,7 +577,7 @@ def generate_narrative(teams, prev_teams, gender_label, week_num):
         for cls in ['6A', '5A', '4A/3A/2A/1A']:
             leader = class_leaders.get(cls)
             if leader:
-                parts.append(f"{cls} {cn(leader['school_name'])} (No. {leader['rank']}, {leader['record']})")
+                parts.append(f"{cls} {cn(leader['school_name'])} (No. {leader['rank']}, {short_record(leader['record'])})")
         lines.append(f"<strong>Classification leaders:</strong> {', '.join(parts)}.")
 
     # --- Top-25 quality wins ---
@@ -610,7 +616,7 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
             class_cls = f'class-{t["classification"][:2].lower()}'
             rows.append(f'<tr><td class="num rk{rank_cls}">{rank}</td>'
                         f'<td><span class="school-name">{display_name}</span> <span class="tag {class_cls}">{t["classification"]}</span></td>'
-                        f'<td class="num">{t["record"]}</td><td class="num pi">{t["power_index"]:.4f}</td>'
+                        f'<td class="num">({short_record(t["record"])})</td><td class="num pi">{t["power_index"]:.4f}</td>'
                         f'<td class="num">{t["composite_rank"]:.1f}</td><td class="num">{t["median_rank"]:.0f}</td><td class="num">{t["std_dev"]:.1f}</td>'
                         f'<td class="num">{qw}</td>'
                         f'{sys_cells}<td>{t["league"]}</td></tr>')
@@ -658,14 +664,14 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
         pi_title = power_index_formula(YEAR)['note'].rstrip('.') + ', from the rankings'
         return f"""<section id="{g}-tab" class="gender-tab{' active' if active else ''}" aria-label="{label}">
 {narrative_html}
-<div class="controls">
+<div class="toolbar">
     <label>Classification
     <select id="{g}-cf" onchange="filterRows('{g}')">
-        <option value="">All</option><option value="6A">6A</option><option value="5A">5A</option><option value="4A/3A/2A/1A">4A/3A/2A/1A</option>
+        <option value="">All classes</option><option value="6A">6A</option><option value="5A">5A</option><option value="4A/3A/2A/1A">4A/3A/2A/1A</option>
     </select></label>
 </div>
-<div class="scroll">
-<table class="table striped sortable" id="{g}-table">
+<div class="tablebox">
+<table class="table sortable" id="{g}-table">
 <thead><tr>
     <th class="num">Rank</th><th>School</th><th class="num">Record</th><th class="num"><abbr title="{pi_title}">PI</abbr></th>
     <th class="num"><abbr title="Average rank across the five systems (lower is better)">Composite</abbr></th>
@@ -673,7 +679,7 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
     <th class="num"><abbr title="Standard deviation of the systems' ranks: low means they agree">Spread</abbr></th>
     {extra_headers}
     {sys_headers}
-    <th>League</th>
+    <th>Conference</th>
 </tr></thead>
 <tbody>{rows}</tbody>
 </table>
@@ -685,39 +691,37 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Weekly rankings, Week {week_num} - Oregon Tennis Power Index</title>
+<title>Weekly rankings, Week {week_num} — ORMatchbook</title>
 {social_tags(f'Oregon high school tennis weekly rankings, Week {week_num}', f'Week {week_num} rankings for Oregon high school boys and girls tennis, {week_label}: five computer ranking systems and their average.', '/weekly-rankings.html' if is_latest else f'/weekly/week-{week_num}.html')}
 <link rel="icon" type="image/x-icon" href="{prefix}favicon.ico">
 <link rel="stylesheet" href="{prefix}css/site.css">
 <style>
   /* Weekly rankings only. Shared pieces are in public/css/site.css.
      Generated by scripts/generate_weekly_rankings.py; edit the template there. */
-  /* Week and gender pickers: boxed buttons, centered */
-  .weeks, #gender-tabs {{ display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1); border: 0; margin: var(--s-4) 0; }}
+  /* Week and gender pickers */
+  .weeks, #gender-tabs {{ display: flex; flex-wrap: wrap; gap: var(--s-1); border: 0; margin: var(--s-2) 0; }}
   .weeks a, .weeks span, #gender-tabs button {{
     padding: var(--s-1) var(--s-3); border: 1px solid var(--line); border-radius: 6px; margin: 0;
     background: var(--card); color: var(--ink-2); font-weight: 600; font-size: var(--step--1);
     text-decoration: none; white-space: nowrap; cursor: pointer;
   }}
-  #gender-tabs button {{ padding: var(--s-2) var(--s-5); font-size: var(--step-0); }}
-  .weeks a:hover, #gender-tabs button:hover {{ background: var(--green-wash); }}
-  .weeks [aria-current], #gender-tabs button[aria-pressed="true"] {{ background: var(--green); border-color: var(--green); color: #fff; }}
+  #gender-tabs button {{ min-height: 40px; padding: 0 var(--s-4); }}
+  .weeks a:hover, #gender-tabs button:hover {{ background: var(--accent-wash); }}
+  .weeks [aria-current], #gender-tabs button[aria-pressed="true"] {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
   .gender-tab {{ display: none; }}
   .gender-tab.active {{ display: block; }}
-  .report {{ background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--s-4) var(--s-5); margin: 0 0 var(--s-4); }}
-  .report h2 {{ margin: 0 0 var(--s-2); font-size: var(--step--1); font-weight: 700; color: var(--green); }}
+  .report {{ max-width: 46rem; margin: var(--s-4) 0; }}
+  .report h2 {{ margin: 0 0 var(--s-2); font-size: 1.0625rem; }}
   .report p {{ margin: 0; max-width: none; font-size: 0.9375rem; }}
   .gender-tab .controls {{ margin: var(--s-3) 0; }}
-  .gender-tab .controls label {{ flex-direction: row; align-items: center; gap: var(--s-2); color: var(--muted); }}
-  .gender-tab .controls select {{ height: 2rem; min-height: 0; padding-block: 0; font-size: var(--step--1); }}
-  .sortable {{ font-size: 0.875rem; }}
+    .sortable {{ font-size: 0.875rem; }}
   .sortable th, .sortable td {{ padding: 6px var(--s-2); }}
   .rk.rank-1 {{ color: var(--gold); }}
   .rk.rank-2 {{ color: var(--silver); }}
   .rk.rank-3 {{ color: var(--bronze); }}
   .pi {{ color: var(--blue); font-weight: 600; }}
   .sortable th {{ cursor: pointer; transition: color 150ms; }}
-  .sortable th:hover {{ color: var(--green-dark); }}
+  .sortable th:hover {{ color: var(--accent-dark); }}
   .rk {{ font-weight: 700; }}
   .school-name {{ font-weight: 600; }}
   .sortable td {{ white-space: nowrap; }}
@@ -728,18 +732,8 @@ def generate_week_html(boys, girls, week_date, week_num, systems, all_weeks=None
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="/">Oregon Tennis Power Index</a>
-    <nav aria-label="Main">
-      <a href="/">Rankings</a>
-      <a href="{prefix}weekly-rankings.html" aria-current="page">Weekly rankings</a>
-      <a href="{prefix}methodology.html">Methodology</a>
-      <a href="/matchbook">Matchbook</a>
-      <a href="/tools">Tools</a>
-    </nav>
-  </div>
-</header>
+<header class="mast" data-current="Rankings" data-sub="Weekly rankings"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-data">
 

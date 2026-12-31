@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ORMatchbook</title>
-<meta name="description" content="Match recordkeeping for Oregon high school tennis.">
+<title>Oregon Matchbook</title>
+<meta name="description" content="Scores, league standings and team records for Oregon high school tennis.">
 <!-- Link previews (Open Graph / Twitter). Crawlers read these from the HTML, never from script. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Oregon Matchbook">
 <meta property="og:title" content="Oregon Matchbook">
-<meta property="og:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta property="og:description" content="Scores, league standings and team records for Oregon high school tennis.">
 <meta property="og:url" content="https://oregontennis.org/matchbook.html">
 <meta property="og:image" content="https://oregontennis.org/matchbook-social.png">
 <meta property="og:image:width" content="1200">
@@ -17,74 +17,95 @@
 <meta property="og:image:alt" content="Oregon Matchbook: match recordkeeping for Oregon high school tennis">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Oregon Matchbook">
-<meta name="twitter:description" content="Match recordkeeping for Oregon high school tennis.">
+<meta name="twitter:description" content="Scores, league standings and team records for Oregon high school tennis.">
 <meta name="twitter:image" content="https://oregontennis.org/matchbook-social.png">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="coach.webmanifest">
 <link rel="stylesheet" href="css/brand.css">
 <style>
-  /* Matchbook's front door: what it is, how a result gets to final, and one
-     way in. The nav already links Scoreboard, Teams and Rankings, so the page
-     does not list them again. Every link is relative, so the page could become
-     the index of its own domain. */
-  .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin: var(--s-5) 0 var(--s-6); }
-  .cta .btn { min-height: 48px; padding-inline: var(--s-5); font-size: var(--step-0); }
-  .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }
-  .steps li {
-    counter-increment: step; background: var(--card); border: 1px solid var(--line);
-    border-radius: var(--radius); padding: var(--s-4);
-  }
-  .steps li::before {
-    content: counter(step); display: inline-grid; place-items: center;
-    width: 2rem; height: 2rem; border-radius: 50%; margin-bottom: var(--s-3);
-    background: var(--green); color: #fff; font-weight: 700;
-  }
-  .steps p { margin: 0; color: var(--ink); }
-  .after { margin-top: var(--s-5); color: var(--ink-3); }
+  /* What this is, two ways in, the latest results, then how a result becomes
+     final. */
+  .intro { padding-block: var(--s-5) var(--s-4); }
+  .intro h1 { margin: 0 0 var(--s-2); }
+  .intro p { max-width: 44rem; margin: 0 0 var(--s-4); font-size: var(--step-1); line-height: 1.45; color: var(--ink-2); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .cta .btn { min-height: 44px; }
+  .block { margin: 0 0 var(--s-6); }
+  .block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-4); margin: 0 0 var(--s-2); }
+  .block-head h2 { margin: 0; }
+  #recent .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--s-3) var(--s-4); background: none; }
+  #recent .res { border: 0; border-radius: var(--radius); background: #fff; } #recent .res:hover { background: var(--accent-wash); }
+  .steps { max-width: 44rem; margin: 0; padding-left: 1.5rem; }
+  .steps li { padding-left: var(--s-1); margin-bottom: var(--s-2); }
+  .steps li::marker { font-weight: 700; color: var(--action); }
 </style>
 </head>
 <body>
-<header class="mast"></header>
+<header class="mast" data-current=""></header>
+<script type="module" src="/js/shell.js"></script>
 
-<main class="wrap page-article">
-  <div class="page-head">
-    <h1>Match recordkeeping for Oregon high school tennis</h1>
+<main class="wrap">
+  <div class="intro">
+    <h1>Oregon Matchbook</h1>
+    <p>Scores, league standings and team records for Oregon high school tennis. Coaches report dual-match results, and approved results appear on the public scoreboard and team pages.</p>
+    <div class="cta">
+      <a class="btn primary" href="scoreboard.html">View scoreboard</a>
+      <a class="btn" id="go" href="coach.html">Coach sign in</a>
+    </div>
   </div>
 
-  <p>Coaches report dual match results here, and they post to the scoreboard and team pages.</p>
+  <section class="block" aria-labelledby="recent-h">
+    <div class="block-head"><h2 id="recent-h">Recent results</h2> <a href="scoreboard.html">Full scoreboard</a></div>
+    <div id="recent"><p class="empty">Loading results…</p></div>
+  </section>
 
-  <div class="cta">
-    <a class="btn primary" id="go" href="coach.html">Sign in</a>
-  </div>
-
-  <h2>How reporting works</h2>
-  <ol class="steps grid">
-    <li class="md-8 lg-4"><p>After the match, the home coach enters the players, winner and score for each flight.</p></li>
-    <li class="md-8 lg-4"><p>The away coach adds their players and checks the scores. Approving makes the result final.</p></li>
-    <li class="md-8 lg-4"><p>If the away coach changes a score, it goes back to the home coach to approve.</p></li>
-  </ol>
-  <p class="after t-small">To change a final result, contact the site administrator.</p>
+  <section class="block" aria-labelledby="how-h">
+    <h2 id="how-h">How reporting works</h2>
+    <ol class="steps">
+      <li>The home coach enters players, winners and scores after the match.</li>
+      <li>The away coach adds players and checks the scores. Approval makes the result final.</li>
+      <li>If the away coach changes a score, the home coach reviews and approves the change.</li>
+    </ol>
+    <p class="note">To change a final result, contact the site administrator.</p>
+  </section>
 </main>
 
 <script type="module">
-import { applyBrand } from './js/brand.js';
+import { publishedSeason } from './js/seasons.js';
+import { resultRow } from './js/scoreboard-view.js';
+import { markSignedIn } from './js/shell.js';
 
-applyBrand('', {
-  links: [
-    { href: 'scoreboard.html', label: 'Scoreboard' },
-    { href: 'teams.html', label: 'Teams' },
-    { href: 'coach.html', label: 'Report' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
+// The newest match days until there are enough results to be worth reading.
+// Late in a season a day may hold a single match.
+async function recent() {
+  const year = await publishedSeason('scoreboard');
+  const index = await fetch(`data/scoreboard/${year}/index.json`).then((r) => r.json());
+  const days = [];
+  let left = 8;
+  for (const { date } of index.dates) {
+    if (left <= 0) break;
+    const { duals } = await fetch(`data/scoreboard/${year}/${date}.json`).then((r) => r.json());
+    days.push([date, duals.slice(0, left)]);
+    left -= duals.length;
+  }
+  document.getElementById('recent').innerHTML = `<ul class="results">${days.map(([date, duals]) => {
+    const [y, m, d] = date.split('-').map(Number);
+    const label = new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+    return duals.map((x) => resultRow(x, date, year, label)).join('');
+  }).join('')}</ul>`;
+}
+recent().catch(() => {
+  document.getElementById('recent').innerHTML = '<div class="emptystate"><h2>Results did not load</h2><p>Try the full scoreboard.</p></div>';
 });
 
-// A coach who is already signed in goes straight to their team.
+// A coach who is already signed in goes straight to the dashboard.
 fetch('/api/auth/me', { credentials: 'same-origin' })
   .then((r) => (r.ok ? r.json() : null))
   .then((me) => {
-    if (me && me.coach) document.getElementById('go').textContent = 'Your team';
+    markSignedIn(!!me?.coach);
+    if (me?.coach) document.getElementById('go').textContent = 'Coach dashboard';
   })
   .catch(() => {});
 </script>

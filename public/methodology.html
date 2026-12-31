@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How rankings work - Oregon Tennis Power Index</title>
+<title>How rankings work — ORMatchbook</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/site-touch-icon.png">
 <meta name="description" content="How the Oregon Tennis Power Index ranks Oregon high school tennis teams: the formulas, the weights and the OSAA numbers shown for comparison.">
@@ -31,12 +31,12 @@
     padding: var(--s-3) var(--s-4);
     background: var(--card);
     border: 1px solid var(--line);
-    border-left: 3px solid var(--green);
+    border-left: 3px solid var(--accent);
     border-radius: 0 var(--radius) var(--radius) 0;
     overflow-x: auto;
     line-height: 1.7;
   }
-  .formula b { color: var(--green-dark); }
+  .formula b { color: var(--accent-dark); }
   .toc ul { list-style: none; padding: 0; margin: 0 0 var(--s-6); }
   .toc li { margin-bottom: var(--s-1); }
   .prose h2:first-of-type { margin-top: 0; }
@@ -44,18 +44,8 @@
 </head>
 <body>
 
-<header class="masthead">
-  <div class="wrap">
-    <a class="brand" href="/">Oregon Tennis Power Index</a>
-    <nav aria-label="Main">
-      <a href="/">Rankings</a>
-      <a href="weekly-rankings.html">Weekly rankings</a>
-      <a href="methodology.html">Methodology</a>
-      <a href="/matchbook">Matchbook</a>
-      <a href="/tools">Tools</a>
-    </nav>
-  </div>
-</header>
+<header class="mast" data-current="Rankings" data-sub="Methodology"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-article">
 

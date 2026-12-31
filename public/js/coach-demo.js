@@ -17,7 +17,7 @@
 import { reviewChange } from './review-rules.js';
 
 // Bumped when the sample season changes shape, so an old demo reseeds.
-const KEY = 'cb_demo_state_v7';
+const KEY = 'cb_demo_state_v8';
 
 // Real Oregon schools, so a demo does not show invented ones to coaches who
 // would notice. The sample team is drawn at random from the statewide
@@ -160,6 +160,14 @@ function seed(school) {
       };
     }).filter(Boolean),
   }));
+
+  // The other coach corrected one score on the match that came back, so the
+  // card we first reported differs from the one now waiting for approval.
+  for (const d of duals.filter((x) => x.status === 'returned')) {
+    d.reported_lines = d.lines.map((l) => (l.match_type === 'Singles' && l.flight === 3
+      ? { ...l, home_won: false, sets: [[4, 6], [3, 6]].map(([homeGames, awayGames], n) => ({ number: n + 1, homeGames, awayGames, tiePoints: null })) }
+      : l));
+  }
 
   return { school, players, duals, nextDualId: dualId, nextLineId: lineId };
 }
@@ -488,6 +496,7 @@ export async function demoApi(path, options = {}) {
       d.is_home = keep.is_home;
       d.opponent_school_id = keep.opponent_school_id;
       d.status = change.scoresChanged ? 'returned' : 'confirmed';
+      if (change.scoresChanged) d.reported_lines = keep.lines;
       save(state);
       return { ok: true, status: d.status, dual: d };
     }

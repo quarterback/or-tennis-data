@@ -20,7 +20,8 @@
 <script type="module" src="js/matchbook-dual.js"></script>
 </head>
 <body class="mb-page">
-<header class="mast"></header>
+<header class="mast" data-current="Coach"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap mb-root">
   <div class="pagehead"></div>
@@ -28,14 +29,14 @@
 
   <div id="app" hidden>
     <nav class="mb-crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+    <p id="flash" class="mb-flash" role="status" hidden></p>
 
     <div class="mb-total-wrap">
       <h1 class="mb-total" id="total"></h1>
       <p class="mb-total-meta" id="meta"></p>
-      <div class="mb-total-action" id="action"></div>
     </div>
 
-    <div id="notice" class="mb-alert"></div>
+    <section id="flow" class="mb-flow" aria-label="Where this match is"></section>
     <div id="fault" class="mb-alert mb-alert-loss" role="alert" hidden></div>
 
     <div class="mb-tabs mb-sec-tabs" role="tablist" aria-label="Section">

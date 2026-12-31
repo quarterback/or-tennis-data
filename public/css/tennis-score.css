@@ -7,25 +7,25 @@
 }
 .tennis-score {
   table-layout: fixed;
-  background: var(--paper);
+  background: #fff;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
-  border-bottom: 2px solid #cfd4e2;
+  border-bottom: 2px solid var(--line);
 }
 .tennis-score .position, .tennis-score .games { width: clamp(1.7rem, 5vw, 2.65rem); }
 .tennis-score :is(th,td) { font-size: 1rem; text-align: center; padding: 0; border: 0; }
-.tennis-score thead th { padding-block: .55rem; background: #28336a; color: #fff; font-size: .94rem; }
+.tennis-score thead th { padding-block: .55rem; background: var(--navy-2); color: #fff; font-size: .94rem; }
 .tennis-score thead th:nth-child(2) { text-align: left; font-size: 1.06rem; }
-.tennis-score tbody { border-top: 1px solid #cfd4e2; }
-.tennis-score tbody :is(th,td) { color: #485371; font-weight: 400; }
-.tennis-score tbody td { background: #f5f6fb; }
-.tennis-score tbody th[scope=row] { text-align: left; color: #141d40; overflow-wrap: anywhere; padding-right: .25rem; }
-.tennis-score tbody th.took-flight, .tennis-score tbody td.set-won { font-weight: 700; color: #141d40; }
+.tennis-score tbody { border-top: 1px solid var(--line); }
+.tennis-score tbody :is(th,td) { color: var(--muted); font-weight: 400; }
+.tennis-score tbody td { background: var(--line-soft); }
+.tennis-score tbody th[scope=row] { text-align: left; color: var(--ink); overflow-wrap: anywhere; padding-right: .25rem; }
+.tennis-score tbody th.took-flight, .tennis-score tbody td.set-won { font-weight: 700; color: var(--ink); }
 .tennis-score tbody tr:first-child > :not([rowspan]) { padding-top: .7rem; }
 .tennis-score tbody tr:last-child > * { padding-bottom: .7rem; }
 .tennis-score a { display: inline-block; min-height: 24px; text-decoration: none; color: inherit; }
 .tennis-score a:is(:hover,:focus-visible) { text-decoration: underline; color: var(--accent); }
-.tennis-score small { font-size: .78rem; color: #485371; font-weight: 500; }
+.tennis-score small { font-size: .78rem; color: var(--muted); font-weight: 500; }
 .tennis-score sup { font-size: .7em; line-height: 0; position: absolute; margin-top: .24em; }
 @media (max-width: 36rem) {
   .tennis-score :is(th,td) { font-size: .92rem; }

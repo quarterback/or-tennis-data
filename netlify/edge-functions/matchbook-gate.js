@@ -15,18 +15,14 @@
 // Like the tools gate, this keeps people from wandering in; it is not account
 // security. Changing the password signs everyone out of the gate.
 
-import { gate } from './tools-gate.js';
+import { gate, MAST } from './tools-gate.js';
 
 export const COOKIE = 'ort_matchbook';
 
 export const LOOK = {
-  title: 'Matchbook',
+  title: 'ORMatchbook',
   stylesheet: '/css/brand.css',
-  header: `<header class="mast">
-  <div class="mast-inner">
-    <a class="wordmark" href="/matchbook">Matchbook</a>
-  </div>
-</header>`,
+  header: MAST,
 };
 
 export function matchbookGate(request, { password, next }) {

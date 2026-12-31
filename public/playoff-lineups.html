@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Team playoff lineups — ORMatchbook</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#198754">
+<meta name="theme-color" content="#171c46">
 <link rel="icon" href="favicon.ico">
 <link rel="stylesheet" href="css/brand.css">
 <link rel="stylesheet" href="css/coach.css">
@@ -38,6 +38,7 @@
 </head>
 <body>
 <header class="mast"></header>
+<script type="module" src="/js/shell.js"></script>
 
 <main class="wrap page-tool">
   <div class="pagehead"><h1>Team playoff lineups</h1></div>
@@ -89,13 +90,7 @@ import { applyBrand } from './js/brand.js';
 import { api, escapeHtml as esc, setStatus } from './js/coach-common.js';
 import { FLIGHTS, FLIGHT_NAME } from './js/lineup-rules.js';
 
-applyBrand('Playoff lineups', {
-  links: [
-    { href: 'committee.html', label: 'Selection' },
-    { href: 'lineups.html', label: 'Lineups' },
-    { href: 'rankings.html', label: 'Rankings' },
-  ],
-});
+applyBrand('Playoff lineups');
 
 const $ = (id) => document.getElementById(id);
 const BASE = '/api/playoff-lineups';
